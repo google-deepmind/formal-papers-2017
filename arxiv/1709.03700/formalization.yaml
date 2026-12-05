@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1709.03700"
+  description: "Lean 4 formalization of \"Uniqueness of directed complete posets based on Scott closed set lattices\" (arXiv:1709.03700)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Uniqueness of directed complete posets based on Scott closed set lattices"
+    authors:
+      - "Dongsheng Zhao"
+      - "Luoshan Xu"
+    id: "https://arxiv.org/abs/1709.03700"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1709.03700"
+    source_category: "arxiv"
+    arxiv: "1709.03700"
+    arxiv_version: "v4"
+    submitted_date: "2017-09-12"
+    updated_date: "2018-05-15"
+    doi: "10.23638/LMCS-14(2:10)2018"
+    venue: "Logical Methods in Computer Science, Volume 14, Issue 2 (May 16, 2018) lmcs:1530"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

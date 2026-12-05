@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1706.09334"
+  description: "Lean 4 formalization of \"Qualitative and Quantitative Monitoring of Spatio-Temporal Properties with SSTL\" (arXiv:1706.09334v4; LMCS 14(4:2), 2018)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Qualitative and Quantitative Monitoring of Spatio-Temporal Properties with SSTL"
+    authors:
+      - "Laura Nenzi"
+      - "Luca Bortolussi"
+      - "Vincenzo Ciancia"
+      - "Michele Loreti"
+      - "Mieke Massink"
+    id: "https://arxiv.org/abs/1706.09334v4"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2018
+    url: "https://arxiv.org/abs/1706.09334v4"
+    source_category: "arxiv"
+    arxiv: "1706.09334"
+    arxiv_version: "v4"
+    submitted_date: "2017-06-28"
+    updated_date: "2018-10-22"
+    doi: "10.23638/LMCS-14(4:2)2018"
+    venue: "Logical Methods in Computer Science, Volume 14, Issue 4, Modal and temporal logics (October 23, 2018) lmcs:3774"
+
+classification:
+  arxiv:
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes): Proposition 4.7 iteration bound repaired from d_G + 1 to Fintype.card L - 1; Remark 3.6 primary-signal perturbation bound proved under 1-Lipschitz atomic maps alongside unconditional secondary-signal robustness."
+
+review:
+  status: "agent-reviewed"

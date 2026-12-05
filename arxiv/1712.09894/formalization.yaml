@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1712.09894"
+  description: "Lean 4 formalization of \"Fractional Sturm-Liouville eigenvalue problems, II\" (arXiv:1712.09894)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Fractional Sturm-Liouville eigenvalue problems, II"
+    authors:
+      - "Mohammad Dehghan"
+      - "Angelo B. Mingarelli"
+    id: "https://arxiv.org/abs/1712.09894"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1712.09894"
+    source_category: "arxiv"
+    arxiv: "1712.09894"
+    arxiv_version: "v2"
+    submitted_date: "2017-12-28"
+    updated_date: "2022-05-06"
+    doi: "10.3390/fractalfract6090487"
+    venue: "Fractal Fract. 2022, 6, 487"
+    note: "source_tarball_sha256=af7cd7d734da48a8eb67438250e49c24ccdf5be4264def971c62ab6cb651df7a"
+
+classification:
+  arxiv:
+    - "math.CA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

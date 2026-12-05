@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1708.06452"
+  description: "Lean 4 formalization of \"Studies on the Pea Pattern Sequence\" (arXiv:1708.06452)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Studies on the Pea Pattern Sequence"
+    authors:
+      - "André Pedroso Kowacs"
+    id: "https://arxiv.org/abs/1708.06452"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1708.06452"
+    source_category: "arxiv"
+    arxiv: "1708.06452"
+    arxiv_version: "v9"
+    submitted_date: "2017-08-21"
+    updated_date: "2024-08-06"
+    note: "source_tarball_sha256=97a6ce6a1b594164b9947af14052aae06efae32d6d9df2a561cbf6f315f0d0e7"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Table 1 omits base-6 fixed point 15141211110; Tables 2-4 omit 8 base-7 and 1 base-10 fixed points and list non-fixed 181716251433325110 at k=9; Table 6 lists out-of-alphabet {192423224110, 192413423110} at k=8 and omits base-8 2-cycles such as {1716252413226110, 1726151413425110}. Proofs use standing hypotheses 2 <= k and nonempty words List (Fin k)."
+
+review:
+  status: "agent-reviewed"

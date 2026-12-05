@@ -1,0 +1,54 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-1706.09159"
+  description: "Lean 4 formalization of \"Invariant submanifolds of (LCS)n-Manifolds with respect to quarter symmetric metric connection\" (arXiv:1706.09159)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Invariant submanifolds of (LCS)n-Manifolds with respect to quarter symmetric metric connection"
+    authors:
+      - "Shyamal Kumar Hui"
+      - "Laurian-Ioan Piscoran"
+      - "Tanumoy Pal"
+    id: "https://arxiv.org/abs/1706.09159"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1706.09159"
+    source_category: "arxiv"
+    arxiv: "1706.09159"
+    arxiv_version: "v1"
+    venue: "arXiv math.DG (2017)"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1712.08516"
+  description: "Lean 4 formalization of \"A syntactic approach to the MacNeille completion of $\\bold\\Lambda^{\\ast}$, the free monoid over an ordered alphabet $\\bold \\Lambda$\" (arXiv:1712.08516)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A syntactic approach to the MacNeille completion of $\\bold\\Lambda^{\\ast}$, the free monoid over an ordered alphabet $\\bold \\Lambda$"
+    authors:
+      - "Hans-Jürgen Bandelt"
+      - "Maurice Pouzet"
+    id: "https://arxiv.org/abs/1712.08516"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1712.08516"
+    source_category: "arxiv"
+    arxiv: "1712.08516"
+    arxiv_version: "v1"
+    submitted_date: "2017-12-22"
+    updated_date: "2018-05-07"
+
+classification:
+  arxiv:
+    - "math.CO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

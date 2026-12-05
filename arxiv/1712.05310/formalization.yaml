@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_1712_05310"
+  description: "Lean 4 formalization of \"Quantifying over Boolean announcements\" (arXiv:1712.05310v1, 3bapal.tex; Section 5 refutations target the 2017 arXiv preprint, distinct from the 2022 LMCS version)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Quantifying over Boolean announcements"
+    authors:
+      - "Hans van Ditmarsch"
+      - "Tim French"
+    id: "arxiv:1712.05310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1712.05310"
+    source_category: "arxiv"
+    arxiv: "1712.05310"
+    arxiv_version: "v1"
+    submitted_date: "2017-12-14"
+    doi: "10.46298/lmcs-18(1:20)2022"
+    venue: "Logical Methods in Computer Science, Volume 18, Issue 1 (January 21, 2022) lmcs:4147"
+
+classification:
+  arxiv:
+    - "cs.LO"
+    - "cs.CC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

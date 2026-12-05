@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1712.08739"
+  description: "Lean 4 formalization of \"A few characterizations of topological spaces with no infinite discrete subspace\" (arXiv:1712.08739)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A few characterizations of topological spaces with no infinite discrete subspace"
+    authors:
+      - "Jean Goubault-Larrecq"
+      - "Maurice Pouzet"
+    id: "https://arxiv.org/abs/1712.08739"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1712.08739"
+    source_category: "arxiv"
+    arxiv: "1712.08739"
+    arxiv_version: "v6"
+    submitted_date: "2017-12-23"
+    updated_date: "2023-09-22"
+    note: "source_tarball_sha256=dbc39d842536a2d9bccddc82e46d99b2d17aa711fb4e4a223f37659e2ed3c002"
+
+classification:
+  arxiv:
+    - "math.GN"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

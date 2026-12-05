@@ -1,0 +1,66 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1709.06517"
+  description: "Lean 4 formalization of \"Numerical analysis for a unified 2 factor model of structural and reduced form types for corporate bonds with fixed discrete coupon\" (arXiv:1709.06517v2)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Numerical analysis for a unified 2 factor model of structural and reduced form types for corporate bonds with fixed discrete coupon"
+    authors:
+      - "Hyong-chol O"
+      - "Jong-Chol Kim"
+      - "Il-Gwang Jon"
+    id: "https://arxiv.org/abs/1709.06517"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1709.06517"
+    source_category: "arxiv"
+    arxiv: "1709.06517"
+    arxiv_version: "v2"
+    submitted_date: "2018-08-27"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=4183cda3567b4e797303c17ab0ebccc2cc955af8835b5ba0993d612f767bb037"
+
+classification:
+  arxiv:
+    - "q-fin.PR"
+    - "cs.NA"
+    - "math.NA"
+    - "q-fin.CP"
+
+related_formalizations:
+  - id: "PaperLib"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

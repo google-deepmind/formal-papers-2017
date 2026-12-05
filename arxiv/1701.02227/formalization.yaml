@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1701.02227"
+  description: "Lean 4 formalization of \"Interpolating Between Choices for the Approximate Intermediate Value Theorem\" (arXiv:1701.02227)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Interpolating Between Choices for the Approximate Intermediate Value Theorem"
+    authors:
+      - "Matthew Frank"
+    id: "https://arxiv.org/abs/1701.02227"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1701.02227"
+    source_category: "arxiv"
+    arxiv: "1701.02227"
+    arxiv_version: "v3"
+    submitted_date: "2017-01-04"
+    updated_date: "2020-07-13"
+    doi: "10.23638/LMCS-16(3:5)2020"
+    venue: "Logical Methods in Computer Science, Volume 16, Issue 3 (July 14, 2020) lmcs:2638"
+    note: "source_tarball_sha256=137127cc9088b95d2b28c5ce9887c4ed4a8fdd7a9f2ba089d766325c102a1f4b"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "cs.LO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

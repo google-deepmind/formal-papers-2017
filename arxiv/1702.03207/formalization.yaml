@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1702.03207"
+  description: "Lean 4 formalization of \"Pythagorean theorem from Heron's formula: Another proof\" (arXiv:1702.03207)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Pythagorean theorem from Heron's formula: Another proof"
+    authors:
+      - "Bikash Chakraborty"
+    id: "https://arxiv.org/abs/1702.03207"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1702.03207"
+    source_category: "arxiv"
+    arxiv: "1702.03207"
+    arxiv_version: "v2"
+    submitted_date: "2017-02-09"
+    updated_date: "2022-09-14"
+    doi: "10.1007/s12045-016-0369-6"
+    venue: "Resonance, Volume 21, Issue 7, pp 653 to 655 (2016)"
+    note: "source_tarball_sha256=5c19b8e35a240a5228dfdbae8db728b308d7d2076ec2252b2f167f69c02af0e2"
+
+classification:
+  arxiv:
+    - "math.HO"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None"
+
+review:
+  status: "agent-reviewed"

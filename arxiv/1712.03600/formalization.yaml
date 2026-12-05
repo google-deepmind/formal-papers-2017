@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1712.03600"
+  description: "Lean 4 formalization of \"Explicit linear pfaffian representations of plane curves up to degree 5\" (arXiv:1712.03600v1)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Explicit linear pfaffian representations of plane curves up to degree 5"
+    authors:
+      - "David Oscari"
+    id: "https://arxiv.org/abs/1712.03600v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1712.03600v1"
+    source_category: "arxiv"
+    arxiv: "1712.03600"
+    arxiv_version: "v1"
+    submitted_date: "2017-12-10"
+
+classification:
+  arxiv:
+    - "math.AG"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (## Formalization Notes): repairs a global sign typo in the printed degree-4 matrix of eq. (3) via determinant-(-1) row/column-7 conjugation, makes explicit the positive-degree domain 1 <= d of Definition 2.1, and uses alternating matrices (Matrix.IsAlternating) for characteristic-2 soundness."
+
+review:
+  status: "agent-reviewed"

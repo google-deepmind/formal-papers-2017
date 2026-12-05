@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1711.03463"
+  description: "Lean 4 formalization of \"Rigid Surface Operator and Symbol Invariant of Partitions\" (arXiv:1711.03463)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Rigid Surface Operator and Symbol Invariant of Partitions"
+    authors:
+      - "Chuanzhong Li"
+      - "Bao Shou"
+    id: "https://arxiv.org/abs/1711.03463"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC0-1.0"
+    license_url: "https://creativecommons.org/publicdomain/zero/1.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1711.03463"
+    source_category: "arxiv"
+    arxiv: "1711.03463"
+    arxiv_version: "v3"
+    submitted_date: "2017-11-09"
+    updated_date: "2021-12-05"
+    doi: "10.1007/s00220-024-04940-9"
+    venue: "Commun. Math. Phys. (2024) 405:70"
+    note: "source_tarball_sha256=23c5316408eebb1bb0438aa7d8d28b7a8acee2c49adfd66a29ecefcd74bf3150"
+
+classification:
+  arxiv:
+    - "math-ph"
+    - "math.MP"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

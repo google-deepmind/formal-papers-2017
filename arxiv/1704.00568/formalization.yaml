@@ -1,0 +1,65 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1704.00568"
+  description: "Lean 4 formalization of \"A parametric level-set method for partially discrete tomography\" (arXiv:1704.00568)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A parametric level-set method for partially discrete tomography"
+    authors:
+      - "Ajinkya Kadu"
+      - "Tristan van Leeuwen"
+      - "K. Joost Batenburg"
+    id: "https://arxiv.org/abs/1704.00568"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1704.00568"
+    source_category: "arxiv"
+    arxiv: "1704.00568"
+    arxiv_version: "v1"
+    submitted_date: "2017-04-03"
+    updated_date: "2026-06-04"
+    doi: "10.1007/978-3-319-66272-5_11"
+    venue: "ropatsch W., Artner N., Janusch I. (eds) Discrete Geometry for Computer Imagery. DGCI 2017. Lecture Notes in Computer Science, vol 10502. Springer, Cham"
+    note: "source_tarball_sha256=e61b7af0b93afbe8e6547a0a522d9089fd6a7f71d81f7cf27c0307b81f37defa"
+
+classification:
+  arxiv:
+    - "cs.CE"
+    - "cs.NA"
+    - "math.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md (Formalization Notes)"
+
+review:
+  status: "agent-reviewed"

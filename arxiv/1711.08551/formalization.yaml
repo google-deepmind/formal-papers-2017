@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1711.08551"
+  description: "Lean 4 formalization of \"A note on approximate Karush-Kuhn-Tucker conditions in locally Lipschitz multiobjective optimization\" (arXiv:1711.08551)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A note on approximate Karush-Kuhn-Tucker conditions in locally Lipschitz multiobjective optimization"
+    authors:
+      - "Nguyen Van Tuyen"
+      - "Jen-Chih Yao"
+      - "Ching-Feng Wen"
+    id: "https://arxiv.org/abs/1711.08551"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1711.08551"
+    source_category: "arxiv"
+    arxiv: "1711.08551"
+    arxiv_version: "v2"
+    submitted_date: "2017-11-22"
+    updated_date: "2018-04-12"
+    doi: "10.1007/s11590-018-1261-y"
+
+classification:
+  arxiv:
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

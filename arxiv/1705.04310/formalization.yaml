@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1705.04310"
+  description: "Lean 4 formalization of \"Categorical structures for type theory in univalent foundations\" (arXiv:1705.04310)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Categorical structures for type theory in univalent foundations"
+    authors:
+      - "Benedikt Ahrens"
+      - "Peter LeFanu Lumsdaine"
+      - "Vladimir Voevodsky"
+    id: "https://arxiv.org/abs/1705.04310"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1705.04310"
+    source_category: "arxiv"
+    arxiv: "1705.04310"
+    arxiv_version: "v2"
+    submitted_date: "2017-05-11"
+    updated_date: "2018-09-08"
+    doi: "10.23638/LMCS-14(3:18)2018"
+    venue: "Logical Methods in Computer Science, Volume 14, Issue 3 (September 11, 2018) lmcs:4801"
+    note: "source_tarball_sha256=8ed5a5564bd055c96d42d8bd4f9e55fe7175dbcc68a81013d791466cd58104d1"
+
+classification:
+  arxiv:
+    - "math.LO"
+    - "cs.LO"
+    - "math.CT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"
