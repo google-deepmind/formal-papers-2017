@@ -70,7 +70,7 @@ Compiled source `Discrete2017_draft_one_colume.tex` (`arXiv:1710.03398v2`, Secti
 - Remark 4: `remark4_uniformlyConnected_of_weaklyUniformlyObservable`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology Kronecker ComplexOrder
@@ -326,9 +326,9 @@ end Helpers
 
 section Lemma2
 
-/-- **Section III, Lemma 2 (`lem2`, part 1)**: under Assumption (A) and semisimplicity of all
-eigenvalues of $A$, there exists a symmetric positive definite matrix $X > 0$ such that
-$X = A^\top X A$ and $I - B^\top X B \ge 0$. -/
+/-- **Section III, Lemma 2** (part 1): under Assumption (A) and
+semisimplicity of all eigenvalues of $A$, there exists a symmetric positive definite matrix $X > 0$
+such that $X = A^\top X A$ and $I - B^\top X B \ge 0$. -/
 theorem lemma2_exists_lyapunov {S U : Type*} [Fintype S] [DecidableEq S]
     [Fintype U] [DecidableEq U]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ)
@@ -536,11 +536,10 @@ theorem lemma2_exists_lyapunov {S U : Type*} [Fintype S] [DecidableEq S]
       rw [hB0, sub_zero]
       exact PosSemidef.one
 
-/-- **Section III, Lemma 2 (`lem2`, part 2)**: if $X > 0$, $X = A^\top X A$,
+/-- **Section III, Lemma 2** (part 2): if $X > 0$, $X = A^\top X A$,
 $I - B^\top X B \ge 0$, and $F = B^\top X A$, then $G(z) + \frac{1}{2} I = F(zI - A)^{-1} B +
 \frac{1}{2} I$ is positive real on $\{|z| \ge 1\} \setminus \mathrm{spec}(A)$. -/
-theorem lemma2_positiveReal {S U : Type*} [Fintype S] [DecidableEq S]
-    [Finite U] [DecidableEq U]
+theorem lemma2_positiveReal {S U : Type*} [Fintype S] [DecidableEq S] [DecidableEq U]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ) (X : Matrix S S ℝ) (F : Matrix U S ℝ)
     (hX : X.PosDef) (hXeq : X = Aᵀ * X * A)
     (hBXB : ((1 : Matrix U U ℝ) - Bᵀ * X * B).PosSemidef)
@@ -654,8 +653,8 @@ theorem lemma2_positiveReal {S U : Type*} [Fintype S] [DecidableEq S]
   have hz2ℂ : (0 : ℂ) ≤ ((‖z‖ ^ 2 - 1 : ℝ) : ℂ) := by exact_mod_cast hz2
   exact ((posDef_map_ofReal hX).posSemidef.conjTranspose_mul_mul_same (R * Bℂ)).smul hz2ℂ
 
-/-- **Section III, Lemma 2 (`lem2`, part 3)**: under Assumption (A), if $X > 0$, $X = A^\top X A$,
-and $F = B^\top X A$, then the pair $(A, F)$ is observable. -/
+/-- **Section III, Lemma 2** (part 3): under Assumption (A), if $X > 0$,
+$X = A^\top X A$, and $F = B^\top X A$, then the pair $(A, F)$ is observable. -/
 theorem lemma2_observable {S U : Type*} [Fintype S] [DecidableEq S] [Fintype U]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ) (X : Matrix S S ℝ) (F : Matrix U S ℝ)
     (hA : AssumptionA A B) (hX : X.PosDef) (hXeq : X = Aᵀ * X * A)
@@ -715,9 +714,9 @@ theorem lemma2_observable {S U : Type*} [Fintype S] [DecidableEq S] [Fintype U]
     rw [← hconj, hBy, star_zero]
   exact Matrix.isControllable_real_iff_pbh.mp hA.2 (star lam⁻¹) (star y) hstary_ne hAty hBty
 
-/-- **Section III, Lemma 2 (`lem2`, part 4)**: under Assumption (A), if $X > 0$, $X = A^\top X A$,
-$I - B^\top X B \ge 0$, and $F = B^\top X A$, then the closed-loop state matrix $A - BF$ is
-Schur stable. -/
+/-- **Section III, Lemma 2** (part 4): under Assumption (A), if $X > 0$,
+$X = A^\top X A$, $I - B^\top X B \ge 0$, and $F = B^\top X A$, then the closed-loop state matrix
+$A - BF$ is Schur stable. -/
 theorem lemma2_schurStable {S U : Type*} [Fintype S] [DecidableEq S]
     [Fintype U] [DecidableEq U]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ) (X : Matrix S S ℝ) (F : Matrix U S ℝ)
@@ -883,9 +882,9 @@ private lemma closedLoop_transfer_posSemidef_of_not_mem_spectrum {S U : Type*}
   rw [← hconj, hM_quad]
   exact hPR.conjTranspose_mul_mul_same Minv
 
-/-- **Section III, Lemma 3 (`lem3`, bounded-real part)**: under Assumption (A) and Lemma 2,
-$T_F(z) = F(zI - A + BF)^{-1} B$ is bounded real with gain bound $\gamma = 1$, i.e. $A - BF$ is
-Schur stable and $T_F(z)^* T_F(z) \le I$ for all $|z| \ge 1$. -/
+/-- **Section III, Lemma 3** (Eq. (11), bounded-real part): under
+Assumption (A) and Lemma 2, $T_F(z) = F(zI - A + BF)^{-1} B$ is bounded real with gain bound
+$\gamma = 1$, i.e. $A - BF$ is Schur stable and $T_F(z)^* T_F(z) \le I$ for all $|z| \ge 1$. -/
 theorem lemma3_boundedReal {S U : Type*} [Fintype S] [DecidableEq S]
     [Fintype U] [DecidableEq U]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ) (X : Matrix S S ℝ) (F : Matrix U S ℝ)
@@ -945,8 +944,8 @@ theorem lemma3_boundedReal {S U : Type*} [Fintype S] [DecidableEq S]
       hrz_norm.le hrz_spec
   · exact closedLoop_transfer_posSemidef_of_not_mem_spectrum A B X F hA hX hXeq hBXB hF hz hz_spec
 
-/-- **Section III, Lemma 3 (`lem3`, $\mathcal{H}_\infty$ norm equality)**: under Assumption (A),
-Lemma 2, and nonemptiness of the state space, $\|T_F\|_{\mathcal{H}_\infty} = 1$. -/
+/-- **Section III, Lemma 3** ($\mathcal{H}_\infty$ norm equality): under
+Assumption (A), Lemma 2, and nonemptiness of the state space, $\|T_F\|_{\mathcal{H}_\infty} = 1$. -/
 theorem lemma3_hinf_norm_eq_one {S U : Type*} [Fintype S] [DecidableEq S]
     [Fintype U] [DecidableEq U] [Nonempty S]
     (A : Matrix S S ℝ) (B : Matrix S U ℝ) (X : Matrix S S ℝ) (F : Matrix U S ℝ)
@@ -1094,9 +1093,9 @@ private lemma reducedA_pow {V_red S : Type*} [Fintype V_red] [DecidableEq V_red]
   | succ k ih =>
     rw [pow_succ, ih, reducedA_def, ← Matrix.mul_kronecker_mul, Matrix.mul_one, ← pow_succ]
 
-/-- **Section III, Remark 4 (`rem4`)**: under Assumptions (A) and (L) and Lemma 2, weak uniform
-observability of $\{\widehat{\mathcal{L}}_m(k)\widehat{F}, \widehat{A}\}$ implies that the
-time-varying digraph sequence $\mathcal{L}(k)$ is uniformly connected. -/
+/-- **Section III, Remark 4**: under Assumptions (A) and (L) and Lemma 2, weak
+uniform observability of $\{\widehat{\mathcal{L}}_m(k)\widehat{F}, \widehat{A}\}$ implies that
+the time-varying digraph sequence $\mathcal{L}(k)$ is uniformly connected. -/
 theorem remark4_uniformlyConnected_of_weaklyUniformlyObservable
     {V V_red S U : Type*} [Fintype V] [DecidableEq V] [Fintype V_red] [DecidableEq V_red]
     [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U] [Nonempty S]

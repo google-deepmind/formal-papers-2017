@@ -53,7 +53,7 @@ coordinate transformation, and consensus-to-stability reduction:
   `Papers.arxiv_1710_03398.remark2_reducedClosedLoopMatrix_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology Kronecker
@@ -449,9 +449,9 @@ theorem exists_orthogonalConsensusFrame {V : Type*} [Fintype V] [DecidableEq V]
       simp
   }⟩
 
-/-- Under Assumption (L), the consensus direction $v_1$ also lies in the left kernel of
-$\mathcal{L}(k)$, so the cross-coupling row vector $\ell(k) = v_1^\top \mathcal{L}(k) \widehat{V}$
-vanishes identically. -/
+/-- **Remark 1** (Section II, Eq. (5)): under Assumption (L), the consensus direction $v_1$
+also lies in the left kernel of $\mathcal{L}(k)$, so the cross-coupling row vector
+$\ell(k) = v_1^\top \mathcal{L}(k) \widehat{V}$ vanishes identically. -/
 theorem remark1_crossLaplacian_eq_zero {V V_red : Type*} [Fintype V] [DecidableEq V]
     [Fintype V_red] [DecidableEq V_red]
     (frame : OrthogonalConsensusFrame V V_red)
@@ -483,7 +483,7 @@ theorem remark1_crossLaplacian_eq_zero {V V_red : Type*} [Fintype V] [DecidableE
     simpa [mulVec, dotProduct, mul_comm] using this
   rw [hleft, Matrix.zero_mul]
 
-/-- Under Assumption (L), the dimension-reduced Laplacian
+/-- **Remark 1** (Section II): under Assumption (L), the dimension-reduced Laplacian
 $\widehat{\mathcal{L}}(k) = \widehat{V}^\top \mathcal{L}(k) \widehat{V}$ inherits the inequality
 $\widehat{\mathcal{L}}(k) + \widehat{\mathcal{L}}(k)^\top \ge
 \overline{\mu} \widehat{\mathcal{L}}(k)^\top \widehat{\mathcal{L}}(k)$. -/
@@ -530,7 +530,8 @@ theorem remark1_reducedLaplacian_ineq {V V_red : Type*} [Fintype V] [DecidableEq
   rw [hlin_term, hquad_term, hsmul_term, ← Matrix.sub_mul, ← Matrix.mul_sub]
   simpa using (hL.2.2.2 k).conjTranspose_mul_mul_same frame.vHat
 
-/-- Under Assumption (L), the orthogonal transformation $V^\top \otimes I_n$ decouples the global
+/-- Decoupled transformed dynamics (Section II, Eqs. (8a)–(8b)): under
+Assumption (L), the orthogonal transformation $V^\top \otimes I_n$ decouples the global
 closed-loop trajectory into the consensus-average dynamics and the reduced error trajectory. -/
 theorem transformedSystem_eq {V V_red S U : Type*} [Fintype V] [DecidableEq V]
     [Fintype V_red] [DecidableEq V_red] [Fintype S] [DecidableEq S] [Fintype U]
@@ -604,8 +605,8 @@ private lemma tendsto_finset_sum {α ι : Type*} (s : Finset ι)
     exact (hf i (Finset.mem_insert_self i s)).add
       (ih fun j hj ↦ hf j (Finset.mem_insert_of_mem hj))
 
-/-- Under Assumption (L), the multi-agent system achieves global state consensus if and only if
-the dimension-reduced error system is asymptotically stable. -/
+/-- **Lemma 1** (Section II): under Assumption (L), the multi-agent system achieves global state
+consensus if and only if the dimension-reduced error system is asymptotically stable. -/
 theorem lemma1_consensus_iff_reduced_asymp_stable {V V_red S U : Type*}
     [Fintype V] [DecidableEq V] [Fintype V_red] [DecidableEq V_red] [Fintype S] [Fintype U]
     (frame : OrthogonalConsensusFrame V V_red)
@@ -739,8 +740,8 @@ theorem lemma1_consensus_iff_reduced_asymp_stable {V V_red S U : Type*}
       simpa using ((tendsto_pi_nhds.mp hred_tendsto (r, s)).const_mul (frame.vHat v r))
     simpa using (hlin_tendsto i).sub (hlin_tendsto j)
 
-/-- Feedback-loop representations of the reduced closed-loop transition matrix
-$I_{N-1} \otimes A - \mu \widehat{\mathcal{L}}(k) \otimes (BF) =
+/-- **Remark 2** (Section II, Eq. (9)): feedback-loop representations of the reduced
+closed-loop transition matrix $I_{N-1} \otimes A - \mu \widehat{\mathcal{L}}(k) \otimes (BF) =
 \widehat{A} - \mu \widehat{B} \widehat{\mathcal{L}}_m(k) \widehat{F} =
 (\widehat{A} - \widehat{B}\widehat{F}) + \widehat{B} \widehat{\Delta}_m(k) \widehat{F}$. -/
 theorem remark2_reducedClosedLoopMatrix_eq {V_red S U : Type*}

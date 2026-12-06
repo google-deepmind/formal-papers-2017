@@ -1,0 +1,63 @@
+✔ [10262/10270] Built Papers.arxiv_1707_03479.SymmetricPowerZeta (4.5s)
+✖ [10264/10270] Building Papers.arxiv_1707_03479.Examples (4.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_1707_03479/Examples.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_1707_03479/Examples.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_1707_03479/Examples.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_1707_03479/Examples.c --setup /work/paper/.lake/build/ir/Papers/arxiv_1707_03479/Examples.setup.json --json
+error: Papers/arxiv_1707_03479/Examples.lean:149:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(Nat.card (EffectiveZeroCycle (pullback.snd ?m.69 (Spec.map (CommRingCat.ofHom (algebraMap F E)))) n))
+in the target expression
+  Int.ofNat (Scheme.Hom.numberOfRationalPoints E (𝔸(ULift.{u, 0} (Fin n); Spec ↧F) ↘ Spec ↧F)) =
+    Int.ofNat
+      (Nat.card
+        (EffectiveZeroCycle
+          (pullback.snd (𝔸(ULift.{u, 0} (Fin 1); Spec ↧F) ↘ Spec ↧F) (Spec.map (CommRingCat.ofHom (algebraMap F E))))
+          n))
+
+F : Type u
+inst✝¹ : Field F
+inst✝ : Finite F
+E : Type u
+x✝² : Field E
+x✝¹ : Finite E
+x✝ : Algebra F E
+n : ℕ
+r : ℕ := ⋯
+hr : 1 ≤ r
+⊢ Int.ofNat (Scheme.Hom.numberOfRationalPoints E (𝔸(ULift.{u, 0} (Fin n); Spec ↧F) ↘ Spec ↧F)) =
+    Int.ofNat
+      (Nat.card
+        (EffectiveZeroCycle
+          (pullback.snd (𝔸(ULift.{u, 0} (Fin 1); Spec ↧F) ↘ Spec ↧F) (Spec.map (CommRingCat.ofHom (algebraMap F E))))
+          n))
+error: Papers/arxiv_1707_03479/Examples.lean:168:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(Nat.card (EffectiveZeroCycle (pullback.snd ?m.69 (Spec.map (CommRingCat.ofHom (algebraMap F E)))) n))
+in the target expression
+  Int.ofNat (Scheme.Hom.numberOfRationalPoints E (projectiveSpace F n ↘ Spec ↧F)) =
+    Int.ofNat
+      (Nat.card
+        (EffectiveZeroCycle
+          (pullback.snd (projectiveSpace F 1 ↘ Spec ↧F) (Spec.map (CommRingCat.ofHom (algebraMap F E)))) n))
+
+F : Type u
+inst✝¹ : Field F
+inst✝ : Finite F
+E : Type u
+x✝² : Field E
+x✝¹ : Finite E
+x✝ : Algebra F E
+n : ℕ
+r : ℕ := ⋯
+hr : 1 ≤ r
+⊢ Int.ofNat (Scheme.Hom.numberOfRationalPoints E (projectiveSpace F n ↘ Spec ↧F)) =
+    Int.ofNat
+      (Nat.card
+        (EffectiveZeroCycle
+          (pullback.snd (projectiveSpace F 1 ↘ Spec ↧F) (Spec.map (CommRingCat.ofHom (algebraMap F E)))) n))
+✖ [10268/10270] Building Papers.arxiv_1707_03479.MotivicMeasures (6.7s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_1707_03479/MotivicMeasures.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_1707_03479/MotivicMeasures.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_1707_03479/MotivicMeasures.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_1707_03479/MotivicMeasures.c --setup /work/paper/.lake/build/ir/Papers/arxiv_1707_03479/MotivicMeasures.setup.json --json
+error: Papers/arxiv_1707_03479/MotivicMeasures.lean:437:0: Definition `Papers.arxiv_1707_03479.preLambdaRingOfOppositeSeriesAddHom` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+error: Papers/arxiv_1707_03479/MotivicMeasures.lean:488:0: Definition `Papers.arxiv_1707_03479.kapranovPreLambdaRing` of class type is semireducible. Most type class instances should be instance-reducible, so consider marking this
+definition with `@[instance_reducible]`. If it is intentionally semireducible, this warning can be disabled with `set_option warn.classDefReducibility false`.
+Some required targets logged failures:
+- Papers.arxiv_1707_03479.Examples
+- Papers.arxiv_1707_03479.MotivicMeasures
+error: build failed

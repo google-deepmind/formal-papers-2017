@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Musheer Ahmad, Akshay Chopra, "Chaotic
-   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620,
+   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620v1,
    https://arxiv.org/abs/1709.07620. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,6 +12,7 @@ module
 
 public import CslibFrontier.Probability.Entropy
 public import Mathlib.Analysis.Real.Sqrt
+public import PaperLib.Statistics.Dependence.Correlation
 public import Papers.arxiv_1709_07620.ImageCipher
 import CslibFrontier.Probability.PMF.ToReal
 import Mathlib.Algebra.BigOperators.Fin
@@ -25,19 +26,20 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Cryptographic Security Metrics for `arXiv:1709.07620`
+# Cryptographic Security Metrics for `arXiv:1709.07620v1`
 
 Formalization of the mathematical definitions and properties in Section 5 of Musheer Ahmad and
 Akshay Chopra, *Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images*
-(`arXiv:1709.07620`):
+(`arXiv:1709.07620v1`):
 
 - **Section 5.1 (Key Space, line 297)**: exact integer size
   `6 × 256 × 1000 × 10 × 2²⁵⁶ × (10¹⁴)⁴`, proved to satisfy `2⁴⁶⁵ < keySpaceSize < 2⁴⁶⁶`.
 - **Section 5.2 (Pixels Auto-Correlation, Eqn. 3)**: Pearson correlation coefficient `ρ(x, y)`
-  proved via the double-sum Lagrange identity to satisfy `pearsonVarNum x ≥ 0`,
-  `pearsonVarNum x = 0 ↔ ∀ i j, x i = x j` (noting the zero-variance boundary for the constant
-  Black image in Table 1), Cauchy–Schwarz bound `-1 ≤ ρ(x, y) ≤ 1`, symmetry, and
-  `ρ(x, x) = 1` / `ρ(x, -x) = -1` for non-constant signals.
+  instantiated via `ProbabilityTheory.pearsonCorr` (`PaperLib.Statistics.Dependence.Correlation`)
+  on the uniform empirical measure `uniformFinMeasure`, bridged to Eqn. (3) via
+  `pearsonCorr_eq_eqn3`, with `pearsonVarNum x ≥ 0`, `pearsonVarNum x = 0 ↔ ∀ i j, x i = x j`
+  (noting the zero-variance boundary for the constant Black image in Table 1), `[-1, 1]` bounds,
+  symmetry, and `ρ(x, x) = 1` / `ρ(x, -x) = -1` for non-constant signals.
 - **Section 5.3 (Image Entropy, Eqn. 4)**: empirical pixel distribution `imagePixelPMF` and
   Shannon entropy `imageEntropy` built directly on `Cslib.Probability.PMF.entropy`
   (`CslibFrontier.Probability.Entropy`), proving exact agreement with Eqn. (4), ideal uniform
@@ -105,9 +107,67 @@ def pearsonCovNum {N : ℕ} (x y : Fin N → ℝ) : ℝ :=
 def pearsonVarNum {N : ℕ} (x : Fin N → ℝ) : ℝ :=
   (N : ℝ) * (∑ i : Fin N, (x i) ^ 2) - (∑ i : Fin N, x i) ^ 2
 
-/-- Pearson correlation coefficient `ρ(x, y)` (`paper.md`, Section 5.2, Eqn. 3). -/
+/-- Uniform empirical probability measure on `Fin N` for `[NeZero N]`. -/
+noncomputable def uniformFinMeasure (N : ℕ) [NeZero N] : MeasureTheory.Measure (Fin N) :=
+  (Cslib.Probability.PMF.uniformOfFintype (Fin N)).toMeasure
+
+private lemma isProbabilityMeasure_uniformFinMeasure (N : ℕ) [NeZero N] :
+    MeasureTheory.IsProbabilityMeasure (uniformFinMeasure N) :=
+  PMF.toMeasure.isProbabilityMeasure _
+
+private lemma memLp_uniformFinMeasure {N : ℕ} [NeZero N] (f : Fin N → ℝ) :
+    MeasureTheory.MemLp f 2 (uniformFinMeasure N) := by
+  have : MeasureTheory.IsProbabilityMeasure (uniformFinMeasure N) :=
+    isProbabilityMeasure_uniformFinMeasure N
+  have hmeas : MeasureTheory.AEStronglyMeasurable f (uniformFinMeasure N) :=
+    (measurable_of_finite f).aestronglyMeasurable
+  refine MeasureTheory.MemLp.of_bound hmeas (∑ i : Fin N, ‖f i‖)
+    (Filter.Eventually.of_forall fun i ↦ ?_)
+  exact Finset.single_le_sum (fun j _ ↦ norm_nonneg (f j)) (Finset.mem_univ i)
+
+private lemma integral_uniformFinMeasure {N : ℕ} [NeZero N] (f : Fin N → ℝ) :
+    ∫ i, f i ∂(uniformFinMeasure N) = (∑ i : Fin N, f i) / (N : ℝ) := by
+  have : MeasureTheory.IsProbabilityMeasure (uniformFinMeasure N) :=
+    isProbabilityMeasure_uniformFinMeasure N
+  rw [MeasureTheory.integral_fintype ((memLp_uniformFinMeasure f).integrable (by norm_num))]
+  have hreal : ∀ i : Fin N, (uniformFinMeasure N).real {i} = (N : ℝ)⁻¹ := by
+    intro i
+    rw [MeasureTheory.Measure.real, uniformFinMeasure,
+      PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton i),
+      Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.card_fin]
+    simp [ENNReal.toReal_inv]
+  simp only [hreal, smul_eq_mul, ← Finset.mul_sum, div_eq_inv_mul]
+
+private lemma covariance_uniformFinMeasure {N : ℕ} [NeZero N] (x y : Fin N → ℝ) :
+    ProbabilityTheory.covariance x y (uniformFinMeasure N) =
+      pearsonCovNum x y / (N : ℝ) ^ 2 := by
+  have : MeasureTheory.IsProbabilityMeasure (uniformFinMeasure N) :=
+    isProbabilityMeasure_uniformFinMeasure N
+  rw [ProbabilityTheory.covariance_eq_sub
+    (memLp_uniformFinMeasure x) (memLp_uniformFinMeasure y)]
+  rw [show ∫ i, (x * y) i ∂uniformFinMeasure N = (∑ i : Fin N, x i * y i) / (N : ℝ) from
+    integral_uniformFinMeasure (fun i ↦ x i * y i)]
+  rw [integral_uniformFinMeasure x, integral_uniformFinMeasure y]
+  have hN : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
+  unfold pearsonCovNum
+  field_simp
+
+private lemma variance_uniformFinMeasure {N : ℕ} [NeZero N] (x : Fin N → ℝ) :
+    ProbabilityTheory.variance x (uniformFinMeasure N) =
+      pearsonVarNum x / (N : ℝ) ^ 2 := by
+  rw [← ProbabilityTheory.covariance_self (memLp_uniformFinMeasure x).aemeasurable,
+    covariance_uniformFinMeasure]
+  unfold pearsonCovNum pearsonVarNum
+  simp_rw [sq]
+
+/-- Pearson correlation coefficient `ρ(x, y)` (`paper.md`, Section 5.2, Eqn. 3),
+instantiated via `ProbabilityTheory.pearsonCorr` (`PaperLib.Statistics.Dependence.Correlation`)
+on the uniform empirical measure over `Fin N` (and `0` when `N = 0`). -/
 noncomputable def pearsonCorr {N : ℕ} (x y : Fin N → ℝ) : ℝ :=
-  pearsonCovNum x y / Real.sqrt (pearsonVarNum x * pearsonVarNum y)
+  if h : 0 < N then
+    have : NeZero N := ⟨h.ne'⟩
+    ProbabilityTheory.pearsonCorr x y (uniformFinMeasure N)
+  else 0
 
 private theorem two_mul_pearsonCovNum {N : ℕ} (x y : Fin N → ℝ) :
     2 * pearsonCovNum x y = ∑ i : Fin N, ∑ j : Fin N, (x i - x j) * (y i - y j) := by
@@ -182,64 +242,75 @@ theorem pearsonCovNum_sq_le {N : ℕ} (x y : Fin N → ℝ) :
     ← two_mul_pearsonVarNum] at hcs
   nlinarith
 
+/-- Exact equivalence between `pearsonCorr` (defined via `ProbabilityTheory.pearsonCorr`) and the
+explicit sum formula of Eqn. (3) (`paper.md`, Section 5.2). -/
+theorem pearsonCorr_eq_eqn3 {N : ℕ} (x y : Fin N → ℝ) :
+    pearsonCorr x y = pearsonCovNum x y / Real.sqrt (pearsonVarNum x * pearsonVarNum y) := by
+  by_cases hN : 0 < N
+  · have : NeZero N := ⟨hN.ne'⟩
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+    simp only [pearsonCorr, hN, ↓reduceDIte, ProbabilityTheory.pearsonCorr_def,
+      covariance_uniformFinMeasure, variance_uniformFinMeasure]
+    rw [Real.sqrt_div (pearsonVarNum_nonneg x), Real.sqrt_div (pearsonVarNum_nonneg y),
+      Real.sqrt_sq hN_pos.le]
+    have hmul : (Real.sqrt (pearsonVarNum x) / (N : ℝ)) *
+        (Real.sqrt (pearsonVarNum y) / (N : ℝ)) =
+        Real.sqrt (pearsonVarNum x * pearsonVarNum y) / (N : ℝ) ^ 2 := by
+      rw [div_mul_div_comm, ← Real.sqrt_mul (pearsonVarNum_nonneg x), sq]
+    rw [hmul, div_div_div_cancel_right₀ (pow_ne_zero 2 hN_pos.ne')]
+  · have hN0 : N = 0 := Nat.eq_zero_of_not_pos hN
+    subst hN0
+    simp [pearsonCorr, pearsonCovNum]
+
 /-- Pearson correlation is symmetric: `ρ(x, y) = ρ(y, x)`. -/
 theorem pearsonCorr_symm {N : ℕ} (x y : Fin N → ℝ) : pearsonCorr x y = pearsonCorr y x := by
-  unfold pearsonCorr pearsonCovNum
-  have h1 : (∑ i : Fin N, x i * y i) = ∑ i : Fin N, y i * x i :=
-    Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-  rw [h1, mul_comm (∑ i : Fin N, x i), mul_comm (pearsonVarNum x)]
+  by_cases hN : 0 < N
+  · simp only [pearsonCorr, hN, ↓reduceDIte, ProbabilityTheory.pearsonCorr_comm]
+  · simp [pearsonCorr, hN]
 
 /-- Pearson correlation always lies in `[-1, 1]` (`paper.md`, Section 5.2, Eqn. 3). -/
 theorem pearsonCorr_mem_Icc {N : ℕ} (x y : Fin N → ℝ) :
     pearsonCorr x y ∈ Set.Icc (-1 : ℝ) 1 := by
-  unfold pearsonCorr
-  set d := Real.sqrt (pearsonVarNum x * pearsonVarNum y)
-  have hd_nonneg : 0 ≤ d := Real.sqrt_nonneg _
-  by_cases hd0 : d = 0
-  · rw [hd0, div_zero]; exact ⟨by norm_num, by norm_num⟩
-  · have hd_pos : 0 < d := lt_of_le_of_ne hd_nonneg (Ne.symm hd0)
-    have hd_sq : d ^ 2 = pearsonVarNum x * pearsonVarNum y :=
-      Real.sq_sqrt (mul_nonneg (pearsonVarNum_nonneg x) (pearsonVarNum_nonneg y))
-    have hsq : (pearsonCovNum x y) ^ 2 ≤ d ^ 2 := hd_sq ▸ pearsonCovNum_sq_le x y
-    have habs : |pearsonCovNum x y| ≤ d := by
-      rw [← abs_of_pos hd_pos]
-      exact sq_le_sq.mp hsq
-    rw [abs_le] at habs
-    exact ⟨(le_div_iff₀ hd_pos).mpr (by linarith [habs.1]),
-      (div_le_iff₀ hd_pos).mpr (by linarith [habs.2])⟩
+  by_cases hN : 0 < N
+  · have : NeZero N := ⟨hN.ne'⟩
+    have : MeasureTheory.IsProbabilityMeasure (uniformFinMeasure N) :=
+      isProbabilityMeasure_uniformFinMeasure N
+    simpa [pearsonCorr, hN] using
+      ProbabilityTheory.pearsonCorr_mem_Icc
+        (memLp_uniformFinMeasure x) (memLp_uniformFinMeasure y)
+  · simp [pearsonCorr, hN]
 
 /-- Any non-constant signal has self-correlation `ρ(x, x) = 1`. -/
 theorem pearsonCorr_self {N : ℕ} {x : Fin N → ℝ} (hnc : ∃ i j : Fin N, x i ≠ x j) :
     pearsonCorr x x = 1 := by
+  have hN : 0 < N := by obtain ⟨i, _⟩ := hnc; exact Fin.pos i
+  have : NeZero N := ⟨hN.ne'⟩
   have hv_ne : pearsonVarNum x ≠ 0 := by
     intro h0
     obtain ⟨i, j, hij⟩ := hnc
     exact hij ((pearsonVarNum_eq_zero_iff x).mp h0 i j)
   have hv_pos : 0 < pearsonVarNum x := lt_of_le_of_ne (pearsonVarNum_nonneg x) hv_ne.symm
-  unfold pearsonCorr
-  have hcov : pearsonCovNum x x = pearsonVarNum x := by
-    unfold pearsonCovNum pearsonVarNum; simp only [sq]
-  rw [hcov, Real.sqrt_mul_self hv_pos.le, div_self hv_pos.ne']
+  have hVar_pos : 0 < ProbabilityTheory.variance x (uniformFinMeasure N) := by
+    rw [variance_uniformFinMeasure]
+    exact div_pos hv_pos (by positivity)
+  simpa [pearsonCorr, hN] using
+    ProbabilityTheory.pearsonCorr_self (memLp_uniformFinMeasure x) hVar_pos
 
 /-- Any non-constant signal satisfies `ρ(x, -x) = -1`. -/
 theorem pearsonCorr_neg_self {N : ℕ} {x : Fin N → ℝ} (hnc : ∃ i j : Fin N, x i ≠ x j) :
     pearsonCorr x (-x) = -1 := by
+  have hN : 0 < N := by obtain ⟨i, _⟩ := hnc; exact Fin.pos i
+  have : NeZero N := ⟨hN.ne'⟩
   have hv_ne : pearsonVarNum x ≠ 0 := by
     intro h0
     obtain ⟨i, j, hij⟩ := hnc
     exact hij ((pearsonVarNum_eq_zero_iff x).mp h0 i j)
   have hv_pos : 0 < pearsonVarNum x := lt_of_le_of_ne (pearsonVarNum_nonneg x) hv_ne.symm
-  unfold pearsonCorr
-  have hcov : pearsonCovNum x (-x) = -pearsonVarNum x := by
-    unfold pearsonCovNum pearsonVarNum
-    simp only [Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-    have hsq : ∀ i : Fin N, x i * x i = (x i) ^ 2 := fun i ↦ (sq (x i)).symm
-    simp_rw [hsq]
-    ring
-  have hvar : pearsonVarNum (-x) = pearsonVarNum x := by
-    unfold pearsonVarNum
-    simp only [Pi.neg_apply, neg_sq, Finset.sum_neg_distrib]
-  rw [hcov, hvar, Real.sqrt_mul_self hv_pos.le, neg_div, div_self hv_pos.ne']
+  have hVar_pos : 0 < ProbabilityTheory.variance x (uniformFinMeasure N) := by
+    rw [variance_uniformFinMeasure]
+    exact div_pos hv_pos (by positivity)
+  simpa [pearsonCorr, hN] using
+    ProbabilityTheory.pearsonCorr_neg_self (memLp_uniformFinMeasure x) hVar_pos
 
 /-! ### Section 5.3: Image Shannon Entropy (Eqn. 4, via `Cslib.Probability.PMF.entropy`) -/
 
@@ -327,7 +398,7 @@ theorem byteEntropy_eq_eight_iff (p : PMF (BitVec 8)) :
       intro s
       dsimp only [g]
       by_cases hps : (p s).toReal = 0
-      · rw [hps, div_zero, Real.log_zero, mul_zero, sub_zero, sub_zero]
+      · simp only [hps, zero_mul, sub_zero]
         exact hu_pos.le
       · have hp_pos : 0 < (p s).toReal :=
           lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hps)
@@ -364,7 +435,7 @@ theorem byteEntropy_eq_eight_iff (p : PMF (BitVec 8)) :
         (Finset.sum_eq_zero_iff_of_nonneg fun a _ ↦ hg_nonneg a).mp hsum_g s (Finset.mem_univ s)
       dsimp only [g] at hgs
       by_cases hps : (p s).toReal = 0
-      · rw [hps, div_zero, Real.log_zero, mul_zero, sub_zero, sub_zero] at hgs
+      · simp only [hps, zero_mul, sub_zero] at hgs
         linarith
       · have hp_pos : 0 < (p s).toReal :=
           lt_of_le_of_ne ENNReal.toReal_nonneg (Ne.symm hps)

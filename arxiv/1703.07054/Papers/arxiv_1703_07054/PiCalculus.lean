@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,11 +21,11 @@ import Mathlib.Data.Multiset.AddSub
 # The Asynchronous $\pi$-Calculus
 
 This module formalizes Appendix Sections 4.3–4.5 of L. G. Meredith and M. Stay, *Name-free
-combinators for concurrency* (`arXiv:1703.07054`, `main.tex:911-986`): the asynchronous
-$\pi$-calculus parameterized over channel names, structural congruence (abelian monoid laws,
-$\alpha$-renaming, all four scope laws, recursion law, and name-equivalence law), operational
-semantics (`COMM`, `PAR`, `NEW`, `EQUIV`), observation relation, and $\mathcal{N}$-barbed
-bisimulation.
+combinators for concurrency* (`arXiv:1703.07054v2`, `main.tex:911-986`): the asynchronous
+$\pi$-calculus parameterized over channel names, structural congruence (Definition 10: abelian
+monoid laws, $\alpha$-renaming, all four scope laws, recursion law, and name-equivalence law),
+operational semantics (`COMM`, `PAR`, `NEW`, `EQUIV`), observation relation (Definition 5), and
+$\mathcal{N}$-barbed bisimulation (Definition 6).
 
 ## Main definitions
 
@@ -34,10 +34,11 @@ bisimulation.
 - `PiProc.mapNames`: functorial renaming along a map on channel names.
 - `piFreeNames`, `piAllNames`, `piBoundNames`: free, occurring, and bound names.
 - `piSubst`: capture-avoiding substitution `P{v/y}`.
-- `PiStructCong`: structural congruence $\equiv$ on `PiProc Name` (`main.tex:943-968`).
+- `PiStructCong`: structural congruence $\equiv$ on `PiProc Name` (Definition 10,
+  `main.tex:943-968`).
 - `PiRed`: single-step operational semantics (`main.tex:970-980`).
-- `PiBarb`, `piBarbedSystem`, `piWeakBarbedBisim`: observation relation and $\mathcal{N}$-barbed
-  bisimilarity (`main.tex:737-775`).
+- `PiBarb`, `piBarbedSystem`, `piWeakBarbedBisim`: observation relation (Definition 5) and
+  $\mathcal{N}$-barbed bisimilarity (Definition 6, `main.tex:737-775`).
 
 ## Main results
 
@@ -131,7 +132,7 @@ def piProcSize : PiProc Name → ℕ
 @[simp] theorem piProcSize_rep (P : PiProc Name) :
     piProcSize (.rep P) = piProcSize P + 1 := by rfl
 
-/-- Whether a $\pi$-calculus process contains a replication `*P`. -/
+/-- Whether a $\pi$-calculus process contains a `*P` constructor. -/
 def piHasRep : PiProc Name → Bool
   | .zero => false
   | .input _ _ P => piHasRep P
@@ -785,9 +786,9 @@ theorem piFreeNames_subst_subset (fresh : Finset Name → Name) (v y : Name) (P 
             · exact Or.inl rfl
             · exact Or.inr ⟨hay, Or.inr ⟨haw, haP⟩⟩
 
-/-- Structural congruence $\equiv$ on `PiProc Name` (with equality on `Name`) (`main.tex:943-968`):
-least congruence closed under $\alpha$-renaming, abelian monoid laws for `|` with `0`,
-all four scope laws, and the recursion law `*P ≡ P | *P`. -/
+/-- Structural congruence $\equiv$ on `PiProc Name` (with equality on `Name`) (Definition 10,
+`main.tex:943-968`): least congruence closed under $\alpha$-renaming, abelian monoid laws for
+`|` with `0`, all four scope laws, and the recursion law `*P ≡ P | *P`. -/
 inductive PiStructCong : PiProc Name → PiProc Name → Prop where
   | refl (P : PiProc Name) : PiStructCong P P
   | symm {P Q : PiProc Name} : PiStructCong P Q → PiStructCong Q P
@@ -833,7 +834,8 @@ inductive PiRed (fresh : Finset Name → Name) : PiProc Name → PiProc Name →
   | equiv {P P' Q' Q : PiProc Name} :
       PiStructCong P P' → PiRed fresh P' Q' → PiStructCong Q' Q → PiRed fresh P Q
 
-/-- Observation relation `P ↓_N x` on the asynchronous $\pi$-calculus (`main.tex:737-750`). -/
+/-- Observation relation `P ↓_N x` on the asynchronous $\pi$-calculus (Definition 5,
+`main.tex:737-750`). -/
 inductive PiBarb (N : Set Name) : PiProc Name → Name → Prop where
   | out {x v : Name} : x ∈ N → PiBarb N (.output x v) x
   | parL {P Q : PiProc Name} {x : Name} : PiBarb N P x → PiBarb N (.par P Q) x
@@ -843,8 +845,8 @@ inductive PiBarb (N : Set Name) : PiProc Name → Name → Prop where
 
 /-- Barbed reduction system for the asynchronous $\pi$-calculus. -/
 def piBarbedSystem (fresh : Finset Name → Name) : BarbedSystem (PiProc Name) Name where
-  red := PiRed fresh
-  barb := PiBarb
+  redSet := {p | PiRed fresh p.1 p.2}
+  barbSet := {t | PiBarb t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `piBarbedSystem`. -/
 @[simp] theorem piBarbedSystem_red (fresh : Finset Name → Name) (P Q : PiProc Name) :
@@ -855,7 +857,8 @@ def piBarbedSystem (fresh : Finset Name → Name) : BarbedSystem (PiProc Name) N
     (P : PiProc Name) (x : Name) :
     (piBarbedSystem fresh).barb N P x ↔ PiBarb N P x := by rfl
 
-/-- `N`-barbed bisimilarity on the asynchronous $\pi$-calculus. -/
+/-- `N`-barbed bisimilarity on the asynchronous $\pi$-calculus (Definition 6,
+`main.tex:765-775`). -/
 def piWeakBarbedBisim (fresh : Finset Name → Name) (N : Set Name)
     (P Q : PiProc Name) : Prop :=
   (piBarbedSystem fresh).BarbedBisimilar N P Q

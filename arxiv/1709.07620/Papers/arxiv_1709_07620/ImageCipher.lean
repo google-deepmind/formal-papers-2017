@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Musheer Ahmad, Akshay Chopra, "Chaotic
-   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620,
+   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620v1,
    https://arxiv.org/abs/1709.07620. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,11 +19,11 @@ import Mathlib.Data.List.OfFn
 import Mathlib.Tactic.NormNum
 
 /-!
-# Chaotic Dynamic S-Box Image Encryption & Decryption for `arXiv:1709.07620`
+# Chaotic Dynamic S-Box Image Encryption & Decryption for `arXiv:1709.07620v1`
 
 Formalization of Section 4.2 (Steps A.1–A.13 and the reverse-order decryption algorithm) of
 Musheer Ahmad and Akshay Chopra, *Chaotic Dynamic S Boxes Based Substitution Approach for Digital
-Images* (`arXiv:1709.07620`):
+Images* (`arXiv:1709.07620v1`):
 
 - **2D image carrier & reshaping (Steps A.5, A.12)**: `Image M N := Matrix (Fin M) (Fin N)
   (BitVec 8)` with row-major 1D flattening `flattenImage` / `unflattenImage`.
@@ -36,12 +36,13 @@ Images* (`arXiv:1709.07620`):
 - **CBC-mode chaotic substitution (Steps A.8–A.11)**: `C(i) = C(i - 1) ⊕ P(i) ⊕ Φ ⊕ L(q)` with
   `q = i mod 65536` and ciphertext-dependent logistic stepping `t = (C(i) mod 4) + 1`, together
   with synchronized decryption recovering `P(i) = C(i - 1) ⊕ C(i) ⊕ Φ ⊕ L(q)`.
-- **Full `β`-round cipher & `Cslib` `EncScheme`**: exact left and right invertibility for both
-  square `N × N` images and general rectangular `M × N` images (tracking the transpose dimension
-  swap across rounds), single-pixel sensitivity (changing pixel `i₀` strictly changes cipher pixel
-  `i₀`), instantiation as `Cslib.Crypto.Protocols.PerfectSecrecy.EncScheme`, and a non-degenerate
-  witness instantiated at the Section 5 simulation parameters (`x(0) = 0.23456`, `λ = 3.99`,
-  `β = 4`, `256 × 256` images).
+- **256-bit external key schedule & full `β`-round cipher (Steps A.1–A.6, A.13)**: explicit
+  external-key state `ExternalKeyState` (`(x(0), C(0), K)` with `K : BitVec 256`), Step A.4
+  round-key update (`defaultStepA4Update`), Step A.6 256-bit Latin square generation
+  (`keyedLatinSquare256`), exact left and right invertibility for square `N × N` and rectangular
+  `M × N` images, single-pixel sensitivity, `Cslib.Crypto.Protocols.PerfectSecrecy.EncScheme`,
+  and a non-degenerate witness instantiated at the exact Section 5 simulation parameters
+  (`x(0) = 0.23456`, `λ = 3.99`, `K = 0x12A34F...FD14`, `β = 4`, `256 × 256` images).
 
 ## Main definitions
 
@@ -49,6 +50,8 @@ Images* (`arXiv:1709.07620`):
 - `Papers.arxiv_1709_07620.geomEncrypt`, `geomDecrypt`: Step A.12 geometric transform and inverse.
 - `Papers.arxiv_1709_07620.selectSBoxIndices`: Step A.7 chaotic digit extraction.
 - `Papers.arxiv_1709_07620.encryptPixelList`, `decryptPixelList`: Steps A.7–A.11 pixel loop.
+- `Papers.arxiv_1709_07620.ExternalKeyState`, `ExternalCipherConfig`, `defaultStepA4Update`:
+  Steps A.2, A.4, A.6 256-bit external key configuration and round-key schedule.
 - `Papers.arxiv_1709_07620.RoundKey`, `CipherKey`, `encryptImage`, `decryptImage`: full cipher.
 - `Papers.arxiv_1709_07620.imageEncScheme`: `Cslib` private-key encryption scheme instance.
 
@@ -62,7 +65,8 @@ Images* (`arXiv:1709.07620`):
   `β`-round image recovery (`paper.md`, Section 4.2, line 247).
 - `Papers.arxiv_1709_07620.encryptPixelList_ne_at_first_diff`: single-pixel plaintext
   sensitivity.
-- `Papers.arxiv_1709_07620.section5Key_nondegenerate`: concrete Section 5 parameter witness.
+- `Papers.arxiv_1709_07620.section5Key_nondegenerate`, `section5Config_nondegenerate`: concrete
+  Section 5 parameter and round-keyed Latin square witnesses.
 -/
 
 public section
@@ -209,7 +213,7 @@ noncomputable def encryptPixelList
     let idx3 := selectSBoxIndices x1
     let phi := apa (sboxes idx3.1 idx3.2.1 idx3.2.2)
     let q : Fin (256 * 256) := ⟨(idx + 1) % (256 * 256), Nat.mod_lt _ (by decide)⟩
-    let c := cPrev ^^^ p ^^^ phi ^^^ latin.toFlatByte q
+    let c := cPrev ^^^ p ^^^ phi ^^^ LatinSquare.toFlatByte latin q
     let t := c.toNat % 4 + 1
     let xNext := (logisticStep lam)^[t] x1
     c :: encryptPixelList sboxes apa lam latin (idx + 1) xNext c ps
@@ -227,7 +231,7 @@ noncomputable def decryptPixelList
     let idx3 := selectSBoxIndices x1
     let phi := apa (sboxes idx3.1 idx3.2.1 idx3.2.2)
     let q : Fin (256 * 256) := ⟨(idx + 1) % (256 * 256), Nat.mod_lt _ (by decide)⟩
-    let p := cPrev ^^^ c ^^^ phi ^^^ latin.toFlatByte q
+    let p := cPrev ^^^ c ^^^ phi ^^^ LatinSquare.toFlatByte latin q
     let t := c.toNat % 4 + 1
     let xNext := (logisticStep lam)^[t] x1
     p :: decryptPixelList sboxes apa lam latin (idx + 1) xNext c cs
@@ -323,7 +327,7 @@ theorem encryptPixelList_ne_at_first_diff
             apa (sboxes (selectSBoxIndices (logisticStep lam x)).1
               (selectSBoxIndices (logisticStep lam x)).2.1
               (selectSBoxIndices (logisticStep lam x)).2.2) ^^^
-            latin.toFlatByte ⟨(idx + 1) % (256 * 256), Nat.mod_lt _ (by decide)⟩) heq
+            LatinSquare.toFlatByte latin ⟨(idx + 1) % (256 * 256), Nat.mod_lt _ (by decide)⟩) heq
         simpa only [xor_cancel_four] using h
   | succ k ih =>
     cases ps₁ with
@@ -399,8 +403,101 @@ theorem encryptPixels1D_decryptPixels1D {L : ℕ}
 
 /-! ### Full `β`-Round Image Encryption & Decryption (Steps A.1–A.13 & Line 247) -/
 
+/-- Mutable key state `(x(0), C(0), K)` input at Step A.2 and updated per round at Step A.4
+(`paper.md`, Section 4.2, Steps A.2, A.4, A.6). -/
+@[ext]
+structure ExternalKeyState where
+  /-- Logistic map initial condition `x(0)` (`paper.md`, Step A.2). -/
+  x0 : ℝ
+  /-- Initial CBC feedback byte `C(0)` (`paper.md`, Step A.2). -/
+  c0 : BitVec 8
+  /-- External 256-bit Latin square key `K : BitVec 256` (`paper.md`, Section 3.4 & Step A.2). -/
+  latinKey : BitVec 256
+
+/-- Computable Step A.4 update on the discrete key components `(C(0), K)` using round counter `r`.
+(`paper.md`, Step A.4 states "Update the key components `x(0)`, `C(0)` and `K` using current count
+`r`" without fixing a single algebraic formula; this concrete update mixes all 256 bits of `K`,
+`C(0)`, and `r`.) -/
+@[expose]
+def defaultStepA4ByteKey (r : ℕ) (c0 : BitVec 8) (latinKey : BitVec 256) :
+    BitVec 8 × BitVec 256 :=
+  let kb := (keyByte256 latinKey ⟨r % 32, Nat.mod_lt _ (by decide)⟩).toNat
+  let c0' := BitVec.ofNat 8 (c0.toNat + kb + r + 1)
+  let s := 8 * (r % 32) + c0.toNat % 8 + 1
+  let kRot := (latinKey.toNat * 2 ^ s + latinKey.toNat / 2 ^ (256 - s)) % 2 ^ 256
+  let k' := BitVec.ofNat 256 (kRot + (r + 1) * 0x9E3779B97F4A7C159E3779B97F4A7C15)
+  (c0', k')
+
+/-- Concrete Step A.4 round-key update rule updating `(x(0), C(0), K)` using round counter `r`
+(`paper.md`, Section 4.2, Step A.4). Advances `x(0)` by one logistic step `logisticStep lam` (which
+preserves `(0, 1)` for `λ ∈ (0, 4)`) and updates `(C(0), K)` via `defaultStepA4ByteKey`. -/
+noncomputable def defaultStepA4Update (lam : ℝ) (r : ℕ) (st : ExternalKeyState) :
+    ExternalKeyState :=
+  let ck := defaultStepA4ByteKey r st.c0 st.latinKey
+  { x0 := logisticStep lam st.x0
+    c0 := ck.1
+    latinKey := ck.2 }
+
+/-- Chaotic state update of `defaultStepA4Update`. -/
+@[simp]
+theorem defaultStepA4Update_x0 (lam : ℝ) (r : ℕ) (st : ExternalKeyState) :
+    (defaultStepA4Update lam r st).x0 = logisticStep lam st.x0 := by rfl
+
+/-- Initial CBC feedback byte update of `defaultStepA4Update`. -/
+@[simp]
+theorem defaultStepA4Update_c0 (lam : ℝ) (r : ℕ) (st : ExternalKeyState) :
+    (defaultStepA4Update lam r st).c0 = (defaultStepA4ByteKey r st.c0 st.latinKey).1 := by rfl
+
+/-- 256-bit Latin square key update of `defaultStepA4Update`. -/
+@[simp]
+theorem defaultStepA4Update_latinKey (lam : ℝ) (r : ℕ) (st : ExternalKeyState) :
+    (defaultStepA4Update lam r st).latinKey =
+      (defaultStepA4ByteKey r st.c0 st.latinKey).2 := by rfl
+
+/-- Iterated Step A.4 key schedule: applies `updateKey (j + 1)` for `j = 0, …, r`, yielding the
+active `(x(0), C(0), K)` state for 0-based round index `r` (1-based round count `1, …, r + 1` in
+Steps A.3–A.4). -/
+def roundKeyState (updateKey : ℕ → ExternalKeyState → ExternalKeyState)
+    (init : ExternalKeyState) : ℕ → ExternalKeyState
+  | 0 => updateKey 1 init
+  | r + 1 => updateKey (r + 2) (roundKeyState updateKey init r)
+
+/-- Zero-round equation for `roundKeyState`. -/
+@[simp]
+theorem roundKeyState_zero (updateKey : ℕ → ExternalKeyState → ExternalKeyState)
+    (init : ExternalKeyState) :
+    roundKeyState updateKey init 0 = updateKey 1 init := by rfl
+
+/-- Successor-round equation for `roundKeyState`. -/
+@[simp]
+theorem roundKeyState_succ (updateKey : ℕ → ExternalKeyState → ExternalKeyState)
+    (init : ExternalKeyState) (r : ℕ) :
+    roundKeyState updateKey init (r + 1) =
+      updateKey (r + 2) (roundKeyState updateKey init r) := by rfl
+
+/-- Under `defaultStepA4Update lam`, the `r`-th round `x(0)` equals `logisticIter lam init.x0
+(r + 1)`. -/
+@[simp]
+theorem roundKeyState_defaultStepA4Update_x0 {lam : ℝ} (init : ExternalKeyState) :
+    ∀ r : ℕ, (roundKeyState (defaultStepA4Update lam) init r).x0 =
+      logisticIter lam init.x0 (r + 1) := by
+  intro r
+  induction r with
+  | zero => rw [roundKeyState_zero, defaultStepA4Update_x0, logisticIter_succ lam init.x0 0,
+      logisticIter_zero]
+  | succ r ih =>
+    rw [roundKeyState_succ, defaultStepA4Update_x0, ih, ← logisticIter_succ]
+
+/-- For `λ ∈ (0, 4)` and initial `x(0) ∈ (0, 1)`, `defaultStepA4Update` keeps every round's `x(0)`
+strictly inside `(0, 1)`. -/
+theorem roundKeyState_defaultStepA4Update_x0_mem_Ioo {lam : ℝ} (hlam : lam ∈ Set.Ioo (0 : ℝ) 4)
+    {init : ExternalKeyState} (hx0 : init.x0 ∈ Set.Ioo (0 : ℝ) 1) (r : ℕ) :
+    (roundKeyState (defaultStepA4Update lam) init r).x0 ∈ Set.Ioo (0 : ℝ) 1 := by
+  rw [roundKeyState_defaultStepA4Update_x0]
+  exact logisticIter_mem_Ioo hlam hx0 (r + 1)
+
 /-- Per-round key components updated at Step A.4 (`x(0)`, `C(0)`, and the `256 × 256` keyed
-Latin square generated from `K`). -/
+Latin square generated from `K` at Step A.6). -/
 @[ext]
 structure RoundKey where
   /-- Round initial condition `x(0)` of the chaotic logistic map. -/
@@ -424,6 +521,81 @@ structure CipherKey where
   /-- Key schedule yielding round-updated `(x(0), C(0), L)` for round index `r` (Step A.4). -/
   roundSchedule : ℕ → RoundKey
 
+/-- External-key cipher configuration modeling Steps A.1–A.6 directly from the 256-bit external
+Latin square key `K : BitVec 256`, Step A.4 round-key update `updateKey`, and Step A.6
+`256 × 256` Latin square generator `latinGen`. -/
+structure ExternalCipherConfig where
+  /-- Number of encryption rounds `β` (`paper.md`, Step A.2). -/
+  rounds : ℕ
+  /-- Logistic map control parameter `λ` (`paper.md`, Section 3.1). -/
+  lam : ℝ
+  /-- Bank of `1000` dynamic `16 × 16` S-boxes (`paper.md`, Step A.1). -/
+  sboxes : Fin 1000 → Fin 16 → Fin 16 → BitVec 8
+  /-- Nonlinear APA transformation applied at Step A.8. -/
+  apa : BitVec 8 → BitVec 8
+  /-- Initial Step A.2 secret key state `(x(0), C(0), K)` with `K : BitVec 256`. -/
+  initKey : ExternalKeyState
+  /-- Step A.4 round-key update rule `(r, state) ↦ state'` (`paper.md`, Step A.4). -/
+  updateKey : ℕ → ExternalKeyState → ExternalKeyState
+  /-- Step A.6 `256 × 256` keyed Latin square generator from `K : BitVec 256`. -/
+  latinGen : BitVec 256 → LatinSquare 256
+
+/-- Derive the round `r` `RoundKey` from an `ExternalCipherConfig` via Steps A.4 and A.6. -/
+def ExternalCipherConfig.roundKeyAt (cfg : ExternalCipherConfig) (r : ℕ) : RoundKey :=
+  let st := roundKeyState cfg.updateKey cfg.initKey r
+  { x0 := st.x0
+    c0 := st.c0
+    latin := cfg.latinGen st.latinKey }
+
+/-- Round `x(0)` coordinate of `ExternalCipherConfig.roundKeyAt`. -/
+@[simp]
+theorem ExternalCipherConfig.roundKeyAt_x0 (cfg : ExternalCipherConfig) (r : ℕ) :
+    (cfg.roundKeyAt r).x0 = (roundKeyState cfg.updateKey cfg.initKey r).x0 := by rfl
+
+/-- Round `C(0)` coordinate of `ExternalCipherConfig.roundKeyAt`. -/
+@[simp]
+theorem ExternalCipherConfig.roundKeyAt_c0 (cfg : ExternalCipherConfig) (r : ℕ) :
+    (cfg.roundKeyAt r).c0 = (roundKeyState cfg.updateKey cfg.initKey r).c0 := by rfl
+
+/-- Round keyed Latin square of `ExternalCipherConfig.roundKeyAt`. -/
+@[simp]
+theorem ExternalCipherConfig.roundKeyAt_latin (cfg : ExternalCipherConfig) (r : ℕ) :
+    (cfg.roundKeyAt r).latin =
+      cfg.latinGen (roundKeyState cfg.updateKey cfg.initKey r).latinKey := by rfl
+
+/-- Compile an `ExternalCipherConfig` into a `CipherKey` driving the multi-round cipher. -/
+def ExternalCipherConfig.toCipherKey (cfg : ExternalCipherConfig) : CipherKey where
+  rounds := cfg.rounds
+  lam := cfg.lam
+  sboxes := cfg.sboxes
+  apa := cfg.apa
+  roundSchedule := cfg.roundKeyAt
+
+/-- Round count of `ExternalCipherConfig.toCipherKey`. -/
+@[simp]
+theorem ExternalCipherConfig.toCipherKey_rounds (cfg : ExternalCipherConfig) :
+    cfg.toCipherKey.rounds = cfg.rounds := by rfl
+
+/-- Logistic parameter of `ExternalCipherConfig.toCipherKey`. -/
+@[simp]
+theorem ExternalCipherConfig.toCipherKey_lam (cfg : ExternalCipherConfig) :
+    cfg.toCipherKey.lam = cfg.lam := by rfl
+
+/-- Dynamic S-box bank of `ExternalCipherConfig.toCipherKey`. -/
+@[simp]
+theorem ExternalCipherConfig.toCipherKey_sboxes (cfg : ExternalCipherConfig) :
+    cfg.toCipherKey.sboxes = cfg.sboxes := by rfl
+
+/-- APA map of `ExternalCipherConfig.toCipherKey`. -/
+@[simp]
+theorem ExternalCipherConfig.toCipherKey_apa (cfg : ExternalCipherConfig) :
+    cfg.toCipherKey.apa = cfg.apa := by rfl
+
+/-- Round schedule of `ExternalCipherConfig.toCipherKey`. -/
+@[simp]
+theorem ExternalCipherConfig.toCipherKey_roundSchedule (cfg : ExternalCipherConfig) :
+    cfg.toCipherKey.roundSchedule = cfg.roundKeyAt := by rfl
+
 /-- Single round of image encryption (Steps A.4–A.12): flatten `M × N` image, run CBC chaotic
 pixel substitution, reshape to `M × N`, and apply `geomEncrypt` (yielding `N × M`). -/
 noncomputable def encryptRound {M N : ℕ} (key : CipherKey) (r : ℕ) (img : Image M N) :
@@ -445,6 +617,7 @@ noncomputable def decryptRound {M N : ℕ} (key : CipherKey) (r : ℕ) (img : Im
 dimensions `M × N`. -/
 theorem decryptRound_encryptRound {M N : ℕ} (key : CipherKey) (r : ℕ) (img : Image M N) :
     decryptRound key r (encryptRound key r img) = img := by
+  rcases key with ⟨rounds, lam, sboxes, apa, roundSchedule⟩
   simp only [decryptRound, encryptRound, geomDecrypt_geomEncrypt, flattenImage_unflattenImage,
     decryptPixels1D_encryptPixels1D, unflattenImage_flattenImage]
 
@@ -452,6 +625,7 @@ theorem decryptRound_encryptRound {M N : ℕ} (key : CipherKey) (r : ℕ) (img :
 dimensions `M × N`. -/
 theorem encryptRound_decryptRound {M N : ℕ} (key : CipherKey) (r : ℕ) (img : Image N M) :
     encryptRound key r (decryptRound key r img) = img := by
+  rcases key with ⟨rounds, lam, sboxes, apa, roundSchedule⟩
   simp only [encryptRound, decryptRound, flattenImage_unflattenImage,
     encryptPixels1D_decryptPixels1D, unflattenImage_flattenImage, geomEncrypt_geomDecrypt]
 
@@ -561,21 +735,102 @@ theorem decryptImageRect_encryptImageRect {M N : ℕ} (key : CipherKey) (img : I
 
 /-! ### Non-Degenerate Witness at Section 5 Simulation Parameters (`paper.md`, line 251) -/
 
-/-- Concrete key instantiated at the Section 5 simulation parameters (`paper.md`, line 251):
-`x(0) = 0.23456`, `λ = 3.99`, `β = 4`, Cui–Cao APA S-box, `1000` PWLCM dynamic S-boxes, and
-a `256 × 256` Latin square. -/
-noncomputable def section5Key : CipherKey where
+/-- The exact 256-bit external Latin square key `K` from Section 5 (`paper.md`, line 251):
+`'12A34F56E78D90C31B72AF4835DC0981237654CD185A3FEB01CAE7259018FD14'`. -/
+@[expose]
+def section5ExternalKey : BitVec 256 :=
+  0x12A34F56E78D90C31B72AF4835DC0981237654CD185A3FEB01CAE7259018FD14#256
+
+/-- External-key configuration instantiated at the Section 5 simulation parameters (`paper.md`,
+line 251): `x(0) = 0.23456`, `λ = 3.99`, `β = 4`, 256-bit key `K = section5ExternalKey`,
+Cui–Cao APA S-box, `1000` PWLCM dynamic S-boxes, Step A.4 round update `defaultStepA4Update`, and
+Step A.6 256-bit keyed Latin square `keyedLatinSquare256`. -/
+noncomputable def section5Config : ExternalCipherConfig where
   rounds := 4
   lam := 399 / 100
   sboxes := dynamicSBoxBank (2 / 5) (1 / 3) 50 2
   apa := apaSBoxCuiCaoByte
-  roundSchedule r :=
+  initKey :=
     { x0 := (23456 / 100000 : ℝ)
-      c0 := BitVec.ofNat 8 (r + 0x5A)
-      latin := cyclicLatinSquare 256 }
+      c0 := 0x5A#8
+      latinKey := section5ExternalKey }
+  updateKey := defaultStepA4Update (399 / 100)
+  latinGen := keyedLatinSquare256
+
+/-- Round count `β = 4` of `section5Config`. -/
+@[simp]
+theorem section5Config_rounds : section5Config.rounds = 4 := by
+  rfl
+
+/-- Logistic parameter `λ = 3.99` of `section5Config`. -/
+@[simp]
+theorem section5Config_lam : section5Config.lam = 399 / 100 := by
+  rfl
+
+/-- Dynamic S-box bank of `section5Config`. -/
+@[simp]
+theorem section5Config_sboxes : section5Config.sboxes = dynamicSBoxBank (2 / 5) (1 / 3) 50 2 := by
+  rfl
+
+/-- APA map of `section5Config`. -/
+@[simp]
+theorem section5Config_apa : section5Config.apa = apaSBoxCuiCaoByte := by
+  rfl
+
+/-- Initial Step A.2 key state `(0.23456, 0x5A, section5ExternalKey)` of `section5Config`. -/
+@[simp]
+theorem section5Config_initKey :
+    section5Config.initKey =
+      { x0 := (23456 / 100000 : ℝ), c0 := 0x5A#8, latinKey := section5ExternalKey } := by
+  rfl
+
+/-- Step A.4 update rule of `section5Config`. -/
+@[simp]
+theorem section5Config_updateKey : section5Config.updateKey = defaultStepA4Update (399 / 100) := by
+  rfl
+
+/-- Step A.6 256-bit Latin square generator of `section5Config`. -/
+@[simp]
+theorem section5Config_latinGen : section5Config.latinGen = keyedLatinSquare256 := by
+  rfl
+
+/-- Concrete `CipherKey` compiled from `section5Config` at the Section 5 simulation parameters
+(`paper.md`, line 251). -/
+noncomputable def section5Key : CipherKey :=
+  section5Config.toCipherKey
+
+/-- Unfolding `section5Key` as `section5Config.toCipherKey`. -/
+theorem section5Key_eq : section5Key = section5Config.toCipherKey := by
+  rfl
+
+/-- Round count `β = 4` of `section5Key`. -/
+@[simp]
+theorem section5Key_rounds : section5Key.rounds = 4 := by
+  rfl
+
+/-- Logistic parameter `λ = 3.99` of `section5Key`. -/
+@[simp]
+theorem section5Key_lam : section5Key.lam = 399 / 100 := by
+  rfl
+
+/-- Dynamic S-box bank of `section5Key`. -/
+@[simp]
+theorem section5Key_sboxes : section5Key.sboxes = dynamicSBoxBank (2 / 5) (1 / 3) 50 2 := by
+  rfl
+
+/-- APA map of `section5Key`. -/
+@[simp]
+theorem section5Key_apa : section5Key.apa = apaSBoxCuiCaoByte := by
+  rfl
+
+/-- Round schedule of `section5Key`. -/
+@[simp]
+theorem section5Key_roundSchedule (r : ℕ) :
+    section5Key.roundSchedule r = section5Config.roundKeyAt r := by
+  rfl
 
 /-- Non-degenerate joint-hypothesis witness for the Section 4.2 cipher at the Section 5 simulation
-parameters (`256 × 256` images, `λ = 3.99 ∈ (3.57, 4)`, `x(0) = 0.23456 ∈ (0, 1)`, `β = 4`,
+parameters (`256 × 256` images, `λ = 3.99 ∈ (3.57, 4)`, round-0 `x(0) ∈ (0, 1)`, `β = 4`,
 all `1000` S-boxes bijective, APA S-box bijective, and exact round-trip decryption). -/
 theorem section5Key_nondegenerate (img : Image 256 256) :
     (357 / 100 : ℝ) < section5Key.lam ∧ section5Key.lam < 4 ∧
@@ -585,12 +840,53 @@ theorem section5Key_nondegenerate (img : Image 256 256) :
         (fun rc : Fin 16 × Fin 16 ↦ section5Key.sboxes k rc.1 rc.2)) ∧
       Function.Bijective section5Key.apa ∧
       decryptImage section5Key (encryptImage section5Key img) = img := by
-  refine ⟨?_, ?_, ?_, ?_, rfl, ?_, ?_, decryptImage_encryptImage section5Key img⟩
+  have hx0 : (section5Key.roundSchedule 0).x0 ∈ Set.Ioo (0 : ℝ) 1 :=
+    roundKeyState_defaultStepA4Update_x0_mem_Ioo
+      (⟨by norm_num, by norm_num⟩ : (399 / 100 : ℝ) ∈ Set.Ioo 0 4)
+      (init := section5Config.initKey)
+      (⟨by norm_num, by norm_num⟩ : (23456 / 100000 : ℝ) ∈ Set.Ioo 0 1) 0
+  refine ⟨?_, ?_, hx0.1, hx0.2, rfl, ?_, ?_, decryptImage_encryptImage section5Key img⟩
   · change (357 / 100 : ℝ) < 399 / 100; norm_num
   · change (399 / 100 : ℝ) < 4; norm_num
-  · change (0 : ℝ) < 23456 / 100000; norm_num
-  · change (23456 / 100000 : ℝ) < 1; norm_num
   · intro k; exact dynamicSBoxBank_bijective (2 / 5) (1 / 3) 50 2 k
   · exact apaSBoxCuiCaoByte_bijective
+
+/-- Strong Section 5 witness verifying the initial 256-bit key `K`, chaotic `x(0) ∈ (0, 1)` across
+all rounds, nontrivial round-keyed `256 × 256` Latin squares (distinct from `cyclicLatinSquare 256`
+and distinct across consecutive rounds `0` and `1`), and exact multi-round invertibility. -/
+theorem section5Config_nondegenerate (img : Image 256 256) :
+    section5Config.initKey.latinKey = section5ExternalKey ∧
+      (∀ r : ℕ, (section5Key.roundSchedule r).x0 ∈ Set.Ioo (0 : ℝ) 1) ∧
+      (section5Key.roundSchedule 0).latin ≠ cyclicLatinSquare 256 ∧
+      (section5Key.roundSchedule 0).latin ≠ (section5Key.roundSchedule 1).latin ∧
+      decryptImage section5Key (encryptImage section5Key img) = img := by
+  have hl0 : (section5Key.roundSchedule 0).latin 0 0 = 169 := by
+    change (keyedLatinSquare256 (defaultStepA4ByteKey 1 0x5A#8 section5ExternalKey).2) 0 0 = 169
+    exact keyedLatinSquare256_entry_zero _ 192 155 169 (by decide) (by decide) (by decide)
+  have hl1 : (section5Key.roundSchedule 1).latin 0 0 = 68 := by
+    change (keyedLatinSquare256
+      (defaultStepA4ByteKey 2
+        (defaultStepA4ByteKey 1 0x5A#8 section5ExternalKey).1
+        (defaultStepA4ByteKey 1 0x5A#8 section5ExternalKey).2).2) 0 0 = 68
+    exact keyedLatinSquare256_entry_zero _ 155 154 68 (by decide) (by decide) (by decide)
+  refine ⟨rfl, ?_, ?_, ?_, decryptImage_encryptImage section5Key img⟩
+  · intro r
+    exact roundKeyState_defaultStepA4Update_x0_mem_Ioo
+      (⟨by norm_num, by norm_num⟩ : (399 / 100 : ℝ) ∈ Set.Ioo 0 4)
+      (init := section5Config.initKey)
+      (⟨by norm_num, by norm_num⟩ : (23456 / 100000 : ℝ) ∈ Set.Ioo 0 1) r
+  · intro h
+    have h00 : (section5Key.roundSchedule 0).latin 0 0 = (cyclicLatinSquare 256) 0 0 := by
+      rw [h]
+    rw [hl0, cyclicLatinSquare_entry] at h00
+    revert h00
+    decide
+  · intro h
+    have h00 : (section5Key.roundSchedule 0).latin 0 0 =
+        (section5Key.roundSchedule 1).latin 0 0 := by
+      rw [h]
+    rw [hl0, hl1] at h00
+    revert h00
+    decide
 
 end Papers.arxiv_1709_07620

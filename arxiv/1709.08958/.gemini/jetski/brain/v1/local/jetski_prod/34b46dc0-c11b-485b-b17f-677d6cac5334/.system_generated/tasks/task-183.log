@@ -1,0 +1,18 @@
+/paperlib/PaperLib/Topology/SurfaceMappingClass/TwistDeformation.lean:457:      exact tendsto_dist_geodesicLine_of_endpoints_tendsto h10_ne h1i_ne
+/paperlib/PaperLib/Topology/SurfaceMappingClass/TwistDeformation.lean:465:      filter_upwards [tendsto_dist_geodesicLine_of_endpoints_tendsto h20_ne h2i_ne
+/paperlib/PaperLib/Topology/SurfaceMappingClass/TwistDeformation.lean:477:      exact tendsto_dist_geodesicLine_of_endpoints_tendsto h10_ne h1i_ne
+/paperlib/PaperLib/Topology/SurfaceMappingClass/TwistDeformation.lean:485:      filter_upwards [tendsto_dist_geodesicLine_of_endpoints_tendsto h20_ne h2i_ne
+/paperlib/PaperLib/Topology/SurfaceMappingClass/FenchelNielsenTwist.lean:36:   uniform hyperbolic distance divergence `tendsto_dist_geodesicLine_of_endpoints_tendsto`.
+/paperlib/PaperLib/Topology/SurfaceMappingClass/FenchelNielsenTwist.lean:111:def AreSeparatedGeodesics (h₁ h₂ h : PSL(2, ℝ)) : Prop :=
+/paperlib/PaperLib/Topology/SurfaceMappingClass/FenchelNielsenTwist.lean:160:    obtain ⟨τ, _, hτi⟩ := exists_smul_zero_eq_and_smul_infty_eq
+/paperlib/PaperLib/Topology/SurfaceMappingClass/FenchelNielsenTwist.lean:295:theorem tendsto_dist_geodesicLine_of_endpoints_tendsto {ι : Type*} {l : Filter ι}
+/paperlib/PaperLib/Topology/SurfaceMappingClass/BoundaryHalfPlanes.lean:252:    obtain ⟨g₁, hg₁0, hg₁i⟩ := exists_smul_zero_eq_and_smul_infty_eq
+/paperlib/PaperLib/Topology/SurfaceMappingClass/BoundaryHalfPlanes.lean:254:    obtain ⟨g₂, hg₂0, hg₂i⟩ := exists_smul_zero_eq_and_smul_infty_eq
+/paperlib/PaperLib/Topology/SurfaceMappingClass/BoundaryHalfPlanes.lean:256:    obtain ⟨g₁', hg₁0', hg₁i'⟩ := exists_smul_zero_eq_and_smul_infty_eq
+/paperlib/PaperLib/Topology/SurfaceMappingClass/BoundaryHalfPlanes.lean:258:    obtain ⟨g₂', hg₂0', hg₂i'⟩ := exists_smul_zero_eq_and_smul_infty_eq
+/paperlib/.lake/packages/TauCeti/TauCeti/Analysis/Complex/UpperHalfPlane/Geodesic/Endpoint.lean:57:* `TauCeti.UpperHalfPlane.exists_smul_zero_eq_and_smul_infty_eq`: every ordered pair of distinct
+/paperlib/.lake/packages/TauCeti/TauCeti/Analysis/Complex/UpperHalfPlane/Geodesic/Endpoint.lean:367:theorem exists_smul_zero_eq_and_smul_infty_eq {ξ η : OnePoint ℝ} (h : ξ ≠ η) :
+/paperlib/.lake/packages/TauCeti/TauCeti/Analysis/Complex/UpperHalfPlane/Geodesic/Endpoint.lean:464:  obtain ⟨g, rfl, rfl⟩ := exists_smul_zero_eq_and_smul_infty_eq hne
+/paperlib/.lake/packages/TauCeti/TauCeti/Analysis/Complex/UpperHalfPlane/Geodesic/FromTo.lean:214:  · exact exists_smul_zero_eq_and_smul_infty_eq fun hξη ↦ hpq (congrArg _ hξη)
+/paperlib/PaperLib/Analysis/Complex/Fuchsian/NonElementary.lean:829:      obtain ⟨σ, hσ0, hσinf⟩ := TauCeti.UpperHalfPlane.exists_smul_zero_eq_and_smul_infty_eq hne
+/paperlib/PaperLib/Analysis/Complex/Fuchsian/MessRigidity.lean:568:    obtain ⟨g, hg0, hgi⟩ := exists_smul_zero_eq_and_smul_infty_eq hne

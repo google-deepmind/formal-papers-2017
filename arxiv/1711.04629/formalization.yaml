@@ -1,0 +1,50 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers/arxiv_1711_04629"
+  description: "Lean 4 formalization of \"On the non-Abelian Lie bracket and the generalized covariant Hamilton system\" (arXiv:1711.04629)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "On the non-Abelian Lie bracket and the generalized covariant Hamilton system"
+    authors:
+      - "Gen Wang"
+    id: "https://arxiv.org/abs/1711.04629"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1711.04629"
+    source_category: "arxiv"
+    arxiv: "1711.04629"
+    arxiv_version: "v4"
+    submitted_date: "2017-11-05"
+    updated_date: "2022-12-15"
+    language: "en"
+    note: "source_tarball_sha256=b78a3f7fb8ba1b19ef31eb7e6dee49724b8888c06fc96907fe02d8b477bf6e03"
+
+classification:
+  arxiv:
+    - "math.GM"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

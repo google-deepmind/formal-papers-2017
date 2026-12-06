@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Finset.Union
 # The Asynchronous $\pi$-Calculus over $\rho$-Names with Name Equivalence
 
 This module instantiates the asynchronous $\pi$-calculus of Appendix Sections 4.3–4.5 of
-L. G. Meredith and M. Stay, *Name-free combinators for concurrency* (`arXiv:1703.07054`,
+L. G. Meredith and M. Stay, *Name-free combinators for concurrency* (`arXiv:1703.07054v2`,
 `main.tex:931-986`) over `RhoName`, incorporating all structural congruence rules including
 the name-equivalence law `P ≡ P{x/y}` for `x ≡_N y` (`main.tex:963-966`).
 
@@ -30,12 +30,12 @@ the name-equivalence law `P ≡ P{x/y}` for `x ≡_N y` (`main.tex:963-966`).
 
 - `piRhoFree`: free-name predicate on `PiProc RhoName` respecting `RhoNameEq`.
 - `PiRhoSubst`: capture-avoiding substitution `P{v/y}` modulo `RhoNameEq`.
-- `PiRhoStructCong`: full Appendix §4.4 structural congruence on `PiProc RhoName`, including
-  all four scope laws, recursion, $\alpha$-renaming, and `name_eq` (`main.tex:943-968`).
+- `PiRhoStructCong`: full Appendix §4.4 structural congruence on `PiProc RhoName` (Definition 10,
+  all scope laws, recursion, $\alpha$-renaming, and `name_eq`, `main.tex:943-968`).
 - `PiRhoRed`: single-step operational semantics (`COMM`, `PAR`, `NEW`, `EQUIV`) modulo
   `PiRhoStructCong` (`main.tex:970-980`).
-- `PiRhoBarb`, `piRhoBarbedSystem`, `piRhoWeakBarbedBisim`: observation relation and weak
-  $\mathcal{N}$-barbed bisimilarity on the $\pi$-calculus over `RhoName`.
+- `PiRhoBarb`, `piRhoBarbedSystem`, `piRhoWeakBarbedBisim`: observation relation (Definition 5)
+  and weak $\mathcal{N}$-barbed bisimilarity (Definition 6) on the $\pi$-calculus over `RhoName`.
 
 ## Main results
 
@@ -95,9 +95,10 @@ inductive PiRhoSubst (v y : RhoName) : PiProc RhoName → PiProc RhoName → Pro
       ¬ RhoNameEq w y → ¬ RhoNameEq w v → PiRhoSubst v y P P' →
       PiRhoSubst v y (.new w P) (.new w P')
 
-/-- Full Appendix §4.4 structural congruence on `PiProc RhoName` (`main.tex:943-968`),
-incorporating all abelian monoid laws, $\alpha$-renaming, all four scope laws, recursion
-`*P ≡ P | *P`, and the name-equivalence law `P ≡ P{x/y}` for `x ≡_N y` (`main.tex:965`). -/
+/-- Full Appendix §4.4 structural congruence on `PiProc RhoName` (Definition 10,
+`main.tex:943-968`), incorporating all abelian monoid laws, $\alpha$-renaming, all four scope laws,
+recursion `*P ≡ P | *P`, and the name-equivalence law `P ≡ P{x/y}` for `x ≡_N y`
+(`main.tex:965`). -/
 inductive PiRhoStructCong : PiProc RhoName → PiProc RhoName → Prop where
   | refl (P : PiProc RhoName) : PiRhoStructCong P P
   | symm {P Q : PiProc RhoName} : PiRhoStructCong P Q → PiRhoStructCong Q P
@@ -142,7 +143,8 @@ inductive PiRhoRed : PiProc RhoName → PiProc RhoName → Prop where
   | equiv {P P' Q' Q : PiProc RhoName} :
       PiRhoStructCong P P' → PiRhoRed P' Q' → PiRhoStructCong Q' Q → PiRhoRed P Q
 
-/-- Observation relation `P ↓_N x` on the $\pi$-calculus over `RhoName` (`main.tex:737-750`). -/
+/-- Observation relation `P ↓_N x` on the $\pi$-calculus over `RhoName` (Definition 5,
+`main.tex:737-750`). -/
 inductive PiRhoBarb (N : Set RhoName) : PiProc RhoName → RhoName → Prop where
   | out {x y v : RhoName} : y ∈ N → RhoNameEq x y → PiRhoBarb N (.output x v) x
   | parL {P Q : PiProc RhoName} {x : RhoName} : PiRhoBarb N P x → PiRhoBarb N (.par P Q) x
@@ -154,8 +156,8 @@ inductive PiRhoBarb (N : Set RhoName) : PiProc RhoName → RhoName → Prop wher
 
 /-- Barbed reduction system for the $\pi$-calculus over `RhoName`. -/
 def piRhoBarbedSystem : BarbedSystem (PiProc RhoName) RhoName where
-  red := PiRhoRed
-  barb := PiRhoBarb
+  redSet := {p | PiRhoRed p.1 p.2}
+  barbSet := {t | PiRhoBarb t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `piRhoBarbedSystem`. -/
 @[simp] theorem piRhoBarbedSystem_red (P Q : PiProc RhoName) :
@@ -165,7 +167,8 @@ def piRhoBarbedSystem : BarbedSystem (PiProc RhoName) RhoName where
 @[simp] theorem piRhoBarbedSystem_barb (N : Set RhoName) (P : PiProc RhoName) (x : RhoName) :
     piRhoBarbedSystem.barb N P x ↔ PiRhoBarb N P x := by rfl
 
-/-- Weak `N`-barbed bisimilarity on the $\pi$-calculus over `RhoName` (`main.tex:765-775`). -/
+/-- Weak `N`-barbed bisimilarity on the $\pi$-calculus over `RhoName` (Definition 6,
+`main.tex:765-775`). -/
 def piRhoWeakBarbedBisim (N : Set RhoName) (P Q : PiProc RhoName) : Prop :=
   piRhoBarbedSystem.BarbedBisimilar N P Q
 
@@ -984,8 +987,8 @@ theorem piRho_chain_bisim {y a b c d z : RhoName}
         | equiv hc _ ih => exact .equiv hc (ih hu)
       exact hbarb_nameEq (hout_eq x) h3
   let S₂ : BarbedSystem (PiProc RhoNameQ) RhoName :=
-    { red := PiRed freshQ
-      barb := fun N' A x ↦ PiBarb (q '' N') A (q x) }
+    { redSet := {p | PiRed freshQ p.1 p.2}
+      barbSet := {t | PiBarb (q '' t.1) t.2.1 (q t.2.2)} }
   have hS₂_multi : ∀ {A B : PiProc RhoNameQ},
       (piBarbedSystem freshQ).MultiRed A B → S₂.MultiRed A B := fun {A _} h ↦
     BarbedSystem.multiRed_preserves (S := piBarbedSystem freshQ)

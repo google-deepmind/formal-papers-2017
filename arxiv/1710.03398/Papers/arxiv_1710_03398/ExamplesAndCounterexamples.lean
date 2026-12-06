@@ -62,7 +62,7 @@ sufficiency and an extra recurrence assumption such as periodicity for necessity
 - `Papers.arxiv_1710_03398.example2_neutrally_unstable_plant`
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology Kronecker ComplexOrder
@@ -74,7 +74,7 @@ namespace Papers.arxiv_1710_03398
 section Theorem1Counterexample
 
 /-- Off-diagonal decaying edge weights $a_{i,j}(k) = (k+2)^{-2}$ for $i \ne j$ on `Fin 2`. -/
-noncomputable def counterexampleWeights (k : ℕ) (i j : Fin 2) : ℝ :=
+@[expose] noncomputable def counterexampleWeights (k : ℕ) (i j : Fin 2) : ℝ :=
   if i = j then 0 else ((k + 2 : ℝ) ^ 2)⁻¹
 
 /-- Definitional formula for `counterexampleWeights`. -/
@@ -83,7 +83,7 @@ theorem counterexampleWeights_def (k : ℕ) (i j : Fin 2) :
 
 /-- Time-varying two-agent digraph Laplacian
 $\mathcal{L}(k) = (k+2)^{-2}\begin{bmatrix}1 & -1\\-1 & 1\end{bmatrix}$. -/
-noncomputable def counterexampleLaplacian (k : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def counterexampleLaplacian (k : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
   digraphLaplacian (counterexampleWeights k)
 
 /-- Definitional formula for `counterexampleLaplacian`. -/
@@ -553,7 +553,7 @@ def example1Laplacian2 : Matrix (Fin 4) (Fin 4) ℝ :=
 def example1Laplacian3 : Matrix (Fin 4) (Fin 4) ℝ :=
   digraphLaplacian (unitEdgeWeights 3 0)
 
-/-- Period-4 switching Laplacian schedule ($\tau = 1$) in Example 1. -/
+/-- Period-4 switching Laplacian schedule ($\tau = 1$) in Example 1 (Section III). -/
 def example1LaplacianPer4 (k : ℕ) : Matrix (Fin 4) (Fin 4) ℝ :=
   match k % 4 with
   | 0 => example1Laplacian0

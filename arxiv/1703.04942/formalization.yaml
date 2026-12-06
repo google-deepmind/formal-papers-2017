@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1703.04942"
+  description: "Lean 4 formalization of \"Laguerre Functions and Their Applications to Tempered Fractional Differential Equations on Infinite Intervals\" (arXiv:1703.04942)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Laguerre Functions and Their Applications to Tempered Fractional Differential Equations on Infinite Intervals"
+    authors:
+      - "Sheng Chen"
+      - "Jie Shen"
+      - "Li-Lian Wang"
+    id: "https://arxiv.org/abs/1703.04942"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2017
+    url: "https://arxiv.org/abs/1703.04942"
+    source_category: "arxiv"
+    arxiv: "1703.04942"
+    arxiv_version: "v1"
+    submitted_date: "2017-03-15"
+    updated_date: "2026-06-04"
+    note: "source_tarball_sha256=e12d80e87cee460f21714c0e5466b1640741d07b8cdf19b161fb174137352fd8"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

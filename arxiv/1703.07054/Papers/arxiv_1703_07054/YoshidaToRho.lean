@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,9 +10,9 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1703_07054.BarbedBisimulation
 public import Papers.arxiv_1703_07054.YoshidaCombinators
 public import Papers.arxiv_1703_07054.RhoCombinators
+import Papers.arxiv_1703_07054.BarbedBisimulation
 import Mathlib.Data.Finset.Max
 
 /-!
@@ -248,12 +248,13 @@ theorem yoshidaToRho_nonvacuity :
   let b : RhoCombName := rhoCombNameLeft a
   let P : YoshidaProc RhoCombName := .par (.fw a b) (.msg a a)
   let Q : YoshidaProc RhoCombName := .msg b a
-  let Γ : PolarityEnv RhoCombName := ⟨fun _ ↦ True, fun _ ↦ True⟩
+  let Γ : PolarityEnv RhoCombName := ⟨Set.univ, Set.univ⟩
   refine ⟨yoshidaToRho, P, Q, Γ, yoshidaToRho_isTranslation,
     yoshidaInitN_ne_initP P, yoshidaInitN_not_mem_freeNames P,
     yoshidaInitP_not_mem_freeNames P, ?_, ?_, .fw a b a⟩
   · exact ⟨a, by simp [P]⟩
-  · exact yoshidaWellPolarized_fw_msg trivial trivial trivial trivial trivial
+  · exact yoshidaWellPolarized_fw_msg
+      (by simp [Γ]) (by simp [Γ]) (by simp [Γ]) (by simp [Γ]) (by simp [Γ])
 
 /-! ### Refutation Theorems for Theorem 1 (`main.tex:777-779`) -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Multiset.AddSub
 # The Reflective Higher-Order ($\rho$) Calculus
 
 This module formalizes Appendix Sections 4.1–4.2 of L. G. Meredith and M. Stay, *Name-free
-combinators for concurrency* (`arXiv:1703.07054`, `main.tex:840-909`): the $\rho$-calculus
+combinators for concurrency* (`arXiv:1703.07054v2`, `main.tex:840-909`): the $\rho$-calculus
 syntax, free and bound names, structural congruence $\equiv$, name equivalence $\equiv_N$ (with
 quote-drop $@(*x) \equiv_N x$ and congruence under quotation), operational semantics (`COMM`,
 `PAR`, `EQUIV`), observation relation, and $\mathcal{N}$-barbed bisimulation.
@@ -32,11 +32,11 @@ quote-drop $@(*x) \equiv_N x$ and congruence under quotation), operational seman
 - `RhoProc`, `RhoName`: mutually recursive $\rho$-calculus processes and quoted names
   (`main.tex:854-859`).
 - `rhoFreeNames`, `rhoAllNames`, `rhoBoundNames`: free, occurring, and bound names
-  (`main.tex:861-880`).
+  (Definition 7, `main.tex:861-880`).
 - `rhoFreshName`: computable fresh name outside any finite set of names.
 - `rhoSubst`: capture-avoiding semantic substitution $P\{@Q/y\}$ (`main.tex:903-904`).
-- `RhoStructCong`: structural congruence $\equiv$ (`main.tex:882-888`).
-- `RhoNameEq`: name equivalence $\equiv_N$ (`main.tex:890-898`).
+- `RhoStructCong`: structural congruence $\equiv$ (Definition 8, `main.tex:882-888`).
+- `RhoNameEq`: name equivalence $\equiv_N$ (Definition 9, `main.tex:890-898`).
 - `RhoRed`: single-step reduction (`main.tex:900-909`).
 - `RhoBarb`, `rhoBarbedSystem`, `rhoWeakBarbedBisim`: observation relation and
   $\mathcal{N}$-barbed bisimilarity (`main.tex:737-775`).
@@ -92,7 +92,7 @@ theorem RhoName.quote_unquote (x : RhoName) : RhoName.quote x.unquote = x := by
 
 /-! ### Free names, depth, and fresh-name generation (`main.tex:861-880`) -/
 
-/-- Free names `FN(P)` of a $\rho$-calculus process (`main.tex:861-875`). -/
+/-- Free names `FN(P)` of a $\rho$-calculus process (Definition 7, `main.tex:861-875`). -/
 def rhoFreeNames : RhoProc → Finset RhoName
   | .zero => ∅
   | .input y x P => insert x ((rhoFreeNames P).erase y)
@@ -123,7 +123,7 @@ def rhoAllNames : RhoProc → Finset RhoName
   | .deref x => {x}
   | .par P Q => rhoAllNames P ∪ rhoAllNames Q
 
-/-- Bound names `BN(P)` of a $\rho$-calculus process (`main.tex:877-879`). -/
+/-- Bound names `BN(P)` of a $\rho$-calculus process (Definition 7, `main.tex:877-879`). -/
 def rhoBoundNames (P : RhoProc) : Finset RhoName :=
   rhoAllNames P \ rhoFreeNames P
 
@@ -426,8 +426,9 @@ theorem rhoSubst_of_not_mem_freeNames (Q : RhoProc) (y : RhoName) :
 
 /-! ### Structural congruence $\equiv$ and name equivalence $\equiv_N$ (`main.tex:882-898`) -/
 
-/-- Structural congruence $\equiv$ on $\rho$-calculus processes (`main.tex:882-888`): the least
-congruence containing $\alpha$-equivalence and the commutative monoid laws for `|` with `0`. -/
+/-- Structural congruence $\equiv$ on $\rho$-calculus processes (Definition 8, `main.tex:882-888`):
+the least congruence containing $\alpha$-equivalence and the commutative monoid laws for `|` with
+`0`. -/
 inductive RhoStructCong : RhoProc → RhoProc → Prop where
   | refl (P : RhoProc) : RhoStructCong P P
   | symm {P Q : RhoProc} : RhoStructCong P Q → RhoStructCong Q P
@@ -448,8 +449,9 @@ inductive RhoStructCong : RhoProc → RhoProc → Prop where
 theorem RhoStructCong.zero_par (P : RhoProc) : RhoStructCong (.par .zero P) P :=
   .trans (.par_comm .zero P) (.par_zero P)
 
-/-- Name equivalence $\equiv_N$ on $\rho$-calculus names (`main.tex:890-898`): least equivalence
-satisfying quote-drop `@(*x) ≡_N x` and congruence under quotation `P ≡ Q → @P ≡_N @Q`. -/
+/-- Name equivalence $\equiv_N$ on $\rho$-calculus names (Definition 9, `main.tex:890-898`): least
+equivalence satisfying quote-drop `@(*x) ≡_N x` and congruence under quotation
+`P ≡ Q → @P ≡_N @Q`. -/
 inductive RhoNameEq : RhoName → RhoName → Prop where
   | refl (x : RhoName) : RhoNameEq x x
   | symm {x y : RhoName} : RhoNameEq x y → RhoNameEq y x
@@ -698,17 +700,17 @@ inductive RhoRed : RhoProc → RhoProc → Prop where
   | equiv {P P' Q' Q : RhoProc} :
       RhoStructCong P P' → RhoRed P' Q' → RhoStructCong Q' Q → RhoRed P Q
 
-/-- Observation relation `P ↓_N x` on the $\rho$-calculus (`main.tex:737-750`). -/
+/-- Observation relation `P ↓_N x` on the $\rho$-calculus (Definition 5, `main.tex:737-750`). -/
 inductive RhoBarb (N : Set RhoName) : RhoProc → RhoName → Prop where
   | out {x y : RhoName} {Q : RhoProc} : y ∈ N → RhoNameEq x y → RhoBarb N (.output x Q) x
   | parL {P Q : RhoProc} {x : RhoName} : RhoBarb N P x → RhoBarb N (.par P Q) x
   | parR {P Q : RhoProc} {x : RhoName} : RhoBarb N Q x → RhoBarb N (.par P Q) x
   | equiv {P Q : RhoProc} {x : RhoName} : RhoStructCong P Q → RhoBarb N Q x → RhoBarb N P x
 
-/-- Barbed reduction system for the $\rho$-calculus. -/
-def rhoBarbedSystem : BarbedSystem RhoProc RhoName where
-  red := RhoRed
-  barb := RhoBarb
+/-- Barbed reduction system for the $\rho$-calculus (Definition 5 & Definition 6). -/
+public def rhoBarbedSystem : BarbedSystem RhoProc RhoName where
+  redSet := {p | RhoRed p.1 p.2}
+  barbSet := {t | RhoBarb t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `rhoBarbedSystem`. -/
 @[simp] theorem rhoBarbedSystem_red (P Q : RhoProc) :
@@ -718,7 +720,7 @@ def rhoBarbedSystem : BarbedSystem RhoProc RhoName where
 @[simp] theorem rhoBarbedSystem_barb (N : Set RhoName) (P : RhoProc) (x : RhoName) :
     rhoBarbedSystem.barb N P x ↔ RhoBarb N P x := by rfl
 
-/-- `N`-barbed bisimilarity on the $\rho$-calculus (`main.tex:765-775`). -/
+/-- `N`-barbed bisimilarity on the $\rho$-calculus (Definition 6, `main.tex:765-775`). -/
 def rhoWeakBarbedBisim (N : Set RhoName) (P Q : RhoProc) : Prop :=
   rhoBarbedSystem.BarbedBisimilar N P Q
 

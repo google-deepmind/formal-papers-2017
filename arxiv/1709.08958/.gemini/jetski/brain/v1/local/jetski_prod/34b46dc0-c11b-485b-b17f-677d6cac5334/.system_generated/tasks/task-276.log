@@ -1,0 +1,9 @@
+@IntersectingAxisPair.fst_mk : ∀ {Γ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ)}
+  (L₁ L₂ : Set UpperHalfPlane) (h₁ : L₁ ∈ PaperLib.Fuchsian.axisSet Γ) (h₂ : L₂ ∈ PaperLib.Fuchsian.axisSet Γ)
+  (hne : L₁ ≠ L₂) (hinter : (L₁ ∩ L₂).Nonempty), (IntersectingAxisPair.mk L₁ L₂ h₁ h₂ hne hinter).fst = L₁
+@IntersectingAxisPair.mk : {Γ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ)} →
+  (L₁ L₂ : Set UpperHalfPlane) →
+    L₁ ∈ PaperLib.Fuchsian.axisSet Γ →
+      L₂ ∈ PaperLib.Fuchsian.axisSet Γ → L₁ ≠ L₂ → (L₁ ∩ L₂).Nonempty → IntersectingAxisPair Γ
+@IntersectingAxisPair.fst : {Γ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ)} →
+  IntersectingAxisPair Γ → Set UpperHalfPlane

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Musheer Ahmad, Akshay Chopra, "Chaotic
-   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620,
+   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620v1,
    https://arxiv.org/abs/1709.07620. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -13,6 +13,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import PaperLib.Dynamics.IntervalMap.TentLogistic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -25,10 +26,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Chaotic Maps for `arXiv:1709.07620`
+# Chaotic Maps for `arXiv:1709.07620v1`
 
 Formalization of Sections 3.1 and 3.2 of Musheer Ahmad and Akshay Chopra,
-*Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images* (`arXiv:1709.07620`):
+*Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images* (`arXiv:1709.07620v1`):
 
 - **Section 3.1 (Chaotic Logistic Map, Eqn. 1)**: `x(n + 1) = λ · x(n) · (1 - x(n))`.
   We prove interval invariance on `[0, 1]` for `λ ∈ [0, 4]` and on `(0, 1)` for `λ ∈ (0, 4)`,
@@ -68,9 +69,10 @@ open Filter MeasureTheory Set
 
 /-! ### Section 3.1: Chaotic Logistic Map (Eqn. 1) -/
 
-/-- One step of the 1D logistic map `x ↦ λ · x · (1 - x)` (`paper.md`, Section 3.1, Eqn. 1). -/
-def logisticStep (lam x : ℝ) : ℝ :=
-  lam * x * (1 - x)
+/-- One step of the 1D logistic map `x ↦ λ · x · (1 - x)` (`paper.md`, Section 3.1, Eqn. 1),
+reusing `Dynamics.logisticMap` from `PaperLib.Dynamics.IntervalMap.TentLogistic`. -/
+abbrev logisticStep (lam x : ℝ) : ℝ :=
+  Dynamics.logisticMap lam x
 
 /-- The `n`-th iterate `x(n)` of the 1D logistic map from initial condition `x0`. -/
 def logisticIter (lam x0 : ℝ) (n : ℕ) : ℝ :=
@@ -90,7 +92,7 @@ theorem logisticIter_succ (lam x0 : ℝ) (n : ℕ) :
 /-- The logistic step is continuous in the state variable `x`. -/
 @[fun_prop]
 theorem continuous_logisticStep (lam : ℝ) : Continuous (logisticStep lam) := by
-  unfold logisticStep
+  rw [show logisticStep lam = fun x ↦ lam * x * (1 - x) from rfl]
   fun_prop
 
 /-- Explicit derivative `f'_λ(x) = λ · (1 - 2x)` of the logistic map. -/
@@ -110,14 +112,14 @@ theorem hasDerivAt_logisticStep (lam x : ℝ) :
 /-- The logistic step satisfies `logisticStep lam x ≤ lam / 4` for `0 ≤ lam`. -/
 theorem logisticStep_le_quarter {lam : ℝ} (hlam : 0 ≤ lam) (x : ℝ) :
     logisticStep lam x ≤ lam / 4 := by
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   nlinarith [sq_nonneg (x - 1 / 2)]
 
 /-- For `λ ∈ [0, 4]`, the logistic map preserves `[0, 1]`. -/
 theorem logisticStep_mem_Icc {lam x : ℝ} (hlam : lam ∈ Icc (0 : ℝ) 4) (hx : x ∈ Icc (0 : ℝ) 1) :
     logisticStep lam x ∈ Icc (0 : ℝ) 1 := by
   refine ⟨?_, ?_⟩
-  · unfold logisticStep
+  · simp only [logisticStep, Dynamics.logisticMap_def]
     exact mul_nonneg (mul_nonneg hlam.1 hx.1) (sub_nonneg.mpr hx.2)
   · exact (logisticStep_le_quarter hlam.1 x).trans (by linarith [hlam.2])
 
@@ -134,7 +136,7 @@ theorem logisticIter_mem_Icc {lam x0 : ℝ} (hlam : lam ∈ Icc (0 : ℝ) 4)
 theorem logisticStep_mem_Ioo {lam x : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 4) (hx : x ∈ Ioo (0 : ℝ) 1) :
     logisticStep lam x ∈ Ioo (0 : ℝ) 1 := by
   refine ⟨?_, ?_⟩
-  · unfold logisticStep
+  · simp only [logisticStep, Dynamics.logisticMap_def]
     exact mul_pos (mul_pos hlam.1 hx.1) (sub_pos.mpr hx.2)
   · exact (logisticStep_le_quarter hlam.1.le x).trans_lt (by linarith [hlam.2])
 
@@ -150,7 +152,7 @@ theorem logisticIter_mem_Ioo {lam x0 : ℝ} (hlam : lam ∈ Ioo (0 : ℝ) 4)
 /-- Characterization of fixed points of the logistic map: `x = 0` or `λx = λ - 1`. -/
 theorem logisticStep_eq_self_iff (lam x : ℝ) :
     logisticStep lam x = x ↔ x = 0 ∨ lam * x = lam - 1 := by
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   constructor
   · intro h
     have hfac : x * (lam * x - (lam - 1)) = 0 := by linarith
@@ -167,7 +169,7 @@ theorem logisticStep_eq_self_iff (lam x : ℝ) :
 /-- For `λ ≠ 0`, `1 - 1 / λ` is a fixed point of the logistic map. -/
 theorem logisticStep_fixed_nonzero {lam : ℝ} (hlam : lam ≠ 0) :
     logisticStep lam (1 - 1 / lam) = 1 - 1 / lam := by
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   field_simp
   ring
 
@@ -175,7 +177,7 @@ theorem logisticStep_fixed_nonzero {lam : ℝ} (hlam : lam ≠ 0) :
 theorem logisticStep_two_sub_self (lam x : ℝ) :
     logisticStep lam (logisticStep lam x) - x =
       (logisticStep lam x - x) * (lam ^ 2 * x ^ 2 - lam * (lam + 1) * x + (lam + 1)) := by
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   ring
 
 /-- For `λ ∈ [0, 1]` and `x₀ ∈ [0, 1]`, the logistic orbit converges to `0` (`paper.md`, §3.1). -/
@@ -187,7 +189,7 @@ theorem logisticIter_tendsto_zero {lam x0 : ℝ} (hlam : lam ∈ Icc (0 : ℝ) 1
   have hanti : Antitone (logisticIter lam x0) :=
     antitone_nat_of_succ_le fun n ↦ by
       rw [logisticIter_succ]
-      unfold logisticStep
+      simp only [logisticStep, Dynamics.logisticMap_def]
       have hn := hmem n
       have h1 : lam * logisticIter lam x0 n ≤ logisticIter lam x0 n :=
         mul_le_of_le_one_left hn.1 hlam.2
@@ -225,7 +227,7 @@ private theorem logisticIter_shift_eq (lam x0 : ℝ) (k n : ℕ) :
 private theorem logisticStep_antitoneOn_half_one {lam : ℝ} (hlam : 0 ≤ lam) :
     AntitoneOn (logisticStep lam) (Icc (1 / 2 : ℝ) 1) := by
   intro x hx y hy hxy
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   have hdiff : lam * x * (1 - x) - lam * y * (1 - y) = lam * (y - x) * (x + y - 1) := by ring
   have hnn : 0 ≤ lam * (y - x) * (x + y - 1) :=
     mul_nonneg (mul_nonneg hlam (sub_nonneg.mpr hxy)) (by linarith [hx.1, hy.1])
@@ -234,7 +236,7 @@ private theorem logisticStep_antitoneOn_half_one {lam : ℝ} (hlam : 0 ≤ lam) 
 private theorem logisticStep_monotoneOn_zero_half {lam : ℝ} (hlam : 0 ≤ lam) :
     MonotoneOn (logisticStep lam) (Icc (0 : ℝ) (1 / 2)) := by
   intro x hx y hy hxy
-  unfold logisticStep
+  simp only [logisticStep, Dynamics.logisticMap_def]
   have hdiff : lam * y * (1 - y) - lam * x * (1 - x) = lam * (y - x) * (1 - x - y) := by ring
   have hnn : 0 ≤ lam * (y - x) * (1 - x - y) :=
     mul_nonneg (mul_nonneg hlam (sub_nonneg.mpr hxy)) (by linarith [hx.2, hy.2])
@@ -259,7 +261,7 @@ private theorem logisticStep_quarter_ge_half {lam : ℝ} (hlam2 : 2 < lam) (hlam
     (1 / 2 : ℝ) ≤ logisticStep lam (lam / 4) := by
   have hdiff : logisticStep lam (lam / 4) - 1 / 2 =
       (lam - 2) * ((3 - lam) * (lam + 1) + 1) / 16 := by
-    unfold logisticStep; ring
+    simp only [logisticStep, Dynamics.logisticMap_def]; ring
   have hnn : 0 ≤ (lam - 2) * ((3 - lam) * (lam + 1) + 1) :=
     mul_nonneg (by linarith) (by nlinarith)
   linarith
@@ -315,7 +317,7 @@ private theorem logistic_two_iter_tendsto_of_mem_Icc_left {lam y0 : ℝ} (hlam2 
         logisticStep_two_sub_self lam x
       have hfx_ge : 0 ≤ f x - x := by
         have hfx : f x - x = lam * x * (p - x) := by
-          dsimp only [f, p, logisticStep]; field_simp; ring
+          dsimp only [f, p]; simp only [logisticStep, Dynamics.logisticMap_def]; field_simp; ring
         rw [hfx]
         exact mul_nonneg (mul_nonneg hlam0.le (by linarith [hx.1])) (sub_nonneg.mpr hx.2)
       have hq_nonneg : 0 ≤ lam ^ 2 * x ^ 2 - lam * (lam + 1) * x + (lam + 1) := by
@@ -424,7 +426,10 @@ theorem logisticIter_tendsto_fixedPoint {lam x0 : ℝ} (hlam : lam ∈ Ioc (1 : 
           refine ⟨ih.1.trans ?_, ?_⟩
           · have hdiff : f (logisticIter lam x1 k) - logisticIter lam x1 k =
                 lam * logisticIter lam x1 k * (p - logisticIter lam x1 k) := by
-              dsimp only [f, p, logisticStep]; field_simp; ring
+              dsimp only [f, p]
+              simp only [logisticStep, Dynamics.logisticMap_def]
+              field_simp
+              ring
             have hnn : 0 ≤ lam * logisticIter lam x1 k * (p - logisticIter lam x1 k) :=
               mul_nonneg (mul_nonneg hlam0.le (hx1_pos.le.trans ih.1)) (sub_nonneg.mpr ih.2)
             exact sub_nonneg.mp (hdiff.symm ▸ hnn)
@@ -436,7 +441,7 @@ theorem logisticIter_tendsto_fixedPoint {lam x0 : ℝ} (hlam : lam ∈ Ioc (1 : 
           rw [logisticIter_succ]
           have hdiff : f (logisticIter lam x1 k) - logisticIter lam x1 k =
               lam * logisticIter lam x1 k * (p - logisticIter lam x1 k) := by
-            dsimp only [f, p, logisticStep]; field_simp; ring
+            dsimp only [f, p]; simp only [logisticStep, Dynamics.logisticMap_def]; field_simp; ring
           have hk := hmem k
           have hnn : 0 ≤ lam * logisticIter lam x1 k * (p - logisticIter lam x1 k) :=
             mul_nonneg (mul_nonneg hlam0.le (hx1_pos.le.trans hk.1)) (sub_nonneg.mpr hk.2)
@@ -467,7 +472,10 @@ theorem logisticIter_tendsto_fixedPoint {lam x0 : ℝ} (hlam : lam ∈ Ioc (1 : 
               ⟨hp_pos.le, hp_half⟩ ⟨by linarith [ih.1], ih.2.trans hx1_half⟩ ih.1
           · have hdiff : logisticIter lam x1 k - f (logisticIter lam x1 k) =
                 lam * logisticIter lam x1 k * (logisticIter lam x1 k - p) := by
-              dsimp only [f, p, logisticStep]; field_simp; ring
+              dsimp only [f, p]
+              simp only [logisticStep, Dynamics.logisticMap_def]
+              field_simp
+              ring
             have hnn : 0 ≤ lam * logisticIter lam x1 k * (logisticIter lam x1 k - p) :=
               mul_nonneg (mul_nonneg hlam0.le (hp_pos.le.trans ih.1)) (sub_nonneg.mpr ih.1)
             have hle : f (logisticIter lam x1 k) ≤ logisticIter lam x1 k :=
@@ -478,7 +486,7 @@ theorem logisticIter_tendsto_fixedPoint {lam x0 : ℝ} (hlam : lam ∈ Ioc (1 : 
           rw [logisticIter_succ]
           have hdiff : logisticIter lam x1 k - f (logisticIter lam x1 k) =
               lam * logisticIter lam x1 k * (logisticIter lam x1 k - p) := by
-            dsimp only [f, p, logisticStep]; field_simp; ring
+            dsimp only [f, p]; simp only [logisticStep, Dynamics.logisticMap_def]; field_simp; ring
           have hk := hmem k
           have hnn : 0 ≤ lam * logisticIter lam x1 k * (logisticIter lam x1 k - p) :=
             mul_nonneg (mul_nonneg hlam0.le (hp_pos.le.trans hk.1)) (sub_nonneg.mpr hk.1)
@@ -519,7 +527,7 @@ theorem logisticIter_tendsto_fixedPoint {lam x0 : ℝ} (hlam : lam ∈ Ioc (1 : 
           have hy_succ : y (k + 1) = f (y k) := logisticIter_succ lam x0 (k + 1)
           rw [hy_succ]
           have hdiff : f (y k) - y k = lam * y k * (p - y k) := by
-            dsimp only [f, p, logisticStep]; field_simp; ring
+            dsimp only [f, p]; simp only [logisticStep, Dynamics.logisticMap_def]; field_simp; ring
           have hnn : 0 ≤ lam * y k * (p - y k) :=
             mul_nonneg (mul_nonneg hlam0.le (hy_pos k).le) (by linarith [hlt k])
           exact sub_nonneg.mp (hdiff.symm ▸ hnn)
@@ -607,7 +615,8 @@ theorem logisticPeriodTwoLow_lt_high {lam : ℝ} (hlam : 3 < lam) :
 /-- The logistic map sends `logisticPeriodTwoLow λ` to `logisticPeriodTwoHigh λ` for `λ > 3`. -/
 theorem logisticStep_periodTwoLow {lam : ℝ} (hlam : 3 < lam) :
     logisticStep lam (logisticPeriodTwoLow lam) = logisticPeriodTwoHigh lam := by
-  unfold logisticStep logisticPeriodTwoLow logisticPeriodTwoHigh
+  simp only [logisticStep, Dynamics.logisticMap_def]
+  unfold logisticPeriodTwoLow logisticPeriodTwoHigh
   have hlam0 : lam ≠ 0 := by linarith
   have hsq : Real.sqrt ((lam + 1) * (lam - 3)) ^ 2 = (lam + 1) * (lam - 3) :=
     Real.sq_sqrt (by nlinarith)
@@ -617,7 +626,8 @@ theorem logisticStep_periodTwoLow {lam : ℝ} (hlam : 3 < lam) :
 /-- The logistic map sends `logisticPeriodTwoHigh λ` to `logisticPeriodTwoLow λ` for `λ > 3`. -/
 theorem logisticStep_periodTwoHigh {lam : ℝ} (hlam : 3 < lam) :
     logisticStep lam (logisticPeriodTwoHigh lam) = logisticPeriodTwoLow lam := by
-  unfold logisticStep logisticPeriodTwoLow logisticPeriodTwoHigh
+  simp only [logisticStep, Dynamics.logisticMap_def]
+  unfold logisticPeriodTwoLow logisticPeriodTwoHigh
   have hlam0 : lam ≠ 0 := by linarith
   have hsq : Real.sqrt ((lam + 1) * (lam - 3)) ^ 2 = (lam + 1) * (lam - 3) :=
     Real.sq_sqrt (by nlinarith)

@@ -1,0 +1,159 @@
+✔ [12881/12975] Built TauCeti.Logic.Equiv.Pi (3.2s)
+✔ [12883/12981] Built TauCeti.MeasureTheory.MeasurableSpace.TypeTags (5.2s)
+✔ [12885/12985] Built TauCeti.Algebra.Order.BigOperators.Sum.UnitWeights (5.6s)
+✔ [12887/12985] Built TauCeti.Data.ENNReal.NatCastDiv (5.8s)
+✔ [12889/12985] Built TauCeti.Topology.Algebra.ContinuousMonoidHom.TypeTags (5.9s)
+✔ [12891/12991] Built TauCeti.GroupTheory.ResiduallyFinite (6.7s)
+✔ [12893/12999] Built TauCeti.Algebra.BigOperators.Finset.LayerCake.Real (6.0s)
+✔ [12895/12999] Built TauCeti.Topology.MetricSpace.SimultaneousApproximation (7.1s)
+✔ [12897/12999] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Map (8.2s)
+✔ [12899/12999] Built TauCeti.Topology.Algebra.ContinuousMulEquiv (5.3s)
+✔ [12901/13001] Built TauCeti.Algebra.Group.Equiv.Pi (3.8s)
+✔ [12905/13045] Built TauCeti.Analysis.Normed.Order.PositiveLinearMap (9.1s)
+ℹ [12931/13045] Replayed PaperLib.LowDimTopology.MappingClassGroup.BridgeCurve
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [12933/13074] Built TauCeti.MeasureTheory.Measure.AddContent.Basic (9.1s)
+✔ [12978/13074] Built TauCeti.MeasureTheory.Integral.AddContent (9.8s)
+✔ [12980/13074] Built TauCeti.Data.Int.Interval (5.1s)
+✔ [12982/13074] Built TauCeti.GroupTheory.NoncommPiCoprod (7.9s)
+✔ [12984/13074] Built TauCeti.Topology.ContinuousMap.Bounded.Normed (14s)
+✔ [12986/13074] Built TauCeti.MeasureTheory.Group.Foelner.AddContent (6.8s)
+✔ [12988/13074] Built TauCeti.GroupTheory.Amenable.LevelSet (8.9s)
+✖ [12990/13074] Building Papers.arxiv_1709_08958.Defs (17s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_1709_08958/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/Defs.setup.json --json
+error: Papers/arxiv_1709_08958/Defs.lean:580:10: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+  has type
+    ↑γ • z ∈ ↑γ • p.fst ∧ ↑γ • z ∈ ↑γ • p.snd
+  but is expected to have type
+    ↑γ • z ∈ ↑γ • p.fst ∩ ↑γ • p.snd
+  in the application
+    Exists.intro (↑γ • z) ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+error: Papers/arxiv_1709_08958/Defs.lean:581:10: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+  has type
+    ↑γ • z ∈ ↑γ • p.fst ∧ ↑γ • z ∈ ↑γ • p.snd
+  but is expected to have type
+    ↑γ • z ∈ ↑γ • p.fst ∩ ↑γ • p.snd
+  in the application
+    Exists.intro (↑γ • z) ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+error: Papers/arxiv_1709_08958/Defs.lean:576:10: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+  has type
+    ↑γ • z ∈ ↑γ • p.fst ∧ ↑γ • z ∈ ↑γ • p.snd
+  but is expected to have type
+    ↑γ • z ∈ ↑γ • p.fst ∩ ↑γ • p.snd
+  in the application
+    Exists.intro (↑γ • z) ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+error: Papers/arxiv_1709_08958/Defs.lean:577:10: `simp` made no progress
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+  has type
+    ↑γ • z ∈ ↑γ • p.fst ∧ ↑γ • z ∈ ↑γ • p.snd
+  but is expected to have type
+    ↑γ • z ∈ ↑γ • p.fst ∩ ↑γ • p.snd
+  in the application
+    Exists.intro (↑γ • z) ⟨smul_mem_smul_set hz₁, smul_mem_smul_set hz₂⟩
+✔ [12992/13074] Built TauCeti.GroupTheory.Amenable.Foelner (11s)
+✔ [12996/13074] Built TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic (10s)
+✔ [12998/13074] Built TauCeti.MeasureTheory.Group.Foelner.Int (7.9s)
+✔ [13000/13074] Built TauCeti.RepresentationTheory.Continuous.LeftRegular.Basic (11s)
+✔ [13002/13074] Built TauCeti.RepresentationTheory.Continuous.AlmostInvariant (10s)
+✔ [13004/13074] Built TauCeti.GroupTheory.Amenable.Sequence (4.5s)
+✔ [13006/13074] Built TauCeti.GroupTheory.Amenable.Reiter (4.8s)
+✔ [13008/13074] Built TauCeti.Topology.ContinuousMap.Bounded.SimpleFunc (8.6s)
+✔ [13010/13074] Built TauCeti.GroupTheory.PropertyT.Basic (3.8s)
+✔ [13012/13074] Built TauCeti.RepresentationTheory.Continuous.LeftRegular.Foelner (5.4s)
+✔ [13014/13074] Built TauCeti.Topology.Algebra.Group.UCB.Basic (11s)
+✔ [13016/13074] Built PaperLib.NumberTheory.ArithmeticHyperbolic.OrthogonalArithmetic (27s)
+✔ [13018/13074] Built TauCeti.Topology.ContinuousMap.Bounded.AddContent (4.5s)
+✔ [13020/13074] Built PaperLib.GroupTheory.ArithmeticLattice.Congruence (20s)
+✔ [13022/13074] Built TauCeti.GroupTheory.PropertyT.Foelner (3.7s)
+✔ [13024/13074] Built PaperLib.Algebra.Quaternion.QuaternionOrder (30s)
+✔ [13026/13074] Built TauCeti.Topology.Algebra.Group.UCB.Translation (12s)
+✔ [13028/13074] Built TauCeti.GroupTheory.Amenable.Mean (13s)
+✔ [13030/13074] Built TauCeti.Topology.Algebra.Group.UCB.CompRight (4.1s)
+✔ [13032/13074] Built TauCeti.Topology.Algebra.Group.UCB.Discrete (5.6s)
+✔ [13034/13074] Built TauCeti.GroupTheory.Amenable.Basic (8.2s)
+✔ [13036/13074] Built PaperLib.Algebra.Quaternion.QuaternionOrderRigidity (21s)
+✔ [13038/13074] Built TauCeti.GroupTheory.Amenable.Finite (6.3s)
+✔ [13040/13074] Built TauCeti.GroupTheory.Amenable.Discrete (9.5s)
+✔ [13042/13074] Built TauCeti.GroupTheory.Amenable.WeakStar (10s)
+✔ [13044/13074] Built TauCeti.GroupTheory.Amenable.Subgroup (2.9s)
+✔ [13046/13074] Built TauCeti.Topology.Algebra.Group.UCB.Prod (21s)
+✔ [13048/13074] Built TauCeti.GroupTheory.Amenable.DirectedUnion (3.2s)
+✔ [13050/13074] Built TauCeti.GroupTheory.Amenable.Content (5.5s)
+✔ [13052/13074] Built TauCeti.GroupTheory.Amenable.Average (4.4s)
+✔ [13054/13074] Built TauCeti.GroupTheory.Amenable.Extension (11s)
+✔ [13056/13074] Built TauCeti.GroupTheory.Amenable.Prod (11s)
+✔ [13058/13074] Built TauCeti.GroupTheory.Amenable.DiscreteFoelner (9.4s)
+✔ [13060/13074] Built TauCeti.GroupTheory.Amenable.Additive (5.0s)
+✔ [13062/13074] Built TauCeti.GroupTheory.Amenable.Int (3.2s)
+✔ [13064/13074] Built TauCeti.GroupTheory.Amenable.Abelian (3.2s)
+✔ [13066/13074] Built PaperLib.GroupTheory.ArithmeticLattice.Arithmetic (11s)
+✔ [13068/13074] Built PaperLib.NumberTheory.Automorphic.ArithmeticHyperbolic.FuchsianCommensurator (25s)
+Some required targets logged failures:
+- Papers.arxiv_1709_08958.Defs
+error: build failed

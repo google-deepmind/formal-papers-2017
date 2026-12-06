@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1703_07054.BarbedBisimulation
 public import Papers.arxiv_1703_07054.PiCalculus
 public import Mathlib.Data.Finset.Basic
 public import Mathlib.Data.Multiset.Basic
+import Papers.arxiv_1703_07054.BarbedBisimulation
 import Mathlib.Data.Finset.Insert
 import Mathlib.Data.Finset.Union
 import Mathlib.Data.Multiset.AddSub

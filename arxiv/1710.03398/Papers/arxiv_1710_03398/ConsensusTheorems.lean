@@ -60,7 +60,7 @@ Compiled source `Discrete2017_draft_one_colume.tex` (`arXiv:1710.03398v2`, Secti
   `are_kyp_step_ineq`, `theorem2_consensus_neutrallyUnstable`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology Kronecker ComplexOrder
@@ -526,8 +526,8 @@ end Helpers
 
 section Theorem1Section
 
-/-- **Initial-window observability necessity of Theorem 1 (Section III)**: under Assumptions (A)
-and (L) and the neutral-stability Lyapunov pair $(X, F)$ with $X = A^\top X A > 0$,
+/-- **Theorem 1** (initial-window observability necessity, Section III): under
+Assumptions (A) and (L) and the neutral-stability Lyapunov pair $(X, F)$ with $X = A^\top X A > 0$,
 $B^\top X B \le I$, and $F = B^\top X A$, global state consensus implies that there exists a
 finite horizon $T_o > 0$ such that the initial observability Gramian $O(0, T_o)$ is positive
 definite. -/
@@ -634,9 +634,9 @@ theorem theorem1_necessity_zero {V V_red S U : Type*} [Fintype V] [DecidableEq V
   have heq0 : xHat₀ ⬝ᵥ (XHat *ᵥ xHat₀) = 0 := tendsto_nhds_unique tendsto_const_nhds hquad_tendsto
   linarith
 
-/-- **Theorem 1 Necessity (Section III) for periodic switching topologies**: when the digraph
-Laplacian sequence $\mathcal{L}(k)$ is periodic of period $p > 0$, global state consensus implies
-weak uniform observability (`IsWeaklyUniformlyObservable`). -/
+/-- **Theorem 1** (necessity for periodic switching topologies, Section III): when
+the digraph Laplacian sequence $\mathcal{L}(k)$ is periodic of period $p > 0$, global state
+consensus implies weak uniform observability (`IsWeaklyUniformlyObservable`). -/
 theorem theorem1_necessity {V V_red S U : Type*} [Fintype V] [DecidableEq V]
     [Fintype V_red] [DecidableEq V_red] [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]
     (frame : OrthogonalConsensusFrame V V_red)
@@ -711,10 +711,11 @@ theorem theorem1_necessity {V V_red S U : Type*} [Fintype V] [DecidableEq V]
   exact lt_of_lt_of_le hq_pos (Finset.sum_le_sum_of_subset_of_nonneg
     (Finset.Icc_subset_Icc hk_lo hk_hi) fun _ _ _ ↦ dotProduct_self_nonneg _)
 
-/-- **Theorem 1 Sharp Repaired Sufficiency (Section III)**: under Assumptions (A) and (L) and the
-neutral-stability Lyapunov pair $(X, F)$ with $X = A^\top X A > 0$, $B^\top X B \le I$, and
-$F = B^\top X A$, strong uniform observability (`IsStronglyUniformlyObservable`) guarantees
-global state consensus (with exponential decay of the reduced quadratic energy). -/
+/-- **Theorem 1** (sharp repaired sufficiency, Section III): under Assumptions (A)
+and (L) and the neutral-stability Lyapunov pair $(X, F)$ with $X = A^\top X A > 0$,
+$B^\top X B \le I$, and $F = B^\top X A$, strong uniform observability
+(`IsStronglyUniformlyObservable`) guarantees global state consensus (with exponential decay of the
+reduced quadratic energy). -/
 theorem theorem1_sufficiency_strong {V V_red S U : Type*} [Fintype V] [DecidableEq V]
     [Fintype V_red] [DecidableEq V_red] [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]
     (frame : OrthogonalConsensusFrame V V_red)
@@ -1095,9 +1096,9 @@ theorem isStronglyUniformlyObservable_of_isWeaklyUniformlyObservable_of_finite_r
       _ ≤ w ⬝ᵥ (relGram (seqOf k₀) *ᵥ w) := hw_lb
   linarith
 
-/-- **Theorem 1 Finite-Switching Corollary (Section III)**: when the time-varying graph switches
-among finitely many digraphs (`(Set.range L).Finite`), weak uniform observability suffices for
-global state consensus. -/
+/-- **Theorem 1** (finite-switching corollary, Section III): when the time-varying
+graph switches among finitely many digraphs (`(Set.range L).Finite`), weak uniform observability
+suffices for global state consensus. -/
 theorem theorem1_sufficiency_finiteSwitching {V V_red S U : Type*} [Fintype V] [DecidableEq V]
     [Fintype V_red] [DecidableEq V_red] [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]
     (frame : OrthogonalConsensusFrame V V_red)
@@ -1286,10 +1287,10 @@ theorem are_kyp_step_ineq {S U : Type*} [Fintype S] [DecidableEq S]
     rw [hd_exp]; linarith
   linarith
 
-/-- **Theorem 2 (Section IV) — State consensus for neutrally unstable MASs**: under Assumptions (A)
-and (L), let $X > 0$ solve the ARE (Eq. (22)) with $\gamma > 1$, $\varepsilon_\gamma > 0$,
-and gain $F = [I + (1 - \gamma^{-2}) B^\top X B]^{-1} B^\top X A$ (Eq. (23)). If there exist
-$T_c > 0$ and $\varepsilon > 0$ such that
+/-- **Theorem 2** (Section IV — State consensus for neutrally unstable
+MASs): under Assumptions (A) and (L), let $X > 0$ solve the ARE (Eq. (22)) with $\gamma > 1$,
+$\varepsilon_\gamma > 0$, and gain $F = [I + (1 - \gamma^{-2}) B^\top X B]^{-1} B^\top X A$
+(Eq. (23)). If there exist $T_c > 0$ and $\varepsilon > 0$ such that
 $\gamma \sqrt{1 - \varepsilon \mu (\overline{\mu} - \mu)} \le 1$ and the persistency-of-excitation
 inequality (Eq. (24)) holds over every window $[k_0, k_0 + T_c]$,
 then the feedback MAS achieves global state consensus exponentially fast. -/

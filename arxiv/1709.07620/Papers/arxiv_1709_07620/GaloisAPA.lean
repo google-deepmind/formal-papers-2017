@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Musheer Ahmad, Akshay Chopra, "Chaotic
-   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620,
+   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620v1,
    https://arxiv.org/abs/1709.07620. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# AES and Affine-Power-Affine (APA) S-Boxes for `arXiv:1709.07620`
+# AES and Affine-Power-Affine (APA) S-Boxes for `arXiv:1709.07620v1`
 
 Algebraic complexity theorems and printed-table audit for Section 3.3 of Musheer Ahmad and Akshay
 Chopra, *Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images*
-(`arXiv:1709.07620`):
+(`arXiv:1709.07620v1`):
 
 - **AES S-box (`A ∘ P` over `GF256AES`, `0x11b`)**: bijectivity, exact agreement on all `256`
   elements with the 9-term algebraic expression (`paper.md`, line 94), and uniqueness.

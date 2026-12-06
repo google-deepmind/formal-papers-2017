@@ -1,0 +1,222 @@
+ℹ [13034/13074] Replayed PaperLib.LowDimTopology.MappingClassGroup.BridgeCurve
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [13070/13074] Building Papers.arxiv_1709_08958.AxesAndArithmetic (12s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_1709_08958/AxesAndArithmetic.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/AxesAndArithmetic.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/AxesAndArithmetic.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/AxesAndArithmetic.c --setup /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/AxesAndArithmetic.setup.json --json
+error: Papers/arxiv_1709_08958/AxesAndArithmetic.lean:365:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (IntersectingAxisPair.mk ?L₁ ?L₂ ?h₁ ?h₂ ?hne ?hinter).fst
+in the target expression
+  ccwLineAngle (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).fst
+      (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).snd =
+    θ
+
+case refine_1
+Γ : Subgroup PSL(2, ℝ)
+inst✝ : DiscreteTopology ↥Γ
+hcof : Γ.IsCofinite
+θ : ℝ
+hθ_mem : θ ∈ angleSpectrumSet Γ
+hθ_lt : angleMultiplicity Γ θ < ⊤
+F_quot : Set (AxisIntersectionQuot Γ) := {q | quotAngle q = θ}
+hF_fin : F_quot.Finite
+S : Set ℍ := {z | ∃ p, ccwLineAngle p.fst p.snd = θ ∧ z ∈ p.fst ∩ p.snd}
+h_uniq_pt : ∀ (p : IntersectingAxisPair Γ) {z₁ z₂ : ℍ}, z₁ ∈ p.fst ∩ p.snd → z₂ ∈ p.fst ∩ p.snd → z₁ = z₂
+repZ : AxisIntersectionQuot Γ → ℍ := fun q ↦ Exists.choose ⋯
+hS_eq : S = ⋃ q ∈ F_quot, orbit (↥Γ) (repZ q)
+hS_disc : DiscreteTopology ↑S
+h : PSL(2, ℝ)
+hh : h ∈ autAxes Γ
+z : ℍ
+p : IntersectingAxisPair Γ
+hpθ : ccwLineAngle p.fst p.snd = θ
+hz : z ∈ p.fst ∩ p.snd
+hL₁ : h • p.fst ∈ axisSet Γ
+hL₂ : h • p.snd ∈ axisSet Γ
+hne : h • p.fst ≠ h • p.snd
+hz' : h • z ∈ h • p.fst ∩ h • p.snd
+⊢ ccwLineAngle (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).fst
+      (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).snd =
+    θ
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro (h • z) hz'
+  has type
+    ∃ x, x ∈ h • p.fst ∩ h • p.snd
+  but is expected to have type
+    (h • p.fst ∩ h • p.snd).Nonempty
+  in the application
+    IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯
+error: Papers/arxiv_1709_08958/AxesAndArithmetic.lean:367:10: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (IntersectingAxisPair.mk ?L₁ ?L₂ ?h₁ ?h₂ ?hne ?hinter).fst
+in the target expression
+  (fun x ↦ h • x) z ∈
+    (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).fst ∩
+      (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).snd
+
+case refine_2
+Γ : Subgroup PSL(2, ℝ)
+inst✝ : DiscreteTopology ↥Γ
+hcof : Γ.IsCofinite
+θ : ℝ
+hθ_mem : θ ∈ angleSpectrumSet Γ
+hθ_lt : angleMultiplicity Γ θ < ⊤
+F_quot : Set (AxisIntersectionQuot Γ) := {q | quotAngle q = θ}
+hF_fin : F_quot.Finite
+S : Set ℍ := {z | ∃ p, ccwLineAngle p.fst p.snd = θ ∧ z ∈ p.fst ∩ p.snd}
+h_uniq_pt : ∀ (p : IntersectingAxisPair Γ) {z₁ z₂ : ℍ}, z₁ ∈ p.fst ∩ p.snd → z₂ ∈ p.fst ∩ p.snd → z₁ = z₂
+repZ : AxisIntersectionQuot Γ → ℍ := fun q ↦ Exists.choose ⋯
+hS_eq : S = ⋃ q ∈ F_quot, orbit (↥Γ) (repZ q)
+hS_disc : DiscreteTopology ↑S
+h : PSL(2, ℝ)
+hh : h ∈ autAxes Γ
+z : ℍ
+p : IntersectingAxisPair Γ
+hpθ : ccwLineAngle p.fst p.snd = θ
+hz : z ∈ p.fst ∩ p.snd
+hL₁ : h • p.fst ∈ axisSet Γ
+hL₂ : h • p.snd ∈ axisSet Γ
+hne : h • p.fst ≠ h • p.snd
+hz' : h • z ∈ h • p.fst ∩ h • p.snd
+⊢ (fun x ↦ h • x) z ∈
+    (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).fst ∩
+      (IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯).snd
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro (h • z) hz'
+  has type
+    ∃ x, x ∈ h • p.fst ∩ h • p.snd
+  but is expected to have type
+    (h • p.fst ∩ h • p.snd).Nonempty
+  in the application
+    IntersectingAxisPair.mk (h • p.fst) (h • p.snd) hL₁ hL₂ hne ⋯
+error: Papers/arxiv_1709_08958/AxesAndArithmetic.lean:371:11: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (IntersectingAxisPair.mk ?L₁ ?L₂ ?h₁ ?h₂ ?hne ?hinter).fst
+in the target expression
+  ccwLineAngle (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).fst (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).snd = θ
+
+Γ : Subgroup PSL(2, ℝ)
+inst✝ : DiscreteTopology ↥Γ
+hcof : Γ.IsCofinite
+θ : ℝ
+hθ_mem : θ ∈ angleSpectrumSet Γ
+hθ_lt : angleMultiplicity Γ θ < ⊤
+F_quot : Set (AxisIntersectionQuot Γ) := {q | quotAngle q = θ}
+hF_fin : F_quot.Finite
+S : Set ℍ := {z | ∃ p, ccwLineAngle p.fst p.snd = θ ∧ z ∈ p.fst ∩ p.snd}
+h_uniq_pt : ∀ (p : IntersectingAxisPair Γ) {z₁ z₂ : ℍ}, z₁ ∈ p.fst ∩ p.snd → z₂ ∈ p.fst ∩ p.snd → z₁ = z₂
+repZ : AxisIntersectionQuot Γ → ℍ := fun q ↦ Exists.choose ⋯
+hS_eq : S = ⋃ q ∈ F_quot, orbit (↥Γ) (repZ q)
+hS_disc : DiscreteTopology ↑S
+hS_inv : ∀ h ∈ autAxes Γ, h • S ⊆ S
+L₁ : Set ℍ
+hL₁ : L₁ ∈ axisSet Γ
+L₂ : Set ℍ
+hL₂ : L₂ ∈ axisSet Γ
+hneL : L₁ ≠ L₂
+hθ₀ : ccwLineAngle L₁ L₂ = θ
+z₀ : ℍ
+hz₀ : z₀ ∈ L₁ ∩ L₂
+⊢ ccwLineAngle (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).fst (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).snd = θ
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro z₀ hz₀
+  has type
+    ∃ x, x ∈ L₁ ∩ L₂
+  but is expected to have type
+    (L₁ ∩ L₂).Nonempty
+  in the application
+    IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯
+error: Papers/arxiv_1709_08958/AxesAndArithmetic.lean:372:11: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  (IntersectingAxisPair.mk ?L₁ ?L₂ ?h₁ ?h₂ ?hne ?hinter).fst
+in the target expression
+  z₀ ∈ (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).fst ∩ (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).snd
+
+Γ : Subgroup PSL(2, ℝ)
+inst✝ : DiscreteTopology ↥Γ
+hcof : Γ.IsCofinite
+θ : ℝ
+hθ_mem : θ ∈ angleSpectrumSet Γ
+hθ_lt : angleMultiplicity Γ θ < ⊤
+F_quot : Set (AxisIntersectionQuot Γ) := {q | quotAngle q = θ}
+hF_fin : F_quot.Finite
+S : Set ℍ := {z | ∃ p, ccwLineAngle p.fst p.snd = θ ∧ z ∈ p.fst ∩ p.snd}
+h_uniq_pt : ∀ (p : IntersectingAxisPair Γ) {z₁ z₂ : ℍ}, z₁ ∈ p.fst ∩ p.snd → z₂ ∈ p.fst ∩ p.snd → z₁ = z₂
+repZ : AxisIntersectionQuot Γ → ℍ := fun q ↦ Exists.choose ⋯
+hS_eq : S = ⋃ q ∈ F_quot, orbit (↥Γ) (repZ q)
+hS_disc : DiscreteTopology ↑S
+hS_inv : ∀ h ∈ autAxes Γ, h • S ⊆ S
+L₁ : Set ℍ
+hL₁ : L₁ ∈ axisSet Γ
+L₂ : Set ℍ
+hL₂ : L₂ ∈ axisSet Γ
+hneL : L₁ ≠ L₂
+hθ₀ : ccwLineAngle L₁ L₂ = θ
+z₀ : ℍ
+hz₀ : z₀ ∈ L₁ ∩ L₂
+⊢ z₀ ∈ (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).fst ∩ (IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯).snd
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    Exists.intro z₀ hz₀
+  has type
+    ∃ x, x ∈ L₁ ∩ L₂
+  but is expected to have type
+    (L₁ ∩ L₂).Nonempty
+  in the application
+    IntersectingAxisPair.mk L₁ L₂ hL₁ hL₂ hneL ⋯
+Some required targets logged failures:
+- Papers.arxiv_1709_08958.AxesAndArithmetic
+error: build failed

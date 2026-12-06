@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Musheer Ahmad, Akshay Chopra, "Chaotic
-   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620,
+   Dynamic S Boxes Based Substitution Approach for Digital Images", arXiv:1709.07620v1,
    https://arxiv.org/abs/1709.07620. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -13,23 +13,25 @@ module
 public import Cslib.Probability.PMF
 public import Mathlib.Data.FinEnum
 public import Mathlib.Data.Fintype.Perm
-public import Papers.arxiv_1709_07620.ChaoticMaps
+public import PaperLib.Combinatorics.LatinSquare.Basic
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.Tuple.Basic
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.Nat.Factorial.BigOperators
+import Papers.arxiv_1709_07620.ChaoticMaps
 
 /-!
-# Latin Squares, Fisher-Yates Shuffle, and Dynamic S-Boxes for `arXiv:1709.07620`
+# Latin Squares, Fisher-Yates Shuffle, and Dynamic S-Boxes for `arXiv:1709.07620v1`
 
 Formalization of Sections 3.4, 3.5, and 4.1 of Musheer Ahmad and Akshay Chopra,
-*Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images* (`arXiv:1709.07620`):
+*Chaotic Dynamic S Boxes Based Substitution Approach for Digital Images* (`arXiv:1709.07620v1`):
 
-- **Section 3.4 (Keyed Latin Square)**: canonical definition `LatinSquare n`, structural symmetries
-  (transposition, row/column/symbol permutations), the cyclic Latin square construction for every
-  order `n`, verification of the `5 × 5` example in Figure 1 (`paper.md`, lines 158–164), and 1D
-  flattening for Step A.6.
+- **Section 3.4 (Keyed Latin Square)**: canonical `_root_.LatinSquare (Fin n)` alias
+  `LatinSquare n` (`PaperLib.Combinatorics.LatinSquare.Basic`), cyclic and keyed constructions
+  via `add` and `isotopicMap` including the 256-bit external-keyed `keyedLatinSquare256`,
+  verification of the `5 × 5` example in Figure 1 (`paper.md`, lines 158–164), and 1D flattening
+  for Step A.6.
 - **Section 3.5 (Fisher-Yates / Durstenfeld Shuffle)**: exact downward-swap shuffle algorithm
   (`for i ← n downto 1`), permutation preservation, cardinality `n!`, bijectivity of
   `fisherYatesPerm : FisherYatesChoices n → Equiv.Perm (Fin n)`, and exact PMF uniformity
@@ -42,6 +44,8 @@ Formalization of Sections 3.4, 3.5, and 4.1 of Musheer Ahmad and Akshay Chopra,
 ## Main definitions
 
 - `Papers.arxiv_1709_07620.LatinSquare`: Latin square of order `n`.
+- `Papers.arxiv_1709_07620.keyedLatinSquare`, `keyedLatinSquare256`: keyed Latin squares from
+  permutation triples and from a 256-bit external key `K : BitVec 256`.
 - `Papers.arxiv_1709_07620.figure1LatinSquare`: verified `5 × 5` Latin square from Figure 1.
 - `Papers.arxiv_1709_07620.FisherYatesChoices`, `fisherYatesShuffle`, `fisherYatesPerm`:
   modern Durstenfeld / Fisher-Yates shuffle.
@@ -63,119 +67,281 @@ namespace Papers.arxiv_1709_07620
 /-! ### Section 3.4: Keyed Latin Square -/
 
 /-- A Latin square of order `n`: an `n × n` grid of symbols in `Fin n` such that every row and
-every column is a bijection (`paper.md`, Section 3.4). -/
-@[ext]
-structure LatinSquare (n : ℕ) where
-  /-- Entry in row `i` and column `j`. -/
-  entry : Fin n → Fin n → Fin n
-  /-- Every row contains each symbol exactly once. -/
-  row_bijective : ∀ i : Fin n, Function.Bijective (entry i)
-  /-- Every column contains each symbol exactly once. -/
-  col_bijective : ∀ j : Fin n, Function.Bijective (fun i ↦ entry i j)
+every column is a bijection, instantiated via the canonical `PaperLib` carrier
+`_root_.LatinSquare (Fin n)` (`paper.md`, Section 3.4). -/
+abbrev LatinSquare (n : ℕ) : Type :=
+  _root_.LatinSquare (Fin n)
+
+/-- Entry in row `i` and column `j` of a Latin square of order `n`. -/
+def LatinSquare.entry {n : ℕ} (L : LatinSquare n) (i j : Fin n) : Fin n :=
+  L i j
 
 /-- Every row of a Latin square is injective. -/
 theorem LatinSquare.row_injective {n : ℕ} (L : LatinSquare n) (i : Fin n) :
-    Function.Injective (L.entry i) :=
+    Function.Injective (LatinSquare.entry L i) :=
   (L.row_bijective i).injective
 
 /-- Every column of a Latin square is injective. -/
 theorem LatinSquare.col_injective {n : ℕ} (L : LatinSquare n) (j : Fin n) :
-    Function.Injective (fun i ↦ L.entry i j) :=
+    Function.Injective (fun i ↦ LatinSquare.entry L i j) :=
   (L.col_bijective j).injective
 
 /-- Row `i` of a Latin square viewed as a permutation of `Fin n`. -/
 noncomputable def LatinSquare.rowPerm {n : ℕ} (L : LatinSquare n) (i : Fin n) :
     Equiv.Perm (Fin n) :=
-  Equiv.ofBijective (L.entry i) (L.row_bijective i)
+  _root_.LatinSquare.rowEquiv L i
 
 /-- Column `j` of a Latin square viewed as a permutation of `Fin n`. -/
 noncomputable def LatinSquare.colPerm {n : ℕ} (L : LatinSquare n) (j : Fin n) :
     Equiv.Perm (Fin n) :=
-  Equiv.ofBijective (fun i ↦ L.entry i j) (L.col_bijective j)
+  _root_.LatinSquare.colEquiv L j
 
 /-- Transposing a Latin square yields a Latin square. -/
-def LatinSquare.transpose {n : ℕ} (L : LatinSquare n) : LatinSquare n where
-  entry i j := L.entry j i
-  row_bijective i := L.col_bijective i
-  col_bijective j := L.row_bijective j
+def LatinSquare.transpose {n : ℕ} (L : LatinSquare n) : LatinSquare n :=
+  _root_.LatinSquare.transpose L
 
 /-- Entry of the transposed Latin square. -/
 @[simp]
 theorem LatinSquare.transpose_entry {n : ℕ} (L : LatinSquare n) (i j : Fin n) :
-    L.transpose.entry i j = L.entry j i := by
+    LatinSquare.entry (LatinSquare.transpose L) i j = LatinSquare.entry L j i := by
   rfl
 
 /-- Transposition on Latin squares is an involution. -/
 @[simp]
 theorem LatinSquare.transpose_transpose {n : ℕ} (L : LatinSquare n) :
-    L.transpose.transpose = L := by
+    LatinSquare.transpose (LatinSquare.transpose L) = L := by
   rfl
 
 /-- Permuting rows, columns, and symbols preserves the Latin square property. -/
 def LatinSquare.isotope {n : ℕ} (L : LatinSquare n) (σ τ π : Equiv.Perm (Fin n)) :
-    LatinSquare n where
-  entry i j := π (L.entry (σ i) (τ j))
-  row_bijective i :=
-    π.bijective.comp ((L.row_bijective (σ i)).comp τ.bijective)
-  col_bijective j :=
-    π.bijective.comp ((L.col_bijective (τ j)).comp σ.bijective)
+    LatinSquare n :=
+  L.isotopicMap σ.symm τ.symm π
 
 /-- Entry of an isotopic Latin square. -/
 @[simp]
 theorem LatinSquare.isotope_entry {n : ℕ} (L : LatinSquare n) (σ τ π : Equiv.Perm (Fin n))
-    (i j : Fin n) : (L.isotope σ τ π).entry i j = π (L.entry (σ i) (τ j)) := by
+    (i j : Fin n) :
+    LatinSquare.entry (LatinSquare.isotope L σ τ π) i j =
+      π (LatinSquare.entry L (σ i) (τ j)) := by
   rfl
 
-/-- The canonical cyclic Latin square of order `n`, with `(i, j) ↦ (i + j) mod n`. -/
-def cyclicLatinSquare (n : ℕ) : LatinSquare n where
-  entry i j := ⟨(i.val + j.val) % n, Nat.mod_lt _ (Nat.pos_of_ne_zero (by
-    intro hn; subst hn; exact Fin.elim0 i))⟩
-  row_bijective i := by
-    refine (Finite.injective_iff_bijective).mp ?_
-    intro j₁ j₂ h
-    have hv : (i.val + j₁.val) % n = (i.val + j₂.val) % n := by
-      have := congrArg Fin.val h; exact this
-    ext
-    have hlt : ∀ x < n, (i.val + x) % n =
-        if i.val + x < n then i.val + x else i.val + x - n := by
-      intro x hx
-      split_ifs with hix
-      · exact Nat.mod_eq_of_lt hix
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-    rw [hlt j₁.val j₁.isLt, hlt j₂.val j₂.isLt] at hv
-    split_ifs at hv <;> omega
-  col_bijective j := by
-    refine (Finite.injective_iff_bijective).mp ?_
-    intro i₁ i₂ h
-    have hv : (i₁.val + j.val) % n = (i₂.val + j.val) % n := by
-      have := congrArg Fin.val h; exact this
-    ext
-    have h1 := i₁.isLt
-    have h2 := i₂.isLt
-    have hj := j.isLt
-    have hlt : ∀ x < n, (x + j.val) % n =
-        if x + j.val < n then x + j.val else x + j.val - n := by
-      intro x hx
-      split_ifs with hxj
-      · exact Nat.mod_eq_of_lt hxj
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-    rw [hlt i₁.val i₁.isLt, hlt i₂.val i₂.isLt] at hv
-    split_ifs at hv <;> omega
+/-- The canonical cyclic Latin square of order `n`, with `(i, j) ↦ (i + j) mod n`, built from
+`_root_.LatinSquare.add (Fin (k + 1))` when `n = k + 1` (and the empty table when `n = 0`). -/
+@[expose]
+def cyclicLatinSquare : (n : ℕ) → LatinSquare n
+  | 0 => ⟨fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i, fun j ↦ Fin.elim0 j⟩
+  | n + 1 => _root_.LatinSquare.add (Fin (n + 1))
+
+/-- Entry formula for the canonical cyclic Latin square. -/
+@[simp]
+theorem cyclicLatinSquare_entry {n : ℕ} (i j : Fin n) :
+    (cyclicLatinSquare n) i j =
+      ⟨(i.val + j.val) % n, Nat.mod_lt _ (Nat.pos_of_ne_zero (by
+        intro hn; subst hn; exact Fin.elim0 i))⟩ := by
+  cases n with
+  | zero => exact Fin.elim0 i
+  | succ k => rfl
 
 /-- Keyed Latin square of order `n` obtained by applying key-derived row, column, and symbol
-permutations to the cyclic Latin square. -/
+permutations `(σ, τ, π)` to `cyclicLatinSquare n` via `_root_.LatinSquare.isotopicMap`. -/
+@[expose]
 def keyedLatinSquare {n : ℕ} (σ τ π : Equiv.Perm (Fin n)) : LatinSquare n :=
-  (cyclicLatinSquare n).isotope σ τ π
+  (cyclicLatinSquare n).isotopicMap σ.symm τ.symm π
+
+/-- Extract the `m`-th byte (`0 ≤ m < 32`) of a 256-bit external key `K : BitVec 256`. -/
+@[expose]
+def keyByte256 (K : BitVec 256) (m : Fin 32) : BitVec 8 :=
+  BitVec.ofNat 8 (K.toNat / 2 ^ (8 * m.val))
+
+/-- Modular addition on `Fin 256`. -/
+@[expose]
+def addMod256 (b : ℕ) (x : Fin 256) : Fin 256 :=
+  ⟨(x.val + b) % 256, Nat.mod_lt _ (by decide)⟩
+
+/-- Modular subtraction on `Fin 256`. -/
+@[expose]
+def subMod256 (b : ℕ) (y : Fin 256) : Fin 256 :=
+  ⟨(y.val + (256 - b % 256)) % 256, Nat.mod_lt _ (by decide)⟩
+
+private theorem subMod256_addMod256 (b : ℕ) (x : Fin 256) :
+    subMod256 b (addMod256 b x) = x := by
+  ext
+  simp only [subMod256, addMod256]
+  omega
+
+private theorem addMod256_subMod256 (b : ℕ) (y : Fin 256) :
+    addMod256 b (subMod256 b y) = y := by
+  ext
+  simp only [subMod256, addMod256]
+  omega
+
+/-- Involutive 4-bit nibble swap on `Fin 256`. -/
+@[expose]
+def nibbleSwap256 (x : Fin 256) : Fin 256 :=
+  ⟨(x.val % 16) * 16 + x.val / 16, by omega⟩
+
+private theorem nibbleSwap256_invol (x : Fin 256) :
+    nibbleSwap256 (nibbleSwap256 x) = x := by
+  ext
+  simp only [nibbleSwap256]
+  omega
+
+/-- 1-bit left circular rotation on `Fin 256`. -/
+@[expose]
+def rotLeft1Mod256 (x : Fin 256) : Fin 256 :=
+  ⟨if x.val < 128 then x.val * 2 else (x.val - 128) * 2 + 1, by split_ifs <;> omega⟩
+
+/-- 1-bit right circular rotation on `Fin 256`. -/
+@[expose]
+def rotRight1Mod256 (y : Fin 256) : Fin 256 :=
+  ⟨if y.val % 2 = 0 then y.val / 2 else y.val / 2 + 128, by split_ifs <;> omega⟩
+
+private theorem rotRight1Mod256_rotLeft1Mod256 (x : Fin 256) :
+    rotRight1Mod256 (rotLeft1Mod256 x) = x := by
+  ext
+  simp only [rotRight1Mod256, rotLeft1Mod256]
+  split_ifs <;> omega
+
+private theorem rotLeft1Mod256_rotRight1Mod256 (y : Fin 256) :
+    rotLeft1Mod256 (rotRight1Mod256 y) = y := by
+  ext
+  simp only [rotLeft1Mod256, rotRight1Mod256]
+  split_ifs <;> omega
+
+/-- Single forward nonlinear mixing round on `Fin 256` driven by a 32-bit key word `w` and
+round salt `salt`. -/
+@[expose]
+def keyWordStep (salt w : ℕ) (x : Fin 256) : Fin 256 :=
+  let b0 := w % 256
+  let b1 := (w / 256) % 256
+  let b2 := (w / 65536) % 256
+  let b3 := (w / 16777216) % 256
+  let x1 := nibbleSwap256 (addMod256 (b0 + salt) x)
+  let x2 := rotLeft1Mod256 (addMod256 (b1 + 17) x1)
+  let x3 := nibbleSwap256 (addMod256 (b2 + 53) x2)
+  addMod256 (b3 + salt * 3 + 1) x3
+
+/-- Exact inverse of `keyWordStep salt w` on `Fin 256`. -/
+@[expose]
+def keyWordStepInv (salt w : ℕ) (y : Fin 256) : Fin 256 :=
+  let b0 := w % 256
+  let b1 := (w / 256) % 256
+  let b2 := (w / 65536) % 256
+  let b3 := (w / 16777216) % 256
+  let y3 := nibbleSwap256 (subMod256 (b3 + salt * 3 + 1) y)
+  let y2 := rotRight1Mod256 (subMod256 (b2 + 53) y3)
+  let y1 := nibbleSwap256 (subMod256 (b1 + 17) y2)
+  subMod256 (b0 + salt) y1
+
+private theorem keyWordStepInv_left (salt w : ℕ) (x : Fin 256) :
+    keyWordStepInv salt w (keyWordStep salt w x) = x := by
+  dsimp only [keyWordStepInv, keyWordStep]
+  rw [subMod256_addMod256, nibbleSwap256_invol, subMod256_addMod256,
+    rotRight1Mod256_rotLeft1Mod256, subMod256_addMod256, nibbleSwap256_invol, subMod256_addMod256]
+
+private theorem keyWordStepInv_right (salt w : ℕ) (y : Fin 256) :
+    keyWordStep salt w (keyWordStepInv salt w y) = y := by
+  dsimp only [keyWordStepInv, keyWordStep]
+  rw [addMod256_subMod256, nibbleSwap256_invol, addMod256_subMod256,
+    rotLeft1Mod256_rotRight1Mod256, addMod256_subMod256, nibbleSwap256_invol, addMod256_subMod256]
+
+/-- Iterated 8-word forward key-mixing loop on `Fin 256`. -/
+@[expose]
+def keyWordLoop (kNat salt : ℕ) : ℕ → Fin 256 → Fin 256
+  | 0, x => x
+  | k + 1, x =>
+    let w := (kNat / 2 ^ (32 * k)) % 2 ^ 32
+    keyWordLoop kNat salt k (keyWordStep (salt + k) w x)
+
+/-- Iterated 8-word inverse key-mixing loop on `Fin 256`. -/
+@[expose]
+def keyWordInvLoop (kNat salt : ℕ) : ℕ → Fin 256 → Fin 256
+  | 0, y => y
+  | k + 1, y =>
+    let w := (kNat / 2 ^ (32 * k)) % 2 ^ 32
+    keyWordStepInv (salt + k) w (keyWordInvLoop kNat salt k y)
+
+/-- Left-inverse property of the 8-word inverse key-mixing loop `keyWordInvLoop` with respect to
+`keyWordLoop`. -/
+theorem keyWordInvLoop_left (kNat salt : ℕ) :
+    ∀ (k : ℕ) (x : Fin 256), keyWordInvLoop kNat salt k (keyWordLoop kNat salt k x) = x
+  | 0, _ => rfl
+  | k + 1, x => by
+    simp only [keyWordLoop, keyWordInvLoop]
+    rw [keyWordInvLoop_left kNat salt k, keyWordStepInv_left]
+
+/-- Right-inverse property of the 8-word inverse key-mixing loop `keyWordInvLoop` with respect to
+`keyWordLoop`. -/
+theorem keyWordInvLoop_right (kNat salt : ℕ) :
+    ∀ (k : ℕ) (y : Fin 256), keyWordLoop kNat salt k (keyWordInvLoop kNat salt k y) = y
+  | 0, _ => rfl
+  | k + 1, y => by
+    simp only [keyWordLoop, keyWordInvLoop]
+    rw [keyWordStepInv_right, keyWordInvLoop_right kNat salt k]
+
+/-- Key-derived permutation of `Fin 256` induced by all 256 bits (8 32-bit words) of an
+external key `K : BitVec 256` and a domain-separation tag `salt`. -/
+@[expose]
+def keyPerm256 (K : BitVec 256) (salt : BitVec 8) : Equiv.Perm (Fin 256) where
+  toFun := keyWordLoop K.toNat salt.toNat 8
+  invFun := keyWordInvLoop K.toNat salt.toNat 8
+  left_inv := keyWordInvLoop_left K.toNat salt.toNat 8
+  right_inv := keyWordInvLoop_right K.toNat salt.toNat 8
+
+/-- Concrete `256 × 256` keyed Latin square generated from a 256-bit external key
+`K : BitVec 256` (`paper.md`, Section 3.4, lines 154–155, and Section 4.2, Step A.6).
+Applies three `K`-derived permutations `(σ_K, τ_K, π_K)` from all 256 bits of `K` to
+`cyclicLatinSquare 256` (Section 3.4 adopts Wu et al. [9] by citation without reproducing its
+internal bit-extraction formula; arbitrary `(σ, τ, π)` remain supported via `keyedLatinSquare`). -/
+@[expose]
+def keyedLatinSquare256 (K : BitVec 256) : LatinSquare 256 :=
+  keyedLatinSquare (keyPerm256 K 0x1D#8) (keyPerm256 K 0x53#8) (keyPerm256 K 0xA7#8)
+
+/-- Helper lemma evaluating `(keyedLatinSquare256 K) 0 0` from the three `keyPerm256` components. -/
+theorem keyedLatinSquare256_entry_zero (K : BitVec 256) (s t p : Fin 256)
+    (hs : keyPerm256 K 0x1D#8 0 = s) (ht : keyPerm256 K 0x53#8 0 = t)
+    (hp : keyPerm256 K 0xA7#8 ⟨(s.val + t.val) % 256, Nat.mod_lt _ (by decide)⟩ = p) :
+    (keyedLatinSquare256 K) 0 0 = p := by
+  simp only [keyedLatinSquare256, keyedLatinSquare, _root_.LatinSquare.isotopicMap_apply,
+    Equiv.symm_symm, cyclicLatinSquare_entry, hs, ht]
+  exact hp
+
+/-- Key-sensitivity witness: at the Section 5 external key (`paper.md`, line 251),
+`keyedLatinSquare256 K` is distinct from both `cyclicLatinSquare 256` and
+`keyedLatinSquare256 0#256`. -/
+theorem keyedLatinSquare256_nontrivial :
+    let K : BitVec 256 :=
+      0x12A34F56E78D90C31B72AF4835DC0981237654CD185A3FEB01CAE7259018FD14#256
+    keyedLatinSquare256 K ≠ cyclicLatinSquare 256 ∧
+      keyedLatinSquare256 K ≠ keyedLatinSquare256 0#256 := by
+  intro K
+  have hK : (keyedLatinSquare256 K) 0 0 = 231 :=
+    keyedLatinSquare256_entry_zero K 100 179 231 (by decide) (by decide) (by decide)
+  have h0 : (keyedLatinSquare256 0#256) 0 0 = 179 :=
+    keyedLatinSquare256_entry_zero 0#256 165 6 179 (by decide) (by decide) (by decide)
+  constructor
+  · intro h
+    have h00 : (keyedLatinSquare256 K) 0 0 = (cyclicLatinSquare 256) 0 0 := by
+      rw [h]
+    rw [hK, cyclicLatinSquare_entry] at h00
+    revert h00
+    decide
+  · intro h
+    have h00 : (keyedLatinSquare256 K) 0 0 = (keyedLatinSquare256 0#256) 0 0 := by
+      rw [h]
+    rw [hK, h0] at h00
+    revert h00
+    decide
 
 /-- Flattening a Latin square of order `n` into a 1D array of length `n * n` in row-major order
 (`paper.md`, Section 4.2, Step A.6). -/
 def LatinSquare.toFlat {n : ℕ} (L : LatinSquare n) (idx : Fin (n * n)) : Fin n :=
   let p := finProdFinEquiv.symm idx
-  L.entry p.1 p.2
+  L p.1 p.2
 
 /-- Converting a flattened `256 × 256` Latin square entry to an 8-bit pixel value (`BitVec 8`). -/
 def LatinSquare.toFlatByte (L : LatinSquare 256) (idx : Fin (256 * 256)) : BitVec 8 :=
-  BitVec.ofNat 8 (L.toFlat idx).val
+  BitVec.ofNat 8 (LatinSquare.toFlat L idx).val
 
 /-- Raw grid of Figure 1 (`paper.md`, Section 3.4, lines 158–164). -/
 private def figure1Entry : Fin 5 → Fin 5 → Fin 5
@@ -188,7 +354,7 @@ private def figure1Entry : Fin 5 → Fin 5 → Fin 5
 /-- Verification that Figure 1 (`paper.md`, Section 3.4, lines 158–164) is a `5 × 5` Latin
 square. -/
 def figure1LatinSquare : LatinSquare 5 where
-  entry := figure1Entry
+  toFun := figure1Entry
   row_bijective i := by
     refine (Finite.injective_iff_bijective).mp ?_
     have hall : ∀ a b : Fin 5, figure1Entry i a = figure1Entry i b → a = b := by

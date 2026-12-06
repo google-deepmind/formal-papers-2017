@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,24 +10,25 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1703_07054.BarbedBisimulation
 public import Papers.arxiv_1703_07054.PiCalculus
 public import Papers.arxiv_1703_07054.PiRhoCalculus
 public import Papers.arxiv_1703_07054.RhoCalculus
+import Papers.arxiv_1703_07054.BarbedBisimulation
 import Papers.arxiv_1703_07054.PiChainBisim
 import Mathlib.Data.Finset.Insert
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Multiset.AddSub
 
 /-!
-# Appendix $\pi$-to-$\rho$ Translation, Theorem 2 Refutation, and Example
+# Appendix $\pi$-to-$\rho$ Translation, Theorem 2 Refutation, and Example 1
 
 This module formalizes Appendix Section 4.6 of L. G. Meredith and M. Stay, *Name-free
-combinators for concurrency* (`arXiv:1703.07054`, `main.tex:988-1101`): the $\pi$-to-$\rho$
-translation `piToRho`, the fresh-name splitting maps `piNameLeft` / `piNameRight`, a complete
-refutation of Theorem 2 (`main.tex:1054-1056`) under all standing hypotheses, the Appendix
-Example (`main.tex:1069-1101`) comparing `(new v)(new v) u!(v)` and `(new v) u!(v)`, and a
-repaired output clause `x!(y) ↦ x!(*y)` restoring dynamic bound-payload propagation.
+combinators for concurrency* (`arXiv:1703.07054v2`, `main.tex:988-1101`): the $\pi$-to-$\rho$
+translation `piToRho`, the fresh-name splitting maps `piNameLeft` / `piNameRight` (Remarks 2–3,
+`main.tex:1040-1052`), a complete refutation of Theorem 2 (`main.tex:1054-1056`) under all
+standing hypotheses, Appendix Example 1 (`main.tex:1069-1101`) comparing `(new v)(new v) u!(v)`
+and `(new v) u!(v)`, and a repaired output clause `x!(y) ↦ x!(*y)` restoring dynamic
+bound-payload propagation.
 
 ## Main definitions
 
@@ -40,7 +41,7 @@ repaired output clause `x!(y) ↦ x!(*y)` restoring dynamic bound-payload propag
 - `IsPiToRhoLiteralTranslation`: specification capturing the `new`-free, `rep`-free clauses of
   `main.tex:1010-1017`.
 - `piToRhoRepaired2nd`: repaired translation replacing `main.tex:1011` with `x!(y) ↦ x!(*y)`.
-- `exDoubleNew`, `exSingleNew`: the two processes of the Appendix Example (`main.tex:1072-1076`).
+- `exDoubleNew`, `exSingleNew`: the two processes of Appendix Example 1 (`main.tex:1072-1076`).
 
 ## Main results
 
@@ -56,8 +57,8 @@ repaired output clause `x!(y) ↦ x!(*y)` restoring dynamic bound-payload propag
 - `theorem2_literal_refuted`: direct refutation of Theorem 2 on `piToRho` for both `FN(P)` and
   `FN(P) ∪ FN(Q)`.
 - `example_doubleNew_piRhoStructCong_singleNew`, `example_doubleNew_two_steps`,
-  `example_singleNew_one_step`, `example_repaired_rho_barbedBisim`: full formalization of the
-  Appendix Example (`main.tex:1069-1101`).
+  `example_singleNew_one_step`, `example_repaired_rho_barbedBisim`: full formalization of
+  Appendix Example 1 (`main.tex:1069-1101`).
 - `repaired_counterexample_exhibits_barb`: the repaired clause `x!(y) ↦ x!(*y)` restores the
   expected weak `{c}`-barb on the Theorem 2 counterexample.
 -/
@@ -597,11 +598,11 @@ theorem theorem2_literal_refuted :
       simp [hcP]
     exact hnotRho _ hcU ((h P Q).1 (hPi Set.univ))
 
-/-! ### Repaired output clause (`x!(y) ↦ x!(*y)`) and Appendix Example (`main.tex:1069-1101`) -/
+/-! ### Repaired output clause (`x!(y) ↦ x!(*y)`) and Appendix Example 1 (`main.tex:1069-1101`) -/
 
 /-- Repaired $\pi$-to-$\rho$ two-parameter translation replacing the static quote-stripping
 output rule `main.tex:1011` (`x!(@Q) ↦ x!(Q)`) with dynamic dereference `x!(y) ↦ x!(*y)`
-(matching the authors' own intended notation in the Appendix Example `main.tex:1072-1076`). -/
+(matching the authors' own intended notation in Appendix Example 1 `main.tex:1072-1076`). -/
 def piToRhoRepaired2nd (n p : RhoName) : PiProc RhoName → RhoProc
   | .zero => .zero
   | .output x y => .output x (.deref y)
@@ -680,11 +681,11 @@ theorem repaired_counterexample_exhibits_barb (n p : RhoName) :
     (rhoBarbedSystem.weakBarb_of_barb ((rhoBarbedSystem_barb ..).2 ?_))⟩
   exact .out (Set.mem_singleton c) (.quote_drop c)
 
-/-- Doubly restricted output `(new v)(new v) u!(v)` of the Appendix Example (`main.tex:1072`). -/
+/-- Doubly restricted output `(new v)(new v) u!(v)` of Appendix Example 1 (`main.tex:1072`). -/
 def exDoubleNew (u v : RhoName) : PiProc RhoName :=
   .new v (.new v (.output u v))
 
-/-- Singly restricted output `(new v) u!(v)` of the Appendix Example (`main.tex:1076`). -/
+/-- Singly restricted output `(new v) u!(v)` of Appendix Example 1 (`main.tex:1076`). -/
 def exSingleNew (u v : RhoName) : PiProc RhoName :=
   .new v (.output u v)
 
@@ -870,7 +871,7 @@ private theorem rhoStructCong_par_of_flatQ_pair {x y : RhoName} {I Q : RhoProc} 
           exact .trans (.par_congr (rhoStructCong_output_of_flatQ_singleton ha₁)
             (rhoStructCong_input_of_flatQ_singleton ha₂)) (.par_comm _ _)
 
-/-- **Appendix Example (`main.tex:1069-1101`)**:
+/-- **Appendix Example 1 (`main.tex:1069-1101`)**:
 When `u` is separated modulo `RhoNameEq` from the allocator channels `p` and `p^l`, and `v` is
 distinct from `u`, `p^l`, and `n^l`, the repaired $\rho$-calculus translations of
 `(new v)(new v) u!(v)` (2 allocation steps) and `(new v) u!(v)` (1 allocation step) are

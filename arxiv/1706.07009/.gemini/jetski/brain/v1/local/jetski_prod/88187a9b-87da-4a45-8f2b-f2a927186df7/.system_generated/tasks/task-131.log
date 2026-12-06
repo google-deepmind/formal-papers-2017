@@ -1,0 +1,9 @@
+Build completed successfully (6778 jobs).
+duplicate-declarations: checked 3 local modules and 5801 dependency modules; no duplicate declarations.
+axioms: audited 342 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","Nat.nielsenOddPerfectPrimeFactorBound"]
+[«arxiv-1706-07009»/Papers_arxiv_1706_07009:default] Axiom audit: 1463 declarations checked; axioms used: [_private.PaperLib.NumberTheory.ExplicitPrimeAbundancy.NielsenOddPerfect.0.Nat.nielsenOddPerfectPrimeFactorBound.megatheoremAx, Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-1706-07009»/Papers_arxiv_1706_07009:default.
+OK   /work/paper/formalization.yaml
+eligible for public
+Result JSON OK: fixed_ready

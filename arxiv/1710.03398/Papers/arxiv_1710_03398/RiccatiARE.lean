@@ -66,7 +66,7 @@ Compiled source `Discrete2017_draft_one_colume.tex` (`arXiv:1710.03398v2`, Secti
   `lemma4_schur_and_hinf_of_are`, `lemma4_exists_are_solution`, `lemma4`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 open scoped Topology ComplexOrder
@@ -138,11 +138,11 @@ private lemma exists_pos_complex_quad_lower_bound {U : Type*} [Fintype U]
   rw [re_star_dotProduct_map_ofReal_mulVec, h1, mul_add]
   exact add_le_add (hK_lo _) (hK_lo _)
 
-private lemma posSemidef_transpose_mul_mul {n m : Type*} [Finite n] [Fintype m]
+private lemma posSemidef_transpose_mul_mul {n m : Type*} [Fintype m]
     (M : Matrix m n ℝ) {S : Matrix m m ℝ} (hS : S.PosSemidef) : (Mᵀ * S * M).PosSemidef := by
   rw [← conjTranspose_eq_transpose_of_trivial]; exact hS.conjTranspose_mul_mul_same M
 
-private lemma posSemidef_conjTranspose_mul_mul_complex {n m : Type*} [Finite n] [Fintype m]
+private lemma posSemidef_conjTranspose_mul_mul_complex {n m : Type*} [Fintype m]
     (M : Matrix m n ℂ) {S : Matrix m m ℂ} (hS : S.PosSemidef) : (Mᴴ * S * M).PosSemidef :=
   hS.conjTranspose_mul_mul_same M
 
@@ -759,9 +759,9 @@ private lemma hinfNorm_lt_of_isStrictlyBoundedRealBy
   rw [hinfNorm_def]
   exact (csSup_le hne (by rintro _ ⟨z, hz, rfl⟩; exact hbound z hz.le)).trans_lt hr₀_lt
 
-/-- **Lemma 4 (stability and $\mathcal{H}_\infty$ gain bound)**: for any solution $X > 0$ of
-Eq. (22) satisfying $B^\top X B < \gamma^2 I$ and feedback gain $F$ in Eq. (23), the
-closed-loop matrix $A - B F$ is Schur stable and its transfer matrix satisfies
+/-- **Lemma 4** (Section IV, stability and $\mathcal{H}_\infty$ gain
+bound): for any solution $X > 0$ of Eq. (22) satisfying $B^\top X B < \gamma^2 I$ and feedback gain
+$F$ in Eq. (23), the closed-loop matrix $A - B F$ is Schur stable and its transfer matrix satisfies
 `IsStrictlyBoundedRealBy (A - B * F) B F γ` and $\|T_F\|_{\mathcal{H}_\infty} < \gamma$. -/
 theorem lemma4_schur_and_hinf_of_are
     {S U : Type*} [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]
@@ -1349,10 +1349,10 @@ private lemma exists_multiblock_steering_bounds
     refine Finset.sum_le_sum fun j _ ↦ ?_
     rw [hx_G j]; exact dotProduct_mulVec_self_le_frobenius (G_steer j) x₀
 
-/-- **Lemma 4 (existence of stabilizing ARE solution)**: under standing Assumption (A), for
-every $\gamma > 1$ there exists $\varepsilon_\gamma > 0$ such that the algebraic Riccati
-equation (Eq. (22)) admits a positive definite stabilizing solution $X > 0$ satisfying
-$B^\top X B < \gamma^2 I$. -/
+/-- **Lemma 4** (Section IV, existence of stabilizing ARE solution): under
+standing Assumption (A), for every $\gamma > 1$ there exists $\varepsilon_\gamma > 0$ such that
+the algebraic Riccati equation (Eq. (22)) admits a positive definite stabilizing solution $X > 0$
+satisfying $B^\top X B < \gamma^2 I$. -/
 theorem lemma4_exists_are_solution
     {S U : Type*} [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]
     {A : Matrix S S ℝ} {B : Matrix S U ℝ}
@@ -1465,10 +1465,11 @@ theorem lemma4_exists_are_solution
         nlinarith [mul_le_mul_of_nonneg_right hcoeff_bound hu_pos.le]
     _ < γ ^ 2 * (u ⬝ᵥ u) := by nlinarith [sq_pos_of_pos hγ_pos]
 
-/-- **Lemma 4 (combined existence and closed-loop synthesis)**: under standing Assumption (A),
-for every $\gamma > 1$ there exist $\varepsilon_\gamma > 0$ and a positive definite solution
-$X > 0$ to Eq. (22) satisfying $B^\top X B < \gamma^2 I$ such that the state-feedback
-gain $F = [I + (1 - \gamma^{-2}) B^\top X B]^{-1} B^\top X A$ (Eq. (23)) stabilizes $A - B F$ and
+/-- **Lemma 4** (Section IV, combined existence and closed-loop
+synthesis): under standing Assumption (A), for every $\gamma > 1$ there exist
+$\varepsilon_\gamma > 0$ and a positive definite solution $X > 0$ to Eq. (22) satisfying
+$B^\top X B < \gamma^2 I$ such that the state-feedback gain
+$F = [I + (1 - \gamma^{-2}) B^\top X B]^{-1} B^\top X A$ (Eq. (23)) stabilizes $A - B F$ and
 achieves $\|T_F\|_{\mathcal{H}_\infty} < \gamma$. -/
 theorem lemma4
     {S U : Type*} [Fintype S] [DecidableEq S] [Fintype U] [DecidableEq U]

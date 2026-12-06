@@ -1,0 +1,66 @@
+ℹ [13033/13055] Replayed PaperLib.LowDimTopology.MappingClassGroup.BridgeCurve
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:369:67: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:380:79: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:410:73: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: PaperLib/LowDimTopology/MappingClassGroup/BridgeCurve.lean:908:69: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [13070/13074] Built Papers.arxiv_1709_08958.AxesAndArithmetic (12s)
+✖ [13072/13074] Building Papers.arxiv_1709_08958.TwistAndMainTheorems (11s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_1709_08958/TwistAndMainTheorems.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/TwistAndMainTheorems.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_1709_08958/TwistAndMainTheorems.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/TwistAndMainTheorems.c --setup /work/paper/.lake/build/ir/Papers/arxiv_1709_08958/TwistAndMainTheorems.setup.json --json
+error: Papers/arxiv_1709_08958/TwistAndMainTheorems.lean:827:71: Application type mismatch: The argument
+  Eq.symm hp₁
+has type
+  ↑r c • L₁₀ = p.fst
+but is expected to have type
+  ((fun m ↦ m • p₀) ⟨↑r c, ⋯⟩).fst = p.fst
+in the application
+  IntersectingAxisPair.ext (Eq.symm hp₁)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  IntersectingAxisPair.fst ↦ 17
+Some required targets logged failures:
+- Papers.arxiv_1709_08958.TwistAndMainTheorems
+error: build failed

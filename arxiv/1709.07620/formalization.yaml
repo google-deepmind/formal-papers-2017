@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_1709_07620"
-  description: "Lean 4 formalization of \"Chaotic Dynamic S-Boxes Based Substitution Approach for Digital Images\" (arxiv:1709.07620)."
+  description: "Lean 4 formalization of \"Chaotic Dynamic S-Boxes Based Substitution Approach for Digital Images\" (arXiv:1709.07620v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -48,9 +48,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

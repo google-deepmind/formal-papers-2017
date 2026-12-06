@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Multiset.AddSub
 # Yoshida's Concurrent Combinator Calculus
 
 This module formalizes Section 2.1 of L. G. Meredith and M. Stay, *Name-free combinators for
-concurrency* (`arXiv:1703.07054`, `main.tex:296-392`), presenting Yoshida's original concurrent
+concurrency* (`arXiv:1703.07054v2`, `main.tex:296-392`), presenting Yoshida's original concurrent
 combinator calculus: syntax, free and bound names, $\alpha$-equivalence, structural congruence,
 rewrite rules, polarity preservation, observation relation, and $\mathcal{N}$-barbed bisimulation.
 
@@ -425,7 +425,7 @@ theorem yoshidaProcSize_replaceFree (y x : Name) (P : YoshidaProc Name) :
   | par _ _ ih₁ ih₂ => simp [yoshidaReplaceFree, yoshidaProcSize, ih₁, ih₂]
   | rep _ ih => simp [yoshidaReplaceFree, yoshidaProcSize, ih]
 
-/-- $\alpha$-equivalence on Yoshida's combinator processes (`main.tex:349-353`). -/
+/-- $\alpha$-equivalence on Yoshida's combinator processes (Definition 1, `main.tex:349-353`). -/
 inductive YoshidaAlphaEq : YoshidaProc Name → YoshidaProc Name → Prop where
   | refl (P : YoshidaProc Name) : YoshidaAlphaEq P P
   | symm {P Q : YoshidaProc Name} : YoshidaAlphaEq P Q → YoshidaAlphaEq Q P
@@ -440,9 +440,9 @@ inductive YoshidaAlphaEq : YoshidaProc Name → YoshidaProc Name → Prop where
   | rep_congr {P Q : YoshidaProc Name} :
       YoshidaAlphaEq P Q → YoshidaAlphaEq (.rep P) (.rep Q)
 
-/-- Structural congruence $\equiv$ on Yoshida's combinator processes (`main.tex:355-361`):
-the least congruence containing $\alpha$-equivalence and the commutative monoid laws for parallel
-composition `|` with identity `0`. -/
+/-- Structural congruence $\equiv$ on Yoshida's combinator processes (Definition 2,
+`main.tex:355-361`): the least congruence containing $\alpha$-equivalence and the commutative
+monoid laws for parallel composition `|` with identity `0`. -/
 inductive YoshidaStructCong : YoshidaProc Name → YoshidaProc Name → Prop where
   | refl (P : YoshidaProc Name) : YoshidaStructCong P P
   | symm {P Q : YoshidaProc Name} : YoshidaStructCong P Q → YoshidaStructCong Q P
@@ -782,10 +782,28 @@ theorem not_yoshidaRed_msg_kill_ne {a b c : Name} (hne : c ≠ a) (Q : YoshidaPr
 and/or input (`-`) position (`main.tex:384-388`). -/
 @[ext]
 structure PolarityEnv (Name : Type u) where
-  /-- Output capability (`+`). -/
-  pos : Name → Prop
-  /-- Input capability (`-`). -/
-  neg : Name → Prop
+  /-- Output capability (`+`) set. -/
+  posSet : Set Name
+  /-- Input capability (`-`) set. -/
+  negSet : Set Name
+
+/-- Output capability predicate `Γ.pos x`. -/
+def PolarityEnv.pos {Name : Type u} (Γ : PolarityEnv Name) (x : Name) : Prop :=
+  x ∈ Γ.posSet
+
+/-- Input capability predicate `Γ.neg x`. -/
+def PolarityEnv.neg {Name : Type u} (Γ : PolarityEnv Name) (x : Name) : Prop :=
+  x ∈ Γ.negSet
+
+/-- `PolarityEnv.pos` on `⟨s, t⟩`. -/
+@[simp] theorem PolarityEnv.pos_mk {Name : Type u} (s t : Set Name) (x : Name) :
+    (⟨s, t⟩ : PolarityEnv Name).pos x ↔ x ∈ s :=
+  Iff.rfl
+
+/-- `PolarityEnv.neg` on `⟨s, t⟩`. -/
+@[simp] theorem PolarityEnv.neg_mk {Name : Type u} (s t : Set Name) (x : Name) :
+    (⟨s, t⟩ : PolarityEnv Name).neg x ↔ x ∈ t :=
+  Iff.rfl
 
 /-- Polarity well-formedness for Yoshida combinators matching `main.tex:388`:
 `m(a⁺, v±)`, `d(a⁻, b⁺, c⁺)`, `k(a⁻)`, `fw(a⁻, b⁺)`, `b_l(a⁻, b⁺)`, `b_r(a⁻, b⁻)`,
@@ -802,7 +820,7 @@ def YoshidaWellPolarized (Γ : PolarityEnv Name) : YoshidaProc Name → Prop
   | .new a P =>
     ∃ (pOut pIn : Prop),
       YoshidaWellPolarized
-        ⟨fun x ↦ if x = a then pOut else Γ.pos x, fun x ↦ if x = a then pIn else Γ.neg x⟩ P
+        ⟨{x | if x = a then pOut else Γ.pos x}, {x | if x = a then pIn else Γ.neg x}⟩ P
   | .par P Q => YoshidaWellPolarized Γ P ∧ YoshidaWellPolarized Γ Q
   | .rep P => YoshidaWellPolarized Γ P
 
@@ -858,39 +876,46 @@ private theorem yoshidaWellPolarized_replaceFree {Γ : PolarityEnv Name}
     {a b : Name} {P : YoshidaProc Name} {pOut pIn : Prop}
     (hb : b ∉ yoshidaAllNames P) :
     YoshidaWellPolarized
-      ⟨fun x ↦ if x = b then pOut else Γ.pos x, fun x ↦ if x = b then pIn else Γ.neg x⟩
+      ⟨{x | if x = b then pOut else Γ.pos x}, {x | if x = b then pIn else Γ.neg x}⟩
       (yoshidaReplaceFree b a P) ↔
     YoshidaWellPolarized
-      ⟨fun x ↦ if x = a then pOut else Γ.pos x, fun x ↦ if x = a then pIn else Γ.neg x⟩ P := by
+      ⟨{x | if x = a then pOut else Γ.pos x}, {x | if x = a then pIn else Γ.neg x}⟩ P := by
   induction P generalizing Γ with
   | zero => exact Iff.rfl
   | msg x y =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | dup x y z =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | kill x =>
     simp only [yoshidaAllNames, Finset.mem_singleton] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | fw x y =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | br x y =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | bl x y =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | sync x y z =>
     simp only [yoshidaAllNames, Finset.mem_insert, Finset.mem_singleton, not_or] at hb
-    simp only [yoshidaReplaceFree, YoshidaWellPolarized]
+    simp only [yoshidaReplaceFree, YoshidaWellPolarized,
+      PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
     split_ifs <;> simp_all
   | par P Q ihP ihQ =>
     simp only [yoshidaAllNames, Finset.mem_union, not_or] at hb
@@ -906,23 +931,24 @@ private theorem yoshidaWellPolarized_replaceFree {Γ : PolarityEnv Name}
       refine exists₂_congr fun qOut qIn ↦ yoshidaWellPolarized_congr_env fun x hx ↦ ?_
       have hxb : x ≠ b := fun h ↦ hb.2 (h ▸ hx)
       by_cases hxc : x = c <;> simp [hxc, hxb]
-    · simp only [yoshidaReplaceFree, hca, ↓reduceIte, YoshidaWellPolarized]
+    · simp only [yoshidaReplaceFree, hca, ↓reduceIte, YoshidaWellPolarized,
+        PolarityEnv.pos_mk, PolarityEnv.neg_mk, Set.mem_ofPred_eq]
       refine exists₂_congr fun qOut qIn ↦ ?_
       let Γ' : PolarityEnv Name :=
-        ⟨fun x ↦ if x = c then qOut else Γ.pos x, fun x ↦ if x = c then qIn else Γ.neg x⟩
+        ⟨{x | if x = c then qOut else Γ.pos x}, {x | if x = c then qIn else Γ.neg x}⟩
       have hswap₁ :
-          (⟨fun x ↦ if x = c then qOut else if x = b then pOut else Γ.pos x,
-            fun x ↦ if x = c then qIn else if x = b then pIn else Γ.neg x⟩ : PolarityEnv Name) =
-          ⟨fun x ↦ if x = b then pOut else Γ'.pos x,
-            fun x ↦ if x = b then pIn else Γ'.neg x⟩ := by
+          (⟨{x | if x = c then qOut else if x = b then pOut else Γ.pos x},
+            {x | if x = c then qIn else if x = b then pIn else Γ.neg x}⟩ : PolarityEnv Name) =
+          ⟨{x | if x = b then pOut else Γ'.pos x},
+            {x | if x = b then pIn else Γ'.neg x}⟩ := by
         ext x
         · by_cases hxc : x = c <;> by_cases hxb : x = b <;> simp_all [Γ']
         · by_cases hxc : x = c <;> by_cases hxb : x = b <;> simp_all [Γ']
       have hswap₂ :
-          (⟨fun x ↦ if x = c then qOut else if x = a then pOut else Γ.pos x,
-            fun x ↦ if x = c then qIn else if x = a then pIn else Γ.neg x⟩ : PolarityEnv Name) =
-          ⟨fun x ↦ if x = a then pOut else Γ'.pos x,
-            fun x ↦ if x = a then pIn else Γ'.neg x⟩ := by
+          (⟨{x | if x = c then qOut else if x = a then pOut else Γ.pos x},
+            {x | if x = c then qIn else if x = a then pIn else Γ.neg x}⟩ : PolarityEnv Name) =
+          ⟨{x | if x = a then pOut else Γ'.pos x},
+            {x | if x = a then pIn else Γ'.neg x}⟩ := by
         ext x
         · by_cases hxc : x = c <;> by_cases hxa : x = a <;> simp_all [Γ']
         · by_cases hxc : x = c <;> by_cases hxa : x = a <;> simp_all [Γ']
@@ -991,7 +1017,8 @@ theorem yoshidaRed_preserves_polarity {Γ : PolarityEnv Name} {P Q : YoshidaProc
 /-! ### Observation relation and barbed bisimulation (`main.tex:737-775`) -/
 
 /-- Observation relation `P ↓_N x` on Yoshida's combinator calculus parameterized by a name
-equivalence `nameEq` (`main.tex:737-746`, plus standard restriction and congruence closure). -/
+equivalence `nameEq` (Definition 5, `main.tex:737-746`, plus standard restriction and
+congruence closure). -/
 inductive YoshidaBarb (nameEq : Name → Name → Prop) (N : Set Name) :
     YoshidaProc Name → Name → Prop where
   | out {x b y : Name} : y ∈ N → nameEq x y → YoshidaBarb nameEq N (.msg x b) x
@@ -1059,10 +1086,11 @@ theorem not_yoshidaBarb_empty {nameEq : Name → Name → Prop} (P : YoshidaProc
   | new _ _ ih => exact ih
   | equiv _ _ ih => exact ih
 
-/-- The barbed reduction system for Yoshida's combinator calculus (`main.tex:737-775`). -/
+/-- The barbed reduction system for Yoshida's combinator calculus (Definition 5 & Definition 6,
+`main.tex:737-775`). -/
 def yoshidaBarbedSystem (nameEq : Name → Name → Prop) : BarbedSystem (YoshidaProc Name) Name where
-  red := YoshidaRed
-  barb := YoshidaBarb nameEq
+  redSet := {p | YoshidaRed p.1 p.2}
+  barbSet := {t | YoshidaBarb nameEq t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `yoshidaBarbedSystem`. -/
 @[simp]
@@ -1083,7 +1111,7 @@ theorem yoshidaWellPolarized_fw_msg {Γ : PolarityEnv Name} {a b v : Name}
     YoshidaWellPolarized Γ (.par (.fw a b) (.msg a v)) :=
   ⟨⟨haIn, hbOut⟩, ⟨haOut, hvOut, hvIn⟩⟩
 
-/-- `N`-barbed bisimilarity on Yoshida's combinator calculus. -/
+/-- `N`-barbed bisimilarity on Yoshida's combinator calculus (Definition 6, `main.tex:765-775`). -/
 def yoshidaWeakBarbedBisim (nameEq : Name → Name → Prop) (N : Set Name)
     (P Q : YoshidaProc Name) : Prop :=
   (yoshidaBarbedSystem nameEq).BarbedBisimilar N P Q

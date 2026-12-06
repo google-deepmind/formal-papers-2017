@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Multiset.AddSub
 # Reflective Higher-Order (RHO) Combinator Calculus
 
 This module formalizes Section 2.2 of L. G. Meredith and M. Stay, *Name-free combinators for
-concurrency* (`arXiv:1703.07054`, `main.tex:425-536`, `main.tex:582-602`, `main.tex:671-674`,
+concurrency* (`arXiv:1703.07054v2`, `main.tex:425-536`, `main.tex:582-602`, `main.tex:671-674`,
 `main.tex:735-802`): the RHO combinator calculus, its structural congruence (including
 $*(@(P)) \equiv P$), its reduction rules, the replication combinator $D(x,v,w)$ and its 3-step
 unfolding theorem, name freshness via quoting depth, polarity preservation, the spontaneous
@@ -110,8 +110,9 @@ theorem RhoCombName.quote_unquote (a : RhoCombName) : RhoCombName.quote a.unquot
 /-! ### Structural congruence and name equivalence (`main.tex:475-481`) -/
 
 mutual
-/-- Structural congruence $\equiv$ on RHO combinators (`main.tex:475-481`): the least congruence
-satisfying the commutative monoid laws for `|` with identity `0`, and $*(@(P)) \equiv P$. -/
+/-- Structural congruence $\equiv$ on RHO combinators (Definition 3, `main.tex:475-481`): the
+least congruence satisfying the commutative monoid laws for `|` with identity `0`, and
+$*(@(P)) \equiv P$. -/
 inductive RhoCombStructCong : RhoCombProc → RhoCombProc → Prop where
   | refl (P : RhoCombProc) : RhoCombStructCong P P
   | symm {P Q : RhoCombProc} : RhoCombStructCong P Q → RhoCombStructCong Q P
@@ -363,8 +364,8 @@ inductive RhoCombRed : RhoCombProc → RhoCombProc → Prop where
   | equiv {P P' Q' Q : RhoCombProc} :
       RhoCombStructCong P P' → RhoCombRed P' Q' → RhoCombStructCong Q' Q → RhoCombRed P Q
 
-/-- Observation relation `P ↓_N x` on RHO combinators (`main.tex:737-750`, closed under
-structural congruence). -/
+/-- Observation relation `P ↓_N x` on RHO combinators (Definition 5, `main.tex:737-750`, closed
+under structural congruence). -/
 inductive RhoCombBarb (N : Set RhoCombName) : RhoCombProc → RhoCombName → Prop where
   | out {x y : RhoCombName} {P : RhoCombProc} :
       y ∈ N → RhoCombNameEq x y → RhoCombBarb N (.msg x P) x
@@ -375,10 +376,11 @@ inductive RhoCombBarb (N : Set RhoCombName) : RhoCombProc → RhoCombName → Pr
   | equiv {P Q : RhoCombProc} {x : RhoCombName} :
       RhoCombStructCong P Q → RhoCombBarb N Q x → RhoCombBarb N P x
 
-/-- The barbed reduction system of the RHO combinator calculus (`main.tex:737-775`). -/
-def rhoCombBarbedSystem : BarbedSystem RhoCombProc RhoCombName where
-  red := RhoCombRed
-  barb := RhoCombBarb
+/-- The barbed reduction system of the RHO combinator calculus (Definition 5 & Definition 6,
+`main.tex:737-775`). -/
+public def rhoCombBarbedSystem : BarbedSystem RhoCombProc RhoCombName where
+  redSet := {p | RhoCombRed p.1 p.2}
+  barbSet := {t | RhoCombBarb t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `rhoCombBarbedSystem`. -/
 @[simp]
@@ -392,7 +394,7 @@ theorem rhoCombBarbedSystem_barb (N : Set RhoCombName) (P : RhoCombProc) (x : Rh
     rhoCombBarbedSystem.barb N P x ↔ RhoCombBarb N P x := by
   rfl
 
-/-- `N`-barbed bisimilarity on the RHO combinator calculus (`main.tex:765-775`). -/
+/-- `N`-barbed bisimilarity on the RHO combinator calculus (Definition 6, `main.tex:765-775`). -/
 def rhoCombWeakBarbedBisim (N : Set RhoCombName) (P Q : RhoCombProc) : Prop :=
   rhoCombBarbedSystem.BarbedBisimilar N P Q
 
@@ -441,10 +443,10 @@ theorem rhoCombBarb_flatQ {N : Set RhoCombName} {P : RhoCombProc} {x : RhoCombNa
     rw [rhoCombStructCong_flatQ hcong]
     exact ih
 
-/-! ### Definition `replication` (`main.tex:518-529`) -/
+/-! ### Definition 4 (Replication) (`main.tex:518-529`) -/
 
 /-- The replication duplicator combinator `D(x, v, w) := d(x, v, w) | fw(v, x) | *(w)`
-(`main.tex:518-521`, Definition `replication`). -/
+(Definition 4 [Replication], `main.tex:518-521`). -/
 def rhoDupRep (x v w : RhoCombName) : RhoCombProc :=
   .par (.par (.dup x v w) (.fw v x)) (.deref w)
 
@@ -1084,8 +1086,8 @@ inductive StrictRhoCombBarb (N : Set RhoCombName) : RhoCombProc → RhoCombName 
 
 /-- Barbed reduction system for the strict RHO combinator calculus. -/
 def strictRhoCombBarbedSystem : BarbedSystem RhoCombProc RhoCombName where
-  red := StrictRhoCombRed
-  barb := StrictRhoCombBarb
+  redSet := {p | StrictRhoCombRed p.1 p.2}
+  barbSet := {t | StrictRhoCombBarb t.1 t.2.1 t.2.2}
 
 /-- Reduction relation of `strictRhoCombBarbedSystem`. -/
 @[simp]
@@ -1117,7 +1119,7 @@ private theorem strictRhoCombStructCong_interchange (A B C D : RhoCombProc) :
   refine .trans (.symm (.par_assoc A C (.par B D))) ?_
   exact .par_congr (.par_comm A C) (.par_comm B D)
 
-/-- Definition `replication` (`main.tex:518-529`) STILL unfolds in 3 steps in the strict RHO
+/-- Definition 4 (Replication) (`main.tex:518-529`) STILL unfolds in 3 steps in the strict RHO
 combinator calculus without `*(@(P)) ≡ P`. -/
 theorem strictRhoRep_unfolds (x v w : RhoCombName) (P : RhoCombProc) :
     strictRhoCombBarbedSystem.MultiRed (rhoRep x v w P) (.par (rhoRep x v w P) P) := by
@@ -1270,7 +1272,7 @@ theorem strictRhoCombStructCong_flat {P Q : RhoCombProc} (h : StrictRhoCombStruc
   | par_congr _ _ ih₁ ih₂ =>
     exact ⟨and_congr ih₁.1 ih₂.1, congrArg₂ (· + ·) ih₁.2 ih₂.2⟩
 
-/-- Formalization of Remark (`main.tex:792-802`): in the strict RHO combinator calculus (omitting
+/-- Formalization of Remark 1 (`main.tex:792-802`): in the strict RHO combinator calculus (omitting
 `*(@(P)) ≡ P`), no reduction step introduces a top-level `*a` term, so `rhoCombIsTopDerefFree` is
 preserved by reduction. -/
 theorem strictRhoCombRed_preserves_topDerefFree {P Q : RhoCombProc} (h : StrictRhoCombRed P Q)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lucius Gregory Meredith, Michael Stay,
-   "Name-free combinators for concurrency", arXiv:1703.07054v1, https://arxiv.org/abs/1703.07054v1.
+   "Name-free combinators for concurrency", arXiv:1703.07054v2, https://arxiv.org/abs/1703.07054v2.
    Original paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Data.Set.Basic
 /-!
 # Barbed Reduction Systems and $\mathcal{N}$-Barbed Bisimulation
 
-This module formalizes the parametric notion of observation relation ($\downarrow_{\mathcal{N}}$),
-weak observation ($\Downarrow_{\mathcal{N}}$), $\mathcal{N}$-barbed bisimulation, and
-$\mathcal{N}$-barbed bisimilarity ($\stackrel{\centerdot}{\approx}_{\mathcal{N}}$) from
-Section 2.2 of L. G. Meredith and M. Stay, *Name-free combinators for concurrency*
-(`arXiv:1703.07054`, `main.tex:737-775`).
+This module formalizes the parametric notion of observation relation ($\downarrow_{\mathcal{N}}$,
+Definition 5), weak observation ($\Downarrow_{\mathcal{N}}$), $\mathcal{N}$-barbed bisimulation
+(Definition 6), and $\mathcal{N}$-barbed bisimilarity
+($\stackrel{\centerdot}{\approx}_{\mathcal{N}}$) from Section 2.2 of L. G. Meredith and M. Stay,
+*Name-free combinators for concurrency* (`arXiv:1703.07054v2`, `main.tex:737-775`).
 
 ## Main definitions
 
@@ -53,17 +53,25 @@ namespace Papers.arxiv_1703_07054
 universe u v u'
 
 /-- A parametric barbed reduction system consisting of a single-step reduction relation `red` and
-an observation predicate `barb N P x` (`P ↓_N x`), matching `main.tex:737-759`. -/
+an observation predicate `barb N P x` (`P ↓_N x`), matching Definition 5 (`main.tex:737-759`). -/
 @[ext]
 structure BarbedSystem (Proc : Type u) (Name : Type v) where
-  /-- Single-step reduction relation `P → Q`. -/
-  red : Proc → Proc → Prop
-  /-- Observation relation `P ↓_N x` indexed by a set of observable names `N`. -/
-  barb : Set Name → Proc → Name → Prop
+  /-- Single-step reduction relation `P → Q`, stored as a set of pairs. -/
+  redSet : Set (Proc × Proc)
+  /-- Observation relation `P ↓_N x` indexed by a set of observable names `N`,
+  stored as a set of `(N, P, x)` triples. -/
+  barbSet : Set (Set Name × Proc × Name)
 
 namespace BarbedSystem
 
 variable {Proc : Type u} {Name : Type v} (S : BarbedSystem Proc Name)
+
+/-- Single-step reduction relation `P → Q`. -/
+@[expose] def red (P Q : Proc) : Prop := (P, Q) ∈ S.redSet
+
+/-- Observation relation `P ↓_N x` indexed by a set of observable names `N`
+(Definition 5, `main.tex:737-750`). -/
+@[expose] def barb (N : Set Name) (P : Proc) (x : Name) : Prop := (N, P, x) ∈ S.barbSet
 
 /-- The canonical unlabelled `Cslib.LTS` view of a barbed reduction system's reduction steps. -/
 def toLTS : Cslib.LTS Proc Unit where
@@ -79,7 +87,8 @@ def WeakBarb (N : Set Name) (P : Proc) (x : Name) : Prop :=
   ∃ Q, S.MultiRed P Q ∧ S.barb N Q x
 
 /-- An `N`-barbed bisimulation is a symmetric relation `R` closed under weak matching of
-single-step reductions and matching of `N`-barbs by weak `N`-barbs (`main.tex:765-772`). -/
+single-step reductions and matching of `N`-barbs by weak `N`-barbs (Definition 6,
+`main.tex:765-772`). -/
 structure IsBarbedBisim (N : Set Name) (R : Proc → Proc → Prop) : Prop where
   /-- Symmetry of the relation. -/
   symm : ∀ ⦃P Q⦄, R P Q → R Q P
@@ -89,7 +98,7 @@ structure IsBarbedBisim (N : Set Name) (R : Proc → Proc → Prop) : Prop where
   sim_barb : ∀ ⦃P Q x⦄, R P Q → S.barb N P x → S.WeakBarb N Q x
 
 /-- `P` and `Q` are `N`-barbed bisimilar (`P ≈_N Q`) if related by some `N`-barbed bisimulation
-(`main.tex:773-774`). -/
+(Definition 6, `main.tex:773-774`). -/
 def BarbedBisimilar (N : Set Name) (P Q : Proc) : Prop :=
   ∃ R, S.IsBarbedBisim N R ∧ R P Q
 

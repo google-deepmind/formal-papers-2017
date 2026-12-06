@@ -1,0 +1,859 @@
+module
+
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Jonathan A. Huang, "A MacDonald formula for
+   zeta functions of varieties over finite fields", arXiv:1707.03479v2,
+   https://arxiv.org/abs/1707.03479. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
+public import PaperLib.RepresentationTheory.Algebra.CentralFinite
+public import PaperLib.AlgebraicGeometry.MotivicIntegrationLogarithmic.PointCount
+public import Papers.arxiv_1707_03479.SymmetricPowerZeta
+public import TauCeti.AlgebraicGeometry.Morphisms.UniversalHomeomorphism
+
+import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.FieldTheory.Finite.GaloisField
+import Mathlib.FieldTheory.PurelyInseparable.Basic
+import Mathlib.FieldTheory.Separable
+import Mathlib.Tactic.Ring
+
+/-!
+# Section 5: $\lambda$-Ring Valued Motivic Measures and Iterated Zeta Functions
+
+This module formalizes Section 5 (`lambdaringmeasures.tex`, lines 1–94) of Jonathan A. Huang,
+*A MacDonald Formula for Zeta Functions of Varieties Over Finite Fields* (`arXiv:1707.03479v2`),
+inside `namespace Papers.arxiv_1707_03479` under standard Lean axioms:
+
+1. **Grothendieck rings $K_0(\mathrm{Var}_k)$ and $\widetilde{K}_0(\mathrm{Var}_k)$
+   (`lambdaringmeasures.tex`, lines 2–9 & Footnote 2)**:
+   - `ModifiedGrothendieckRing`: the quotient $\widetilde{K}_0(\mathrm{Var}_k)$ of
+     $K_0(\mathrm{Var}_k)$ modulo universal homeomorphisms (radicial surjective morphisms).
+   - `hasseWeilWittVectorRingHom` and `hasseWeilWittVectorModifiedRingHom`: the Hasse–Weil
+     Witt vector ring homomorphism $Z_W : K_0(\mathrm{Var}_{\mathbb{F}_q}) \to+* W(\mathbb{Z})$
+     and its factorization through $\widetilde{K}_0(\mathrm{Var}_{\mathbb{F}_q})$.
+2. **Kapranov motivic zeta function, $\lambda$-measures, and Ramachandran–Tabuada
+   (`lambdaringmeasures.tex`, lines 3–33)**:
+   - `kapranovZeta` and `IsExponentiableMeasure`: Kapranov's motivic zeta series
+     $\zeta_\mu(X, t) = \sum_{n \ge 0} \mu(\mathrm{Sym}^n X) t^n \in W(A)$ and exponentiability.
+   - `preLambdaRingOfOppositeSeriesAddHom`, `kapranovPreLambdaRing`, and
+     `isSymmetricPowerPreLambdaStructure_kapranovPreLambdaRing`: construction of the Kapranov
+     pre-$\lambda$-ring structure on $K_0(\mathrm{Var}_k)$ from an additive Kapranov zeta
+     homomorphism (`lambdaringmeasures.tex`, line 12).
+   - `IsLambdaMeasure` and `isLambdaMeasure_iff_kapranovZeta_eq_comp` (Definition 5.1):
+     $\mu(\mathrm{Sym}^n X) = \sigma^n(\mu([X])) \iff \zeta_\mu(X) = \sigma_t(\mu([X]))$.
+   - `IsLambdaMeasure.isExponentiableMeasure` (Proposition 5.2): every $\lambda$-measure
+     exponentiates.
+3. **Poincaré polynomial and Euler characteristic $\lambda$-measures (`lambdaringmeasures.tex`,
+   Example 5.3 & Proposition 5.4)**:
+   - `eulerChar_kapranovZeta_and_isLambdaMeasure`: from MacDonald's formula
+     $\zeta_\chi(X) = \chi([X]) \cdot [1] \in W(\mathbb{Z})$, deduces
+     $\zeta_\chi(X) = \sigma_t(\chi([X]))$ and that $\chi$ is a $\lambda$-measure.
+   - `poincarePoly_kapranovZeta_and_isLambdaMeasure`: from MacDonald's formula
+     $\zeta_{\mu_P}(X) = \sum_{i = 0}^{2m} (-1)^i b_i(X) [z^i] \in W(\mathbb{Z}[z])$, deduces
+     $\zeta_{\mu_P}(X) = \sigma_t'(\mu_P([X]))$ and that $\mu_P$ is a $\lambda$-measure.
+4. **Zeta function measure and infinite iteration (`lambdaringmeasures.tex`, Definition 5.5 &
+   Theorem 5.6)**:
+   - `zetaMeasure`, `IsLambdaMeasure.zetaMeasure_isLambdaMeasure`, and
+     `IsLambdaMeasure.iteratedZetaMeasure_isLambdaMeasure`: if $\mu : K_0(\mathrm{Var}_k) \to+* A$
+     is a $\lambda$-measure into any special $\lambda$-ring $A$ (with no torsion-freeness
+     hypothesis), then $\mu_Z = \sigma_t \circ \mu$ is a $\lambda$-measure into $W(A)$,
+     iterating ad infinitum (with canonical `SpecialLambdaCarrier` witnesses `.int` and
+     `.toricPolynomial`).
+5. **Non-$\lambda$-measure property of $\mu_\#$ and $\lambda$-measure property of $\mu_Z$
+   (`lambdaringmeasures.tex`, unnumbered Remark after Theorem 5.6 & Corollary 5.7)**:
+   - `pointCountMeasure_not_isLambdaMeasure`: $\mu_\#$ fails to be a $\lambda$-measure on
+     $\mathbb{A}^1_{\mathbb{F}_q}$.
+   - `kapranovZeta_hasseWeilWittVector` and `hasseWeilWittVector_isLambdaMeasure`:
+     $\zeta_{\mu_Z}(X, u) = \boldsymbol{\sigma}_u(Z_W(X)) \in W(W(\mathbb{Z}))$ and $\mu_Z$ is a
+     $\lambda$-measure.
+-/
+
+@[expose] public section
+
+open CategoryTheory Limits AlgebraicGeometry TauCeti.AlgebraicGeometry PaperLib
+open scoped Polynomial PowerSeries
+
+namespace Papers.arxiv_1707_03479
+
+universe u v
+
+/-! ### 1. Grothendieck Rings $K_0(\mathrm{Var}_k)$ and $\widetilde{K}_0(\mathrm{Var}_k)$ -/
+
+section Section5GrothendieckRings
+
+/-- The ideal in $K_0(\mathrm{Var}_k)$ generated by $[X] - [Y]$ for finite-type morphisms
+$f : X \to Y$ over $\mathrm{Spec}\,k$ that are universal homeomorphisms (radicial surjective
+morphisms; `lambdaringmeasures.tex`, Footnote 2). -/
+noncomputable def radicialIdeal (k : Type u) [Field k] :
+    Ideal (GrothendieckRing (Spec (.of k))) :=
+  Ideal.span
+    {r | ∃ (X Y : FiniteTypeOver (Spec (.of k))) (f : X ⟶ Y),
+      IsUniversalHomeomorphism f.left ∧ r = grothendieckClass X - grothendieckClass Y}
+
+/-- The modified Grothendieck ring $\widetilde{K}_0(\mathrm{Var}_k)$ modulo universal
+homeomorphisms (`lambdaringmeasures.tex`, Footnote 2). -/
+abbrev ModifiedGrothendieckRing (k : Type u) [Field k] : Type (u + 1) :=
+  GrothendieckRing (Spec (.of k)) ⧸ radicialIdeal k
+
+/-- Canonical quotient ring homomorphism
+$K_0(\mathrm{Var}_k) \to+* \widetilde{K}_0(\mathrm{Var}_k)$. -/
+noncomputable def modifiedGrothendieckRingQuotHom (k : Type u) [Field k] :
+    GrothendieckRing (Spec (.of k)) →+* ModifiedGrothendieckRing k :=
+  Ideal.Quotient.mk (radicialIdeal k)
+
+/-- The class $[X]_{\mathrm{rad}} \in \widetilde{K}_0(\mathrm{Var}_k)$ of a finite-type
+$k$-scheme $X$. -/
+noncomputable def modifiedGrothendieckClass {k : Type u} [Field k]
+    (X : FiniteTypeOver (Spec (.of k))) : ModifiedGrothendieckRing k :=
+  modifiedGrothendieckRingQuotHom k (grothendieckClass X)
+
+/-- Universal homeomorphisms over $\mathrm{Spec}\,k$ induce equal classes in
+$\widetilde{K}_0(\mathrm{Var}_k)$ (`lambdaringmeasures.tex`, Footnote 2). -/
+theorem modifiedGrothendieckClass_eq_of_isUniversalHomeomorphism {k : Type u} [Field k]
+    {X Y : FiniteTypeOver (Spec (.of k))} (f : X ⟶ Y)
+    [hf : IsUniversalHomeomorphism f.left] :
+    modifiedGrothendieckClass X = modifiedGrothendieckClass Y := by
+  have hmem : grothendieckClass X - grothendieckClass Y ∈ radicialIdeal k :=
+    Ideal.subset_span ⟨X, Y, f, hf, rfl⟩
+  have h0 : modifiedGrothendieckRingQuotHom k (grothendieckClass X - grothendieckClass Y) = 0 :=
+    Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+  rw [map_sub] at h0
+  exact sub_eq_zero.mp h0
+
+private theorem numberOfRationalPoints_eq_of_isUniversalHomeomorphism
+    {F : Type u} [Field F] {X Y : FiniteTypeOver (Spec (.of F))}
+    (f : X ⟶ Y) [hf : IsUniversalHomeomorphism f.left]
+    (L : Type u) [Field L] [Finite L] [Algebra F L] :
+    (X.hom : X.left ⟶ Spec (.of F)).numberOfRationalPoints L =
+      (Y.hom : Y.left ⟶ Spec (.of F)).numberOfRationalPoints L := by
+  let sL : Spec (.of L) ⟶ Spec (.of F) := Spec.map (CommRingCat.ofHom (algebraMap F L))
+  have hfw : f.left ≫ Y.hom = X.hom := f.w
+  rw [Scheme.Hom.numberOfRationalPoints_def, Scheme.Hom.numberOfRationalPoints_def]
+  refine Nat.card_congr (Equiv.ofBijective
+    (fun x : {x : Spec (.of L) ⟶ X.left // x ≫ X.hom = sL} ↦
+      (⟨x.1 ≫ f.left, by rw [Category.assoc, hfw, x.2]⟩ :
+        {y : Spec (.of L) ⟶ Y.left // y ≫ Y.hom = sL})) ⟨?_, ?_⟩)
+  · intro x₁ x₂ h
+    apply Subtype.ext
+    have hinj : UniversallyInjective f.left :=
+      ((isUniversalHomeomorphism_iff_universallyClosed_universallyInjective_surjective
+        f.left).mp hf).2.1
+    have hfield : ∀ (K : Type u) [Field K],
+        Function.Injective (fun g : Spec (CommRingCat.of K) ⟶ X.left ↦ g ≫ f.left) :=
+      (tfae_universallyInjective f.left).out 1 2 |>.mp hinj
+    exact hfield L (congrArg Subtype.val h)
+  · rintro ⟨y, hy⟩
+    let P : Scheme.{u} := pullback f.left y
+    let p₁ : P ⟶ X.left := pullback.fst f.left y
+    let p₂ : P ⟶ Spec (.of L) := pullback.snd f.left y
+    have hp₂ : IsUniversalHomeomorphism p₂ :=
+      MorphismProperty.IsStableUnderBaseChange.of_isPullback
+        (P := @IsUniversalHomeomorphism.{u}) (IsPullback.of_hasPullback f.left y) hf
+    have hp₂_aff : IsAffineHom p₂ := isAffineHom_of_isInducing p₂
+      (IsUniversalHomeomorphism.isHomeomorph p₂).isInducing
+      (IsUniversalHomeomorphism.isHomeomorph p₂).isClosedEmbedding.isClosed_range
+    have hP_aff : IsAffine P := isAffine_of_isAffineHom p₂
+    have hf_lft : LocallyOfFiniteType f.left := by
+      have hcomp_lft : LocallyOfFiniteType (f.left ≫ Y.hom) := by
+        rw [hfw]; infer_instance
+      exact locallyOfFiniteType_of_comp f.left Y.hom
+    have hp₂_lft : LocallyOfFiniteType p₂ :=
+      MorphismProperty.IsStableUnderBaseChange.of_isPullback
+        (P := @LocallyOfFiniteType.{u}) (IsPullback.of_hasPullback f.left y) hf_lft
+    let ιL : CommRingCat.of L ⟶ Γ(Spec (.of L), ⊤) :=
+      (Scheme.ΓSpecIso (.of L)).inv
+    let φ : CommRingCat.of L ⟶ Γ(P, ⊤) := ιL ≫ p₂.appTop
+    have hSpec_p₂ : IsUniversalHomeomorphism (Spec.map p₂.appTop) := by
+      have hcomm : P.toSpecΓ ≫ Spec.map p₂.appTop = p₂ ≫ (Spec (.of L)).toSpecΓ :=
+        (Scheme.toSpecΓ_naturality p₂).symm
+      have hcomp : IsUniversalHomeomorphism (p₂ ≫ (Spec (.of L)).toSpecΓ) :=
+        MorphismProperty.comp_mem @IsUniversalHomeomorphism p₂ _ hp₂ inferInstance
+      rw [← hcomm] at hcomp
+      have hcancel :
+          IsUniversalHomeomorphism (inv P.toSpecΓ ≫ (P.toSpecΓ ≫ Spec.map p₂.appTop)) :=
+        MorphismProperty.comp_mem @IsUniversalHomeomorphism (inv P.toSpecΓ) _
+          inferInstance hcomp
+      simpa using hcancel
+    have hSpec_φ : IsUniversalHomeomorphism (Spec.map φ) := by
+      dsimp only [φ]
+      rw [Spec.map_comp]
+      exact MorphismProperty.comp_mem @IsUniversalHomeomorphism (Spec.map p₂.appTop)
+        (Spec.map ιL) hSpec_p₂ inferInstance
+    have hSpec_lft : LocallyOfFiniteType (Spec.map φ) := by
+      have hcomm : P.toSpecΓ ≫ Spec.map p₂.appTop = p₂ ≫ (Spec (.of L)).toSpecΓ :=
+        (Scheme.toSpecΓ_naturality p₂).symm
+      have hcomp : LocallyOfFiniteType (p₂ ≫ (Spec (.of L)).toSpecΓ) :=
+        MorphismProperty.comp_mem @LocallyOfFiniteType p₂ _ hp₂_lft inferInstance
+      rw [← hcomm] at hcomp
+      have hcancel :
+          LocallyOfFiniteType (inv P.toSpecΓ ≫ (P.toSpecΓ ≫ Spec.map p₂.appTop)) :=
+        MorphismProperty.comp_mem @LocallyOfFiniteType (inv P.toSpecΓ) _
+          inferInstance hcomp
+      have h1 : LocallyOfFiniteType (Spec.map p₂.appTop) := by simpa using hcancel
+      dsimp only [φ]
+      rw [Spec.map_comp]
+      exact MorphismProperty.comp_mem @LocallyOfFiniteType (Spec.map p₂.appTop)
+        (Spec.map ιL) h1 inferInstance
+    let _ : Algebra L Γ(P, ⊤) := φ.hom.toAlgebra
+    have hft_L : Algebra.FiniteType L Γ(P, ⊤) :=
+      (HasRingHomProperty.Spec_iff (P := @LocallyOfFiniteType) (φ := φ)).mp hSpec_lft
+    obtain ⟨_, hinj_φ, hsurj_φ⟩ := (IsUniversalHomeomorphism.SpecMap_iff φ).mp hSpec_φ
+    obtain ⟨m, _⟩ := hsurj_φ (⊥ : PrimeSpectrum L)
+    let _ : m.asIdeal.IsPrime := m.isPrime
+    have hm_ne : m.asIdeal ≠ ⊤ := Ideal.IsPrime.ne_top inferInstance
+    obtain ⟨𝔪, h𝔪_max, _⟩ := Ideal.exists_le_maximal m.asIdeal hm_ne
+    let _ : 𝔪.IsMaximal := h𝔪_max
+    let _ : Field (Γ(P, ⊤) ⧸ 𝔪) := Ideal.Quotient.field 𝔪
+    let K : Type u := ULift.{u} (Γ(P, ⊤) ⧸ 𝔪)
+    let _ : Field K := ULift.field
+    let π : Γ(P, ⊤) →+* K :=
+      (ULift.ringEquiv (R := Γ(P, ⊤) ⧸ 𝔪)).symm.toRingHom.comp (Ideal.Quotient.mk 𝔪)
+    have hπ_surj : Function.Surjective π :=
+      (ULift.ringEquiv (R := Γ(P, ⊤) ⧸ 𝔪)).symm.surjective.comp Ideal.Quotient.mk_surjective
+    let _ : Algebra L K := RingHom.toAlgebra (π.comp φ.hom)
+    have hft_LK : Algebra.FiniteType L K := by
+      rw [← RingHom.finiteType_algebraMap]
+      exact RingHom.FiniteType.comp_surjective
+        (RingHom.finiteType_algebraMap.mpr hft_L) hπ_surj
+    have hfin_mod : Module.Finite L K :=
+      @IsSimpleModule.moduleFinite_of_finiteType_of_isJacobsonRing L K K _ _ _ _ _ _ _ _
+        (IsScalarTower.of_algebraMap_eq' rfl) _
+    have hfin_K : Finite K := Module.finite_of_finite L
+    have hbij : Function.Bijective (algebraMap L K) := by
+      refine ⟨(algebraMap L K).injective, fun z ↦ ?_⟩
+      have hfix : z ∈ IntermediateField.fixedField (⊤ : Subgroup (K ≃ₐ[L] K)) := by
+        intro σ
+        let g₁ : Γ(P, ⊤) ⟶ CommRingCat.of K := CommRingCat.ofHom π
+        let g₂ : Γ(P, ⊤) ⟶ CommRingCat.of K := CommRingCat.ofHom (σ.1.toRingHom.comp π)
+        have hg_eq : φ ≫ g₁ = φ ≫ g₂ := by
+          ext c
+          exact congrArg ULift.down (σ.1.commutes c).symm
+        have hg12 := hinj_φ K hg_eq
+        obtain ⟨w, hw⟩ := hπ_surj z
+        change σ.1 z = z
+        rw [← hw]
+        exact (congrFun (congrArg DFunLike.coe (congrArg CommRingCat.Hom.hom hg12)) w).symm
+      rw [IsGalois.fixedField_top] at hfix
+      exact IntermediateField.mem_bot.mp hfix
+    let eLK : L ≃+* K := RingEquiv.ofBijective (algebraMap L K) hbij
+    let ψ : Γ(P, ⊤) ⟶ CommRingCat.of L :=
+      CommRingCat.ofHom (eLK.symm.toRingHom.comp π)
+    have hφψ : φ ≫ ψ = 𝟙 (CommRingCat.of L) := by
+      ext c
+      change eLK.symm (π (φ.hom c)) = c
+      exact eLK.symm_apply_apply c
+    let sec : Spec (.of L) ⟶ P :=
+      (Spec (.of L)).toSpecΓ ≫ Spec.map (ψ ≫ ιL) ≫ inv P.toSpecΓ
+    have hsec_p₂ : sec ≫ p₂ = 𝟙 (Spec (.of L)) := by
+      have hcomm : P.toSpecΓ ≫ Spec.map p₂.appTop = p₂ ≫ (Spec (.of L)).toSpecΓ :=
+        (Scheme.toSpecΓ_naturality p₂).symm
+      have hp₂_eq : p₂ = P.toSpecΓ ≫ Spec.map p₂.appTop ≫ inv (Spec (.of L)).toSpecΓ := by
+        rw [← Category.assoc, hcomm, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+      have hcomp_id : p₂.appTop ≫ (ψ ≫ ιL) = 𝟙 Γ(Spec (.of L), ⊤) := by
+        rw [← Category.assoc, ← cancel_epi ιL, Category.comp_id]
+        calc
+          ιL ≫ (p₂.appTop ≫ ψ) ≫ ιL
+            = (φ ≫ ψ) ≫ ιL := by dsimp only [φ]; simp only [Category.assoc]
+          _ = ιL := by rw [hφψ, Category.id_comp]
+      calc
+        sec ≫ p₂
+          = ((Spec (.of L)).toSpecΓ ≫ Spec.map (ψ ≫ ιL) ≫ inv P.toSpecΓ) ≫
+              (P.toSpecΓ ≫ Spec.map p₂.appTop ≫ inv (Spec (.of L)).toSpecΓ) := by
+            conv_lhs => rw [hp₂_eq]
+        _ = (Spec (.of L)).toSpecΓ ≫ (Spec.map (ψ ≫ ιL) ≫ Spec.map p₂.appTop) ≫
+              inv (Spec (.of L)).toSpecΓ := by
+            simp only [Category.assoc, IsIso.inv_hom_id_assoc]
+        _ = (Spec (.of L)).toSpecΓ ≫ Spec.map (p₂.appTop ≫ (ψ ≫ ιL)) ≫
+              inv (Spec (.of L)).toSpecΓ := by
+            rw [← Spec.map_comp]
+        _ = 𝟙 (Spec (.of L)) := by
+            rw [hcomp_id, Spec.map_id, Category.id_comp, IsIso.hom_inv_id]
+    dsimp only [p₁, p₂] at hsec_p₂ ⊢
+    refine ⟨⟨sec ≫ pullback.fst f.left y, ?_⟩, Subtype.ext ?_⟩
+    · rw [Category.assoc, ← hfw, pullback.condition_assoc, ← Category.assoc,
+        hsec_p₂, Category.id_comp, hy]
+    · dsimp only
+      rw [Category.assoc, pullback.condition, ← Category.assoc, hsec_p₂, Category.id_comp]
+
+/-- The assignment $X \mapsto Z_W(X) \in W(\mathbb{Z})$ on finite-type $F$-schemes is a motivic
+invariant (`lambdaringmeasures.tex`, lines 9, 76). -/
+theorem isMotivicInvariant_hasseWeilWittVector (F : Type u) [Field F] [Finite F] :
+    IsMotivicInvariant
+      (fun X : FiniteTypeOver (Spec (.of F)) ↦ hasseWeilWittVector X.hom) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · refine BigWittVector.ext_of_ghostComponent fun r hr ↦ ?_
+    let _ : CharP F (ringChar F) := ringChar.charP F
+    let _ : NeZero r := ⟨by omega⟩
+    let E := ULift.{u} (FiniteField.Extension F (ringChar F) r)
+    rw [ghostComponent_hasseWeilWittVector _ hr, BigWittVector.ghostComponent_one_right hr,
+      Scheme.Hom.extensionPointCount_of_neZero _ r, Scheme.Hom.numberOfRationalPoints_def]
+    have hcard :
+        Nat.card {x : Spec (.of E) ⟶ (FiniteTypeOver.base (Spec (.of F))).left //
+          x ≫ (FiniteTypeOver.base (Spec (.of F))).hom =
+            Spec.map (CommRingCat.ofHom (algebraMap F E))} = 1 :=
+      Nat.card_eq_one_iff_exists.mpr
+        ⟨⟨Spec.map (CommRingCat.ofHom (algebraMap F E)), by simp⟩,
+          fun x ↦ Subtype.ext (by simpa using x.2)⟩
+    exact (congrArg (Nat.cast : ℕ → ℤ) hcard).trans Nat.cast_one
+  · intro E hE
+    refine BigWittVector.ext_of_ghostComponent fun r hr ↦ ?_
+    let _ : CharP F (ringChar F) := ringChar.charP F
+    let _ : NeZero r := ⟨by omega⟩
+    let L := ULift.{u} (FiniteField.Extension F (ringChar F) r)
+    rw [ghostComponent_hasseWeilWittVector _ hr, ← BigWittVector.ghostAddHom_apply r, map_zero,
+      Scheme.Hom.extensionPointCount_of_neZero _ r, Scheme.Hom.numberOfRationalPoints_def]
+    have hcard :
+        Nat.card {x : Spec (.of L) ⟶ E.left //
+          x ≫ E.hom = Spec.map (CommRingCat.ofHom (algebraMap F L))} = 0 :=
+      Nat.card_eq_zero.mpr (Or.inl ⟨fun x ↦ hE.false (x.1.base (⊥ : PrimeSpectrum L))⟩)
+    exact (congrArg (Nat.cast : ℕ → ℤ) hcard).trans Nat.cast_zero
+  · intro X Y ⟨e⟩
+    let e' : X.left ≅ Y.left :=
+      { hom := e.hom.left
+        inv := e.inv.left
+        hom_inv_id := congrArg (fun g : X ⟶ X ↦ g.left) e.hom_inv_id
+        inv_hom_id := congrArg (fun g : Y ⟶ Y ↦ g.left) e.inv_hom_id }
+    have hew : e'.hom ≫ Y.hom = X.hom := e.hom.w
+    exact hasseWeilWittVector_eq_of_iso e' hew
+  · intro X Z U i j hi hj hdisj hcov
+    have hcompl : Set.range i.left = (Set.range j.left)ᶜ := by
+      ext x
+      refine ⟨fun hx hxj ↦ Set.disjoint_left.mp hdisj hx hxj, fun hx ↦ ?_⟩
+      have hmem : x ∈ Set.range i.left ∪ Set.range j.left := by
+        rw [hcov]; exact Set.mem_univ x
+      exact hmem.resolve_right hx
+    have hz := Scheme.Hom.hasseWeilZeta_eq_mul_of_compl_of_finiteType
+      X.hom j.left i.left hcompl
+    have hjw : j.left ≫ X.hom = U.hom := j.w
+    have hiw : i.left ≫ X.hom = Z.hom := i.w
+    rw [hjw, hiw] at hz
+    refine BigWittVector.ext_coeff fun n ↦ ?_
+    apply Int.cast_injective (α := ℚ)
+    have h1 := congrArg (PowerSeries.coeff n) hz
+    rw [← series_map_intCast_hasseWeilWittVector X.hom,
+      ← series_map_intCast_hasseWeilWittVector Z.hom,
+      ← series_map_intCast_hasseWeilWittVector U.hom,
+      mul_comm, ← BigWittVector.series_add, BigWittVector.series_map,
+      PowerSeries.coeff_map, ← BigWittVector.coeff_def, ← BigWittVector.coeff_def,
+      ← map_add, BigWittVector.coeff_map, eq_intCast, eq_intCast] at h1
+    exact h1
+  · intro P X Y p₁ p₂ hp
+    let e : P.left ≅ pullback X.hom Y.hom := hp.isoPullback
+    have he : e.hom ≫ (pullback.fst X.hom Y.hom ≫ X.hom) = P.hom := by
+      simp [e]
+    exact (hasseWeilWittVector_eq_of_iso e he).trans
+      (hasseWeilWittVector_pullback X.hom Y.hom)
+
+/-- The Hasse–Weil Witt vector ring homomorphism
+$Z_W : K_0(\mathrm{Var}_F) \to+* W(\mathbb{Z})$ sending $[X] \mapsto Z_W(X)$
+(`lambdaringmeasures.tex`, lines 9, 76). -/
+noncomputable def hasseWeilWittVectorRingHom (F : Type u) [Field F] [Finite F] :
+    GrothendieckRing (Spec (.of F)) →+* BigWittVector ℤ :=
+  (grothendieckRingLiftEquiv (Spec (.of F)) (BigWittVector ℤ)).symm
+    ⟨_, isMotivicInvariant_hasseWeilWittVector F⟩
+
+/-- Evaluating `hasseWeilWittVectorRingHom F` on $[X]$ gives `hasseWeilWittVector X.hom`. -/
+@[simp]
+theorem hasseWeilWittVectorRingHom_grothendieckClass (F : Type u) [Field F] [Finite F]
+    (X : FiniteTypeOver (Spec (.of F))) :
+    hasseWeilWittVectorRingHom F (grothendieckClass X) = hasseWeilWittVector X.hom :=
+  grothendieckRingLiftEquiv_symm_apply_grothendieckClass _ X
+
+/-- Factorization of `hasseWeilWittVectorRingHom F` through the modified Grothendieck ring
+$\widetilde{K}_0(\mathrm{Var}_F)$ modulo universal homeomorphisms (`lambdaringmeasures.tex`,
+Footnote 2). -/
+noncomputable def hasseWeilWittVectorModifiedRingHom (F : Type u) [Field F] [Finite F] :
+    ModifiedGrothendieckRing F →+* BigWittVector ℤ :=
+  Ideal.Quotient.lift (radicialIdeal F) (hasseWeilWittVectorRingHom F) <| by
+    intro r hr
+    refine Submodule.span_induction ?_ (map_zero _)
+      (fun _ _ _ _ hx hy ↦ by rw [map_add, hx, hy, add_zero])
+      (fun a _ _ hx ↦ by rw [smul_eq_mul, map_mul, hx, mul_zero]) hr
+    rintro q ⟨X, Y, f, hf, rfl⟩
+    rw [map_sub, sub_eq_zero, hasseWeilWittVectorRingHom_grothendieckClass,
+      hasseWeilWittVectorRingHom_grothendieckClass]
+    refine BigWittVector.ext_of_ghostComponent fun m hm ↦ ?_
+    let _ : CharP F (ringChar F) := ringChar.charP F
+    let _ : NeZero m := ⟨by omega⟩
+    let E := ULift.{u} (FiniteField.Extension F (ringChar F) m)
+    rw [ghostComponent_hasseWeilWittVector _ hm, ghostComponent_hasseWeilWittVector _ hm,
+      Scheme.Hom.extensionPointCount_of_neZero _ m,
+      Scheme.Hom.extensionPointCount_of_neZero _ m]
+    exact congrArg Nat.cast
+      (numberOfRationalPoints_eq_of_isUniversalHomeomorphism (hf := hf) f E)
+
+end Section5GrothendieckRings
+
+/-! ### 2. Kapranov Motivic Zeta Function and $\lambda$-Measures (`lambdaringmeasures.tex`,
+§§5.1–5.2) -/
+
+section Section5LambdaMeasures
+
+/-- Kapranov's motivic zeta function
+$\zeta_\mu(X, t) = 1 + \sum_{n \ge 1} \mu([\mathrm{Sym}^n X]) t^n \in W(A)$
+associated to a motivic measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ and a symmetric-power
+assignment `sym` (`lambdaringmeasures.tex`, line 4). -/
+noncomputable def kapranovZeta {k : Type u} [Field k] {A : Type*} [CommRing A]
+    (μ : GrothendieckRing (Spec (.of k)) →+* A)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (X : FiniteTypeOver (Spec (.of k))) : BigWittVector A where
+  series := PowerSeries.mk fun n ↦ μ (grothendieckClass (sym n X))
+  constantCoeff_series := by
+    rw [PowerSeries.constantCoeff_mk, hsym0, grothendieckClass_base, map_one]
+
+/-- The $t^n$-coefficient of `kapranovZeta μ sym hsym0 X` is $\mu([\mathrm{Sym}^n X])$. -/
+@[simp]
+theorem coeff_kapranovZeta {k : Type u} [Field k] {A : Type*} [CommRing A]
+    (μ : GrothendieckRing (Spec (.of k)) →+* A)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (X : FiniteTypeOver (Spec (.of k))) (n : ℕ) :
+    (kapranovZeta μ sym hsym0 X).coeff n = μ (grothendieckClass (sym n X)) := by
+  rw [BigWittVector.coeff_def]
+  simp [kapranovZeta]
+
+/-- A motivic measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ *exponentiates* when
+$\zeta_\mu$ extends to a ring homomorphism $K_0(\mathrm{Var}_k) \to+* W(A)$
+(`lambdaringmeasures.tex`, line 6). -/
+def IsExponentiableMeasure {k : Type u} [Field k] {A : Type*} [CommRing A]
+    (μ : GrothendieckRing (Spec (.of k)) →+* A)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k))) : Prop :=
+  ∃ ζ : GrothendieckRing (Spec (.of k)) →+* BigWittVector A,
+    ∀ X : FiniteTypeOver (Spec (.of k)), ζ (grothendieckClass X) = kapranovZeta μ sym hsym0 X
+
+/-- The Kapranov symmetric-power pre-$\lambda$-ring structure on $K_0(\mathrm{Var}_k)$, defined
+so that $\sigma^n([X]) = [\mathrm{Sym}^n X]$ (`lambdaringmeasures.tex`, line 12). -/
+def IsSymmetricPowerPreLambdaStructure {k : Type u} [Field k]
+    (inst : PreLambdaRing (GrothendieckRing (Spec (.of k))))
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))) : Prop :=
+  ∀ (X : FiniteTypeOver (Spec (.of k))) (n : ℕ),
+    @PreLambdaRing.oppositeOp _ _ inst n (grothendieckClass X) = grothendieckClass (sym n X)
+
+/-- Any additive opposite-series map $\sigma : R \to+ W(R)$ normalized by $[t^1]\sigma(x) = x$
+determines a `PreLambdaRing R` structure via $\lambda^n(x) = (-1)^n [t^n](-\sigma(x))$. -/
+@[instance_reducible]
+noncomputable def preLambdaRingOfOppositeSeriesAddHom {R : Type*} [CommRing R]
+    (σ : R →+ BigWittVector R) (h1 : ∀ x : R, (σ x).coeff 1 = x) : PreLambdaRing R where
+  lambda n x := (-1 : R) ^ n * (-σ x).coeff n
+  lambda_zero x := by simp
+  lambda_one x := by
+    have hmul : (σ x).series * (-σ x).series = 1 := by
+      rw [← BigWittVector.series_add, add_neg_cancel, BigWittVector.series_zero]
+    have h1' := congrArg (PowerSeries.coeff 1) hmul
+    rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j ↦ PowerSeries.coeff i (σ x).series * PowerSeries.coeff j (-σ x).series) 1,
+      Finset.sum_range_succ, Finset.sum_range_one] at h1'
+    simp only [← BigWittVector.coeff_def, BigWittVector.coeff_zero, one_mul, mul_one,
+      Nat.sub_zero, Nat.sub_self, h1 x, PowerSeries.coeff_one, one_ne_zero, ↓reduceIte] at h1'
+    simp only [pow_one, neg_one_mul]
+    linear_combination -h1'
+  lambda_add n x y := by
+    have hneg : (-σ (x + y)).series = (-σ x).series * (-σ y).series := by
+      rw [map_add, neg_add, BigWittVector.series_add]
+    have hcoeff := congrArg (PowerSeries.coeff n) hneg
+    rw [PowerSeries.coeff_mul] at hcoeff
+    simp only [← BigWittVector.coeff_def] at hcoeff
+    rw [hcoeff, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun p hp ↦ ?_
+    have hp' : p.1 + p.2 = n := Finset.mem_antidiagonal.mp hp
+    rw [← hp', pow_add]
+    ring
+
+/-- The opposite $\lambda$-series of `preLambdaRingOfOppositeSeriesAddHom σ h1` recovers `σ`. -/
+theorem oppositeSeries_preLambdaRingOfOppositeSeriesAddHom {R : Type*} [CommRing R]
+    (σ : R →+ BigWittVector R) (h1 : ∀ x : R, (σ x).coeff 1 = x) (x : R) :
+    @PreLambdaRing.oppositeSeries R _ (preLambdaRingOfOppositeSeriesAddHom σ h1) x = σ x := by
+  let _ : PreLambdaRing R := preLambdaRingOfOppositeSeriesAddHom σ h1
+  have hsigned : PreLambdaRing.signedLambdaSeries x = (-σ x).series := by
+    ext n
+    rw [PreLambdaRing.coeff_signedLambdaSeries, ← BigWittVector.coeff_def]
+    change (-1 : R) ^ n * ((-1 : R) ^ n * (-σ x).coeff n) = (-σ x).coeff n
+    rw [← mul_assoc, ← mul_pow]
+    simp
+  have hunit : IsUnit (-σ x).series :=
+    PowerSeries.isUnit_iff_constantCoeff.mpr (by rw [(-σ x).constantCoeff_series]; exact isUnit_one)
+  refine BigWittVector.ext (hunit.mul_left_cancel ?_)
+  calc
+    (-σ x).series * (PreLambdaRing.oppositeSeries x).series
+      = PreLambdaRing.signedLambdaSeries x * (PreLambdaRing.oppositeSeries x).series := by
+        rw [hsigned]
+    _ = 1 := PreLambdaRing.signedLambdaSeries_mul_series_oppositeSeries x
+    _ = (-σ x).series * (σ x).series := by
+        rw [← BigWittVector.series_add, neg_add_cancel, BigWittVector.series_zero]
+
+/-- Given a symmetric-power assignment `sym` whose Kapranov zeta series extends to an additive
+homomorphism $\zeta : K_0(\mathrm{Var}_k) \to+ W(K_0(\mathrm{Var}_k))$ with $[t^1]\zeta(x) = x$,
+this constructs the canonical Kapranov pre-$\lambda$-ring structure on $K_0(\mathrm{Var}_k)$
+(`lambdaringmeasures.tex`, line 12). -/
+@[instance_reducible]
+noncomputable def kapranovPreLambdaRing {k : Type u} [Field k]
+    (ζ : GrothendieckRing (Spec (.of k)) →+ BigWittVector (GrothendieckRing (Spec (.of k))))
+    (h1 : ∀ x : GrothendieckRing (Spec (.of k)), (ζ x).coeff 1 = x) :
+    PreLambdaRing (GrothendieckRing (Spec (.of k))) :=
+  preLambdaRingOfOppositeSeriesAddHom ζ h1
+
+/-- Producer witness for `IsSymmetricPowerPreLambdaStructure` (`lambdaringmeasures.tex`,
+line 12): `kapranovPreLambdaRing` satisfies $\sigma^n([X]) = [\mathrm{Sym}^n X]$ for every
+finite-type $k$-scheme $X$ and every $n \in \mathbb{N}$. -/
+theorem isSymmetricPowerPreLambdaStructure_kapranovPreLambdaRing {k : Type u} [Field k]
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (ζ : GrothendieckRing (Spec (.of k)) →+ BigWittVector (GrothendieckRing (Spec (.of k))))
+    (h1 : ∀ x : GrothendieckRing (Spec (.of k)), (ζ x).coeff 1 = x)
+    (hζ : ∀ X : FiniteTypeOver (Spec (.of k)),
+      ζ (grothendieckClass X) = kapranovZeta (RingHom.id _) sym hsym0 X) :
+    IsSymmetricPowerPreLambdaStructure (kapranovPreLambdaRing ζ h1) sym := by
+  intro X n
+  let _ : PreLambdaRing (GrothendieckRing (Spec (.of k))) := kapranovPreLambdaRing ζ h1
+  rw [PreLambdaRing.oppositeOp_def, kapranovPreLambdaRing,
+    oppositeSeries_preLambdaRingOfOppositeSeriesAddHom, hζ X, coeff_kapranovZeta, RingHom.id_apply]
+
+/-- Under the symmetric-power pre-$\lambda$-ring structure on $K_0(\mathrm{Var}_k)$, the
+opposite $\lambda$-series $\sigma_t([X])$ equals $\zeta_{\mathrm{id}}(X, t)$
+(`lambdaringmeasures.tex`, line 12). -/
+theorem oppositeSeries_grothendieckClass_eq_kapranovZeta {k : Type u} [Field k]
+    (inst : PreLambdaRing (GrothendieckRing (Spec (.of k))))
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (hpre : IsSymmetricPowerPreLambdaStructure inst sym)
+    (X : FiniteTypeOver (Spec (.of k))) :
+    @PreLambdaRing.oppositeSeries _ _ inst (grothendieckClass X) =
+      kapranovZeta (RingHom.id (GrothendieckRing (Spec (.of k)))) sym hsym0 X := by
+  let _ : PreLambdaRing (GrothendieckRing (Spec (.of k))) := inst
+  refine BigWittVector.ext_coeff fun n ↦ ?_
+  rw [← PreLambdaRing.oppositeOp_def, hpre X n, coeff_kapranovZeta, RingHom.id_apply]
+
+/-- **Definition 5.1 (`lambdaringmeasures.tex`, lines 14–26)**: For a $\lambda$-ring $A$,
+a motivic measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ is a $\lambda$-measure when
+$\mu([\mathrm{Sym}^n X]) = \sigma^n(\mu([X]))$ for every $X$ and $n \in \mathbb{N}$. -/
+def IsLambdaMeasure {k : Type u} [Field k] {A : Type*}
+    [CommRing A] [PreLambdaRing A]
+    (μ : GrothendieckRing (Spec (.of k)) →+* A)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))) : Prop :=
+  ∀ (X : FiniteTypeOver (Spec (.of k))) (n : ℕ),
+    μ (grothendieckClass (sym n X)) = PreLambdaRing.oppositeOp n (μ (grothendieckClass X))
+
+/-- **Definition 5.1 (Diagram characterization, `lambdaringmeasures.tex`, lines 18–25)**:
+$\mu : K_0(\mathrm{Var}_k) \to+* A$ is a $\lambda$-measure if and only if
+$\zeta_\mu(X) = \sigma_t(\mu([X]))$ in $W(A)$ for every $X$. -/
+theorem isLambdaMeasure_iff_kapranovZeta_eq_comp {k : Type u} [Field k] {A : Type*}
+    [CommRing A] [PreLambdaRing A]
+    (μ : GrothendieckRing (Spec (.of k)) →+* A)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k))) :
+    IsLambdaMeasure μ sym ↔
+      ∀ X : FiniteTypeOver (Spec (.of k)),
+        kapranovZeta μ sym hsym0 X = PreLambdaRing.oppositeSeries (μ (grothendieckClass X)) := by
+  constructor
+  · intro hμ X
+    refine BigWittVector.ext_coeff fun n ↦ ?_
+    rw [coeff_kapranovZeta, hμ X n, PreLambdaRing.oppositeOp_def]
+  · intro hdiag X n
+    have hn := congrArg (fun W : BigWittVector A ↦ W.coeff n) (hdiag X)
+    rwa [coeff_kapranovZeta, ← PreLambdaRing.oppositeOp_def] at hn
+
+/-- **Proposition 5.2 (Ramachandran–Tabuada, `lambdaringmeasures.tex`, lines 28–33)**:
+Every $\lambda$-measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ exponentiates, with
+witnessing ring homomorphism $\sigma_t \circ \mu : K_0(\mathrm{Var}_k) \to+* W(A)$. -/
+theorem IsLambdaMeasure.isExponentiableMeasure {k : Type u} [Field k] {A : Type*}
+    [CommRing A] [PreLambdaRing A] [IsSpecialLambdaRing A]
+    {μ : GrothendieckRing (Spec (.of k)) →+* A}
+    {sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))}
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (hμ : IsLambdaMeasure μ sym) :
+    IsExponentiableMeasure μ sym hsym0 := by
+  refine ⟨(PreLambdaRing.oppositeRingHom A).comp μ, fun X ↦ ?_⟩
+  rw [RingHom.comp_apply, PreLambdaRing.oppositeRingHom_apply]
+  exact ((isLambdaMeasure_iff_kapranovZeta_eq_comp μ sym hsym0).mp hμ X).symm
+
+end Section5LambdaMeasures
+
+/-! ### 3. Euler Characteristic and Poincaré Polynomial $\lambda$-Measures
+(`lambdaringmeasures.tex`, §5.3) -/
+
+section Section5EulerAndPoincare
+
+/-- **Example 5.3 & Proposition 5.4 (Euler characteristic, `lambdaringmeasures.tex`,
+lines 40–50)**: For an Euler-characteristic motivic measure $\chi : K_0(\mathrm{Var}_k) \to+*
+\mathbb{Z}$ satisfying MacDonald's formula $\zeta_\chi(X) = \chi([X]) \cdot [1] \in W(\mathbb{Z})$
+(i.e. $\sum_{n \ge 0} \chi([\mathrm{Sym}^n X]) t^n = (1 - t)^{-\chi([X])}$, Eq. (1) at $z = 1$),
+$\zeta_\chi(X) = \sigma_t(\chi([X]))$ in $W(\mathbb{Z})$ and $\chi$ is a $\lambda$-measure. -/
+theorem eulerChar_kapranovZeta_and_isLambdaMeasure {k : Type u} [Field k]
+    (χ : GrothendieckRing (Spec (.of k)) →+* ℤ)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (hmacd : ∀ X : FiniteTypeOver (Spec (.of k)),
+      kapranovZeta χ sym hsym0 X = χ (grothendieckClass X) • (1 : BigWittVector ℤ)) :
+    let _ : PreLambdaRing ℤ := LambdaRing.intPreLambdaRing
+    let _ : IsSpecialLambdaRing ℤ := LambdaRing.instIsSpecialLambdaRingInt
+    IsLambdaMeasure χ sym ∧
+      ∀ X : FiniteTypeOver (Spec (.of k)),
+        kapranovZeta χ sym hsym0 X =
+          PreLambdaRing.oppositeSeries (χ (grothendieckClass X)) := by
+  let _ : PreLambdaRing ℤ := LambdaRing.intPreLambdaRing
+  let _ : IsSpecialLambdaRing ℤ := LambdaRing.instIsSpecialLambdaRingInt
+  have hdiag :
+      ∀ X : FiniteTypeOver (Spec (.of k)),
+        kapranovZeta χ sym hsym0 X =
+          PreLambdaRing.oppositeSeries (χ (grothendieckClass X)) := fun X ↦
+    (hmacd X).trans (int_oppositeSeries_eq_smul_one (χ (grothendieckClass X))).symm
+  exact ⟨(isLambdaMeasure_iff_kapranovZeta_eq_comp χ sym hsym0).mpr hdiag, hdiag⟩
+
+/-- **Example 5.3 & Proposition 5.4 (Poincaré polynomial, `lambdaringmeasures.tex`,
+lines 35–50)**: Equip $\mathbb{Z}[z]$ with the toric $\lambda$-ring structure
+($\sigma_t'(z) = [z]$). If $\mu_P : K_0(\mathrm{Var}_k) \to+* \mathbb{Z}[z]$ sends
+$[X] \mapsto \sum_{i = 0}^{2m} (-1)^i b_i(X) z^i$ and satisfies MacDonald's formula
+$\zeta_{\mu_P}(X) = \sum_{i = 0}^{2m} (-1)^i b_i(X) [z^i] \in W(\mathbb{Z}[z])$, then
+$\zeta_{\mu_P}(X) = \sigma_t'(\mu_P([X]))$ and $\mu_P$ is a $\lambda$-measure. -/
+theorem poincarePoly_kapranovZeta_and_isLambdaMeasure {k : Type u} [Field k]
+    (μP : GrothendieckRing (Spec (.of k)) →+* Polynomial ℤ)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k)))
+    (hpoly : ∀ X : FiniteTypeOver (Spec (.of k)),
+      ∃ (m : ℕ) (b : ℕ → ℤ),
+        μP (grothendieckClass X) =
+          ∑ i ∈ Finset.range (2 * m + 1), ((-1 : ℤ) ^ i * b i) • Polynomial.X ^ i ∧
+        kapranovZeta μP sym hsym0 X =
+          ∑ i ∈ Finset.range (2 * m + 1),
+            ((-1 : ℤ) ^ i * b i) • BigWittVector.teichmuller (Polynomial.X ^ i)) :
+    let _ : PreLambdaRing (Polynomial ℤ) := LambdaRing.toricPolynomialPreLambdaRing
+    let _ : IsSpecialLambdaRing (Polynomial ℤ) :=
+      LambdaRing.instIsSpecialLambdaRingToricPolynomial
+    IsLambdaMeasure μP sym ∧
+      ∀ X : FiniteTypeOver (Spec (.of k)),
+        kapranovZeta μP sym hsym0 X =
+          PreLambdaRing.oppositeSeries (μP (grothendieckClass X)) := by
+  let _ : PreLambdaRing (Polynomial ℤ) := LambdaRing.toricPolynomialPreLambdaRing
+  let _ : IsSpecialLambdaRing (Polynomial ℤ) :=
+    LambdaRing.instIsSpecialLambdaRingToricPolynomial
+  have hdiag :
+      ∀ X : FiniteTypeOver (Spec (.of k)),
+        kapranovZeta μP sym hsym0 X =
+          PreLambdaRing.oppositeSeries (μP (grothendieckClass X)) := by
+    intro X
+    obtain ⟨m, b, hμX, hζX⟩ := hpoly X
+    rw [hζX, hμX]
+    induction (Finset.range (2 * m + 1)) using Finset.induction with
+    | empty => simp
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi, Finset.sum_insert hi, PreLambdaRing.oppositeSeries_add, ih]
+      congr 1
+      have h_zsmul :
+          ∀ (c : ℤ) (P : Polynomial ℤ),
+            PreLambdaRing.oppositeSeries (c • P) = c • PreLambdaRing.oppositeSeries P := by
+        intro c P
+        induction c using Int.induction_on with
+        | zero => simp
+        | succ n ihn =>
+          rw [add_smul, one_smul, PreLambdaRing.oppositeSeries_add, ihn, add_smul, one_smul]
+        | pred n ihn =>
+          rw [sub_smul, one_smul, sub_eq_add_neg, PreLambdaRing.oppositeSeries_add,
+            PreLambdaRing.oppositeSeries_neg, ihn, sub_smul, one_smul, sub_eq_add_neg]
+      rw [h_zsmul]
+      congr 1
+      have hpow :
+          PreLambdaRing.oppositeSeries ((Polynomial.X : Polynomial ℤ) ^ i) =
+            BigWittVector.teichmuller ((Polynomial.X : Polynomial ℤ) ^ i) := by
+        have hhom := map_pow (PreLambdaRing.oppositeRingHom (Polynomial ℤ)) Polynomial.X i
+        rw [PreLambdaRing.oppositeRingHom_apply, PreLambdaRing.oppositeRingHom_apply,
+          toricPolynomial_oppositeSeries_X, BigWittVector.teichmuller_pow] at hhom
+        exact hhom
+      exact hpow.symm
+  exact ⟨(isLambdaMeasure_iff_kapranovZeta_eq_comp μP sym hsym0).mpr hdiag, hdiag⟩
+
+end Section5EulerAndPoincare
+
+/-! ### 4. Zeta Function Measure and Infinite Iteration (`lambdaringmeasures.tex`, §§5.5–5.6) -/
+
+section Section5IteratedZeta
+
+/-- **Definition 5.5 (`lambdaringmeasures.tex`, lines 53–55)**: Given an exponentiating motivic
+measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ with associated zeta ring homomorphism
+$\zeta : K_0(\mathrm{Var}_k) \to+* W(A)$, the induced *zeta function measure*
+$\mu_Z : K_0(\mathrm{Var}_k) \to+* W(A)$ is $\zeta$. -/
+def zetaMeasure {k : Type u} [Field k] {A : Type*} [CommRing A]
+    (ζ : GrothendieckRing (Spec (.of k)) →+* BigWittVector A) :
+    GrothendieckRing (Spec (.of k)) →+* BigWittVector A :=
+  ζ
+
+/-- **Theorem 5.6 (`lambdaringmeasures.tex`, lines 57–62)**:
+If $\mu : K_0(\mathrm{Var}_k) \to+* A$ is a $\lambda$-measure into any special $\lambda$-ring $A$,
+then its induced zeta function measure $\mu_Z = \sigma_t \circ \mu : K_0(\mathrm{Var}_k) \to+* W(A)$
+is also a $\lambda$-measure. -/
+theorem IsLambdaMeasure.zetaMeasure_isLambdaMeasure {k : Type u} [Field k] {A : Type*}
+    [CommRing A] [PreLambdaRing A] [IsSpecialLambdaRing A]
+    {μ : GrothendieckRing (Spec (.of k)) →+* A}
+    {sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))}
+    (hμ : IsLambdaMeasure μ sym) :
+    IsLambdaMeasure (zetaMeasure ((PreLambdaRing.oppositeRingHom A).comp μ)) sym := by
+  intro X n
+  dsimp only [zetaMeasure, RingHom.comp_apply]
+  rw [PreLambdaRing.oppositeRingHom_apply, PreLambdaRing.oppositeRingHom_apply]
+  have h1 := congrArg (PreLambdaRing.oppositeSeries (R := A)) (hμ X n)
+  rw [PreLambdaRing.oppositeOp_def,
+    ← PreLambdaRing.oppositeRingHom_apply (R := A)
+      ((PreLambdaRing.oppositeSeries (μ (grothendieckClass X))).coeff n),
+    ← BigWittVector.coeff_map, lambda_map_oppositeSeries_eq_oppositeSeries,
+    ← PreLambdaRing.oppositeOp_def] at h1
+  exact h1
+
+/-- Bundled special $\lambda$-ring carrier, closed under iterating the Big Witt vector functor
+$C \mapsto W(C)$ (`lambdaringmeasures.tex`, Theorem 5.6). -/
+structure SpecialLambdaCarrier where
+  /-- Underlying ring carrier. -/
+  carrier : Type v
+  /-- Commutative ring structure on `carrier`. -/
+  commRing : CommRing carrier
+  /-- Pre-$\lambda$-ring structure on `carrier`. -/
+  preLambdaRing : PreLambdaRing carrier
+  /-- Special $\lambda$-ring axiom on `carrier`. -/
+  isSpecialLambdaRing : IsSpecialLambdaRing carrier
+
+attribute [scoped instance] SpecialLambdaCarrier.commRing SpecialLambdaCarrier.preLambdaRing
+  SpecialLambdaCarrier.isSpecialLambdaRing
+
+/-- Canonical witness of `SpecialLambdaCarrier`: the binomial $\lambda$-ring $\mathbb{Z}$. -/
+noncomputable def SpecialLambdaCarrier.int : SpecialLambdaCarrier.{0} where
+  carrier := ℤ
+  commRing := inferInstance
+  preLambdaRing := LambdaRing.intPreLambdaRing
+  isSpecialLambdaRing := LambdaRing.instIsSpecialLambdaRingInt
+
+/-- Canonical witness of `SpecialLambdaCarrier`: the toric $\lambda$-ring $\mathbb{Z}[z]$. -/
+noncomputable def SpecialLambdaCarrier.toricPolynomial : SpecialLambdaCarrier.{0} where
+  carrier := Polynomial ℤ
+  commRing := inferInstance
+  preLambdaRing := LambdaRing.toricPolynomialPreLambdaRing
+  isSpecialLambdaRing := LambdaRing.instIsSpecialLambdaRingToricPolynomial
+
+/-- One step of the Big Witt vector functor $C \mapsto W(C)$ on `SpecialLambdaCarrier`. -/
+noncomputable def SpecialLambdaCarrier.witt (C : SpecialLambdaCarrier.{v}) :
+    SpecialLambdaCarrier.{v} where
+  carrier := BigWittVector C.carrier
+  commRing := BigWittVector.instCommRing
+  preLambdaRing := BigWittVector.instPreLambdaRing
+  isSpecialLambdaRing := BigWittVector.instIsSpecialLambdaRing
+
+/-- Iterated zeta function measure $\mu_Z^{(m)} : K_0(\mathrm{Var}_k) \to+* W^{(m)}(C)$
+(`lambdaringmeasures.tex`, line 58: "This process iterates ad infinitum"). -/
+noncomputable def iteratedZetaMeasure {k : Type u} [Field k]
+    (C : SpecialLambdaCarrier.{v}) (μ : GrothendieckRing (Spec (.of k)) →+* C.carrier) :
+    (m : ℕ) → GrothendieckRing (Spec (.of k)) →+* (SpecialLambdaCarrier.witt^[m] C).carrier
+  | 0 => μ
+  | m + 1 =>
+    (Function.iterate_succ_apply' SpecialLambdaCarrier.witt m C).symm ▸
+      ((PreLambdaRing.oppositeRingHom (SpecialLambdaCarrier.witt^[m] C).carrier).comp
+        (iteratedZetaMeasure C μ m))
+
+private theorem isLambdaMeasure_eq_rec {k : Type u} [Field k]
+    {C₁ C₂ : SpecialLambdaCarrier.{v}} (h : C₁ = C₂)
+    (f : GrothendieckRing (Spec (.of k)) →+* C₁.carrier)
+    (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
+    (hf : IsLambdaMeasure f sym) :
+    IsLambdaMeasure (h ▸ f) sym := by
+  subst h
+  exact hf
+
+/-- **Theorem 5.6 (Infinite iteration, `lambdaringmeasures.tex`, line 58)**: For every $m \in
+\mathbb{N}$, the $m$-th iterated zeta function measure
+$\mu_Z^{(m)} : K_0(\mathrm{Var}_k) \to+* W^{(m)}(C)$ of a $\lambda$-measure $\mu$ into any
+special $\lambda$-ring $C$ is again a $\lambda$-measure. -/
+theorem IsLambdaMeasure.iteratedZetaMeasure_isLambdaMeasure {k : Type u} [Field k]
+    (C : SpecialLambdaCarrier.{v}) {μ : GrothendieckRing (Spec (.of k)) →+* C.carrier}
+    {sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))}
+    (hμ : IsLambdaMeasure μ sym) (m : ℕ) :
+    IsLambdaMeasure (iteratedZetaMeasure C μ m) sym := by
+  induction m with
+  | zero => exact hμ
+  | succ j ih =>
+    exact isLambdaMeasure_eq_rec
+      (Function.iterate_succ_apply' SpecialLambdaCarrier.witt j C).symm _ sym
+      ih.zetaMeasure_isLambdaMeasure
+
+end Section5IteratedZeta
+
+/-! ### 5. Unnumbered Remark ($\mu_\#$ Not $\lambda$-Measure) and Corollary 5.7
+($\mu_Z$ Is $\lambda$-Measure) -/
+
+section Section5CountingAndHasseWeil
+
+/-- **Unnumbered Remark after Theorem 5.6 (`lambdaringmeasures.tex`, lines 66–73)**: Over any
+finite field $F$, the point-counting motivic measure $\mu_\# = \mathrm{pointCountRingHom}\,F\,F :
+K_0(\mathrm{Var}_F) \to+* \mathbb{Z}$ is **not** a $\lambda$-measure (on $\mathbb{A}^1_F$ with
+$\mathrm{Sym}^2 \mathbb{A}^1_F = \mathbb{A}^2_F$, $\mu_\#([\mathbb{A}^2_F]) = q^2 \neq
+\binom{q + 1}{2} = \sigma^2(\mu_\#([\mathbb{A}^1_F]))$). -/
+theorem pointCountMeasure_not_isLambdaMeasure (F : Type u) [Field F] [Finite F]
+    (sym : ℕ → FiniteTypeOver (Spec (.of F)) → FiniteTypeOver (Spec (.of F)))
+    (hsym2 : sym 2 (FiniteTypeOver.affineSpace 1 (Spec (.of F))) =
+      FiniteTypeOver.affineSpace 2 (Spec (.of F))) :
+    let _ : PreLambdaRing ℤ := LambdaRing.intPreLambdaRing
+    let _ : IsSpecialLambdaRing ℤ := LambdaRing.instIsSpecialLambdaRingInt
+    ¬ IsLambdaMeasure (pointCountRingHom F F) sym := by
+  intro _ _ hlam
+  have h2 := hlam (FiniteTypeOver.affineSpace 1 (Spec (.of F))) 2
+  rw [hsym2, pointCountRingHom_affineSpace, pointCountRingHom_affineSpace, pow_one,
+    int_oppositeOp_nat_eq_choose] at h2
+  have hchoose : (Nat.card F + 2 - 1).choose 2 = (Nat.card F + 1).choose 2 := by
+    congr 1
+  rw [hchoose, Nat.choose_two_right] at h2
+  have hq_even : 2 ∣ (Nat.card F + 1) * Nat.card F := by
+    rcases Nat.even_or_odd (Nat.card F) with ⟨k, hk⟩ | ⟨k, hk⟩
+    · exact ⟨(Nat.card F + 1) * k, by rw [hk]; ring⟩
+    · exact ⟨(k + 1) * Nat.card F, by rw [hk]; ring⟩
+  have h2' : ((Nat.card F : ℤ) ^ 2) * 2 = (((Nat.card F + 1) * Nat.card F / 2 : ℕ) : ℤ) * 2 :=
+    congrArg (· * 2) h2
+  have hdiv2 : (((Nat.card F + 1) * Nat.card F / 2 : ℕ) : ℤ) * 2 =
+      ((Nat.card F + 1 : ℤ) * (Nat.card F : ℤ)) := by
+    exact_mod_cast Nat.div_mul_cancel hq_even
+  rw [hdiv2] at h2'
+  let _ : Fintype F := Fintype.ofFinite F
+  have hq_nat : 2 ≤ Nat.card F := by
+    rw [Nat.card_eq_fintype_card]
+    exact Fintype.one_lt_card
+  have hq : (2 : ℤ) ≤ (Nat.card F : ℤ) := by exact_mod_cast hq_nat
+  nlinarith
+
+/-- **Corollary 5.7 (Corollary to Theorem 1.1, part 1, `lambdaringmeasures.tex`, lines 75–89)**:
+For any finite-type $F$-scheme $X$ and symmetric-power family `sym`, the Kapranov motivic zeta
+function $\zeta_{\mu_Z}(X, u) \in W(W(\mathbb{Z}))$ of the Hasse–Weil zeta measure
+$\mu_Z = \mathrm{hasseWeilWittVectorRingHom}\,F$ satisfies
+$\zeta_{\mu_Z}(X, u) = \boldsymbol{\sigma}_u(Z_W(X))$. -/
+theorem kapranovZeta_hasseWeilWittVector (F : Type u) [Field F] [Finite F]
+    (sym : ℕ → FiniteTypeOver (Spec (.of F)) → FiniteTypeOver (Spec (.of F)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of F)))
+    (X : FiniteTypeOver (Spec (.of F)))
+    (hsymX : IsSymmetricPowerFamily X.hom (fun n ↦ (sym n X).left) (fun n ↦ (sym n X).hom)) :
+    kapranovZeta (hasseWeilWittVectorRingHom F) sym hsym0 X =
+      PreLambdaRing.oppositeSeries (hasseWeilWittVector X.hom) := by
+  have hser :
+      kapranovZeta (hasseWeilWittVectorRingHom F) sym hsym0 X =
+        symPowerWittSeriesOfFamily X.hom (fun n ↦ (sym n X).left)
+          (fun n ↦ (sym n X).hom) hsymX := by
+    refine BigWittVector.ext_coeff fun n ↦ ?_
+    rw [coeff_kapranovZeta, hasseWeilWittVectorRingHom_grothendieckClass,
+      coeff_symPowerWittSeriesOfFamily]
+  exact hser.trans (symPowerWittSeriesOfFamily_eq_oppositeSeries X.hom hsymX)
+
+/-- **Corollary 5.7 (Corollary to Theorem 1.1, part 2, `lambdaringmeasures.tex`, lines 75–94)**:
+Over any finite field $F$, the Hasse–Weil zeta function measure
+$\mu_Z = \mathrm{hasseWeilWittVectorRingHom}\,F : K_0(\mathrm{Var}_F) \to+* W(\mathbb{Z})$ is a
+$\lambda$-measure (even though $\mu_\#$ is not). -/
+theorem hasseWeilWittVector_isLambdaMeasure (F : Type u) [Field F] [Finite F]
+    (sym : ℕ → FiniteTypeOver (Spec (.of F)) → FiniteTypeOver (Spec (.of F)))
+    (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of F)))
+    (hsymAll : ∀ X : FiniteTypeOver (Spec (.of F)),
+      IsSymmetricPowerFamily X.hom (fun n ↦ (sym n X).left) (fun n ↦ (sym n X).hom)) :
+    IsLambdaMeasure (hasseWeilWittVectorRingHom F) sym := by
+  refine (isLambdaMeasure_iff_kapranovZeta_eq_comp (hasseWeilWittVectorRingHom F) sym hsym0).mpr ?_
+  intro X
+  rw [hasseWeilWittVectorRingHom_grothendieckClass]
+  exact kapranovZeta_hasseWeilWittVector F sym hsym0 X (hsymAll X)
+
+end Section5CountingAndHasseWeil
+
+end Papers.arxiv_1707_03479
