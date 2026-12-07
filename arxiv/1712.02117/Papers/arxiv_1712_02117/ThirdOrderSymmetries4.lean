@@ -70,7 +70,7 @@ axioms.
   see the respective batch modules for the unrepaired counterexamples and sharp repair identities.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -109,7 +109,7 @@ noncomputable def thirdSymmOp (k : Fin 175) : spatialOp :=
 
 /-- Definitional unfolding of `thirdSymmOp` via `evalWFormDiv` and `wformThirdSymm`. -/
 theorem thirdSymmOp_def (k : Fin 175) :
-    thirdSymmOp k = evalWFormDiv (thirdSymmDenom k) (wformThirdSymm k) := rfl
+    thirdSymmOp k = evalWFormDiv (thirdSymmDenom k) (wformThirdSymm k) := by rfl
 
 /-- Alignment of `thirdSymmOp` with the first sixty-element batch when `k.val < 60`. -/
 @[simp] theorem thirdSymmOp_of_lt_60 {k : Fin 175} (hk : k.val < 60) :
@@ -156,7 +156,7 @@ theorem thirdSymmOp_batch3 (k : Fin 55) :
 noncomputable def thirdSymmChar (k : Fin 175) : JetPoly := opToJetChar (thirdSymmOp k)
 
 /-- Definitional unfolding of `thirdSymmChar` as `opToJetChar (thirdSymmOp k)`. -/
-theorem thirdSymmChar_def (k : Fin 175) : thirdSymmChar k = opToJetChar (thirdSymmOp k) := rfl
+theorem thirdSymmChar_def (k : Fin 175) : thirdSymmChar k = opToJetChar (thirdSymmOp k) := by rfl
 
 /-- Evaluation of `thirdSymmChar k` via `evalJetFormDiv`. -/
 theorem thirdSymmChar_eq_evalJetFormDiv (k : Fin 175) :
@@ -199,10 +199,10 @@ theorem thirdSymmChar_batch3 (k : Fin 55) :
 def wformMaxOrder (f : WForm) : ℕ :=
   f.foldr (fun tc acc ↦ max (tc.1.b0 + tc.1.b1 + tc.1.b2) acc) 0
 
-@[simp] theorem wformMaxOrder_nil : wformMaxOrder [] = 0 := rfl
+@[simp] theorem wformMaxOrder_nil : wformMaxOrder [] = 0 := by rfl
 
 @[simp] theorem wformMaxOrder_cons (tc : WTerm × ℤ) (tl : WForm) :
-    wformMaxOrder (tc :: tl) = max (tc.1.b0 + tc.1.b1 + tc.1.b2) (wformMaxOrder tl) := rfl
+    wformMaxOrder (tc :: tl) = max (tc.1.b0 + tc.1.b1 + tc.1.b2) (wformMaxOrder tl) := by rfl
 
 private theorem symOrder_spatialXOp_pow (i : Fin 4) (k : ℕ) :
     symOrder (spatialXOp i ^ k) = 0 := by

@@ -1,5 +1,7 @@
 # On non-Abelian Lie Bracket of Generalized Covariant Hamilton Systems
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized Covariant Hamilton Systems"* (`arXiv:1711.04629v4`; initial version `arXiv:1711.04629v1` titled *"On the non-Abelian Lie bracket and the generalized covariant Hamilton system"*), developed inside `namespace Papers.arxiv_1711_04629` and exported through [Papers/arxiv_1711_04629.lean](Papers/arxiv_1711_04629/). All proofs are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -109,7 +111,7 @@ The notes below record the compiled-source statement discrepancies encountered w
 
 ## Scope
 
-- **Formalized Source Version**: `arXiv:1711.04629v4` (matching `formalization.yaml`; all overlapping statements from `arXiv:1711.04629v1`—Section 1.1 Definition 1 and Theorem 1, Section 2 Theorem 2 and Definition 4, and Section 3 Theorem 3 with Equation (3.3)—are cross-referenced in `## Formalization Notes` and the overview table below).
+- **Formalized Source Version**: `arXiv:1711.04629v4` (matching `formalization.yaml`; all overlapping statements from `arXiv:1711.04629v4`—Section 1.1 Definition 1 and Theorem 1, Section 2 Theorem 2 and Definition 4, and Section 3 Theorem 3 with Equation (3.3)—are cross-referenced in `## Formalization Notes` and the overview table below).
 - **Mathematical Scope and Repairs**: Every formalizable compiled definition, theorem, lemma, corollary, claim, and equation in `arXiv:1711.04629v4` is formalized using genuine smooth-manifold, cotangent-bundle symplectic, Poisson/Jacobi-algebra, Lie-algebra, and derivation-ring carriers under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Nine compiled-source statement discrepancies are amended in the main theorems and accompanied by compiling coupled counterexamples documented in `## Formalization Notes`.
 
 ## Section-to-Module Overview

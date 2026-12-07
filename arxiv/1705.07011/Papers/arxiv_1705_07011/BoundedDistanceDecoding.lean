@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.InformationTheory.Hamming
 
 This module formalizes the $q$-ary symmetric channel (QSC), radius-$t$ bounded distance decoding
 (BDD), and the exact combinatorial post-BDD symbol error and miscorrection probabilities
-$P_n(i)$ and $\bar{P}_n(i)$ from Appendix A of `arXiv:1705.07011v1`:
+$P_n(i)$ and $\bar{P}_n(i)$ from Appendix A of `arXiv:1705.07011v7`:
 
 1. **$q$-ary Symmetric Channel (`qarySymmetricChannel`)**: discrete memoryless channel on a finite
    alphabet of cardinality `q ≥ 2` with crossover probability `p ∈ [0, 1]`, diagonal transition
@@ -52,7 +52,7 @@ $P_n(i)$ and $\bar{P}_n(i)$ from Appendix A of `arXiv:1705.07011v1`:
 
 ## Source correspondence
 
-Corresponds to Appendix A of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v1`, compiled
+Corresponds to Appendix A of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v7`, compiled
 under `\mathtoolsset{showonlyrefs}`):
 * Fig. 8 (lines 544–553): `qarySymmetricChannel`.
 * Section II-C / Appendix A (lines 226, 542): `IsBoundedDistanceDecoder`.

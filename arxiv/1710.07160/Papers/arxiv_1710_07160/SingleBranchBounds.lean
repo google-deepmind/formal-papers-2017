@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module develops single-branch local controllability, trajectory monotonicity, small-time
 constant-control steering, boundedness and monotonicity of state-constraint and exit-time value
 functions on half-lines `[a, ∞)` and `(-∞, b]`, periodic-excursion estimates, boundary datum
-equality, and chattering slope bounds for Bagagiolo and Maggistro (`arXiv:1710.07160v1`), proved
+equality, and chattering slope bounds for Bagagiolo and Maggistro (`arXiv:1710.07160v3`), proved
 under standard Lean axioms.
 
 ## Main declarations

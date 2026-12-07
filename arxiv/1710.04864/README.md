@@ -1,5 +1,7 @@
 # Linear Canonical Transform On Boehmian Space (`arXiv:1710.04864v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. K. Panchal and Pravinkumar V. Dole, *"Linear Canonical Transform On
 Boehmian Space"* (`arXiv:1710.04864v1`), proved strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero new megatheorems, and zero open-conjecture
@@ -9,7 +11,7 @@ axioms.
 do not hold as stated on the paper's Boehmian spaces (`Theorem 3.2` surjectivity
 at `main.tex:163–165` and `Theorem 3.5` $\delta$-continuity at `main.tex:178–181`). Both are formally
 disproved under standard Lean axioms in `Papers/arxiv_1710_04864/ErrataRefutations.lean` (see
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)). All remaining compiled
+[Formalization Notes](#formalization-notes)). All remaining compiled
 definitions, lemmas, and theorems in `main.tex`—including sharp repairs and positive
 counterparts to the continuity theorem—are proved in full.
 
@@ -22,33 +24,6 @@ counterparts to the continuity theorem—are proved in full.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing assumptions (`Papers.arxiv_1710_04864.standing_hypotheses_nonvacuous` proves
-joint satisfiability on $A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix} \in \mathrm{SL}(2, \mathbb{R})$):
-
-1. `Papers.arxiv_1710_04864.lctBoehmian_not_surjective` — refutes surjectivity in `Theorem 3.2`
-   (`main.tex:163–165`, `arXiv:1710.04864v1`): for every
-   $A \in \mathrm{SL}(2, \mathbb{R})$ with $b \neq 0$, the Boehmian LCT
-   `lctBoehmian A hb : BoehmianL12 A hb →+ BoehmianRange A hb` is not surjective
-   ($\mathrm{embed}(\mathcal{L}_A(h))$ for $h(t) = e^{-i\frac{a}{2b}t^2}(1+t)^{-1}\mathbf{1}_{[0,\infty)}(t) \in L^2(\mathbb{R})$
-   has no preimage because $\delta_0 *^A h \notin L^1(\mathbb{R})$). Injectivity is proved in
-   `lctBoehmian_injective` and `lctBoehmianCont_injective`.
-2. `Papers.arxiv_1710_04864.lctBoehmianCont_not_continuous_of_isDeltaConvergent` — refutes
-   `Theorem 3.5` (`main.tex:178–181`, `arXiv:1710.04864v1`):
-   there exists a sequence $F_n \to 0$ under $L^2$-$\delta$-convergence in $\mathcal{B}_{\mathcal{L}^{1,2}}$
-   whose continuous LCTs `lctBoehmianCont A hb (F n)` diverge at $u = 0$ and fail to converge
-   uniformly on $[-1, 1]$. Sound positive counterparts (`lctBoehmian_isDeltaConvergent`,
-   `lctBoehmian_isCapDeltaConvergent`, and `tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent`)
-   are proved in `Papers/arxiv_1710_04864/Theorems.lean`.
-
-Downstream results not formalized (depend on refuted `Theorem 3.2` / `Theorem 3.5`): None (no
-compiled downstream statements in `main.tex` depend on surjectivity
-or $L^2$-$\delta$-continuity).
-
-See [Formalization Notes](#formalization-notes) for detailed counterexamples and repairs (`main.tex:66, 91–103,
-118–125, 127–140, 170, 172, 176`).
 
 ## Scope
 
@@ -105,21 +80,21 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
   the repaired delta-sequence family `deltaSeqSet A`, and proves that the embedded `smoothDeltaSeq A 0`
   is nonzero in `BoehmianL12 A hb`.
 
-### Refuted Key Results
+### Disproved Statements
 
 1. **Non-surjectivity of $\mathcal{L}_A : \mathcal{B}_{\mathcal{L}^{1,2}} \to \mathcal{B}_{\bigtriangledown}$**
    (`Theorem 3.2`, `main.tex:163–165`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: The paper asserts that $\mathcal{L}_A : \mathcal{B}_{\mathcal{L}^{1,2}} \to \mathcal{B}_{\bigtriangledown}$ is a bijection. While injectivity holds (`Papers.arxiv_1710_04864.lctBoehmian_injective`), surjectivity fails on the paper's domain and codomain spaces. If $[F_n / \mathcal{L}_A(\delta_n)] \in \mathcal{B}_{\bigtriangledown}$ is the embedded LCT $\mathrm{embed}(\mathcal{L}_A(h))$ of $h(t) = e^{-i\frac{a}{2b}t^2}(1+t)^{-1}\mathbf{1}_{[0,\infty)}(t) \in L^2(\mathbb{R})$, equality with $\mathcal{L}_A([f_n/\delta_n])$ would force $f_0 = \delta_0 *^A h \in \mathcal{L}^{1,2}(\mathbb{R}) \subseteq L^1(\mathbb{R})$. However, the unit chirped integral of $\delta_0$ implies $\int_0^M |(\delta_0 *^A h)(t)|\,dt \ge \frac{1}{2}\ln(1+M) - C \to \infty$ as $M \to \infty$.
+   - **Discrepancy**: The paper asserts that $\mathcal{L}_A : \mathcal{B}_{\mathcal{L}^{1,2}} \to \mathcal{B}_{\bigtriangledown}$ is a bijection. While injectivity holds (`Papers.arxiv_1710_04864.lctBoehmian_injective` and `Papers.arxiv_1710_04864.lctBoehmianCont_injective`), surjectivity fails on the paper's domain and codomain spaces: for every $A \in \mathrm{SL}(2, \mathbb{R})$ with $b \neq 0$, `lctBoehmian A hb : BoehmianL12 A hb →+ BoehmianRange A hb` is not surjective. If $[F_n / \mathcal{L}_A(\delta_n)] \in \mathcal{B}_{\bigtriangledown}$ is the embedded LCT $\mathrm{embed}(\mathcal{L}_A(h))$ of $h(t) = e^{-i\frac{a}{2b}t^2}(1+t)^{-1}\mathbf{1}_{[0,\infty)}(t) \in L^2(\mathbb{R})$, equality with $\mathcal{L}_A([f_n/\delta_n])$ would force $f_0 = \delta_0 *^A h \in \mathcal{L}^{1,2}(\mathbb{R}) \subseteq L^1(\mathbb{R})$. However, the unit chirped integral of $\delta_0$ implies $\int_0^M |(\delta_0 *^A h)(t)|\,dt \ge \frac{1}{2}\ln(1+M) - C \to \infty$ as $M \to \infty$.
    - **Disproof**: `Papers.arxiv_1710_04864.lctBoehmian_not_surjective`
      (`Papers/arxiv_1710_04864/ErrataRefutations.lean`).
    - **Downstream status**: No subsequent compiled statements in `main.tex` depend on surjectivity.
 
 2. **Failure of continuity under $\delta$-convergence to uniform convergence on compact sets**
    (`Theorem 3.5`, `main.tex:178–181`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: The paper claims that $\delta\text{-}\lim F_n = F$ in $\mathcal{B}_{\mathcal{L}^{1,2}}$ (defined on `main.tex:115–117` using the $L^2(\mathbb{R})$ norm $\|(F_n - F) *^A \delta_k\|_2 \to 0$) implies $\mathcal{L}_A(F_n) \to \mathcal{L}_A(F)$ uniformly on compact subsets of $\mathbb{R}$. For $f_n(t) = e^{-i\frac{a}{2b}t^2}(n+1)^{-2}\phi(t/(n+1)^3)$ with $\phi \in C_c^\infty(\mathbb{R})$ satisfying $\int \phi = 1$, the embedded Boehmians $F_n = \mathrm{embed}(f_n)$ satisfy $\|f_n\|_{L^2} \lesssim (n+1)^{-1/2} \to 0$ (hence $\delta\text{-}\lim F_n = 0$), whereas $|\mathcal{L}_A^{\mathrm{cont}}[F_n](0)| = |\sqrt{1/(2\pi i b)}|(n+1) \to \infty$. (The proof sketch on `main.tex:181` also treats complex-valued $\mathcal{L}_A(\delta_m)$ as positive real functions and conflates pointwise multiplication with $*^A$ and $L^2$ convergence with uniform convergence.)
+   - **Discrepancy**: The paper claims that $\delta\text{-}\lim F_n = F$ in $\mathcal{B}_{\mathcal{L}^{1,2}}$ (defined on `main.tex:115–117` using the $L^2(\mathbb{R})$ norm $\|(F_n - F) *^A \delta_k\|_2 \to 0$) implies $\mathcal{L}_A(F_n) \to \mathcal{L}_A(F)$ uniformly on compact subsets of $\mathbb{R}$. For $f_n(t) = e^{-i\frac{a}{2b}t^2}(n+1)^{-2}\phi(t/(n+1)^3)$ with $\phi \in C_c^\infty(\mathbb{R})$ satisfying $\int \phi = 1$, the embedded Boehmians $F_n = \mathrm{embed}(f_n)$ satisfy $\|f_n\|_{L^2} \lesssim (n+1)^{-1/2} \to 0$ (hence $\delta\text{-}\lim F_n = 0$), whereas $|\mathcal{L}_A^{\mathrm{cont}}[F_n](0)| = |\sqrt{1/(2\pi i b)}|(n+1) \to \infty$ and `lctBoehmianCont A hb (F n)` fails to converge uniformly on $[-1, 1]$. (The proof sketch on `main.tex:181` also treats complex-valued $\mathcal{L}_A(\delta_m)$ as positive real functions and conflates pointwise multiplication with $*^A$ and $L^2$ convergence with uniform convergence.)
    - **Disproof**: `Papers.arxiv_1710_04864.lctBoehmianCont_not_continuous_of_isDeltaConvergent`
      (`Papers/arxiv_1710_04864/ErrataRefutations.lean`).
-   - **Sound counterparts**: In the range Boehmian space $\mathcal{B}_{\bigtriangledown}$, `lctBoehmian` preserves both $\delta$-convergence (`lctBoehmian_isDeltaConvergent`) and $\Delta$-convergence (`lctBoehmian_isCapDeltaConvergent`). Furthermore, replacing $L^2$-$\delta$-convergence by $L^1$-$\delta$-convergence (`IsL1DeltaConvergent`) yields uniform convergence of `lctBoehmianCont` on every compact subset of $\mathbb{R}$ (`tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent`).
+   - **Sound counterparts**: In the range Boehmian space $\mathcal{B}_{\bigtriangledown}$, `lctBoehmian` preserves both $\delta$-convergence (`lctBoehmian_isDeltaConvergent`) and $\Delta$-convergence (`lctBoehmian_isCapDeltaConvergent`). Furthermore, replacing $L^2$-$\delta$-convergence by $L^1$-$\delta$-convergence (`IsL1DeltaConvergent`) yields uniform convergence of `lctBoehmianCont` on every compact subset of $\mathbb{R}$ (`tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent`), proved in `Papers/arxiv_1710_04864/Theorems.lean`.
    - **Downstream status**: No subsequent compiled statements in `main.tex` depend on this claim.
 
 ### Repairable Discrepancies

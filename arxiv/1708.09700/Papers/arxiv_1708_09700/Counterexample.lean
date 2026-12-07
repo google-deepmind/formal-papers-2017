@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyle Kloster, Daniel Král', and
-   Blair D. Sullivan, "Walk entropy and walk-regularity", arXiv:1708.09700 (v1),
+   Blair D. Sullivan, "Walk entropy and walk-regularity", arXiv:1708.09700 (v4),
    https://arxiv.org/abs/1708.09700. Original paper copyright (c) 2017 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -65,7 +65,7 @@ of Benzi's walk-entropy conjecture and the Estrada–de la Peña non-regular wal
 
 ## Source correspondence
 
-Corresponds to `walk-regular.tex` (`arXiv:1708.09700v1`), Section 1 (Conjectures 2 and 3) and
+Corresponds to `walk-regular.tex` (`arXiv:1708.09700v4`), Section 1 (Conjectures 2 and 3) and
 Section 2 (Equation (1), Figure 1, Table 1, Theorem 2, and the second root `β > 1`).
 -/
 

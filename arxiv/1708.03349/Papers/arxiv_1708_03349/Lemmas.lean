@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sylvain Attan, Donatien Gaparayi, A. Nourou
-   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v1
+   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v2
    (https://arxiv.org/abs/1708.03349). Copyright (c) 2017 Sylvain Attan, Donatien Gaparayi,
    A. Nourou Issa, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_1708_03349.Defs
 
 Formalization of Lemmas 2.5, 2.6, 2.7, and 2.8 from Section 2 of Sylvain Attan, Donatien
 Gaparayi, and A. Nourou Issa, *Another super-identity equivalent to the Hom-Malcev
-super-identity* (`arXiv:1708.03349v1`).
+super-identity* (`arXiv:1708.03349v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ super-identity* (`arXiv:1708.03349v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1708.03349v1`):
+- `main.tex` (`arXiv:1708.03349v2`):
   - Lemma 2.5, lines 150–190: `lemma2_5_part1`, `lemma2_5_part2`.
   - Lemma 2.6, lines 197–227: `auxG_skew_12`, `auxG_skew_34`, `auxG_skew_23`,
     `auxG_skew_13`, `auxG_skew_14`.

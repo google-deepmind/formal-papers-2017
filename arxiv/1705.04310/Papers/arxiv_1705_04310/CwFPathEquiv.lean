@@ -49,13 +49,13 @@ admit no `CwFPathIso`.
 
 - `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 5.1 (*Representable maps of
   presheaves*, lines 1003–1018):
-  - Lemma 5.2 (`isweq_from_cwf_to_rep`):
+  - Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`):
     `CwFPathObj`, `CwFPathIso`, `cwfPathGroupoidEquivRepMapGroupoid`,
     `cwfPathQuotientEquivRepMap`, `not_isUnivalent_discrete_zmod2`,
     `not_nonempty_cwfPathIso_discrete_zmod2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -68,6 +68,7 @@ section PathGroupoidCwF
 variable {C : Type u} [Category.{v} C]
 
 /-- Path in `G : PathGroupoid C` induced by an equality of objects `a = b`. -/
+@[expose]
 def eqToPath (G : PathGroupoid.{w} C) {a b : C} (h : a = b) : G.Hom a b := by
   subst h
   exact G.id a
@@ -77,6 +78,7 @@ lemma eqToPath_refl (G : PathGroupoid.{w} C) (a : C) :
     eqToPath G (rfl : a = a) = G.id a := rfl
 
 /-- Path in `G : PathGroupoid C` between `ext Γ A` and `ext Γ B` induced by `e : A = B`. -/
+@[expose]
 def pathExtCompare (G : PathGroupoid.{w} C) {ty : C → Type v}
     (ext : (Γ : C) → ty Γ → C) {Γ : C} {A B : ty Γ} (e : A = B) :
     G.Hom (ext Γ A) (ext Γ B) :=
@@ -173,6 +175,7 @@ lemma CwFPathIso.ext_ty_path_with {G : PathGroupoid.{w} C} {K₁ K₂ : CwFPathO
   CwFPathIso.ext_ty_path hty hpath
 
 /-- Identity isomorphism on `CwFPathObj G`. -/
+@[expose]
 def CwFPathIso.refl {G : PathGroupoid.{w} C} (K : CwFPathObj G) : CwFPathIso K K where
   tyIso := Iso.refl K.toCwF.ty
   tmIso := Iso.refl K.toCwF.tm
@@ -195,6 +198,7 @@ lemma CwFPathIso.refl_path {G : PathGroupoid.{w} C} (K : CwFPathObj G)
     (CwFPathIso.refl K).path A = G.id (K.toCwF.ext Γ A) := rfl
 
 /-- Inverse of a `CwFPathIso`. -/
+@[expose]
 def CwFPathIso.symm {G : PathGroupoid.{w} C} {K₁ K₂ : CwFPathObj G}
     (e : CwFPathIso K₁ K₂) : CwFPathIso K₂ K₁ where
   tyIso := e.tyIso.symm
@@ -247,6 +251,7 @@ lemma CwFPathIso.symm_tmIso {G : PathGroupoid.{w} C} {K₁ K₂ : CwFPathObj G}
     (e : CwFPathIso K₁ K₂) : e.symm.tmIso = e.tmIso.symm := rfl
 
 /-- Composition of `CwFPathIso`s. -/
+@[expose]
 def CwFPathIso.trans {G : PathGroupoid.{w} C} {K₁ K₂ K₃ : CwFPathObj G}
     (e₁ : CwFPathIso K₁ K₂) (e₂ : CwFPathIso K₂ K₃) : CwFPathIso K₁ K₃ where
   tyIso := e₁.tyIso ≪≫ e₂.tyIso
@@ -367,6 +372,7 @@ instance instGroupoidCwFPathObj (G : PathGroupoid.{w} C) : Groupoid.{max u v w} 
       exact cwfPathIso_comp_inv_aux e hA)
 
 /-- Convert a `CwFPathIso` to a categorical `CwFIso` via `G.idToIso`. -/
+@[expose]
 def CwFPathIso.toCwFIso {G : PathGroupoid.{w} C} {K₁ K₂ : CwFPathObj G}
     (φ : CwFPathIso K₁ K₂) : CwFIso K₁.toCwF K₂.toCwF where
   tyIso := φ.tyIso
@@ -386,12 +392,14 @@ lemma CwFPathIso.toCwFIso_extIso {G : PathGroupoid.{w} C} {K₁ K₂ : CwFPathOb
     φ.toCwFIso.extIso A = G.idToIso (φ.path A) := rfl
 
 /-- Forgetful functor `CwFPathObj G ⥤ RepMapObj C`. -/
+@[expose]
 def cwfPathForgetFunctor (G : PathGroupoid.{w} C) : CwFPathObj G ⥤ RepMapObj C where
   obj K := ⟨K.toCwF.toRepMap⟩
   map φ := ⟨φ.tyIso, φ.tmIso, φ.p_comm⟩
 
 /-- Forgetful functor `CwFPathObj G ⥤ CwFObj C` converting `G`-paths to isomorphisms via
 `G.idToIso`. -/
+@[expose]
 def cwfPathToCwFFunctor (G : PathGroupoid.{w} C) : CwFPathObj G ⥤ CwFObj C where
   obj K := ⟨K.toCwF⟩
   map φ := φ.toCwFIso
@@ -407,7 +415,7 @@ def cwfPathToCwFFunctor (G : PathGroupoid.{w} C) : CwFPathObj G ⥤ CwFObj C whe
     simp [G.idToIso_comp]
 
 /-- Lift a `CwFIso` to a `CwFPathIso` using univalence of `G : PathGroupoid C`. -/
-noncomputable def cwfPathIsoOfCwFIso {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
+@[expose] noncomputable def cwfPathIsoOfCwFIso {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
     {K₁ K₂ : CwFPathObj G} (φ : CwFIso K₁.toCwF K₂.toCwF) : CwFPathIso K₁ K₂ where
   tyIso := φ.tyIso
   tmIso := φ.tmIso
@@ -421,7 +429,7 @@ noncomputable def cwfPathIsoOfCwFIso {G : PathGroupoid.{w} C} (hG : G.IsUnivalen
     exact φ.te_comm A
 
 /-- Lift a `RepMapIso` to a `CwFPathIso` using univalence of `G : PathGroupoid C`. -/
-noncomputable def cwfPathIsoOfRepMapIso {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
+@[expose] noncomputable def cwfPathIsoOfRepMapIso {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
     {K₁ K₂ : CwFPathObj G} (φ : RepMapIso K₁.toCwF.toRepMap K₂.toCwF.toRepMap) :
     CwFPathIso K₁ K₂ :=
   cwfPathIsoOfCwFIso hG (cwfIsoOfRepMapIso φ)
@@ -450,6 +458,7 @@ lemma cwfPathForgetFunctor_map_injective {G : PathGroupoid.{w} C} (hG : G.IsUniv
   exact Iso.ext hext
 
 /-- When `G : PathGroupoid C` is univalent, `CwFPathObj G` is equivalent to `CwFObj C`. -/
+@[expose]
 noncomputable def cwfPathGroupoidEquivCwFObj {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     CwFPathObj G ≌ CwFObj C where
   functor := cwfPathToCwFFunctor G
@@ -474,10 +483,10 @@ noncomputable def cwfPathGroupoidEquivCwFObj {G : PathGroupoid.{w} C} (hG : G.Is
   functor_unitIso_comp _ := (cwfForgetFunctor C).map_injective
     (repMapIso_eq_of_app (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
 
-/-- Univalent path-groupoid equivalence (`isweq_from_cwf_to_rep`): when `G : PathGroupoid C`
-is univalent, `cwfPathForgetFunctor G : CwFPathObj G ⥤ RepMapObj C` is an equivalence of
-groupoids. -/
-noncomputable def cwfPathGroupoidEquivRepMapGroupoid {G : PathGroupoid.{w} C}
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, univalent path-groupoid refinement,
+`isweq_from_cwf_to_rep`): when `G : PathGroupoid C` is univalent,
+`cwfPathForgetFunctor G : CwFPathObj G ⥤ RepMapObj C` is an equivalence of groupoids. -/
+@[expose] noncomputable def cwfPathGroupoidEquivRepMapGroupoid {G : PathGroupoid.{w} C}
     (hG : G.IsUnivalent) :
     CwFPathObj G ≌ RepMapObj C where
   functor := cwfPathForgetFunctor G
@@ -497,6 +506,7 @@ noncomputable def cwfPathGroupoidEquivRepMapGroupoid {G : PathGroupoid.{w} C}
   functor_unitIso_comp _ := repMapIso_eq_of_app (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- Path-isomorphism equivalence relation on `CwFStructure C` over `G : PathGroupoid C`. -/
+@[expose]
 def cwfPathSetoid (G : PathGroupoid.{w} C) : Setoid (CwFStructure C) where
   r K₁ K₂ := Nonempty (CwFPathIso (⟨K₁⟩ : CwFPathObj G) ⟨K₂⟩)
   iseqv :=
@@ -506,11 +516,11 @@ def cwfPathSetoid (G : PathGroupoid.{w} C) : Setoid (CwFStructure C) where
 
 @[simp]
 lemma cwfPathSetoid_iff (G : PathGroupoid.{w} C) {K₁ K₂ : CwFStructure C} :
-    (cwfPathSetoid G).r K₁ K₂ ↔ Nonempty (CwFPathIso (⟨K₁⟩ : CwFPathObj G) ⟨K₂⟩) :=
-  Iff.rfl
+    (cwfPathSetoid G).r K₁ K₂ ↔ Nonempty (CwFPathIso (⟨K₁⟩ : CwFPathObj G) ⟨K₂⟩) := by rfl
 
 /-- Equivalence between `Quotient (cwfPathSetoid G)` and `Quotient (cwfSetoid C)` when `G` is
 univalent. -/
+@[expose]
 noncomputable def cwfPathQuotientEquivCwFQuotient {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     Quotient (cwfPathSetoid G) ≃ Quotient (cwfSetoid C) where
   toFun := Quotient.lift (fun K ↦ ⟦K⟧) fun _ _ ⟨φ⟩ ↦ Quotient.sound ⟨φ.toCwFIso⟩
@@ -528,9 +538,10 @@ lemma cwfPathQuotientEquivCwFQuotient_symm_mk {G : PathGroupoid.{w} C} (hG : G.I
     (K : CwFStructure C) :
     (cwfPathQuotientEquivCwFQuotient hG).symm ⟦K⟧ = ⟦K⟧ := rfl
 
-/-- Quotient bijection (`isweq_from_cwf_to_rep`, path-groupoid version): when `G` is univalent,
-`G`-path isomorphism classes of CwF structures correspond bijectively to isomorphism classes of
-representable maps of presheaves on `C`. -/
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, path-groupoid quotient bijection,
+`isweq_from_cwf_to_rep`): when `G` is univalent, `G`-path isomorphism classes of CwF structures
+correspond bijectively to isomorphism classes of representable maps of presheaves on `C`. -/
+@[expose]
 noncomputable def cwfPathQuotientEquivRepMap {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     Quotient (cwfPathSetoid G) ≃ Quotient (repMapSetoid C) where
   toFun := Quotient.lift (fun K ↦ ⟦K.toRepMap⟧) fun _ _ ⟨φ⟩ ↦

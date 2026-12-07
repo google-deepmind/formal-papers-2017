@@ -37,8 +37,8 @@ algebras, and the Rota–Baxter double multiplication construction.
   BiHom-Novikov algebras and ordinary Novikov algebras (Propositions 2.5 and 2.6).
 - `Papers.arxiv_1712_08000.untwistedBracket`,
   `Papers.arxiv_1712_08000.IsRegularBiHomNovikov.untwistedBracket_isLie`,
-  `Papers.arxiv_1712_08000.IsRegularBiHomNovikov.untwistedBracket_lieRing`,
-  `Papers.arxiv_1712_08000.IsRegularBiHomNovikov.untwistedBracket_lieAlgebra`,
+  `Papers.arxiv_1712_08000.IsRegularBiHomNovikov.untwistedBracketLieRing`,
+  `Papers.arxiv_1712_08000.IsRegularBiHomNovikov.untwistedBracketLieAlgebra`,
   `Papers.arxiv_1712_08000.involutiveTwistedBracket`,
   `Papers.arxiv_1712_08000.IsInvolutiveBiHomNovikov.involutiveTwistedBracket_isLie`: untwisted
   sub-adjacent Lie algebra `(A, [·, ·]')` on `LinearMap.BilinLie` (Proposition 2.7).
@@ -62,7 +62,9 @@ algebras, and the Rota–Baxter double multiplication construction.
     `IsInvolutiveBiHomNovikov.twistedMul_isNovikov`
   - Proposition 2.6 (`main.tex:328-337`) — `IsNovikov.twist_isBiHomNovikov`
   - Proposition 2.7 (`main.tex:340-364`) — `untwistedBracket`,
-    `IsRegularBiHomNovikov.untwistedBracket_isLie`, `involutiveTwistedBracket`,
+    `IsRegularBiHomNovikov.untwistedBracket_isLie`,
+    `IsRegularBiHomNovikov.untwistedBracketLieRing`,
+    `IsRegularBiHomNovikov.untwistedBracketLieAlgebra`, `involutiveTwistedBracket`,
     `IsInvolutiveBiHomNovikov.involutiveTwistedBracket_isLie`
   - Theorem 2.8 (`main.tex:366-402`) — `derivationTwistMul`, `derivationTwist_isBiHomNovikov`
   - Theorem 2.10 (`main.tex:411-436`) — `rotaBaxterDoubleMul`,
@@ -71,17 +73,20 @@ algebras, and the Rota–Baxter double multiplication construction.
 
 ## Formalization notes
 
-- Proposition 2.2 equation `(2.5)` (`main.tex:258`) and Corollary 2.3 (`main.tex:292`) implicitly
-  apply `α⁻¹` and `β⁻¹` (regularity, Definition 2.4(i)), which we include explicitly in
-  `bihomNovikov_jacobi_right` and `IsRegularBiHomNovikov.subAdjacent_isBiHomLie`; Proposition 2.2
-  (`main.tex:260`) also prints `[\beta(x),\alpha(y)] = \beta(x)\alpha(y) - \beta(x)\alpha(y)`.
+- Proposition 2.2 equation `(2.5)` (`main.tex:258`) applies `α⁻¹` (without requiring `β` to be
+  bijective), which we include explicitly in `bihomNovikov_jacobi_right` (`α : A ≃ₗ[R] A`,
+  arbitrary `β : A →ₗ[R] A`; see `Papers/arxiv_1712_08000/Errata.lean` for a counterexample when
+  `α` is not bijective), while Corollary 2.3 (`main.tex:292`) applies both `α⁻¹` and `β⁻¹`
+  (`IsRegularBiHomNovikov.subAdjacent_isBiHomLie`). Proposition 2.2 (`main.tex:260`) also prints
+  `[\beta(x),\alpha(y)] = \beta(x)\alpha(y) - \beta(x)\alpha(y)`.
 - Theorem 2.8 (`main.tex:366, 401`) contains the typographical misprints `Dβ = βA` (for `Dβ = βD`)
   and `(A, μ, α, β)` (for `(A, ⋆, α, β)`), and its proof (`main.tex:390, 395`) omits the
   cancelling second-derivative terms `-α²β(x)α²β(y)D²(β²(z))`; the mathematical conclusion holds
-  unconditionally as formalized in `derivationTwist_isBiHomNovikov`.
+  unconditionally over any non-unital commutative associative `R`-algebra (`NonUnitalCommRing A`)
+  as formalized in `derivationTwist_isBiHomNovikov`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_08000
 
@@ -113,6 +118,7 @@ private lemma eqv_symm_comm_right {μ : A →ₗ[R] A →ₗ[R] A} {α β : A �
 
 /-- Sub-adjacent BiHom-Lie bracket `[x, y] = μ x y - μ (α⁻¹ (β y)) (α (β⁻¹ x))` of a regular
 BiHom-algebra `(A, μ, α, β)` (Corollary 2.3). -/
+@[expose]
 def subAdjacentBracket (μ : A →ₗ[R] A →ₗ[R] A) (α β : A ≃ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ μ x y - μ (α.symm (β y)) (α (β.symm x))
@@ -169,13 +175,19 @@ theorem bihomNovikov_jacobi_left {μ : A →ₗ[R] A →ₗ[R] A} {α β : A →
     h.bihom_right_comm (β z) (α x) (α y)]
   abel
 
-/-- **Proposition 2.2 (equation (2.5))**: in a regular BiHom-Novikov algebra `(A, μ, α, β)`,
+/-- **Proposition 2.2 (equation (2.5))**: in a BiHom-Novikov algebra `(A, μ, α, β)` with bijective
+`α` (and arbitrary endomorphism `β`),
 `β²(z) [β(x), α(y)] + β²(x) [β(y), α(z)] + β²(y) [β(z), α(x)] = 0`. -/
-theorem bihomNovikov_jacobi_right {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A}
-    (h : IsRegularBiHomNovikov μ α β) (x y z : A) :
+theorem bihomNovikov_jacobi_right {μ : A →ₗ[R] A →ₗ[R] A} {α : A ≃ₗ[R] A} {β : A →ₗ[R] A}
+    (h : IsBiHomNovikov μ α.toLinearMap β) (x y z : A) :
     μ (β (β z)) (μ (β x) (α y) - μ (β y) (α x)) +
       μ (β (β x)) (μ (β y) (α z) - μ (β z) (α y)) +
       μ (β (β y)) (μ (β z) (α x) - μ (β x) (α z)) = 0 := by
+  have hcomm : ∀ u : A, α (β u) = β (α u) := fun u ↦ by
+    simpa only [LinearEquiv.coe_coe] using h.comm_apply u
+  have hml : ∀ u v : A, α (μ u v) = μ (α u) (α v) := fun u v ↦ by
+    simpa only [LinearEquiv.coe_coe] using h.map_mul_left u v
+  have hmr : ∀ u v : A, β (μ u v) = μ (β u) (β v) := fun u v ↦ h.map_mul_right u v
   have hstep : ∀ u v w : A,
       μ (β (β w)) (μ (β u) (α v)) - μ (β (β u)) (μ (β w) (α v)) =
         α.symm (β (μ (μ (β w) (α u) - μ (β u) (α w)) (α (α v)))) := by
@@ -183,10 +195,10 @@ theorem bihomNovikov_jacobi_right {μ : A →ₗ[R] A →ₗ[R] A} {α β : A �
     have hls := h.bihom_left_symm (α.symm (β w)) (α.symm (β u)) (α v)
     simp only [LinearEquiv.coe_coe] at hls
     have h1 : α (β (α.symm (β w))) = β (β w) := by
-      rw [eqv_comm h.toIsBiHomAlg, LinearEquiv.apply_symm_apply]
+      rw [hcomm, LinearEquiv.apply_symm_apply]
     have h2 : α (α.symm (β u)) = β u := LinearEquiv.apply_symm_apply α (β u)
     have h3 : α (β (α.symm (β u))) = β (β u) := by
-      rw [eqv_comm h.toIsBiHomAlg, LinearEquiv.apply_symm_apply]
+      rw [hcomm, LinearEquiv.apply_symm_apply]
     have h4 : α (α.symm (β w)) = β w := LinearEquiv.apply_symm_apply α (β w)
     rw [h1, h2, h3, h4] at hls
     have hdiff : μ (β (β w)) (μ (β u) (α v)) - μ (β (β u)) (μ (β w) (α v)) =
@@ -195,14 +207,9 @@ theorem bihomNovikov_jacobi_right {μ : A →ₗ[R] A →ₗ[R] A} {α β : A �
       (sub_eq_sub_iff_sub_eq_sub.mp hls).symm
     rw [hdiff]
     apply α.injective
-    rw [LinearEquiv.apply_symm_apply, map_sub, eqv_map_mul_left h.toIsBiHomAlg,
-      eqv_map_mul_left h.toIsBiHomAlg, eqv_map_mul_left h.toIsBiHomAlg,
-      eqv_map_mul_left h.toIsBiHomAlg, h1, h3, ← eqv_comm h.toIsBiHomAlg v,
-      map_sub, LinearMap.sub_apply, map_sub, eqv_map_mul_right h.toIsBiHomAlg,
-      eqv_map_mul_right h.toIsBiHomAlg, eqv_map_mul_right h.toIsBiHomAlg,
-      eqv_map_mul_right h.toIsBiHomAlg, eqv_comm h.toIsBiHomAlg u,
-      eqv_comm h.toIsBiHomAlg w, eqv_comm h.toIsBiHomAlg v,
-      eqv_comm h.toIsBiHomAlg (α v)]
+    rw [LinearEquiv.apply_symm_apply, map_sub, hml, hml, hml, hml, h1, h3, ← hcomm v,
+      map_sub, LinearMap.sub_apply, map_sub, hmr, hmr, hmr, hmr, hcomm u, hcomm w,
+      hcomm v, hcomm (α v)]
   have hrearr :
       μ (β (β z)) (μ (β x) (α y) - μ (β y) (α x)) +
         μ (β (β x)) (μ (β y) (α z) - μ (β z) (α y)) +
@@ -212,7 +219,7 @@ theorem bihomNovikov_jacobi_right {μ : A →ₗ[R] A →ₗ[R] A} {α β : A �
         (μ (β (β y)) (μ (β z) (α x)) - μ (β (β z)) (μ (β y) (α x))) := by
     simp only [map_sub]; abel
   rw [hrearr, hstep x y z, hstep y z x, hstep z x y, ← map_add, ← map_add, ← map_add, ← map_add]
-  have hleft := bihomNovikov_jacobi_left h.toIsBiHomNovikov z x y
+  have hleft := bihomNovikov_jacobi_left h z x y
   simp only [LinearEquiv.coe_coe] at hleft
   rw [hleft, map_zero, map_zero]
 
@@ -255,9 +262,9 @@ theorem IsRegularBiHomNovikov.subAdjacent_isBiHomLie {μ : A →ₗ[R] A →ₗ[
           μ (μ (β a) (α a') - μ (β a') (α a)) (α (α a'')))) := by
       simp only [map_add]; abel
     rw [hsplit]
-    have hjr := bihomNovikov_jacobi_right h a' a'' a
+    have hjr := bihomNovikov_jacobi_right h.toIsBiHomNovikov a' a'' a
     have hjl := bihomNovikov_jacobi_left h.toIsBiHomNovikov a' a'' a
-    simp only [LinearEquiv.coe_coe] at hjl
+    simp only [LinearEquiv.coe_coe] at hjr hjl
     rw [hjr, hjl, map_zero, map_zero, sub_self]
 
 end SubAdjacentBiHomLie
@@ -270,6 +277,7 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Twisted bilinear multiplication `x ⋆ y = μ (α x) (β y)` induced by two `R`-linear
 endomorphisms `α, β : A →ₗ[R] A` (Propositions 2.5 and 2.6). -/
+@[expose]
 def twistedMul (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ μ (α x) (β y)
@@ -336,6 +344,7 @@ theorem IsNovikov.twist_isBiHomNovikov {μ : A →ₗ[R] A →ₗ[R] A} (h : IsN
 
 /-- Untwisted sub-adjacent Lie bracket `[x, y]' = [α⁻¹ x, β⁻¹ y]` of a regular BiHom-Novikov
 algebra (Proposition 2.7). -/
+@[expose]
 def untwistedBracket (μ : A →ₗ[R] A →ₗ[R] A) (α β : A ≃ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ subAdjacentBracket μ α β (α.symm x) (β.symm y)
@@ -404,18 +413,16 @@ theorem IsRegularBiHomNovikov.untwistedBracket_isLie {μ : A →ₗ[R] A →ₗ[
     ← neg_add, ← neg_add, add_rotate, hright, neg_zero]
 
 /-- Canonical Mathlib `LieRing` structure on `LinearMap.BilinLie (untwistedBracket μ α β)`
-for any regular BiHom-Novikov algebra when `2` is invertible in `R` (Proposition 2.7). -/
-@[instance_reducible]
-def IsRegularBiHomNovikov.untwistedBracket_lieRing {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A}
-    [Invertible (2 : R)] (h : IsRegularBiHomNovikov μ α β) :
+for any regular BiHom-Novikov algebra over any commutative ring `R` (Proposition 2.7). -/
+@[expose, instance_reducible]
+def IsRegularBiHomNovikov.untwistedBracketLieRing {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A}
+    (h : IsRegularBiHomNovikov μ α β) :
     LieRing (LinearMap.BilinLie (untwistedBracket μ α β)) :=
   LinearMap.BilinLie.lieRing
     (fun x ↦ by
-      have hsk := (h.untwistedBracket_isLie).1 x x
-      have h2 : (2 : R) • untwistedBracket μ α β x x = 0 := by
-        rw [two_smul]
-        exact add_eq_zero_iff_eq_neg.mpr hsk
-      simpa only [invOf_smul_smul, smul_zero] using congrArg ((⅟ (2 : R)) • ·) h2)
+      simp only [untwistedBracket_apply, subAdjacentBracket_apply,
+        LinearEquiv.apply_symm_apply]
+      rw [eqv_symm_comm_right h.toIsBiHomAlg, LinearEquiv.apply_symm_apply, sub_self])
     (fun x y z ↦ by
       have hsk := (h.untwistedBracket_isLie).1
       have hj := (h.untwistedBracket_isLie).2 x y z
@@ -425,15 +432,16 @@ def IsRegularBiHomNovikov.untwistedBracket_lieRing {μ : A →ₗ[R] A →ₗ[R]
       exact neg_eq_zero.mp (by rw [← hj]; abel))
 
 /-- Canonical Mathlib `LieAlgebra R` structure on `LinearMap.BilinLie (untwistedBracket μ α β)`
-when `2` is invertible in `R` (Proposition 2.7). -/
-@[instance_reducible]
-def IsRegularBiHomNovikov.untwistedBracket_lieAlgebra {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A}
-    [Invertible (2 : R)] (h : IsRegularBiHomNovikov μ α β) :
-    @LieAlgebra R (LinearMap.BilinLie (untwistedBracket μ α β)) _ h.untwistedBracket_lieRing :=
+over any commutative ring `R` (Proposition 2.7). -/
+@[expose, instance_reducible]
+def IsRegularBiHomNovikov.untwistedBracketLieAlgebra {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A}
+    (h : IsRegularBiHomNovikov μ α β) :
+    @LieAlgebra R (LinearMap.BilinLie (untwistedBracket μ α β)) _ h.untwistedBracketLieRing :=
   LinearMap.BilinLie.lieAlgebra _ _
 
 /-- Twisted bracket `[x, y]'' = [α x, β y]` for an involutive BiHom-Novikov algebra
 (Proposition 2.7, second assertion). -/
+@[expose]
 def involutiveTwistedBracket (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
     (hα : ∀ x : A, α (α x) = x) (hβ : ∀ x : A, β (β x) = x) : A →ₗ[R] A →ₗ[R] A :=
   untwistedBracket μ (involutiveEquiv α hα) (involutiveEquiv β hβ)
@@ -466,16 +474,19 @@ end TwistsAndLie
 
 section DerivationConstruction
 
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+variable {R A : Type*} [CommRing R] [NonUnitalCommRing A] [Module R A]
+variable [SMulCommClass R A A] [IsScalarTower R A A]
 
-/-- Multiplication `x ⋆ y = α(x) * D(β(y))` built from two `R`-algebra endomorphisms `α, β` and
-an `R`-derivation `D` on a commutative associative `R`-algebra `A` (equation (2.8)). -/
-def derivationTwistMul (α β : A →ₐ[R] A) (D : Derivation R A A) : A →ₗ[R] A →ₗ[R] A where
+/-- Multiplication `x ⋆ y = α(x) * D(β(y))` built from two `R`-algebra endomorphisms
+`α, β : A →ₙₐ[R] A` and an `R`-linear derivation `D : A →ₗ[R] A` on a non-unital commutative
+associative `R`-algebra `A` (equation (2.8)). -/
+@[expose]
+def derivationTwistMul (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ α x * D (β y)
       map_add' := fun y₁ y₂ ↦ by simp only [map_add, mul_add]
       map_smul' := fun r y ↦ by
-        simp only [map_smul, RingHom.id_apply, D.map_smul, mul_smul_comm] }
+        simp only [map_smul, RingHom.id_apply, mul_smul_comm] }
   map_add' x₁ x₂ := by
     ext y
     simp only [LinearMap.add_apply, LinearMap.coe_mk, AddHom.coe_mk, map_add, add_mul]
@@ -485,33 +496,41 @@ def derivationTwistMul (α β : A →ₐ[R] A) (D : Derivation R A A) : A →ₗ
       map_smul, smul_mul_assoc]
 
 /-- Evaluation formula for `derivationTwistMul`. -/
-@[simp, grind =] theorem derivationTwistMul_apply (α β : A →ₐ[R] A) (D : Derivation R A A)
+@[simp, grind =] theorem derivationTwistMul_apply (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
     (x y : A) :
     derivationTwistMul α β D x y = α x * D (β y) := rfl
 
-/-- **Theorem 2.8**: if `A` is a commutative associative `R`-algebra, `α, β : A →ₐ[R] A` are
-commuting algebra endomorphisms, and `D : Derivation R A A` commutes with `α` and `β`, then
-`(A, ⋆, α, β)` with `x ⋆ y = α(x) * D(β(y))` is a BiHom-Novikov algebra. -/
-theorem derivationTwist_isBiHomNovikov (α β : A →ₐ[R] A) (D : Derivation R A A)
+/-- **Theorem 2.8**: if `A` is a (possibly non-unital) commutative associative `R`-algebra,
+`α, β : A →ₙₐ[R] A` are commuting algebra endomorphisms, and `D : A →ₗ[R] A` is a derivation
+(`D(x * y) = D(x) * y + x * D(y)`) commuting with `α` and `β`, then `(A, ⋆, α, β)` with
+`x ⋆ y = α(x) * D(β(y))` is a BiHom-Novikov algebra. -/
+theorem derivationTwist_isBiHomNovikov (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
+    (hD : ∀ x y : A, D (x * y) = D x * y + x * D y)
     (hcomm : ∀ x : A, α (β x) = β (α x))
     (hDα : ∀ x : A, D (α x) = α (D x))
     (hDβ : ∀ x : A, D (β x) = β (D x)) :
-    IsBiHomNovikov (derivationTwistMul α β D) α.toLinearMap β.toLinearMap where
+    IsBiHomNovikov (derivationTwistMul α β D) (α : A →ₗ[R] A) (β : A →ₗ[R] A) where
   comm := LinearMap.ext hcomm
   map_mul_left x y := by
-    simp only [AlgHom.toLinearMap_apply, derivationTwistMul_apply, map_mul]
+    simp only [LinearMap.coe_ofClass, derivationTwistMul_apply, map_mul]
     rw [← hDα (β y), hcomm y]
   map_mul_right x y := by
-    simp only [AlgHom.toLinearMap_apply, derivationTwistMul_apply, map_mul]
+    simp only [LinearMap.coe_ofClass, derivationTwistMul_apply, map_mul]
     rw [hcomm x, ← hDβ (β y)]
   bihom_right_comm x y z := by
-    simp only [AlgHom.toLinearMap_apply, derivationTwistMul_apply, map_mul]
+    simp only [LinearMap.coe_ofClass, derivationTwistMul_apply, map_mul]
     rw [← hDα (β y), ← hDα (β z), hcomm y, hcomm z]
-    ring
+    ac_rfl
   bihom_left_symm x y z := by
-    simp only [AlgHom.toLinearMap_apply, derivationTwistMul_apply, map_mul, Derivation.leibniz,
-      hDα, hDβ, hcomm, smul_eq_mul]
-    ring
+    have hterm : ∀ u v w : A,
+        derivationTwistMul α β D (derivationTwistMul α β D (β u) (α v)) (β w) -
+          derivationTwistMul α β D (α (β u)) (derivationTwistMul α β D (α v) w) =
+        -(α (α (β u)) * (α (α (β v)) * D (D (β (β w))))) := by
+      intro u v w
+      simp only [derivationTwistMul_apply, map_mul, hD, hDα, hDβ, hcomm, mul_add, mul_assoc]
+      rw [sub_add_eq_sub_sub, sub_self, zero_sub]
+    simp only [LinearMap.coe_ofClass]
+    rw [hterm x y z, hterm y x z, mul_left_comm (α (α (β x))) (α (α (β y)))]
 
 end DerivationConstruction
 
@@ -523,6 +542,7 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Rota–Baxter double multiplication `x ∘ y = P(x) ⋆ y + x ⋆ P(y) + wt • (x ⋆ y)` of weight
 `wt : R` on a BiHom-algebra `(A, ⋆, α, β)` (Theorem 2.10). -/
+@[expose]
 def rotaBaxterDoubleMul (μ : A →ₗ[R] A →ₗ[R] A) (wt : R) (P : A →ₗ[R] A) :
     A →ₗ[R] A →ₗ[R] A where
   toFun x :=
@@ -628,5 +648,14 @@ theorem IsBiHomRotaBaxterOp.doubleMul_isBiHomNovikov {μ : A →ₗ[R] A →ₗ[
     abel
 
 end RotaBaxterConstruction
+
+/-- Unconditional non-commutative witness for Definition 2.9 and Theorem 2.10: `LinearMap.id` is
+a Rota–Baxter operator of weight `(-1 : R)` on `(R × R, swapTwistedMul R, swapEnd R, id)`
+commuting with both structure maps. -/
+theorem swapBiHomRotaBaxterOp (R : Type*) [CommRing R] :
+    IsBiHomRotaBaxterOp (swapTwistedMul R) (-1 : R) LinearMap.id :=
+  ⟨fun x y ↦ by
+    simp only [LinearMap.id_apply, neg_smul, one_smul]
+    abel⟩
 
 end Papers.arxiv_1712_08000

@@ -1,5 +1,7 @@
 # A Mathematical Proof for the Existence of a Possible Source for Dark Energy (`arXiv:1704.04430`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 `sorry`-free Lean 4 (`v4.36.0`) formalization of Issa Mohamadi, *A mathematical proof for the
 existence of a possible source for dark energy* (`arXiv:1704.04430`, `math.FA`, `2017-04-08`,
 updated `2017-11-10`).
@@ -123,7 +125,7 @@ affect the mathematical statements and are resolved directly in the formalizatio
 - **Author**: Issa Mohamadi
 - **Copyright / Public-Domain Dedication**: Dedicated to the public domain by Issa Mohamadi (2017)
   under Creative Commons CC0 1.0 Universal
-- **Source**: <https://arxiv.org/abs/1704.04430> (`arXiv:1704.04430`, `math.FA`, `2017-04-08`,
+- **Source**: <https://arxiv.org/abs/1704.04430> (`arXiv:1704.04430v4`, `math.FA`, `2017-04-08`,
   updated `2017-11-10`; staged at `dark_energy_2.tex`).
 - **Source Paper License**: Creative Commons CC0 1.0 Universal (CC0 1.0) Public Domain Dedication,
   <https://creativecommons.org/publicdomain/zero/1.0/> (legal code:

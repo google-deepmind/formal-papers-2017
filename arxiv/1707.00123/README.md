@@ -1,5 +1,7 @@
 # Joint Time Allocation and Power Control in Multi-Cell Networks with Load Coupling (`arXiv:1707.00123v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, optimality theorems, corollaries, and distributed algorithms from Zhaohui Yang, Cunhua Pan, Wei Xu, Hao Xu, and Ming Chen, *"Joint Time Allocation and Power Control in Multi-Cell Networks with Load Coupling: Energy Saving and Rate Improvement"* (`arXiv:1707.00123v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_1707_00123`.
 
 ## Formalization Notes

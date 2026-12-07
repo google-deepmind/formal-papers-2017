@@ -1,5 +1,7 @@
 # Semipullbacks of Labelled Markov Processes (`arXiv:1706.02801v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Jan Pachl and Pedro Sánchez Terraf,
 *"Semipullbacks of labelled Markov processes"* (`arXiv:1706.02801v4`), proved in Lean with standard
 axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axiom extensions.

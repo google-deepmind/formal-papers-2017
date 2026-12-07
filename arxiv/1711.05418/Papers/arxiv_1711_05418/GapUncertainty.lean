@@ -2,6 +2,7 @@ module
 
 public import Papers.arxiv_1711_05418.UncertaintyL2Local
 
+import Papers.arxiv_1711_05418.SchattenCriteria
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Distribution.SchwartzSpace.Fourier
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -39,7 +40,8 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Section 5.2.3 (orthonormal sequence construction and `\label{lem1}`).
+(`arXiv:1711.05418v1`), Section 5.2.3 (orthonormal sequence construction and Lemma 5.12 at
+`main.tex:1679-1682`).
 -/
 
 public section
@@ -566,9 +568,9 @@ private lemma exists_unbounded_L2_supported_compl {S : Set (EuclideanSpace ℝ (
       _ ≤ ENNReal.ofReal ((2 : ℝ) ^ n) := ENNReal.ofReal_le_ofReal hn.le
       _ ≤ eLpNorm (w : EuclideanSpace ℝ (Fin d) → ℂ) ∞ T.hcm.measure := hwn ▸ hxnorm
 
-/-- If $S, F \subseteq \mathbb{R}^d$ are measurable sets of finite $\mu$-measure, then there
-exists a nonzero function $f \in L^2(\Omega, \mu)$ such that $E_{S^c} f = f$ and
-$F_{F^c} f = f$. -/
+/-- Lemma 5.12 (`main.tex:1679-1693`): if $S, F \subseteq \mathbb{R}^d$ are measurable sets of
+finite $\mu$-measure, then there exists a nonzero function $f \in L^2(\Omega, \mu)$ such that
+$E_{S^c} f = f$ and $F_{F^c} f = f$. -/
 theorem exists_nonzero_support_compl {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_fin : T.hcm.measure S < ∞) (hF_fin : T.hcm.measure F < ∞) :
@@ -817,9 +819,9 @@ theorem exists_nonzero_support_compl {S F : Set (EuclideanSpace ℝ (Fin d))}
     exact (neg_inj.mp hsub).symm
   exact ⟨g, hg_ne, hg_supp, hg_freq⟩
 
-/-- Normalized support-complement witness: if $S, F \subseteq \mathbb{R}^d$ are measurable sets
-of finite $\mu$-measure, there exists $f \in L^2(\Omega, \mu)$ with $\|f\|_{2,\mu} = 1$,
-$E_{S^c} f = f$, and $F_{F^c} f = f$. -/
+/-- Lemma 5.12 (`main.tex:1679-1693`), normalized witness: if $S, F \subseteq \mathbb{R}^d$ are
+measurable sets of finite $\mu$-measure, there exists $f \in L^2(\Omega, \mu)$ with
+$\|f\|_{2,\mu} = 1$, $E_{S^c} f = f$, and $F_{F^c} f = f$. -/
 theorem exists_unit_support_compl {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_fin : T.hcm.measure S < ∞) (hF_fin : T.hcm.measure F < ∞) :

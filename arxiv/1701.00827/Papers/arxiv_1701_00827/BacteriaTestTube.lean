@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Gil, Anton Petrunin, "Walks on
-   chains", arXiv:1701.00827 (v1), https://arxiv.org/abs/1701.00827v1. Public domain dedication
+   chains", arXiv:1701.00827 (v4), https://arxiv.org/abs/1701.00827v4. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 # Bacteria in a Test Tube: Two Proofs of Moran Fixation Probabilities
 
 This module formalizes the section "Bacteria in a Test Tube" ("Бактерии в пробирке") from Gil and
-Petrunin's *Walks on chains* (`arXiv:1701.00827v1`), establishing both the `3 / 10` green-fixation
+Petrunin's *Walks on chains* (`arXiv:1701.00827v4`), establishing both the `3 / 10` green-fixation
 and `7 / 10` yellow-fixation probabilities for `10` bacteria (`3` green, `7` yellow) as well as the
 general `N ≥ 2` formulas and the exact projection bridge connecting both stochastic models.
 

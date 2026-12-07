@@ -252,9 +252,10 @@ private lemma hasBoundedSupport_iff_lipschitzWith_of_minorant
       div_mul_cancel₀ C (mul_pos hu_pos hdiff_pos).ne'
     linarith
 
-/-- **Lemma 2.2 (`duality_lip-bound`)**: On a real Hilbert space `E`, for `L ≥ 0` and a proper,
-convex, lower semicontinuous function `g : E → EReal`, `g` has `L`-bounded support if and only if
-its Fenchel conjugate `g*` is finite everywhere and `L`-Lipschitz. -/
+/-- **Lemma 2.2 (`adaptive-CD-aistats.tex:269-272`)**: On a real
+Hilbert space `E`, for `L ≥ 0` and a proper, convex, lower semicontinuous function
+`g : E → EReal`, `g` has `L`-bounded support if and only if its Fenchel conjugate `g*` is finite
+everywhere and `L`-Lipschitz. -/
 theorem hasBoundedSupport_iff_lipschitzWith_fenchelConjugate
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {L : ℝ} (hL : 0 ≤ L) {g : E → EReal}
@@ -270,9 +271,9 @@ theorem hasBoundedSupport_iff_lipschitzWith_fenchelConjugate
     TauCeti.exists_affine_le_of_lt ((isConvexEReal_iff g).mp hconv) hlsc hbot hlt
   exact hasBoundedSupport_iff_lipschitzWith_of_minorant hL hprop ⟨ℓ, c, haff⟩
 
-/-- Scalar specialization of Lemma 2.2 (`duality_lip-bound`) for proper convex `g : ℝ → EReal`
-(holding unconditionally without lower semicontinuity, since every proper convex function on `ℝ`
-admits an affine minorant). -/
+/-- Scalar specialization of Lemma 2.2 (`adaptive-CD-aistats.tex:269-272`) for proper convex
+`g : ℝ → EReal` (holding unconditionally without lower semicontinuity, since every proper convex
+function on `ℝ` admits an affine minorant). -/
 theorem hasBoundedSupport_iff_lipschitzWith_fenchelConjugate_real
     {L : ℝ} (hL : 0 ≤ L) {g : ℝ → EReal}
     (hprop : IsProperFun g) (hconv : IsConvexEReal g) :
@@ -395,7 +396,7 @@ theorem coordDualityGap_nonneg (P : PrimalDualSetup ι H) (α : ι → ℝ) (i :
   rw [coordDualityGap_apply]
   exact VariationalAnalysis.fenchelYoungGap_nonneg (innerₗ ℝ) (hg_isProperPotential P i) _ _
 
-/-- **Coordinate-wise duality gap decomposition (`eq:gap_decomposition`)**:
+/-- **Coordinate-wise duality gap decomposition (eq. `(4)`, `adaptive-CD-aistats.tex:347-349`)**:
 $G(\alpha) = \sum_i G_i(\alpha)$. -/
 theorem primalDualityGap_eq_sum_coordDualityGap (P : PrimalDualSetup ι H) (α : ι → ℝ) :
     primalDualityGap P α = ∑ i, coordDualityGap P α i := by
@@ -443,7 +444,7 @@ theorem primalDualityGap_eq_sum_coordDualityGap (P : PrimalDualSetup ι H) (α :
 
 end WeakDualityAndGap
 
-/-! ### Dual residual attainment and Lemma 2.7 (`kappa_bound`) -/
+/-! ### Dual residual attainment and Lemma 2.7 -/
 
 section DualResidual
 
@@ -506,8 +507,8 @@ theorem isClosed_dualResidualSet (P : PrimalDualSetup ι H) (α : ι → ℝ) (i
     exact continuous_id.mul continuous_const
   exact TauCeti.isClosed_subdifferential (innerₗ ℝ) hcont _ _
 
-/-- The subdifferential set $\partial g_i^*(-\langle a_i, w(\alpha)\rangle)$ is nonempty for every
-$\alpha$ and $i$ (Remark 2.4). -/
+/-- **Remark 2.4 (`adaptive-CD-aistats.tex:360-362`)**: the subdifferential set
+$\partial g_i^*(-\langle a_i, w(\alpha)\rangle)$ is nonempty for every $\alpha$ and $i$. -/
 theorem nonempty_dualResidualSet (P : PrimalDualSetup ι H) (α : ι → ℝ) (i : ι) :
     (dualResidualSet P α i).Nonempty := by
   rw [dualResidualSet_eq_subdifferential]
@@ -568,8 +569,8 @@ theorem dualResidual_eq_zero_iff (P : PrimalDualSetup ι H) (α : ι → ℝ) (i
     exact csInf_le ⟨0, by rintro d ⟨v, _, rfl⟩; exact abs_nonneg _⟩
       ⟨α i, hmem, by simp⟩
 
-/-- **Lemma 2.7 (`kappa_bound`)**: if `P.g i` has `L i`-bounded support and `P.g i (α i) ≠ ⊤`,
-then $\kappa_i(\alpha) \le 2 L_i$. -/
+/-- **Lemma 2.7 (`adaptive-CD-aistats.tex:375-380`)**: if `P.g i` has
+`L i`-bounded support and `P.g i (α i) ≠ ⊤`, then $\kappa_i(\alpha) \le 2 L_i$. -/
 theorem dualResidual_le_two_mul (P : PrimalDualSetup ι H) {L : ι → ℝ}
     (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i))
     (α : ι → ℝ) (i : ι) (hgi : P.g i (α i) ≠ ⊤) :
@@ -591,8 +592,8 @@ theorem dualResidual_le_two_mul (P : PrimalDualSetup ι H) {L : ι → ℝ}
     _ ≤ L i + L i := add_le_add hu_mem_ball hα_le
     _ = 2 * L i := by ring
 
-/-- Corollary form of Lemma 2.7 (`kappa_bound`) stated directly from $L_i$-Lipschitzness of
-$(g_i)^*$. -/
+/-- Corollary form of Lemma 2.7 (`adaptive-CD-aistats.tex:375-380`) stated directly from
+$L_i$-Lipschitzness of $(g_i)^*$. -/
 theorem dualResidual_le_two_mul_of_lipschitzWith (P : PrimalDualSetup ι H)
     {L : ι → ℝ} (hL : ∀ i, 0 ≤ L i)
     (hlip : ∀ i, (∀ v : ℝ, TauCeti.fenchelConjugate (innerₗ ℝ) (P.g i) v ≠ ⊤) ∧
@@ -765,17 +766,15 @@ def IsExactCoordStep [DecidableEq ι] (P : PrimalDualSetup ι H) (α α' : ι �
   ∃ Δ : ℝ, α' = coordUpdate α i Δ ∧
     ∀ Δ' : ℝ, primalObj P α' ≤ primalObj P (coordUpdate α i Δ')
 
-@[simp]
 theorem isExactCoordStep_iff [DecidableEq ι] (P : PrimalDualSetup ι H) (α α' : ι → ℝ) (i : ι) :
     IsExactCoordStep P α α' i ↔
       ∃ Δ : ℝ, α' = coordUpdate α i Δ ∧
         ∀ Δ' : ℝ, primalObj P α' ≤ primalObj P (coordUpdate α i Δ') := Iff.rfl
 
-/-- **One-coordinate descent bound (Appendix A, eq. `(24)`)**: if
-`primalObj P α ≠ ⊤`, `IsExactCoordStep P α α' i`, and $s \in [0, 1]$, then `primalObj P α' ≠ ⊤`
+/-- **One-coordinate descent bound (Appendix A, eq. `(24)`, `adaptive-CD-aistats.tex:1392-1397`)**:
+if `primalObj P α ≠ ⊤`, `IsExactCoordStep P α α' i`, and $s \in [0, 1]$, then `primalObj P α' ≠ ⊤`
 and $\mathcal{O}_A(\alpha) - \mathcal{O}_A(\alpha') \ge s \bigl[ G_i(\alpha) +
-\frac{\mu_i}{2}(1 - s)\kappa_i(\alpha)^2 - \frac{s}{2\beta}\|a_i\|^2 \kappa_i(\alpha)^2 \bigr]$.
--/
+\frac{\mu_i}{2}(1 - s)\kappa_i(\alpha)^2 - \frac{s}{2\beta}\|a_i\|^2 \kappa_i(\alpha)^2 \bigr]$. -/
 theorem oneCoord_descent_bound [DecidableEq ι] (P : PrimalDualSetup ι H)
     (α α' : ι → ℝ) (i : ι) (hα_obj : primalObj P α ≠ ⊤)
     (hstep : IsExactCoordStep P α α' i) {s : ℝ} (hs : s ∈ Set.Icc (0 : ℝ) 1) :
@@ -910,8 +909,8 @@ theorem oneCoord_descent_bound [DecidableEq ι] (P : PrimalDualSetup ι H)
   rw [hgap_real]
   linarith
 
-/-- **Key Descent Lemma 3.1 (eq. `(5)`)**: for any sampling distribution $p$ and any
-$s_i \in [0, 1]$, one step of exact coordinate descent satisfies
+/-- **Key Descent Lemma 3.1 (eq. `(5)`, `adaptive-CD-aistats.tex:419-430`)**: for any sampling
+distribution $p$ and any $s_i \in [0, 1]$, one step of exact coordinate descent satisfies
 $\mathbb{E}[\mathcal{O}_A(\alpha^{(t+1)}) \mid \alpha^{(t)}] \le \mathcal{O}_A(\alpha^{(t)}) -
 \sum_i s_i p_i G_i(\alpha^{(t)}) - \sum_i p_i \bigl(\frac{\mu_i(s_i - s_i^2)}{2} -
 \frac{s_i^2 \|a_i\|^2}{2\beta}\bigr) \kappa_i(\alpha^{(t)})^2$. -/
@@ -956,8 +955,9 @@ theorem key_descent_lemma [DecidableEq ι] (P : PrimalDualSetup ι H) (α : ι �
     rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hp_sum, one_mul, oneStepExpectation_apply]
   linarith
 
-/-- **Remark 3.2 (eq. `(6)`)**: for closed (lower semicontinuous) convex regularizers
-`P.g i`, when $p$ is coherent with $\kappa(\alpha)$ and $0 < \theta \le \min_{i \in I_t} p_i$,
+/-- **Remark 3.2 (eq. `(6)`, `adaptive-CD-aistats.tex:433-444`)**: for closed (lower
+semicontinuous) convex regularizers `P.g i`, when $p$ is coherent with $\kappa(\alpha)$ and
+$0 < \theta \le \min_{i \in I_t} p_i$,
 setting $s_i = \theta / p_i$ on $I_t$ and $0$ otherwise yields
 $\mathbb{E}[\mathcal{O}_A(\alpha^{(t+1)}) \mid \alpha^{(t)}] \le \mathcal{O}_A(\alpha^{(t)})
 - \theta G(\alpha^{(t)}) + \frac{\theta^2 n^2}{2} F^{(t)}$, and
@@ -969,8 +969,8 @@ theorem coherent_descent_remark [DecidableEq ι] (P : PrimalDualSetup ι H)
     {θ : ℝ} (hθ_pos : 0 < θ) (hθ_le : ∀ i ∈ supportSet P α, θ ≤ p i) :
     oneStepExpectation p αNext (fun x ↦ (primalObj P x).toReal) ≤
       (primalObj P α).toReal - θ * (primalDualityGap P α).toReal +
-        (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * F_coeff P α p θ ∧
-      ((∀ i, P.μ i = 0) → F_coeff P α p θ = F_genconv P α p) := by
+        (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * fCoeff P α p θ ∧
+      ((∀ i, P.μ i = 0) → fCoeff P α p θ = fGenconv P α p) := by
   obtain ⟨hp_prob, hcoh_pos⟩ := (isCoherent_iff P α p).mp hcoh
   let s : ι → ℝ := fun i ↦ if i ∈ supportSet P α then θ / p i else 0
   have hs : ∀ i, s i ∈ Set.Icc (0 : ℝ) 1 := by
@@ -1025,7 +1025,7 @@ theorem coherent_descent_remark [DecidableEq ι] (P : PrimalDualSetup ι H)
   have hres_sum :
       ∑ i, p i * ((P.μ i * (s i - s i ^ 2)) / 2 - (s i ^ 2 * ‖P.a i‖ ^ 2) / (2 * P.β)) *
         (dualResidual P α i) ^ 2 =
-      -((θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * F_coeff P α p θ) := by
+      -((θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * fCoeff P α p θ) := by
     by_cases hsupp_empty : supportSet P α = ∅
     · rw [F_coeff_def, hsupp_empty, Finset.sum_empty, mul_zero, mul_zero, neg_zero]
       refine Finset.sum_eq_zero fun i _ ↦ ?_

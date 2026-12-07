@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    Akhlad Iqbal, "A note on $p^\lambda$-convex set in a complete Riemannian manifold",
-   arXiv:1710.05361v1, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
+   arXiv:1710.05361v2, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -34,7 +34,7 @@ This file constructs the complete round 2-sphere `RoundTwoSphere` equipped with 
 Riemannian metric distance (`IsRiemannianManifold (𝓡 2) RoundTwoSphere` and
 `CompleteSpace RoundTwoSphere`), proves closed-form great-circle distance, minimizing geodesic,
 and $\lambda$-radial contraction formulas, and formalizes all spherical examples, counterexamples,
-and curved-manifold witnesses under standard Lean axioms following `arXiv:1710.05361v1`.
+and curved-manifold witnesses under standard Lean axioms following `arXiv:1710.05361v2`.
 
 ## Main declarations
 
@@ -62,10 +62,10 @@ and curved-manifold witnesses under standard Lean axioms following `arXiv:1710.0
 
 ## Formalization notes
 
-* Section 2, Example 2.2 (`arXiv:1710.05361v1`, lines 132–134): $A = \gamma_{xy}([0, 1]) \cup \{p\}$
+* Section 2, Example 2.2 (`arXiv:1710.05361v2`, lines 132–134): $A = \gamma_{xy}([0, 1]) \cup \{p\}$
   is not $p^\mu$-convex (`not_isPLambdaConvex_equatorArcWithNorthPole`); omitting $p$ gives
   `not_isPLambdaConvex_radialContractionSet_equatorArcSet`.
-* Section 2, Theorem 2.6 (`arXiv:1710.05361v1`, lines 152–157): three closed hemispheres through
+* Section 2, Theorem 2.6 (`arXiv:1710.05361v2`, lines 152–157): three closed hemispheres through
   $\{p, -p\}$ have non-$p^1$-convex intersection (`exists_sphere_iInter_not_isPLambdaConvex`).
 -/
 public noncomputable section

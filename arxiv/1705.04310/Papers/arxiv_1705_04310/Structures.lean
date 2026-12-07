@@ -49,19 +49,21 @@ structures for type theory in univalent foundations* (`arXiv:1705.04310v2`, `ALV
 Corresponds to `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 3.1 and early
 Section 3.2 (lines 397–613):
 
-- Definition 3.1 (`cwf_structure`): `CwFStructure`.
-- Definition 3.2 (comparison isomorphism `Δ_e` for context extension): `compextcompare`.
-- Definition 3.3 (`typecat_structure`, `is_split_typecat`, `split_typecat_structure`):
-  `TypeCatStructure`, `IsSplitTypeCat`, `SplitTypeCatStructure`.
-- Definition 3.4 (`obj_ext_structure`): `ObjExtStructure`.
-- Definition 3.5 (`term_fun_structure`): `TermStructure`.
-- Problem 3.6 and Construction 3.7 (`weq_cwf_cwf'_structure`): `cwfRegroupedEquiv`.
-- Definition 3.8 (`qq_morphism_structure`): `QQMorphismStructure`.
-- Problem 3.9 and Construction 3.10 (`weq_standalone_to_regrouped`): `splitTypeCatRegroupedEquiv`.
-- Definition 3.11 (compatibility relation `compat_X(Y, Z)`): `Compatible`.
+- Definition 3.1 (`def:cwf.fiore`, `cwf_structure`): `CwFStructure`.
+- Definition 3.2 (`ALV1-lmcs.tex:442-446`, comparison `Δ_e`): `compextcompare`.
+- Definition 3.3 (`def:split.type.cat`, `typecat_structure`, `is_split_typecat`,
+  `split_typecat_structure`): `TypeCatStructure`, `IsSplitTypeCat`, `SplitTypeCatStructure`.
+- Definition 3.4 (`ALV1-lmcs.tex:525-539`, `obj_ext_structure`): `ObjExtStructure`.
+- Definition 3.5 (`def:cartesian.generator`, `term_fun_structure`): `TermStructure`.
+- Problem 3.6 (`prob:weq-cwf-regrouped`) and Construction 3.7 (`constr:weq-cwf-regrouped`,
+  `weq_cwf_cwf'_structure`): `cwfRegroupedEquiv`.
+- Definition 3.8 (`def:cartesian.q.mors`, `qq_morphism_structure`): `QQMorphismStructure`.
+- Problem 3.9 (`problem:weq-typecat-regrouped`) and Construction 3.10
+  (`constr:weq-typecat-regrouped`, `weq_standalone_to_regrouped`): `splitTypeCatRegroupedEquiv`.
+- Definition 3.11 (`ALV1-lmcs.tex:607-613`, compatibility `compat_X(Y, Z)`): `Compatible`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -75,10 +77,10 @@ variable {C : Type u} [Category.{v} C]
 
 /-! ### Categories with families and context-extension comparison -/
 
-/-- A category with families (à la Fiore) structure on a category `C`, without a terminal object
-requirement. It consists of type and term presheaves `ty` and `tm`, a typing projection `p`,
-context extension `(ext Γ A, π A)`, and generic terms `te A` making the fiber squares
-pullbacks. -/
+/-- Definition 3.1 (`def:cwf.fiore`): a category with families (à la Fiore) structure on
+a category `C`, without a terminal object requirement. It consists of type and term presheaves
+`ty` and `tm`, a typing projection `p`, context extension `(ext Γ A, π A)`, and generic terms
+`te A` making the fiber squares pullbacks. -/
 structure CwFStructure (C : Type u) [Category.{v} C] where
   /-- The presheaf of types. -/
   ty : Cᵒᵖ ⥤ Type v
@@ -98,8 +100,9 @@ structure CwFStructure (C : Type u) [Category.{v} C] where
   isPullback : ∀ {Γ : C} (A : ty.obj (op Γ)),
     IsPullback (yonedaEquiv.symm (te A)) (yoneda.map (π A)) p (yonedaEquiv.symm A)
 
-/-- The comparison isomorphism `ext Γ A ≅ ext Γ B` induced by an equality `e : A = B` of types
-over `Γ`. -/
+/-- Definition 3.2 (`ALV1-lmcs.tex:442-446`): the comparison isomorphism `ext Γ A ≅ ext Γ B`
+induced by an equality `e : A = B` of types over `Γ`. -/
+@[expose]
 def compextcompare {ty : C → Type v} (ext : (Γ : C) → ty Γ → C) {Γ : C} {A B : ty Γ}
     (e : A = B) : ext Γ A ≅ ext Γ B :=
   eqToIso (congrArg (ext Γ) e)
@@ -157,9 +160,9 @@ lemma compextcompare_inv_comp_proj {ty : C → Type v} (ext : (Γ : C) → ty Γ
 
 /-! ### Type-categories and split type-categories -/
 
-/-- A type-category structure on a category `C` (without a terminal object requirement), consisting
-of families of types `ty Γ`, context extension `(ext Γ A, π A)`, type reindexing `reindex`, and
-pullback squares along `q f A`. -/
+/-- Definition 3.3 (`def:split.type.cat`): a type-category structure on a category `C`
+(without a terminal object requirement), consisting of families of types `ty Γ`, context
+extension `(ext Γ A, π A)`, type reindexing `reindex`, and pullback squares along `q f A`. -/
 structure TypeCatStructure (C : Type u) [Category.{v} C] where
   /-- The type of types over each context `Γ : C`. -/
   ty : C → Type v
@@ -197,7 +200,8 @@ lemma TypeCatStructure.ext_eq {T₁ T₂ : TypeCatStructure C}
   cases eq_of_heq hq
   rfl
 
-/-- Strict functoriality (splitness) conditions on a `TypeCatStructure`. -/
+/-- Definition 3.3 (`def:split.type.cat`): strict functoriality (splitness) conditions
+on a `TypeCatStructure`. -/
 structure IsSplitTypeCat (T : TypeCatStructure C) : Prop where
   /-- Reindexing along an identity morphism is the identity. -/
   reindex_id : ∀ {Γ : C} (A : T.ty Γ), T.reindex (𝟙 Γ) A = A
@@ -211,8 +215,8 @@ structure IsSplitTypeCat (T : TypeCatStructure C) : Prop where
     T.q (f' ≫ f) A =
       (compextcompare T.ext (reindex_comp f' f A)).hom ≫ T.q f' (T.reindex f A) ≫ T.q f A
 
-/-- A split type-category structure on `C`, bundling a `TypeCatStructure C` together with a proof
-of `IsSplitTypeCat`. -/
+/-- Definition 3.3 (`def:split.type.cat`): a split type-category structure on `C`,
+bundling a `TypeCatStructure C` together with a proof of `IsSplitTypeCat`. -/
 @[ext]
 structure SplitTypeCatStructure (C : Type u) [Category.{v} C] where
   /-- The underlying type-category structure. -/
@@ -247,8 +251,9 @@ lemma SplitTypeCatStructure.q_comp (S : SplitTypeCatStructure C) {Γ'' Γ' Γ : 
 
 /-! ### Object extension structures, term-structures, and q-morphism structures -/
 
-/-- A (split) object extension structure on `C`, capturing the shared type presheaf and context
-extension data of a CwF structure and a split type-category structure. -/
+/-- Definition 3.4 (`ALV1-lmcs.tex:525-539`): a (split) object extension structure on `C`,
+capturing the shared type presheaf and context extension data of CwF and split type-category
+structures. -/
 structure ObjExtStructure (C : Type u) [Category.{v} C] where
   /-- The presheaf of types. -/
   ty : Cᵒᵖ ⥤ Type v
@@ -288,13 +293,14 @@ lemma ObjExtStructure.ext_eq_of_heq_apply {X₁ X₂ : ObjExtStructure C}
   rfl
 
 /-- The underlying object extension structure of a `CwFStructure`. -/
-@[simps]
+@[expose, simps]
 def CwFStructure.toObjExt (c : CwFStructure C) : ObjExtStructure C where
   ty := c.ty
   ext := c.ext
   π := c.π
 
 /-- The underlying object extension structure of a `SplitTypeCatStructure`. -/
+@[expose]
 def SplitTypeCatStructure.toObjExt (S : SplitTypeCatStructure C) : ObjExtStructure C where
   ty :=
     { obj := fun Γ ↦ S.toTypeCat.ty Γ.unop
@@ -336,7 +342,8 @@ lemma SplitTypeCatStructure.toObjExt_π (S : SplitTypeCatStructure C) {Γ : C}
     S.toObjExt.π A = S.toTypeCat.π A :=
   rfl
 
-/-- A (functional) term-structure over an object extension structure `X` on `C`. -/
+/-- Definition 3.5 (`def:cartesian.generator`): a (functional) term-structure over an
+object extension structure `X` on `C`. -/
 structure TermStructure {C : Type u} [Category.{v} C] (X : ObjExtStructure C) where
   /-- The presheaf of terms. -/
   tm : Cᵒᵖ ⥤ Type v
@@ -380,7 +387,8 @@ lemma TermStructure.ext_eq_of_eqToHom {X : ObjExtStructure C} {Y₁ Y₂ : TermS
     rw [eqToHom_app] at happ
     exact (eqToHom_types_heq _ (Y₁.te A)).symm.trans (heq_of_eq happ)
 
-/-- A (split) `q`-morphism structure over an object extension structure `X` on `C`. -/
+/-- Definition 3.8 (`def:cartesian.q.mors`): a (split) `q`-morphism structure over an
+object extension structure `X` on `C`. -/
 structure QQMorphismStructure {C : Type u} [Category.{v} C] (X : ObjExtStructure C) where
   /-- Lift `q f A : X.ext Γ' (X.ty.map f.op A) ⟶ X.ext Γ A` of a morphism `f : Γ' ⟶ Γ`. -/
   q : ∀ {Γ' Γ : C} (f : Γ' ⟶ Γ) (A : X.ty.obj (op Γ)),
@@ -419,9 +427,10 @@ theorem QQMorphismStructure.ext {X : ObjExtStructure C} {Z₁ Z₂ : QQMorphismS
 
 /-! ### Compatibility and regrouping equivalences -/
 
-/-- Compatibility relation between a term-structure `Y` and a `q`-morphism structure `Z` over the
-same object extension structure `X`: reindexing the generic term `Y.te A` along `Z.q f A` yields
+/-- Definition 3.11 (`ALV1-lmcs.tex:607-613`): compatibility relation between a term-structure
+`Y` and a `q`-morphism structure `Z` over `X`: reindexing `Y.te A` along `Z.q f A` yields
 `Y.te (X.ty.map f.op A)`. -/
+@[expose]
 def Compatible {X : ObjExtStructure C} (Y : TermStructure X) (Z : QQMorphismStructure X) : Prop :=
   ∀ {Γ' Γ : C} (f : Γ' ⟶ Γ) (A : X.ty.obj (op Γ)),
     Y.te (X.ty.map f.op A) = Y.tm.map (Z.q f A).op (Y.te A)
@@ -437,8 +446,7 @@ lemma compatible_def {X : ObjExtStructure C} (Y : TermStructure X) (Z : QQMorphi
 lemma compatible_iff {X : ObjExtStructure C} (Y : TermStructure X) (Z : QQMorphismStructure X) :
     Compatible Y Z ↔
       ∀ {Γ' Γ : C} (f : Γ' ⟶ Γ) (A : X.ty.obj (op Γ)),
-        Y.te (X.ty.map f.op A) = Y.tm.map (Z.q f A).op (Y.te A) :=
-  Iff.rfl
+        Y.te (X.ty.map f.op A) = Y.tm.map (Z.q f A).op (Y.te A) := by rfl
 
 /-- Apply compatibility to a morphism `f : Γ' ⟶ Γ` and type `A : X.ty.obj (op Γ)`. -/
 lemma Compatible.apply {X : ObjExtStructure C} {Y : TermStructure X} {Z : QQMorphismStructure X}
@@ -448,8 +456,10 @@ lemma Compatible.apply {X : ObjExtStructure C} {Y : TermStructure X} {Z : QQMorp
 
 end
 
-/-- Regrouping equivalence between CwF structures on `C` and pairs `(X, Y)` consisting of an
-object extension structure `X` on `C` and a term-structure `Y` over `X`. -/
+/-- Problem 3.6 (`prob:weq-cwf-regrouped`) / Construction 3.7
+(`constr:weq-cwf-regrouped`): regrouping equivalence between CwF structures on `C` and
+pairs `(X, Y)` of an object extension structure `X` on `C` and a term-structure `Y` over `X`. -/
+@[expose]
 def cwfRegroupedEquiv (C : Type u) [Category.{v} C] :
     CwFStructure C ≃ Σ X : ObjExtStructure C, TermStructure X where
   toFun c :=
@@ -509,9 +519,11 @@ lemma cwfRegroupedEquiv_apply_snd_tm (c : CwFStructure C) :
 
 end
 
-/-- Regrouping equivalence between split type-category structures on `C` and pairs `(X, Z)`
-consisting of an object extension structure `X` on `C` and a `q`-morphism structure `Z` over
-`X`. -/
+/-- Problem 3.9 (`problem:weq-typecat-regrouped`) / Construction 3.10
+(`constr:weq-typecat-regrouped`): regrouping equivalence between split type-category
+structures on `C` and pairs `(X, Z)` consisting of an object extension structure `X` on `C` and
+a `q`-morphism structure `Z` over `X`. -/
+@[expose]
 def splitTypeCatRegroupedEquiv (C : Type u) [Category.{v} C] :
     SplitTypeCatStructure C ≃ Σ X : ObjExtStructure C, QQMorphismStructure X where
   toFun S :=

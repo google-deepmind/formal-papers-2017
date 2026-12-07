@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1701.00519v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mitrofan M. Choban and Vasile Berinde, *Two open problems in the fixed point theory of contractive type mappings on first-countable quasimetric spaces* (`arXiv:1701.00519v1`).
 
 ## Formalization Notes
@@ -101,4 +103,5 @@ Four minor statement discrepancies (with compiling counterexamples and amended f
 | Section 3, Example 3.2 (Properties 1–5) | `ex32Map_no_fixedPt`, `ex32_property_1`, `ex32_property_2`, `ex32_property_3`, `ex32_property_4`, `ex32_property_5`, `ex32Dist_not_isHDistance`, `ex32Dist_not_isDislocatedComplete` |
 | Section 3, Example 3.3 (Properties 1–8) | `ex33Map_fixedPt_iff`, `ex33Dist_isHDistance`, `ex33_property_1`, `ex33_property_2`, `ex33_property_3`, `ex33_property_4`, `ex33_property_5`, `ex33_property_6`, `ex33_property_7`, `ex33_property_8` |
 | Section 3, Example 3.4 (Properties 1–5) | `ex34Map_no_fixedPt`, `ex34_property_1`, `ex34_property_2`, `ex34_property_2_part3`, `ex34_property_3`, `ex34_property_4`, `ex34_property_5`, `ex34Dist_not_isHDistance`, `ex34_property_2_part1_counterexample`, `ex34_property_2_part2_counterexample`, `ex34_property_5_compl_not_dense` |
-| Section 4, Dislocated completeness, Lemma 4.1, contraction principle | `isCauchySeq_sumSymmetrizeDist_iff`, `isDislocatedComplete_iff_completeSpace_sumSymmetrize`, `isDislocatedComplete_iff_isComplete_of_symm`, `lemma_4_1`, `thm_4_2_contraction_dislocatedComplete` |
+| Section 4, Dislocated completeness & contraction principle | `isCauchySeq_sumSymmetrizeDist_iff`, `isDislocatedComplete_iff_isComplete_sumSymmetrizeDist`, `isDislocatedComplete_iff_completeSpace_sumSymmetrize`, `isDislocatedComplete_iff_isComplete_of_symm`, `thm_4_2_contraction_dislocatedComplete` |
+| Section 4, Lemma 4.1 | `lemma_4_1` |

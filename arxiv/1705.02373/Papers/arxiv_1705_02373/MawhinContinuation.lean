@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373v1. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373v3. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -45,7 +45,7 @@ operator equations $Lx = Nx$.
 
 ## Source correspondence
 
-Corresponds to Section 2 of `arXiv:1705.02373v1` (`main.tex`):
+Corresponds to Section 2 of `arXiv:1705.02373v3` (`main.tex`):
 - Definition 2.1: `IsFredholmIndexZero`, `kerSubmodule`, `exists_fredholm_projectors`.
 - Definition 2.2: `sub_projector_mem_range`, `rightInvComplComp`, `IsLCompactOn`.
 - Proposition 2.3 (Mawhin's Continuation Theorem, Eq. (15)):

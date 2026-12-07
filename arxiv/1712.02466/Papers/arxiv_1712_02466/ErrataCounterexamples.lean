@@ -11,7 +11,7 @@ import Papers.arxiv_1712_02466.Examples
 # Boundary-Case Counterexamples for Coded PIR
 
 Compiling counterexamples under standard Lean axioms showing that two auxiliary statements in
-`SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`) require minor additional boundary hypotheses
+`SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`) require minor additional boundary hypotheses
 documented in `README.md` (`## Formalization Notes`) and added in our sharp repairs:
 - `lemma5_empty_counterexample`: `Lemma 5` (Eq. (21), `SCIS_coded_Scheme.tex:263-268`) fails when
   $\Lambda = \emptyset$, shown on `example1PIRScheme` ($M = 2, N = 3, K = 2$).
@@ -28,7 +28,7 @@ documented in `README.md` (`## Formalization Notes`) and added in our sharp repa
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 3.1, Lemma 5 (Eq. (21)): `lemma5_empty_counterexample`.
 - Section 3.2, Proposition 2 (Eq. (26)): `proposition2_M1_counterexample`.
 

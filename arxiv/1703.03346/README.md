@@ -1,7 +1,9 @@
-# Reasoning About Bounds in Weighted Transition Systems (`arXiv:1703.03346v2`)
+# Reasoning About Bounds in Weighted Transition Systems (`arXiv:1703.03346v6`)
+
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **"Reasoning About Bounds in Weighted Transition Systems"** by Mikkel Hansen,
-Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen (`arXiv:1703.03346v2`, *Logical
+Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen (`arXiv:1703.03346v6`, *Logical
 Methods in Computer Science*, Vol. 14, Issue 4, Nov. 26, 2018). All public declarations live inside
 `namespace Papers.arxiv_1703_03346`.
 
@@ -10,7 +12,7 @@ Methods in Computer Science*, Vol. 14, Issue 4, Nov. 26, 2018). All public decla
 The notes below record statement discrepancies identified while formalizing
 `paper.tex` (*Reasoning About Bounds in Weighted Transition
 Systems*, Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-`arXiv:1703.03346v2`). Each entry cites the exact compiled source location in `arXiv:1703.03346v2`,
+`arXiv:1703.03346v6`). Each entry cites the exact compiled source location in `arXiv:1703.03346v6`,
 explains the mathematical discrepancy, points to a compiling Lean 4 counterexample on genuine
 `WeightedTransitionSystem` / `WeightedModalFormula` carriers satisfying all standing assumptions of
 the paper, and cites the amended formulation proved in the formalization.
@@ -19,7 +21,7 @@ the paper, and cites the amended formulation proved in the formalization.
 
 ### 1. Prose Transition List vs. Figure 4 in the Non-Image-Finite Example (Section 3)
 
-- **Source location (`arXiv:1703.03346v2`)**: `paper.tex`, Section 3, Example 3.5,
+- **Source location (`arXiv:1703.03346v6`)**: `paper.tex`, Section 3, Example 3.5,
   lines 790–793 vs. Figure 4 (TikZ edges on lines 763, 766, 769, 775, 778,
   and 781) and line 803.
 - **Note**: Figure 4 depicts transitions $s \xrightarrow{4} n$ and $t \xrightarrow{4} n$ for
@@ -46,7 +48,7 @@ the paper, and cites the amended formulation proved in the formalization.
 
 ### 2. Weight Condition $R_\varphi \subseteq R_\rho$ vs. $Q_\varphi \subseteq R_\rho$ in $\mathcal{L}[\rho]$ (Section 4.2)
 
-- **Source location (`arXiv:1703.03346v2`)**: `paper.tex`, Section 4.2, lines 1175, 1191, and 1204.
+- **Source location (`arXiv:1703.03346v6`)**: `paper.tex`, Section 4.2, lines 1175, 1191, and 1204.
 - **Note**: Line 1175 defines the bounded fragment $\mathcal{L}[\rho]$ by
   $$\mathcal{L}[\rho] = \{\varphi \in \mathcal{L} \mid R_\varphi \subseteq R_\rho,\; md(\varphi) \leq md(\rho) \text{ and } \Sigma_\varphi \subseteq \Sigma_\rho\},$$
   and line 1191 equips the quotient $\mathcal{L}_\leftrightarrow[\rho]$ with the Boolean meet
@@ -72,7 +74,7 @@ the paper, and cites the amended formulation proved in the formalization.
 
 ### 3. Modal Depth of Characteristic Formulae $\llparenthesis v \rrparenthesis$ in Filtration Weight Sets (Section 4.2)
 
-- **Source location (`arXiv:1703.03346v2`)**: `paper.tex`, Section 4.2, lines 1259–1262 and
+- **Source location (`arXiv:1703.03346v6`)**: `paper.tex`, Section 4.2, lines 1259–1262 and
   lines 1270–1275 (`L(u, v)` and `M(u, v)`).
 - **Note**: Lines 1259–1262 define the characteristic formula $\llparenthesis \Phi
   \rrparenthesis = \bigwedge_{\hat{\varphi} \in \Phi} \varphi$ of any subset $\Phi \subseteq
@@ -101,7 +103,7 @@ the paper, and cites the amended formulation proved in the formalization.
 
 ### 4. Reflexivity in the Comprehension for $\min(\Gamma)$ (Section 5)
 
-- **Source location (`arXiv:1703.03346v2`)**: `paper.tex`, Section 5, line 1617.
+- **Source location (`arXiv:1703.03346v6`)**: `paper.tex`, Section 5, line 1617.
 - **Note**: Line 1614 defines the preorder $\varphi \leq \psi \iff \models \varphi \to
   \psi$, and line 1617 defines
   $$\min(\Gamma) = \{\varphi_i \in \Gamma \mid \text{there is no } \varphi_j \text{ such that } \varphi_j \leq \varphi_i\}.$$
@@ -121,7 +123,7 @@ the paper, and cites the amended formulation proved in the formalization.
 
 ### 5. Minterm Branching and Negative-Bound Witnessing in the Table 2 `(mod)` Rule (Section 5)
 
-- **Source location (`arXiv:1703.03346v2`)**: `paper.tex`, Section 5, Table 2
+- **Source location (`arXiv:1703.03346v6`)**: `paper.tex`, Section 5, Table 2
   and lines 1688–1695, Lemma 5.5 (lines 1824–1826 and 1917–1922),
   and Lemma 5.7 (lines 2008–2010 and 2151–2153).
 - **Note**: In Table 2 and lines 1688–1695, the `(mod)` rule creates one child node
@@ -192,7 +194,7 @@ the paper, and cites the amended formulation proved in the formalization.
   (Department of Computer Science, Aalborg University, Denmark)
 - **Copyright**: Copyright © 2017–2018 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and
   Mathias Ruggaard Pedersen, retained under CC BY 4.0.
-- **Source**: https://arxiv.org/abs/1703.03346 (`arXiv:1703.03346v2`), published in *Logical
+- **Source**: https://arxiv.org/abs/1703.03346 (`arXiv:1703.03346v6`), published in *Logical
   Methods in Computer Science*, Volume 14, Issue 4 (November 26, 2018), lmcs:4345, DOI:
   https://doi.org/10.23638/LMCS-14(4:19)2018.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
@@ -203,7 +205,7 @@ the paper, and cites the amended formulation proved in the formalization.
   license (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules
   (`Papers/arxiv_1703_03346/*.lean`) and companion documentation (`README.md`) are an
-  AI-generated formalization adapted from `arXiv:1703.03346v2` (itself an extended journal version
+  AI-generated formalization adapted from `arXiv:1703.03346v6` (itself an extended journal version
   of the authors' earlier conference paper). Mathematical definitions, examples, theorems, and
   proofs have been translated and verified in Lean 4, with formalization notes and statement
   repairs documented in `## Formalization Notes`. No endorsement by, or affiliation with, the
@@ -212,7 +214,7 @@ the paper, and cites the amended formulation proved in the formalization.
 ## Scope & Verification Summary
 
 Every mathematical definition, lemma, proposition, theorem, algorithm, and worked example in
-Sections 2–5 of `arXiv:1703.03346v2` (`paper.tex`) is formalized under
+Sections 2–5 of `arXiv:1703.03346v6` (`paper.tex`) is formalized under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s,
 zero additional axioms, and zero unproven conjecture hypotheses.
 

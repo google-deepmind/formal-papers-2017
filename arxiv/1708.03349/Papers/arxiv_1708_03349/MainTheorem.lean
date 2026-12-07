@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sylvain Attan, Donatien Gaparayi, A. Nourou
-   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v1
+   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v2
    (https://arxiv.org/abs/1708.03349). Copyright (c) 2017 Sylvain Attan, Donatien Gaparayi,
    A. Nourou Issa, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ the full Section 3 proof (Eqs. (13)–(16)), the derivations `Eq. (5) → Eq. (4
 `Eq. (4) ∧ SatisfiesHomMalcevPairSymmetry ↔ Eq. (5)`, the untwisted and purely even
 specializations from Section 1, and an explicit nontrivial `(1 | 1)`-dimensional witness for
 Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa,
-*Another super-identity equivalent to the Hom-Malcev super-identity* (`arXiv:1708.03349v1`).
+*Another super-identity equivalent to the Hom-Malcev super-identity* (`arXiv:1708.03349v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1708.03349v1`):
+- `main.tex` (`arXiv:1708.03349v2`):
   - Theorem 1.1 (Eq. (3), lines 71–79) and the unnumbered "Moreover..." equivalence paragraph
     (Eqs. (4)–(5), lines 80–91): `theorem1_1_forward_of_alt`, `theorem1_1_converse_alt`,
     `theorem1_1_equiv`, `homMalcevIdentity_and_pairSymmetry_iff_altIdentity`.

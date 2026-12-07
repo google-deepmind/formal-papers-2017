@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mangal Prakash, Saurav Talukdar, Sandeep
    Attree, Vikas Yadav, Murti V. Salapaka, "Distributed Finite-Time Termination of Consensus in the
-   Presence of Delays", arXiv:1701.00021 (v1), https://arxiv.org/abs/1701.00021. Original paper
+   Presence of Delays", arXiv:1701.00021 (v3), https://arxiv.org/abs/1701.00021. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.MetricSpace.Sequences
 This module formalizes the finite-time termination theory for distributed consensus and average
 consensus in the presence of fixed and time-varying bounded communication delays from Sections 3.B,
 4, Appendix B.A, and Appendix C of Prakash, Talukdar, Attree, Yadav, and Salapaka
-(`arXiv:1701.00021v1`).
+(`arXiv:1701.00021v3`).
 
 ## Main declarations
 - `Papers.arxiv_1701_00021.lemma_3_6_timeVarying`, `lemma_3_6`: convergence of horizon-initialized
@@ -52,25 +52,27 @@ consensus in the presence of fixed and time-varying bounded communication delays
   $\varepsilon$-accuracy guarantee.
 
 ## Source correspondence
-- Section 3.B, Lemma 3.6, Algorithm 1, Theorem 3.2 (`arXiv:1701.00021v1`, pp. 5–6).
+- Section 3.B, Lemma 3.6, Algorithm 1, Theorem 3.2 (`arXiv:1701.00021v3`, pp. 5–6).
 - Section 4 and Section 4.A, Definition 2, Assumptions B1–B4, Theorem 4.1, Equations (13)–(18),
-  Algorithm 2 (`arXiv:1701.00021v1`, pp. 6–7).
-- Appendix B.A, Remark 4 (`arXiv:1701.00021v1`, p. 14).
-- Appendix C, Equations (34)–(36) (`arXiv:1701.00021v1`, p. 14).
+  Algorithm 2 (`arXiv:1701.00021v3`, pp. 6–7).
+- Appendix B.A, Remark 4 (`arXiv:1701.00021v3`, p. 14).
+- Appendix C, Equations (34)–(36) (`arXiv:1701.00021v3`, p. 14).
 
 ## Formalization notes
 - Algorithm 1 (p. 5, lines 6–7 & 22–23) resets `MXP`/`MNP` from instantaneous node states
   $x_i(j T^*)$, which allows premature termination while delayed in-transit packets remain outside
   the instantaneous range (`algo1_instant_premature_termination_counterexample`,
-  `algo2_instant_premature_termination_counterexample`). Initializing `MXP`/`MNP` from the local
-  $\bar{\tau}$-horizon extrema `localHorizonMax`/`localHorizonMin` (Eqs. (2)–(3)) restores exact
-  post-termination accuracy (`algo1_termination_accuracy`, `theorem_3_2`,
-  `algorithm_2_termination_accuracy`, `algorithm_2_achieves_tolerance`).
+  `algo2_instant_premature_termination_counterexample`). Initializing `MXP`/`MNP` from each
+  node's own $\bar{\tau}$-horizon extrema `selfHorizonMax`/`selfHorizonMin` (requiring zero
+  instantaneous $r=0$ neighbor communication, while agreeing globally with
+  `localHorizonMax`/`localHorizonMin` from Eqs. (2)–(3)) restores exact post-termination accuracy
+  (`algo1_termination_accuracy`, `theorem_3_2`, `algorithm_2_termination_accuracy`,
+  `algorithm_2_achieves_tolerance`).
 - Section 4.A (pp. 6–7, Eqs. (16)–(18)) and Appendix C (p. 14, Eqs. (34)–(36)): the two-sided
   ratio enclosure $(\tilde{\alpha} - \rho)/(\tilde{\sigma} + \rho) \le \alpha/\sigma \le
   (\tilde{\alpha} + \rho)/(\tilde{\sigma} - \rho)$ requires both $\rho < \tilde{\sigma}$ and
   $\rho \le \tilde{\alpha}$, and the post-(18) display on p. 7 reverses the subtraction order.
-  See `Papers/arxiv-1701.00021/README.md` (`## Formalization Notes`), `appendix_C_universal_bound`,
+  See `README.md` (`## Formalization Notes`), `appendix_C_universal_bound`,
   and the counterexample theorems below.
 -/
 

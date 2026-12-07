@@ -1,6 +1,8 @@
 # A Topological Scott Convergence Theorem
 
-Lean 4 formalization of the paper **A Topological Scott Convergence Theorem** (`arXiv:1710.03115v2`)
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the paper **A Topological Scott Convergence Theorem** (`arXiv:1710.03115v4`)
 by Hadrian Andradi and Weng Kin Ho, published in *Logical Methods in Computer Science*, Volume 15,
 Issue 1 (March 22, 2019), DOI: [10.23638/LMCS-15(1:29)2019](https://doi.org/10.23638/LMCS-15(1:29)2019).
 
@@ -11,7 +13,7 @@ Issue 1 (March 22, 2019), DOI: [10.23638/LMCS-15(1:29)2019](https://doi.org/10.2
 - **Copyright:** Copyright © 2017–2019 Hadrian Andradi and Weng Kin Ho, retained under the Creative
   Commons Attribution 4.0 International license.
 - **Source:** [https://arxiv.org/abs/1710.03115](https://arxiv.org/abs/1710.03115)
-  (`arXiv:1710.03115v2`); published in *Logical Methods in Computer Science*, Volume 15, Issue 1
+  (`arXiv:1710.03115v4`); published in *Logical Methods in Computer Science*, Volume 15, Issue 1
   (2019), `lmcs:1526`, DOI: [10.23638/LMCS-15(1:29)2019](https://doi.org/10.23638/LMCS-15(1:29)2019).
 - **Source Paper License:** Creative Commons Attribution 4.0 International (`CC BY 4.0`),
   [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/)
@@ -27,7 +29,7 @@ Issue 1 (March 22, 2019), DOI: [10.23638/LMCS-15(1:29)2019](https://doi.org/10.2
 
 This formalization covers all definitions, lemmas, propositions, theorems, remarks, and concrete
 examples across Sections 1–5 and Appendix A (including all nine rows and remarks of Table 1) of
-`arXiv:1710.03115v2`. Every statement is proved under standard Lean axioms (`propext`,
+`arXiv:1710.03115v4`. Every statement is proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms. All paper
 declarations reside inside `namespace Papers.arxiv_1710_03115`.
 

@@ -62,13 +62,13 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
-private lemma monDeg6_apply (m : Fin 6 →₀ ℕ) : monDeg6 m = m.sum fun _ k ↦ k := rfl
-private lemma qDeg6_apply (m : Fin 6 →₀ ℕ) : qDeg6 m = m 0 + m 1 + m 2 := rfl
-private lemma pDeg6_apply (m : Fin 6 →₀ ℕ) : pDeg6 m = m 3 + m 4 + m 5 := rfl
+private lemma monDeg6_apply (m : Fin 6 →₀ ℕ) : monDeg6 m = m.sum fun _ k ↦ k := by rfl
+private lemma qDeg6_apply (m : Fin 6 →₀ ℕ) : qDeg6 m = m 0 + m 1 + m 2 := by rfl
+private lemma pDeg6_apply (m : Fin 6 →₀ ℕ) : pDeg6 m = m 3 + m 4 + m 5 := by rfl
 private lemma qIdx_eq : qIdx 0 = 0 ∧ qIdx 1 = 1 ∧ qIdx 2 = 2 := ⟨rfl, rfl, rfl⟩
 private lemma pIdx_eq : pIdx 0 = 3 ∧ pIdx 1 = 4 ∧ pIdx 2 = 5 := ⟨rfl, rfl, rfl⟩
 
@@ -102,6 +102,7 @@ private lemma coeff_homogPart_eq (D : ℕ) (P : MvPolynomial (Fin 6) ℝ) (μ : 
 
 /-- `ℝ`-submodule of `MvPolynomial (Fin 6) ℝ` spanned by products of `n` affine `[I₂ | Q]`
 Plücker minors `affineMinor`. -/
+@[expose]
 noncomputable def affineProdSpan (n : ℕ) : Submodule ℝ (MvPolynomial (Fin 6) ℝ) :=
   Submodule.span ℝ
     { P : MvPolynomial (Fin 6) ℝ | ∃ l : List PluckerPair,
@@ -284,6 +285,7 @@ theorem affineProdSpan_eq_span_ssytAffineProd (n : ℕ) :
 
 /-- Lowering derivation `E_{12} = q₀ ∂_{p₀} + q₁ ∂_{p₁} + q₂ ∂_{p₂}` on `MvPolynomial (Fin 6) ℝ`,
 adjoint to `e21Deriv` with respect to `fischerInner`. -/
+@[expose]
 noncomputable def e12Deriv (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℝ :=
   MvPolynomial.X 0 * MvPolynomial.pderiv 3 P +
     MvPolynomial.X 1 * MvPolynomial.pderiv 4 P +
@@ -292,7 +294,7 @@ noncomputable def e12Deriv (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6)
 theorem e12Deriv_def (P : MvPolynomial (Fin 6) ℝ) :
     e12Deriv P = MvPolynomial.X 0 * MvPolynomial.pderiv 3 P +
       MvPolynomial.X 1 * MvPolynomial.pderiv 4 P +
-      MvPolynomial.X 2 * MvPolynomial.pderiv 5 P := rfl
+      MvPolynomial.X 2 * MvPolynomial.pderiv 5 P := by rfl
 
 private noncomputable def e12LM : Module.End ℝ (MvPolynomial (Fin 6) ℝ) where
   toFun := e12Deriv
@@ -320,6 +322,7 @@ private lemma e12Deriv_mul (P Q : MvPolynomial (Fin 6) ℝ) :
 
 /-- Predicate asserting that `P : MvPolynomial (Fin 6) ℝ` is `(a, b)`-bihomogeneous in the `q`
 and `p` variables. -/
+@[expose]
 def IsBihomog (a b : ℕ) (P : MvPolynomial (Fin 6) ℝ) : Prop :=
   ∀ μ ∈ P.support, qDeg6 μ = a ∧ pDeg6 μ = b
 
@@ -504,6 +507,7 @@ private lemma e21Deriv_iterate_e12Deriv_one {a b k : ℕ} {Q : MvPolynomial (Fin
 
 /-- Positive-definite Fock/Fischer inner product on `MvPolynomial (Fin 6) ℝ`, making `X i`
 adjoint to `pderiv i` and `e12Deriv` adjoint to `e21Deriv`. -/
+@[expose]
 noncomputable def fischerInner (f g : MvPolynomial (Fin 6) ℝ) : ℝ :=
   ∑ μ ∈ f.support ∪ g.support,
     (∏ i : Fin 6, (Nat.factorial (μ i) : ℝ)) * f.coeff μ * g.coeff μ
@@ -1247,6 +1251,7 @@ theorem span_ssytOp_eq_heatSymmSpace (n : ℕ) :
       (fun μ hμ ↦ Finset.le_sup hμ)
 
 /-- Explicit `SSYT2 n`-indexed `ℝ`-basis of `heatSymmSpace n` given by `ssytOp`. -/
+@[expose]
 noncomputable def ssytOpBasis (n : ℕ) : Module.Basis (SSYT2 n) ℝ (heatSymmSpace n) :=
   let v : SSYT2 n → heatSymmSpace n := fun T ↦ ⟨ssytOp T, ssytOp_mem_heatSymmSpace T⟩
   have hli : LinearIndependent ℝ v :=
@@ -1361,6 +1366,7 @@ theorem heatSymm_iff_mem_recOpSubalgebra (R : spatialOp) :
 
 /-- `ℝ`-submodule of `JetPoly` consisting of invariant evolutionary jet characteristics of spatial
 differential order at most `n`. -/
+@[expose]
 noncomputable def invariantJetPolySpace (n : ℕ) : Submodule ℝ JetPoly :=
   (heatSymmSpace n).map opToJetChar
 
@@ -1374,6 +1380,7 @@ theorem invariantJetPolySpace_eq_span_ssytOp (n : ℕ) :
 
 /-- Explicit `SSYT2 n`-indexed `ℝ`-basis of `invariantJetPolySpace n` given by
 `opToJetChar (ssytOp T)`. -/
+@[expose]
 noncomputable def invariantJetPolyBasis (n : ℕ) :
     Module.Basis (SSYT2 n) ℝ (invariantJetPolySpace n) :=
   (ssytOpBasis n).map

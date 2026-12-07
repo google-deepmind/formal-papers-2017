@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Wang, "On the non-Abelian Lie bracket
-   and the generalized covariant Hamilton system", arXiv:1711.04629 (v1),
+   and the generalized covariant Hamilton system", arXiv:1711.04629 (v4),
    https://arxiv.org/abs/1711.04629. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.VectorField.LieBracket
 This module develops the algebraic and differential-geometric properties of the generalized
 Poisson-W bracket (GPWB) and non-symplectic vector fields on a Poisson-W manifold `(M, B, χ)`,
 formalizing Section 1.3 of Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized Covariant
-Hamilton Systems"* (`arXiv:1711.04629v1`).
+Hamilton Systems"* (`arXiv:1711.04629v4`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Hamilton Systems"* (`arXiv:1711.04629v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1711.04629v1`), Section 1.3:
+- `main.tex` (`arXiv:1711.04629v4`), Section 1.3:
   - Definition 2: `nonSymplecticVectorField_add`, `nonSymplecticVectorField_smul`,
     `nonSymplecticVectorField_one`.
   - Analytic bivector expansion and Theorem 3: `gpwb_eq_bivectorAt_add_pointwise`,

@@ -1,5 +1,7 @@
 # Faster Coordinate Descent via Adaptive Importance Sampling
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Faster Coordinate Descent via Adaptive Importance Sampling*
 (`arXiv:1703.02518v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -52,6 +54,22 @@ compiled preprint (`arXiv:1703.02518v1`):
   bound $\max\bigl\{\lceil t_0 \rceil,\; \lceil t_0 \rceil + \frac{4 F^\circ n^2}{\varepsilon} - \frac{2}{p_{\min}}\bigr\} \le t$
   used in the Appendix A proof so that $t$ lies past burn-in even when
   $\frac{4 F^\circ n^2}{\varepsilon} < \frac{2}{p_{\min}}$.
+- **Section 3.2.1 (Best-Case Regime Comparison — `gapwise_best_case_fGap_le`,
+  `gapwise_best_case_bound`, `exists_nonvacuous_gapwise_best_case`)**:
+  In Section 3.2.1 (`adaptive-CD-aistats.tex:789-790`), the paper evaluates the best case for
+  gap-wise sampling informally via the approximate conditions $\chi(\vec{F}) \approx 1$ and
+  $\chi(\vec{G}) \approx \sqrt{n}$. On any non-degenerate feasible iterate with $|\iota| \ge 2$,
+  $a_i \ne 0$, and closed regularizers `LowerSemicontinuous (P.g i)`, the strict simultaneous
+  equalities $\chi(\vec{F}) = 1$ and $\chi(\vec{G}) = \sqrt{n}$ are jointly incompatible
+  ($\chi(\vec{G}) = \sqrt{n}$ forces $G_j = 0$ on at least one coordinate $j$, hence
+  $\kappa_j = 0$ and $F_j = 0$, which together with $\chi(\vec{F}) = 1$ forces $F \equiv 0$,
+  contradicting $G_i > 0 \implies \kappa_i \ne 0$ and $a_i \ne 0$). The formalization therefore
+  expresses the regime quantitatively via $\chi(\vec{F}) \le c_F$ ($c_F \ge 1$) and
+  $\chi(\vec{G}) \ge c_G \sqrt{n}$ ($c_G > 0$), proving both the coefficient bound
+  `gapwise_best_case_fGap_le`, the resulting $\mathcal{O}(1/t)$ expected suboptimality bound
+  `gapwise_best_case_bound` via `theorem_gapwise`, and the non-degenerate 2-coordinate witness
+  `exists_nonvacuous_gapwise_best_case` showing these hypotheses are jointly inhabited for every
+  $c_F \ge 1$ and $c_G \in (0, 1)$.
 - **Section 4.1 and Appendix B, Algorithms 6–8 (Lasso Dual Residual — `lasso_dualResidual_eq`)**:
   From Definition 2.3 and $\bar{g}_i^*(u) = B \max(0, |u| - \lambda)$ ($\lambda > 0$, $B > 0$,
   $|\alpha_i| \le B$), setting $s := \langle a_i, w(\alpha)\rangle$ gives the exact 5-case dual
@@ -86,6 +104,38 @@ fixed sampling strategies, and machine learning application specializations in t
 (`arXiv:1703.02518v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 Empirical benchmark plots (Figures 1–4 and Tables 1–3) are outside the theorem scope.
 
+### TeX-to-Lean Correspondence
+
+| Compiled TeX Item | Source Span | Lean 4 Declaration(s) |
+|---|---|---|
+| Definition 2.1 ($B$-bounded support) | `adaptive-CD-aistats.tex:262-267` | `Papers.arxiv_1703_02518.HasBoundedSupport` |
+| Lemma 2.2 (Lipschitz–bounded support duality) | `adaptive-CD-aistats.tex:269-272` | `Papers.arxiv_1703_02518.hasBoundedSupport_iff_lipschitzWith_fenchelConjugate`, `Papers.arxiv_1703_02518.hasBoundedSupport_iff_lipschitzWith_fenchelConjugate_real` |
+| Eqs. `(A)`, `(B)`, `(3)` (primal-dual setup & gap) | `adaptive-CD-aistats.tex:288-320` | `Papers.arxiv_1703_02518.primalObj`, `Papers.arxiv_1703_02518.dualObj`, `Papers.arxiv_1703_02518.dualityGap` |
+| Eq. `(4)` (gap decomposition) | `adaptive-CD-aistats.tex:346-350` | `Papers.arxiv_1703_02518.primalDualityGap_eq_sum_coordDualityGap` |
+| Definition 2.3 (dual residual $\kappa_i$) | `adaptive-CD-aistats.tex:355-358` | `Papers.arxiv_1703_02518.dualResidual` |
+| Remark 2.4 (residual attainment) | `adaptive-CD-aistats.tex:360-362` | `Papers.arxiv_1703_02518.nonempty_dualResidualSet`, `Papers.arxiv_1703_02518.exists_dualResidual_attained` |
+| Definition 2.5 (coherent distribution) | `adaptive-CD-aistats.tex:364-366` | `Papers.arxiv_1703_02518.IsCoherent` |
+| Definition 2.6 ($t$-support set $I_t$) | `adaptive-CD-aistats.tex:368-373` | `Papers.arxiv_1703_02518.supportSet` |
+| Lemma 2.7 ($\|\kappa_i\| \le 2 L_i$) | `adaptive-CD-aistats.tex:375-380` | `Papers.arxiv_1703_02518.dualResidual_le_two_mul`, `Papers.arxiv_1703_02518.dualResidual_le_two_mul_of_lipschitzWith` |
+| Algorithm 1 (Coordinate Descent) | `adaptive-CD-aistats.tex:391-403` | `Papers.arxiv_1703_02518.IsCoordMinStep`, `Papers.arxiv_1703_02518.IsExactCoordStep`, `Papers.arxiv_1703_02518.CDPolicy`, `Papers.arxiv_1703_02518.CDPolicy.ofMarkov` |
+| Lemma 3.1, eq. `(5)` (key descent lemma) | `adaptive-CD-aistats.tex:419-430` | `Papers.arxiv_1703_02518.key_descent_lemma` |
+| Appendix A, eq. `(24)` (one-coordinate descent bound) | `adaptive-CD-aistats.tex:1392-1397` | `Papers.arxiv_1703_02518.oneCoord_descent_bound` |
+| Remark 3.2, eq. `(6)` (coherent descent) | `adaptive-CD-aistats.tex:433-444` | `Papers.arxiv_1703_02518.coherent_descent_remark`, `Papers.arxiv_1703_02518.fCoeff` |
+| Eq. `(8)` ($F^{(t)}$ coefficient) | `adaptive-CD-aistats.tex:593-595` | `Papers.arxiv_1703_02518.fGenconv` |
+| Theorem 3.3, eqs. `(9)`–`(11)` (general convex rates) | `adaptive-CD-aistats.tex:599-644` | `Papers.arxiv_1703_02518.main_suboptimality_rate`, `Papers.arxiv_1703_02518.main_duality_gap_complexity`, `Papers.arxiv_1703_02518.main_suboptimality_threshold` |
+| Appendix A, eq. `(29)` (phase-transition suboptimality bound) | `adaptive-CD-aistats.tex:1440-1443` | `Papers.arxiv_1703_02518.main_phase_suboptimality_bound` |
+| Remark 3.4 (uniform & importance sampling) | `adaptive-CD-aistats.tex:648-650` | `Papers.arxiv_1703_02518.uniform_sampling_rate_corollary`, `Papers.arxiv_1703_02518.importance_sampling_rate_corollary`, `Papers.arxiv_1703_02518.importance_sampling_norm_rate_corollary` |
+| Definition 3.5 (nonuniformity $\chi(x)$) | `adaptive-CD-aistats.tex:658-663` | `Papers.arxiv_1703_02518.nonuniformity` |
+| Lemma 3.6 ($\ell_2$–$\ell_1$ norm relation) | `adaptive-CD-aistats.tex:664-671` | `Papers.arxiv_1703_02518.norm_two_eq_nonuniformity_mul_norm_one` |
+| Theorem 3.7, eqs. `(12)`–`(13)` (gap-wise sampling) | `adaptive-CD-aistats.tex:676-691` | `Papers.arxiv_1703_02518.theorem_gapwise`, `Papers.arxiv_1703_02518.fGap` |
+| Appendix A, eq. `(33)` (gap-wise one-step bound) | `adaptive-CD-aistats.tex:1532-1538` | `Papers.arxiv_1703_02518.gapwise_oneStep_bound` |
+| Section 3.2.1 (gap-wise best-case & uniform threshold) | `adaptive-CD-aistats.tex:777-791` | `Papers.arxiv_1703_02518.gapwise_best_case_fGap_le`, `Papers.arxiv_1703_02518.gapwise_best_case_bound`, `Papers.arxiv_1703_02518.gapwise_vs_uniform_threshold` |
+| Section 3.3, eqs. `(16)`–`(19)` (Strategy II) | `adaptive-CD-aistats.tex:807-843` | `Papers.arxiv_1703_02518.supportSetUniformProb`, `Papers.arxiv_1703_02518.adaptiveResidualProb`, `Papers.arxiv_1703_02518.mixedAdaptiveUniformProb`, `Papers.arxiv_1703_02518.mixed_iteration_complexity` |
+| Section 3.4 (importance sampling) | `adaptive-CD-aistats.tex:889-890` | `Papers.arxiv_1703_02518.importanceSamplingProb`, `Papers.arxiv_1703_02518.importanceSampling_F_genconv_le` |
+| Section 4.1, eqs. `(20)`–`(21)` (Lasso & sparse logistic regression) | `adaptive-CD-aistats.tex:999-1030` | `Papers.arxiv_1703_02518.lipschitzingReg`, `Papers.arxiv_1703_02518.fenchelConjugate_lipschitzingReg`, `Papers.arxiv_1703_02518.lasso_iterate_coord_bound`, `Papers.arxiv_1703_02518.lasso_coordDualityGap_eq`, `Papers.arxiv_1703_02518.lasso_primalDualityGap_eq`, `Papers.arxiv_1703_02518.lasso_dualResidual_eq` |
+| Section 4.2, eq. `(22)` (Hinge-loss SVM) | `adaptive-CD-aistats.tex:1044-1060` | `Papers.arxiv_1703_02518.svmReg`, `Papers.arxiv_1703_02518.fenchelConjugate_svmReg`, `Papers.arxiv_1703_02518.svm_dualObj_eq`, `Papers.arxiv_1703_02518.svm_coordDualityGap_eq` |
+| Appendix B (Lasso & SVM coordinate steps) | `adaptive-CD-aistats.tex:1560-1646` | `Papers.arxiv_1703_02518.softThreshold`, `Papers.arxiv_1703_02518.softThreshold_isMinimizer_scaled`, `Papers.arxiv_1703_02518.svm_exactCoordStep` |
+
 ### Module Map
 
 All declarations live in `namespace Papers.arxiv_1703_02518`:
@@ -94,19 +144,19 @@ All declarations live in `namespace Papers.arxiv_1703_02518`:
   - Definition 2.1 (`HasBoundedSupport`), properness (`IsProperFun`), and the composite primal-dual optimization setup (`PrimalDualSetup`) for $\mathcal{O}_A(\alpha) = f(A\alpha) + \sum_i g_i(\alpha_i)$ and $\mathcal{O}_B(w) = f^*(w) + \sum_i g_i^*(-\langle a_i, w\rangle)$.
   - Primal-to-dual mapping $w(\alpha) = \nabla f(A\alpha)$ (`dualMap`), duality gaps $G(\alpha, w)$ (`dualityGap`), $G(\alpha)$ (`primalDualityGap`), and coordinate-wise duality gaps $G_i(\alpha)$ (`coordDualityGap`).
   - Definition 2.3 dual residual $\kappa_i(\alpha)$ (`dualResidual`), Definition 2.5 coherent probability distributions (`IsCoherent`), and Definition 2.6 $t$-support set $I_t$ (`supportSet`).
-  - Algorithm 1 coordinate descent step (`IsCoordMinStep`, equivalent to `IsExactCoordStep` in `BoundedSupportAndDescent.lean`, which is used by all descent and convergence theorems) and finite-horizon randomized trajectory expectations (`CDPolicy`, `CDPolicy.expectation`, `CDPolicy.expectation_succ`).
+  - Algorithm 1 coordinate descent step (`IsCoordMinStep`, equivalent to `IsExactCoordStep` in `BoundedSupportAndDescent.lean`, which is used by all descent and convergence theorems) and finite-horizon randomized coordinate descent trajectories with arbitrary time- and history-dependent sampling distributions and exact tower-property expectations (`CDPolicy`, `CDPolicy.ofMarkov`, `CDPolicy.trajExpectation`, `CDPolicy.expectation`, `CDPolicy.expectation_succ`).
 - [`Papers/arxiv_1703_02518/BoundedSupportAndDescent.lean`](Papers/arxiv_1703_02518/BoundedSupportAndDescent.lean):
   - **Lemma 2.2** (`hasBoundedSupport_iff_lipschitzWith_fenchelConjugate`, `hasBoundedSupport_iff_lipschitzWith_fenchelConjugate_real`): duality between $L$-bounded effective domain support of a proper convex function $g$ and $L$-Lipschitz continuity of $g^*$.
   - **Weak Duality & Gap Decomposition (eq. (4))** (`weak_duality_nonneg`, `suboptimality_le_dualityGap`, `coordDualityGap_nonneg`, `primalDualityGap_eq_sum_coordDualityGap`): $G(\alpha) = \sum_i G_i(\alpha) \ge 0$.
   - **Remark 2.4 & Lemma 2.7** (`isClosed_dualResidualSet`, `nonempty_dualResidualSet`, `exists_dualResidual_attained`, `dualResidual_le_two_mul`, `dualResidual_le_two_mul_of_lipschitzWith`): dual residual attainment and $\kappa_i(\alpha) \le 2 L_i$.
   - **Lemma 3.1 (eq. (5), Appendix A eq. (24)) & Remark 3.2 (eq. (6))** (`IsExactCoordStep`, `oneCoord_descent_bound`, `key_descent_lemma`, `coherent_descent_remark`): one-step expected objective decrease under arbitrary and coherent sampling distributions.
 - [`Papers/arxiv_1703_02518/Convergence.lean`](Papers/arxiv_1703_02518/Convergence.lean):
-  - **Theorem 3.3 (eqs. (9)–(11), Appendix A eq. (29))** (`oneStep_suboptimality_recurrence`, `main_suboptimality_rate`, `main_phase_suboptimality_bound`, `main_suboptimality_threshold`, `main_duality_gap_complexity`): $\mathcal{O}(1/t)$ suboptimality rate, phase-transition bound, $\varepsilon/2$ suboptimality threshold, and $\varepsilon$-duality-gap iteration complexity for general convex regularizers under coherent adaptive sampling.
+  - **Theorem 3.3 (eqs. (9)–(11), Appendix A eq. (29))** (`oneStep_suboptimality_recurrence`, `main_suboptimality_rate`, `main_phase_suboptimality_bound`, `main_suboptimality_threshold`, `main_duality_gap_complexity`): $\mathcal{O}(1/t)$ suboptimality rate, phase-transition bound, $\varepsilon/2$ suboptimality threshold, and $\varepsilon$-duality-gap iteration complexity for general convex regularizers under arbitrary coherent time- and history-dependent adaptive sampling.
   - **Remark 3.4** (`uniform_sampling_rate_corollary`, `importance_sampling_rate_corollary`, `importance_sampling_norm_rate_corollary`): recovery of uniform ($p_i = 1/n$) and fixed importance sampling ($p_i = L_i / \sum_j L_j$ and $p_i = L_i \|a_i\| / \sum_j L_j \|a_j\|$) convergence bounds.
 - [`Papers/arxiv_1703_02518/SamplingStrategies.lean`](Papers/arxiv_1703_02518/SamplingStrategies.lean):
-  - **Strategy I — Gap-Wise Sampling** (`nonuniformity`, `norm_two_eq_nonuniformity_mul_norm_one`, `one_le_nonuniformity`, `nonuniformity_le_sqrt_card`, `gapwiseProb`, `theorem_gapwise`, `gapwise_best_case_bound`, `gapwise_vs_uniform_threshold`): Definition 3.5 nonuniformity measure $\chi(x)$, Lemma 3.6 norm relation, Theorem 3.7 (eqs. (12)–(13)) convergence bound, and comparison against uniform sampling ($\chi(\vec{G}) \ge n^{1/6}$).
+  - **Strategy I — Gap-Wise Sampling** (`nonuniformity`, `norm_two_eq_nonuniformity_mul_norm_one`, `one_le_nonuniformity`, `nonuniformity_le_sqrt_card`, `gapwiseProb`, `theorem_gapwise`, `gapwise_best_case_fGap_le`, `gapwise_best_case_bound`, `exists_nonvacuous_gapwise_best_case`, `gapwise_vs_uniform_threshold`): Definition 3.5 nonuniformity measure $\chi(x)$, Lemma 3.6 norm relation, Theorem 3.7 (eqs. (12)–(13)) convergence bound, quantitative best-case bound and witness, and comparison against uniform sampling ($\chi(\vec{G}) \ge n^{1/6}$).
   - **Strategy II — Adaptive & Uniform Mixture and Variations (Sections 3.3–3.4, eqs. (15)–(19))** (`supportSetUniformProb`, `adaptiveResidualProb`, `mixedAdaptiveUniformProb`, `mixed_isCoherent`, `mixed_F_genconv_le`, `mixed_inv_pMin_le`, `mixed_iteration_complexity`, `importanceSamplingProb`, `importanceSampling_F_genconv_le`).
 - [`Papers/arxiv_1703_02518/Applications.lean`](Papers/arxiv_1703_02518/Applications.lean):
-  - **Section 4.1 (Lasso & Sparse Logistic Regression, eqs. (20)–(21) & Appendix B)**: Lipschitzing truncation $\bar{g}_i$ (`lipschitzingReg`), exact Fenchel conjugate $\bar{g}_i^*(u_i) = B[|u_i| - \lambda]_+$ (`fenchelConjugate_lipschitzingReg`), $B$-Lipschitzness (`lipschitzWith_fenchelConjugate_lipschitzingReg`), monotonicity coordinate bound (`lasso_iterate_coord_bound`), coordinate-wise duality gap formula (`lasso_coordDualityGap_eq`), soft-thresholding minimizer (`softThreshold`, `softThreshold_isMinimizer_scaled`), and exact dual residual (`lasso_dualResidual_eq`).
-  - **Section 4.2 (Hinge-Loss SVM, eq. (22) & Appendix B)**: hinge loss and conjugate (`hingeLoss`, `hingeLossConjugate`, `fenchelConjugate_hingeLossConjugate`), dual regularizer (`svmReg`, `fenchelConjugate_svmReg`), dual objective (`svm_dualObj_eq`), coordinate-wise duality gap (`svm_coordDualityGap_eq`), and exact clipped coordinate update (`svm_exactCoordStep`).
+  - **Section 4.1 (Lasso & Sparse Logistic Regression, eqs. (20)–(21) & Appendix B)**: Lipschitzing truncation $\bar{g}_i$ (`lipschitzingReg`), lower semicontinuity (`lipschitzingReg_lowerSemicontinuous`), exact Fenchel conjugate $\bar{g}_i^*(u_i) = B[|u_i| - \lambda]_+$ (`fenchelConjugate_lipschitzingReg`), $B$-Lipschitzness (`lipschitzWith_fenchelConjugate_lipschitzingReg`), monotonicity coordinate bound (`lasso_iterate_coord_bound`), coordinate-wise duality gap formula (`lasso_coordDualityGap_eq`), soft-thresholding minimizer (`softThreshold`, `softThreshold_isMinimizer_scaled`), and exact dual residual (`lasso_dualResidual_eq`).
+  - **Section 4.2 (Hinge-Loss SVM, eq. (22) & Appendix B)**: hinge loss and conjugate (`hingeLoss`, `hingeLossConjugate`, `fenchelConjugate_hingeLossConjugate`), dual regularizer (`svmReg`), lower semicontinuity (`svmReg_lowerSemicontinuous`), $1$-bounded support (`svmReg_hasBoundedSupport`), conjugate (`fenchelConjugate_svmReg`), dual objective (`svm_dualObj_eq`), coordinate-wise duality gap (`svm_coordDualityGap_eq`), and exact clipped coordinate update (`svm_exactCoordStep`).
   - **Concrete Domain Witness** (`exists_nonvacuous_primalDualSetup`): explicit non-degenerate 2-coordinate instance verifying joint satisfiability of all framework hypotheses.

@@ -65,35 +65,39 @@ functors commuting up to natural isomorphism `α : J ⋙ S ≅ R ⋙ J'`.
 
 - `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 4 (*Relative universes and a
   transfer construction*, lines 726–964):
-  - Definition 4.1 (`fpullback`): `FPullback`.
-  - Definition 4.2 (`relative_universe`, `weak_relative_universe`) and following Remark
-    (`isaprop_functorial_structure_relu`, `iscontr_functorial_structure_relu`): `RelUniverse`,
-    `WeakRelUniverse`, `RelUniverse.toWeakRelUniverse`, `RelUniverseFunctoriality`,
-    `RelUniverseFunctoriality.subsingleton_of_faithful`,
+  - Definition 4.1 (`def:rel.univ.comp.struct`, `fpullback`): `FPullback`.
+  - Definition 4.2 (`def:rel.univ.struct`, `relative_universe`, `weak_relative_universe`) and
+    Remark (`isaprop_functorial_structure_relu`, `iscontr_functorial_structure_relu`):
+    `RelUniverse`, `WeakRelUniverse`, `RelUniverse.toWeakRelUniverse`,
+    `RelUniverseFunctoriality`, `RelUniverseFunctoriality.subsingleton_of_faithful`,
     `RelUniverseFunctoriality.uniqueOfFullyFaithful`.
-  - Lemma 4.3 (`isaprop_rel_universe_structure`): `FPullbackIso`,
+  - Lemma 4.3 (`lem:pb.univ.isaprop`, `isaprop_rel_universe_structure`): `FPullbackIso`,
     `FPullbackIso.existsUnique`, `FPullback.subsingleton_of_isGauntCategory`,
     `RelUniverse.subsingleton_of_isGauntCategory`, `FPullback.existsUnique_path`,
     `RelUniversePathObj.existsUnique_hom`.
-  - Corollary 4.4 (`weq_relative_universe_weak_relative_universe`):
+  - Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`):
     `relUniverseEquivWeakOfIsGauntCategory`, `relUniverseGroupoidEquivWeak`,
     `relUniversePathGroupoidEquivWeak`, `sigmaRelUniverseEquivWeakOfIsGauntCategory`,
     `arrowRelUnivPathGroupoidEquivWeak`, `arrowRelUnivPathQuotientEquivWeak`.
-  - Problem 4.5 and Construction 4.6 (`rel_universe_structure_induced_with_ess_split`):
+  - Problem 4.5 (`problem:universe.transfer.concrete`) and Construction 4.6
+    (`constr:universe.transfer.concrete`, `rel_universe_structure_induced_with_ess_split`):
     `transferRelUniverseSplit`.
-  - Problem 4.7 and Construction 4.8 (`rel_universe_structure_induced_with_ess_surj`):
+  - Problem 4.7 (`problem:universe.struct.on`) and Construction 4.8
+    (`constr:universe.struct.on`, `rel_universe_structure_induced_with_ess_surj`):
     `transferRelUniverseOfEssSurj`, `transferRelUniverseOfEssSurj_unique_iso`,
     `transferRelUniverseOfEssSurj_unique_path`,
     `transferRelUniverseOfEssSurj_eq_of_isGauntCategory`.
-  - Lemma 4.9 (`is_universe_transfer`): `weakRelUniverse_transfer`.
-  - Lemma 4.10 (`isweq_is_universe_transfer`): `weakRelUniverse_iff_map`.
-  - Problem 4.11 and Construction 4.12 (`weq_weak_relative_universe_transfer`):
+  - Lemma 4.9 (`lemma:transfer_relwku`, `is_universe_transfer`): `weakRelUniverse_transfer`.
+  - Lemma 4.10 (`lemma:transfer_relwku_equiv`, `isweq_is_universe_transfer`):
+    `weakRelUniverse_iff_map`.
+  - Problem 4.11 (`problem:weq.wkrelu.transfer`) and Construction 4.12
+    (`constr:weq.wkrelu.transfer`, `weq_weak_relative_universe_transfer`):
     `WeakRelUnivObj`, `WeakRelUnivIso`, `weakRelUnivSetoid`,
     `weakRelUniverseEquivOfIsGauntCategory`, `weakRelUnivGroupoidEquiv`,
     `weakRelUnivQuotientEquiv`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -105,9 +109,9 @@ section RelativeUniversesSection
 
 variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 
-/-- A `J`-pullback of an arrow `p : Arrow D` along a morphism `f : J.obj X ⟶ p.right`:
-an object `dom : C` with `proj : dom ⟶ X` and `top : J.obj dom ⟶ p.left` forming a pullback
-square `IsPullback top (J.map proj) p.hom f`. -/
+/-- Definition 4.1 (`def:rel.univ.comp.struct`): a `J`-pullback (`fpullback`) of an arrow
+`p : Arrow D` along a morphism `f : J.obj X ⟶ p.right`: an object `dom : C` with `proj : dom ⟶ X`
+and `top : J.obj dom ⟶ p.left` forming `IsPullback top (J.map proj) p.hom f`. -/
 structure FPullback (J : C ⥤ D) (p : Arrow D) {X : C} (f : J.obj X ⟶ p.right) :
     Type (max u₁ v₁ v₂) where
   /-- The pulled-back domain object in `C`. -/
@@ -141,7 +145,7 @@ lemma ext_eq {F₁ F₂ : FPullback J p f} (hdom : F₁.dom = F₂.dom)
   rfl
 
 /-- Transport a `J`-pullback along an isomorphism `e : Y ≅ F.dom` in `C`. -/
-@[simps]
+@[expose, simps]
 def ofIso (F : FPullback J p f) {Y : C} (e : Y ≅ F.dom) : FPullback J p f where
   dom := Y
   proj := e.hom ≫ F.proj
@@ -151,7 +155,7 @@ def ofIso (F : FPullback J p f) {Y : C} (e : Y ≅ F.dom) : FPullback J p f wher
       (by simp) (by simp) (by simp) (by simp)
 
 /-- Transport a `J`-pullback across an isomorphism `φ : p ≅ q` in `Arrow D`. -/
-@[simps]
+@[expose, simps]
 def ofArrowIso {p q : Arrow D} (φ : p ≅ q) {X : C} {f : J.obj X ⟶ q.right}
     (F : FPullback J p (f ≫ φ.inv.right)) : FPullback J q f where
   dom := F.dom
@@ -163,16 +167,18 @@ def ofArrowIso {p q : Arrow D} (φ : p ≅ q) {X : C} {f : J.obj X ⟶ q.right}
 
 end FPullback
 
-/-- A `J`-relative universe structure on an arrow `p : Arrow D`, providing a chosen `J`-pullback
-for every `X : C` and `f : J.obj X ⟶ p.right`. -/
+/-- Definition 4.2 (`def:rel.univ.struct`): a `J`-relative universe structure
+(`relative_universe`) on `p : Arrow D`, providing a chosen `J`-pullback for every `X : C` and
+`f : J.obj X ⟶ p.right`. -/
 @[ext]
 structure RelUniverse (J : C ⥤ D) (p : Arrow D) : Type (max u₁ v₁ v₂) where
   /-- Chosen `J`-pullback of `p` along every morphism `f : J.obj X ⟶ p.right`. -/
   pullback : ∀ {X : C} (f : J.obj X ⟶ p.right), FPullback J p f
 
-/-- An arrow `p : Arrow D` is a weak universe relative to `J : C ⥤ D` if every morphism
-`f : J.obj X ⟶ p.right` admits at least one `J`-pullback. -/
-def WeakRelUniverse (J : C ⥤ D) (p : Arrow D) : Prop :=
+/-- Definition 4.2 (`def:rel.univ.struct`): an arrow `p : Arrow D` is a weak universe
+relative to `J : C ⥤ D` (`weak_relative_universe`) if every morphism `f : J.obj X ⟶ p.right`
+admits at least one `J`-pullback. -/
+@[expose] def WeakRelUniverse (J : C ⥤ D) (p : Arrow D) : Prop :=
   ∀ {X : C} (f : J.obj X ⟶ p.right), Nonempty (FPullback J p f)
 
 lemma weakRelUniverse_def (J : C ⥤ D) (p : Arrow D) :
@@ -232,7 +238,7 @@ theorem subsingleton_of_faithful {J : C ⥤ D} {p : Arrow D} [J.Faithful] (U : R
 
 /-- Remark after Definition 4.2 (`iscontr_functorial_structure_relu`): when `J` is fully faithful,
 every `J`-relative universe structure `U` carries unique functoriality data. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def uniqueOfFullyFaithful {J : C ⥤ D} {p : Arrow D} [J.Full] [J.Faithful]
     (U : RelUniverse J p) : Unique (RelUniverseFunctoriality U) where
   default :=
@@ -290,21 +296,21 @@ lemma inv_top_eq {F₁ F₂ : FPullback J p f} (φ : FPullbackIso F₁ F₂) :
   rw [← φ.top_eq, ← Category.assoc, ← J.map_comp, Iso.inv_hom_id, J.map_id, Category.id_comp]
 
 /-- Identity isomorphism of a `J`-pullback. -/
-@[simps]
+@[expose, simps]
 def refl (F : FPullback J p f) : FPullbackIso F F where
   iso := Iso.refl F.dom
   proj_eq := Category.id_comp F.proj
   top_eq := by simp
 
 /-- Symmetry of an isomorphism of `J`-pullbacks. -/
-@[simps]
+@[expose, simps]
 def symm {F₁ F₂ : FPullback J p f} (φ : FPullbackIso F₁ F₂) : FPullbackIso F₂ F₁ where
   iso := φ.iso.symm
   proj_eq := φ.inv_proj_eq
   top_eq := φ.inv_top_eq
 
 /-- Composition of isomorphisms of `J`-pullbacks. -/
-@[simps]
+@[expose, simps]
 def trans {F₁ F₂ F₃ : FPullback J p f} (φ : FPullbackIso F₁ F₂) (ψ : FPullbackIso F₂ F₃) :
     FPullbackIso F₁ F₃ where
   iso := φ.iso ≪≫ ψ.iso
@@ -317,6 +323,7 @@ variable [J.Full] [J.Faithful]
 
 /-- When `J` is fully faithful, any two `J`-pullbacks `F₁, F₂ : FPullback J p f` admit a
 canonical `FPullbackIso` obtained by lifting the pullback comparison isomorphism along `J`. -/
+@[expose]
 noncomputable def canonical (F₁ F₂ : FPullback J p f) : FPullbackIso F₁ F₂ :=
   let eD := F₁.isPullback.isoIsPullback _ _ F₂.isPullback
   { iso := J.preimageIso eD
@@ -333,8 +340,8 @@ instance instSubsingleton (F₁ F₂ : FPullback J p f) : Subsingleton (FPullbac
     · rw [φ.top_eq, ψ.top_eq]
     · rw [← J.map_comp, ← J.map_comp, φ.proj_eq, ψ.proj_eq]
 
-/-- When `J` is fully faithful, any two `J`-pullbacks `F₁, F₂ : FPullback J p f` admit a unique
-`FPullbackIso`. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`): when `J` is fully faithful, any two `J`-pullbacks
+`F₁, F₂ : FPullback J p f` admit a unique `FPullbackIso`. -/
 theorem existsUnique (F₁ F₂ : FPullback J p f) :
     ∃ φ : FPullbackIso F₁ F₂, ∀ ψ : FPullbackIso F₁ F₂, ψ = φ :=
   ⟨canonical F₁ F₂, fun ψ ↦ Subsingleton.elim ψ _⟩
@@ -349,8 +356,8 @@ section FullyFaithful
 
 variable [J.Full] [J.Faithful]
 
-/-- When `J` is fully faithful, there is a unique isomorphism `F₁.dom ≅ F₂.dom` in `C`
-compatible with the projections and top morphisms of two `J`-pullbacks along `f`. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`): when `J` is fully faithful, there is a unique
+isomorphism `F₁.dom ≅ F₂.dom` in `C` compatible with projections and top morphisms along `f`. -/
 theorem existsUnique_iso (F₁ F₂ : FPullback J p f) :
     ∃! e : F₁.dom ≅ F₂.dom, e.hom ≫ F₂.proj = F₁.proj ∧ J.map e.hom ≫ F₂.top = F₁.top := by
   obtain ⟨φ, hφ⟩ := FPullbackIso.existsUnique F₁ F₂
@@ -364,7 +371,8 @@ private lemma iso_eq_eqToIso_of_isGaunt (hC : IsGauntCategory C) {a b : C} (e : 
   subst hab
   exact (((isGauntCategory_iff C).mp hC).2 a).allEq e (eqToIso rfl)
 
-/-- When `J` is fully faithful and `C` is gaunt, any two `J`-pullbacks along `f` are equal. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`): when `J` is fully faithful and `C` is gaunt,
+any two `J`-pullbacks along `f` are equal. -/
 theorem subsingleton_of_isGauntCategory (hC : IsGauntCategory C) :
     Subsingleton (FPullback J p f) where
   allEq F₁ F₂ := by
@@ -375,9 +383,9 @@ theorem subsingleton_of_isGauntCategory (hC : IsGauntCategory C) :
       rfl
     exact FPullback.ext_eq hdom (by rw [← hhom, φ.proj_eq]) (by rw [← hhom, φ.top_eq])
 
-/-- For any univalent `PathGroupoid` on `C`, when `J` is fully faithful, two `J`-pullbacks along
-`f` admit a unique path in `G.Hom F₁.dom F₂.dom` whose induced isomorphism commutes with the
-projections and top morphisms. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`, `isaprop_rel_universe_structure`): for any
+univalent `PathGroupoid` on `C`, when `J` is fully faithful, two `J`-pullbacks along `f` admit a
+unique path in `G.Hom F₁.dom F₂.dom` compatible with projections and top morphisms. -/
 theorem existsUnique_path {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
     (F₁ F₂ : FPullback J p f) :
     ∃! q : G.Hom F₁.dom F₂.dom,
@@ -395,7 +403,9 @@ end FPullback
 
 end FPullbackIsoSection
 
-/-- When `J : C ⥤ D` is fully faithful and `C` is gaunt, `RelUniverse J p` is a subsingleton. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`, `isaprop_rel_universe_structure`, gaunt
+specialization): when `J : C ⥤ D` is fully faithful and `C` is gaunt, `RelUniverse J p` is a
+subsingleton. -/
 theorem RelUniverse.subsingleton_of_isGauntCategory (J : C ⥤ D) (p : Arrow D)
     [J.Full] [J.Faithful] (hC : IsGauntCategory C) :
     Subsingleton (RelUniverse J p) where
@@ -403,8 +413,9 @@ theorem RelUniverse.subsingleton_of_isGauntCategory (J : C ⥤ D) (p : Arrow D)
     ext X f
     exact (FPullback.subsingleton_of_isGauntCategory hC).allEq _ _
 
-/-- When `J : C ⥤ D` is fully faithful and `C` is gaunt, `RelUniverse J p` is equivalent to
-`PLift (WeakRelUniverse J p)`. -/
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+gaunt specialization): when `J : C ⥤ D` is fully faithful and `C` is gaunt, `RelUniverse J p` is
+equivalent to `PLift (WeakRelUniverse J p)`. -/
 noncomputable def relUniverseEquivWeakOfIsGauntCategory (J : C ⥤ D) (p : Arrow D)
     [J.Full] [J.Faithful] (hC : IsGauntCategory C) :
     RelUniverse J p ≃ PLift (WeakRelUniverse J p) where
@@ -472,16 +483,19 @@ lemma RelUniverseObj.hom_ext {J : C ⥤ D} {p : Arrow D} {U₁ U₂ : RelUnivers
     φ = ψ :=
   RelUniverseIso.ext (funext fun _ ↦ funext fun f ↦ h f)
 
-/-- When `J` is fully faithful, there is a unique isomorphism in `RelUniverseObj J p` between
-any two `J`-relative universe structures on `p`. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`, `isaprop_rel_universe_structure`): when `J` is
+fully faithful, there is a unique isomorphism in `RelUniverseObj J p` between any two
+`J`-relative universe structures on `p`. -/
 theorem RelUniverseObj.existsUnique_hom {J : C ⥤ D} {p : Arrow D} [J.Full] [J.Faithful]
     (U₁ U₂ : RelUniverseObj J p) :
     ∃ φ : U₁ ⟶ U₂, ∀ ψ : U₁ ⟶ U₂, ψ = φ :=
   ⟨⟨fun _ ↦ FPullbackIso.canonical _ _⟩,
     fun _ ↦ RelUniverseObj.hom_ext fun _ ↦ Subsingleton.elim _ _⟩
 
-/-- When `J : C ⥤ D` is fully faithful, the groupoid `RelUniverseObj J p` is equivalent to the
-discrete category `Discrete (PLift (WeakRelUniverse J p))`. -/
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+groupoid equivalence): when `J : C ⥤ D` is fully faithful, `RelUniverseObj J p` is equivalent to
+`Discrete (PLift (WeakRelUniverse J p))`. -/
+@[expose]
 noncomputable def relUniverseGroupoidEquivWeak (J : C ⥤ D) (p : Arrow D)
     [J.Full] [J.Faithful] :
     RelUniverseObj J p ≌ Discrete (PLift (WeakRelUniverse J p)) where
@@ -571,8 +585,9 @@ lemma RelUniversePathObj.hom_ext {J : C ⥤ D} {p : Arrow D} {G : PathGroupoid.{
     (h : ∀ {X : C} (f : J.obj X ⟶ p.right), φ.path f = ψ.path f) : φ = ψ :=
   RelUniversePathIso.ext (funext fun _ ↦ funext fun f ↦ h f)
 
-/-- When `J` is fully faithful and `G : PathGroupoid C` is univalent, `RelUniversePathIso`
-between any two `J`-relative universe structures is a subsingleton and exists uniquely. -/
+/-- Lemma 4.3 (`lem:pb.univ.isaprop`, `isaprop_rel_universe_structure`): when `J` is
+fully faithful and `G : PathGroupoid C` is univalent, `RelUniversePathIso` between any two
+`J`-relative universe structures is a subsingleton and exists uniquely. -/
 theorem RelUniversePathObj.existsUnique_hom {J : C ⥤ D} {p : Arrow D} [J.Full] [J.Faithful]
     {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
     (U₁ U₂ : RelUniversePathObj (J := J) (p := p) G) :
@@ -591,8 +606,10 @@ theorem RelUniversePathObj.existsUnique_hom {J : C ⥤ D} {p : Arrow D} [J.Full]
   exact (FPullback.existsUnique_path hG (U₁.of.pullback f) (U₂.of.pullback f)).unique
     ⟨ψ.proj_eq f, ψ.top_eq f⟩ ⟨φ.proj_eq f, φ.top_eq f⟩
 
-/-- When `J : C ⥤ D` is fully faithful and `G : PathGroupoid C` is univalent, the path groupoid
-`RelUniversePathObj G` is equivalent to `Discrete (PLift (WeakRelUniverse J p))`. -/
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+path-groupoid equivalence): when `J : C ⥤ D` is fully faithful and `G : PathGroupoid C` is
+univalent, `RelUniversePathObj G` is equivalent to `Discrete (PLift (WeakRelUniverse J p))`. -/
+@[expose]
 noncomputable def relUniversePathGroupoidEquivWeak (J : C ⥤ D) (p : Arrow D)
     [J.Full] [J.Faithful] {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     RelUniversePathObj (J := J) (p := p) G ≌ Discrete (PLift (WeakRelUniverse J p)) where
@@ -620,6 +637,14 @@ noncomputable def relUniversePathGroupoidEquivWeak (J : C ⥤ D) (p : Arrow D)
     (fun _ ↦ Discrete.hom_eq)
   functor_unitIso_comp _ := Discrete.hom_eq
 
+@[simp]
+theorem relUniversePathGroupoidEquivWeak_functor_obj (J : C ⥤ D) (p : Arrow D)
+    [J.Full] [J.Faithful] {G : PathGroupoid.{w} C} (hG : G.IsUnivalent)
+    (U : RelUniversePathObj (J := J) (p := p) G) :
+    (relUniversePathGroupoidEquivWeak J p hG).functor.obj U =
+      Discrete.mk ⟨U.of.toWeakRelUniverse⟩ :=
+  rfl
+
 end UniquenessSection
 
 section TransferSection
@@ -628,11 +653,12 @@ variable {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
 variable {C' : Type u₃} [Category.{v₃} C'] {D' : Type u₄} [Category.{v₄} D']
 variable {J : C ⥤ D} {J' : C' ⥤ D'} {R : C ⥤ C'} {S : D ⥤ D'}
 
-/-- Core pullback-transfer construction along a natural isomorphism `α : J ⋙ S ≅ R ⋙ J'`: given
-an object `Xbar : C`, an isomorphism `i : R.obj Xbar ≅ X`, a lift `fbar : J.obj Xbar ⟶ p.right`
-of `α.hom.app Xbar ≫ J'.map i.hom ≫ f` under `S`, and a `J`-pullback `F` along `fbar`, construct
-a `J'`-pullback of `S.mapArrow.obj p` along `f`. -/
-@[simps]
+/-- Problem 4.5 (`problem:universe.transfer.concrete`) / Construction 4.6
+(`constr:universe.transfer.concrete`): core pullback-transfer construction along
+`α : J ⋙ S ≅ R ⋙ J'`: given `Xbar : C`, `i : R.obj Xbar ≅ X`, a lift `fbar : J.obj Xbar ⟶
+p.right` of `α.hom.app Xbar ≫ J'.map i.hom ≫ f` under `S`, and a `J`-pullback `F` along
+`fbar`, construct a `J'`-pullback of `S.mapArrow.obj p` along `f`. -/
+@[expose, simps]
 def transferFPullback [PreservesLimitsOfShape WalkingCospan S]
     (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D) {X : C'}
     (f : J'.obj X ⟶ (S.mapArrow.obj p).right) {Xbar : C} (i : R.obj Xbar ≅ X)
@@ -655,9 +681,11 @@ def transferFPullback [PreservesLimitsOfShape WalkingCospan S]
     · simp
     · simp [hfbar]
 
-/-- Transfer a `J`-relative universe structure on `p` to a `J'`-relative universe structure on
-`S.mapArrow.obj p` given split fullness of `S` and split essential surjectivity of `R`. -/
-def transferRelUniverseSplit [PreservesLimitsOfShape WalkingCospan S]
+/-- Problem 4.5 (`problem:universe.transfer.concrete`) / Construction 4.6
+(`constr:universe.transfer.concrete`, `rel_universe_structure_induced_with_ess_split`):
+transfer a `J`-relative universe on `p` to a `J'`-relative universe on `S.mapArrow.obj p` given
+split fullness of `S` and split essential surjectivity of `R`. -/
+@[expose] def transferRelUniverseSplit [PreservesLimitsOfShape WalkingCospan S]
     (hS : SplitFull S) (hR : SplitEssSurj R) (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D)
     (U : RelUniverse J p) :
     RelUniverse J' (S.mapArrow.obj p) where
@@ -677,8 +705,9 @@ theorem transferRelUniverseSplit_pullback [PreservesLimitsOfShape WalkingCospan 
           J'.map (hR.iso X).hom ≫ f))) :=
   rfl
 
-/-- Transfer `WeakRelUniverse` forward along `α : J ⋙ S ≅ R ⋙ J'` when `S` preserves pullbacks
-and is full, and `R` is essentially surjective. -/
+/-- Lemma 4.9 (`lemma:transfer_relwku`, `is_universe_transfer`): transfer `WeakRelUniverse`
+forward along `α : J ⋙ S ≅ R ⋙ J'` when `S` preserves pullbacks and is full, and `R` is
+essentially surjective. -/
 theorem weakRelUniverse_transfer [PreservesLimitsOfShape WalkingCospan S] [S.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D) (hU : WeakRelUniverse J p) :
     WeakRelUniverse J' (S.mapArrow.obj p) := by
@@ -688,8 +717,9 @@ theorem weakRelUniverse_transfer [PreservesLimitsOfShape WalkingCospan S] [S.Ful
   obtain ⟨F⟩ := hU fbar
   exact ⟨transferFPullback α p f i hfbar F⟩
 
-/-- Equivalence of `WeakRelUniverse` along `α : J ⋙ S ≅ R ⋙ J'` when `S` preserves pullbacks
-and is fully faithful, and `R` is full and essentially surjective. -/
+/-- Lemma 4.10 (`lemma:transfer_relwku_equiv`, `isweq_is_universe_transfer`): equivalence of
+`WeakRelUniverse` along `α : J ⋙ S ≅ R ⋙ J'` when `S` preserves pullbacks and is fully faithful,
+and `R` is full and essentially surjective. -/
 theorem weakRelUniverse_iff_map [PreservesLimitsOfShape WalkingCospan S]
     [S.Full] [S.Faithful] [R.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D) :
@@ -711,8 +741,10 @@ theorem weakRelUniverse_iff_map [PreservesLimitsOfShape WalkingCospan S]
   · simp
   · simp
 
-/-- Transfer a `RelUniverse J p` structure along `α : J ⋙ S ≅ R ⋙ J'` using mere fullness of
-`S`, essential surjectivity of `R`, and full faithfulness of `J'`. -/
+/-- Problem 4.7 (`problem:universe.struct.on`) / Construction 4.8
+(`constr:universe.struct.on`, `rel_universe_structure_induced_with_ess_surj`): transfer
+a `RelUniverse J p` structure along `α : J ⋙ S ≅ R ⋙ J'` using fullness of `S`, essential
+surjectivity of `R`, and full faithfulness of `J'`. -/
 noncomputable def transferRelUniverseOfEssSurj
     [PreservesLimitsOfShape WalkingCospan S] [S.Full] [R.EssSurj] [J'.Full] [J'.Faithful]
     (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D) (U : RelUniverse J p) :
@@ -772,18 +804,18 @@ structure WeakRelUnivIso {J : C ⥤ D} (U₁ U₂ : WeakRelUnivObj J) : Type v�
 namespace WeakRelUnivIso
 
 /-- Identity isomorphism in `WeakRelUnivObj J`. -/
-@[simps]
+@[expose, simps]
 def refl {J : C ⥤ D} (U : WeakRelUnivObj J) : WeakRelUnivIso U U where
   iso := Iso.refl U.arrow
 
 /-- Inverse of an isomorphism in `WeakRelUnivObj J`. -/
-@[simps]
+@[expose, simps]
 def symm {J : C ⥤ D} {U₁ U₂ : WeakRelUnivObj J} (φ : WeakRelUnivIso U₁ U₂) :
     WeakRelUnivIso U₂ U₁ where
   iso := φ.iso.symm
 
 /-- Composition of isomorphisms in `WeakRelUnivObj J`. -/
-@[simps]
+@[expose, simps]
 def trans {J : C ⥤ D} {U₁ U₂ U₃ : WeakRelUnivObj J}
     (φ : WeakRelUnivIso U₁ U₂) (ψ : WeakRelUnivIso U₂ U₃) : WeakRelUnivIso U₁ U₃ where
   iso := φ.iso ≪≫ ψ.iso
@@ -830,7 +862,7 @@ lemma WeakRelUnivObj.inv_iso {J : C ⥤ D} {U₁ U₂ : WeakRelUnivObj J} (φ : 
 
 /-- Setoid on `WeakRelUnivObj J` identifying weak relative universes whose underlying arrows are
 isomorphic in `Arrow D`. -/
-def weakRelUnivSetoid (J : C ⥤ D) : Setoid (WeakRelUnivObj J) where
+@[expose] def weakRelUnivSetoid (J : C ⥤ D) : Setoid (WeakRelUnivObj J) where
   r U₁ U₂ := Nonempty (U₁ ⟶ U₂)
   iseqv :=
     { refl := fun U ↦ ⟨𝟙 U⟩
@@ -865,7 +897,7 @@ theorem isGauntCategory_arrow (hD : IsGauntCategory D) : IsGauntCategory (Arrow 
     · exact congrArg Iso.hom heR
 
 /-- An equivalence functor between gaunt categories induces a bijection on objects. -/
-noncomputable def equivOfIsEquivalenceOfIsGaunt
+@[expose] noncomputable def equivOfIsEquivalenceOfIsGaunt
     {A : Type u₁} [Category.{v₁} A] {B : Type u₂} [Category.{v₂} B]
     (F : A ⥤ B) [F.IsEquivalence] (hA : IsGauntCategory A) (hB : IsGauntCategory B) :
     A ≃ B :=
@@ -883,8 +915,9 @@ theorem equivOfIsEquivalenceOfIsGaunt_apply
     equivOfIsEquivalenceOfIsGaunt F hA hB a = F.obj a :=
   rfl
 
-/-- Equivalence of `WeakRelUniverse` along `α : J ⋙ S ≅ R ⋙ J'` when `S` is an equivalence
-and `R` is full and essentially surjective. -/
+/-- Lemma 4.10 (`lemma:transfer_relwku_equiv`, `isweq_is_universe_transfer`): equivalence
+of `WeakRelUniverse` along `α : J ⋙ S ≅ R ⋙ J'` when `S` is an equivalence and `R` is full
+and essentially surjective. -/
 theorem weakRelUniverse_iff_map_of_isEquivalence [S.IsEquivalence] [R.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') (p : Arrow D) :
     WeakRelUniverse J p ↔ WeakRelUniverse J' (S.mapArrow.obj p) := by
@@ -892,10 +925,11 @@ theorem weakRelUniverse_iff_map_of_isEquivalence [S.IsEquivalence] [R.Full] [R.E
     (Adjunction.isEquivalencePreservesLimits.{0, 0} S).preservesLimitsOfShape
   exact weakRelUniverse_iff_map α p
 
-/-- When `D` and `D'` are gaunt, `S` is an equivalence, and `R` is full and essentially
-surjective, `S.mapArrow` restricts to a bijection between weak `J`-relative universes and weak
-`J'`-relative universes. -/
-noncomputable def weakRelUniverseEquivOfIsGauntCategory
+/-- Problem 4.11 (`problem:weq.wkrelu.transfer`) / Construction 4.12
+(`constr:weq.wkrelu.transfer`, gaunt specialization): when `D, D'` are gaunt, `S` is an
+equivalence, and `R` is full and essentially surjective, `S.mapArrow` restricts to a bijection
+between weak `J`- and `J'`-relative universes. -/
+@[expose] noncomputable def weakRelUniverseEquivOfIsGauntCategory
     [S.IsEquivalence] [R.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') (hD : IsGauntCategory D) (hD' : IsGauntCategory D') :
     WeakRelUnivObj J ≃ WeakRelUnivObj J' :=
@@ -922,10 +956,11 @@ theorem weakRelUniverseEquivOfIsGauntCategory_apply_arrow
     (weakRelUniverseEquivOfIsGauntCategory α hD hD' U).arrow = S.mapArrow.obj U.arrow :=
   rfl
 
-/-- Given an explicit equivalence `eS : D ≌ D'` and a full, essentially surjective functor
-`R : C ⥤ C'` with `α : J ⋙ eS.functor ≅ R ⋙ J'`, the groupoids `WeakRelUnivObj J` and
-`WeakRelUnivObj J'` are equivalent for arbitrary (not necessarily gaunt) `D` and `D'`. -/
-def weakRelUnivGroupoidEquivOfEquivalence (eS : D ≌ D') [R.Full] [R.EssSurj]
+/-- Problem 4.11 (`problem:weq.wkrelu.transfer`) / Construction 4.12
+(`constr:weq.wkrelu.transfer`): given an equivalence `eS : D ≌ D'` and a full,
+essentially surjective `R : C ⥤ C'` with `α : J ⋙ eS.functor ≅ R ⋙ J'`, the groupoids
+`WeakRelUnivObj J` and `WeakRelUnivObj J'` are equivalent. -/
+@[expose] def weakRelUnivGroupoidEquivOfEquivalence (eS : D ≌ D') [R.Full] [R.EssSurj]
     (α : J ⋙ eS.functor ≅ R ⋙ J') :
     WeakRelUnivObj J ≌ WeakRelUnivObj J' where
   functor :=
@@ -980,10 +1015,10 @@ theorem weakRelUnivGroupoidEquivOfEquivalence_inverse_obj_arrow
       eS.inverse.mapArrow.obj V.arrow :=
   rfl
 
-/-- Groupoid equivalence `WeakRelUnivObj J ≌ WeakRelUnivObj J'` induced by an equivalence
-functor `S : D ⥤ D'` and a full, essentially surjective functor `R : C ⥤ C'` with
-`α : J ⋙ S ≅ R ⋙ J'`, valid for arbitrary categories `D, D'` (including presheaf categories). -/
-noncomputable def weakRelUnivGroupoidEquiv [S.IsEquivalence] [R.Full] [R.EssSurj]
+/-- Problem 4.11 (`problem:weq.wkrelu.transfer`) / Construction 4.12
+(`constr:weq.wkrelu.transfer`, `weq_weak_relative_universe_transfer`): groupoid
+equivalence `WeakRelUnivObj J ≌ WeakRelUnivObj J'` induced by `S : D ⥤ D'` and `R : C ⥤ C'`. -/
+@[expose] noncomputable def weakRelUnivGroupoidEquiv [S.IsEquivalence] [R.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') :
     WeakRelUnivObj J ≌ WeakRelUnivObj J' :=
   weakRelUnivGroupoidEquivOfEquivalence S.asEquivalence α
@@ -1001,10 +1036,10 @@ theorem weakRelUnivGroupoidEquiv_inverse_obj_arrow [S.IsEquivalence] [R.Full] [R
       S.asEquivalence.inverse.mapArrow.obj V.arrow :=
   rfl
 
-/-- Bijection on isomorphism classes of weak relative universes induced by
-`weakRelUnivGroupoidEquiv`, valid for arbitrary categories `D, D'` (including presheaf
-categories). -/
-noncomputable def weakRelUnivQuotientEquiv [S.IsEquivalence] [R.Full] [R.EssSurj]
+/-- Problem 4.11 (`problem:weq.wkrelu.transfer`) / Construction 4.12
+(`constr:weq.wkrelu.transfer`, `weq_weak_relative_universe_transfer`): bijection on
+isomorphism classes of weak relative universes induced by `weakRelUnivGroupoidEquiv`. -/
+@[expose] noncomputable def weakRelUnivQuotientEquiv [S.IsEquivalence] [R.Full] [R.EssSurj]
     (α : J ⋙ S ≅ R ⋙ J') :
     Quotient (weakRelUnivSetoid J) ≃ Quotient (weakRelUnivSetoid J') where
   toFun := Quotient.lift (fun U ↦ Quotient.mk _ ((weakRelUnivGroupoidEquiv α).functor.obj U))
@@ -1065,7 +1100,7 @@ instance instGroupoidArrowRelUnivObj (J : C ⥤ D) : Groupoid (ArrowRelUnivObj J
   comp_inv φ := by ext <;> simp
 
 /-- Isomorphism equivalence relation on `ArrowRelUnivObj J`. -/
-def arrowRelUnivSetoid (J : C ⥤ D) : Setoid (ArrowRelUnivObj J) where
+@[expose] def arrowRelUnivSetoid (J : C ⥤ D) : Setoid (ArrowRelUnivObj J) where
   r U₁ U₂ := Nonempty (U₁ ⟶ U₂)
   iseqv :=
     { refl := fun U ↦ ⟨𝟙 U⟩
@@ -1074,7 +1109,7 @@ def arrowRelUnivSetoid (J : C ⥤ D) : Setoid (ArrowRelUnivObj J) where
 
 /-- Forgetful map from isomorphism classes of `J`-relative universes to isomorphism classes of
 weak `J`-relative universes. -/
-def arrowRelUnivForgetToWeak (J : C ⥤ D) :
+@[expose] def arrowRelUnivForgetToWeak (J : C ⥤ D) :
     Quotient (arrowRelUnivSetoid J) → Quotient (weakRelUnivSetoid J) :=
   Quotient.lift (fun U ↦ ⟦⟨U.arrow, U.univ.toWeakRelUniverse⟩⟧)
     fun _ _ ⟨φ⟩ ↦ Quotient.sound ⟨⟨φ.iso⟩⟩
@@ -1083,9 +1118,10 @@ def arrowRelUnivForgetToWeak (J : C ⥤ D) :
 lemma arrowRelUnivForgetToWeak_mk (J : C ⥤ D) (U : ArrowRelUnivObj J) :
     arrowRelUnivForgetToWeak J ⟦U⟧ = ⟦⟨U.arrow, U.univ.toWeakRelUniverse⟩⟧ := rfl
 
-/-- Total-space gaunt specialization of Corollary 4.4
-(`weq_relative_universe_weak_relative_universe`): when `J : C ⥤ D` is fully faithful and `C` is
-gaunt, total `J`-relative universes are strictly equivalent to weak `J`-relative universes. -/
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+total-space gaunt specialization): when `J : C ⥤ D` is fully faithful and `C` is gaunt, total
+`J`-relative universes are strictly equivalent to weak `J`-relative universes. -/
+@[expose]
 noncomputable def sigmaRelUniverseEquivWeakOfIsGauntCategory (J : C ⥤ D) [J.Full] [J.Faithful]
     (hC : IsGauntCategory C) :
     (Σ p : Arrow D, RelUniverse J p) ≃ WeakRelUnivObj J where
@@ -1098,6 +1134,24 @@ noncomputable def sigmaRelUniverseEquivWeakOfIsGauntCategory (J : C ⥤ D) [J.Fu
   right_inv W := by
     obtain ⟨p, hw⟩ := W
     rfl
+
+@[simp]
+lemma sigmaRelUniverseEquivWeakOfIsGauntCategory_apply (J : C ⥤ D) [J.Full] [J.Faithful]
+    (hC : IsGauntCategory C) (P : Σ p : Arrow D, RelUniverse J p) :
+    sigmaRelUniverseEquivWeakOfIsGauntCategory J hC P = ⟨P.1, P.2.toWeakRelUniverse⟩ :=
+  rfl
+
+@[simp]
+lemma sigmaRelUniverseEquivWeakOfIsGauntCategory_apply_arrow (J : C ⥤ D) [J.Full] [J.Faithful]
+    (hC : IsGauntCategory C) (P : Σ p : Arrow D, RelUniverse J p) :
+    (sigmaRelUniverseEquivWeakOfIsGauntCategory J hC P).arrow = P.1 :=
+  rfl
+
+@[simp]
+lemma sigmaRelUniverseEquivWeakOfIsGauntCategory_symm_apply_fst (J : C ⥤ D) [J.Full] [J.Faithful]
+    (hC : IsGauntCategory C) (W : WeakRelUnivObj J) :
+    ((sigmaRelUniverseEquivWeakOfIsGauntCategory J hC).symm W).1 = W.arrow :=
+  rfl
 
 /-- Bundled `J`-relative universe object `(arrow, univ)` paired with a univalent path groupoid
 `G` on `C` (when `J` is fully faithful), for varying `arrow : Arrow D`. -/
@@ -1153,7 +1207,7 @@ theorem ext_iso {J : C ⥤ D} [J.Full] [J.Faithful] {G : PathGroupoid.{w} C} {hG
 
 /-- Lift any arrow isomorphism `iso : U₁.arrow ≅ U₂.arrow` to the unique compatible
 `ArrowRelUnivPathIso U₁ U₂` using full faithfulness of `J` and univalence of `G`. -/
-noncomputable def ofArrowIso {J : C ⥤ D} [J.Full] [J.Faithful]
+@[expose] noncomputable def ofArrowIso {J : C ⥤ D} [J.Full] [J.Faithful]
     {G : PathGroupoid.{w} C} {hG : G.IsUnivalent}
     {U₁ U₂ : ArrowRelUnivPathObj J hG} (iso : U₁.arrow ≅ U₂.arrow) :
     ArrowRelUnivPathIso U₁ U₂ :=
@@ -1217,6 +1271,7 @@ lemma ArrowRelUnivPathObj.inv_iso {J : C ⥤ D} [J.Full] [J.Faithful]
   rfl
 
 /-- Isomorphism equivalence relation on `ArrowRelUnivPathObj J hG`. -/
+@[expose]
 def arrowRelUnivPathSetoid (J : C ⥤ D) [J.Full] [J.Faithful]
     {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     Setoid (ArrowRelUnivPathObj J hG) where
@@ -1226,10 +1281,15 @@ def arrowRelUnivPathSetoid (J : C ⥤ D) [J.Full] [J.Faithful]
       symm := fun ⟨φ⟩ ↦ ⟨ArrowRelUnivPathIso.ofArrowIso φ.iso.symm⟩
       trans := fun ⟨φ⟩ ⟨ψ⟩ ↦ ⟨ArrowRelUnivPathIso.ofArrowIso (φ.iso ≪≫ ψ.iso)⟩ }
 
-/-- Total-space path-groupoid equivalence for Corollary 4.4
-(`weq_relative_universe_weak_relative_universe`): for any fully faithful `J : C ⥤ D` and
-univalent path groupoid `G` on `C`, the forgetful functor `ArrowRelUnivPathObj J hG ⥤
-WeakRelUnivObj J` is an equivalence of groupoids. -/
+@[simp]
+lemma arrowRelUnivPathSetoid_iff (J : C ⥤ D) [J.Full] [J.Faithful]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) {U₁ U₂ : ArrowRelUnivPathObj J hG} :
+    (arrowRelUnivPathSetoid J hG).r U₁ U₂ ↔ Nonempty (ArrowRelUnivPathIso U₁ U₂) := by rfl
+
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+total-space path-groupoid equivalence): for fully faithful `J : C ⥤ D` and univalent `G` on `C`,
+`ArrowRelUnivPathObj J hG ⥤ WeakRelUnivObj J` is a groupoid equivalence. -/
+@[expose]
 noncomputable def arrowRelUnivPathGroupoidEquivWeak (J : C ⥤ D) [J.Full] [J.Faithful]
     {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     ArrowRelUnivPathObj J hG ≌ WeakRelUnivObj J where
@@ -1251,8 +1311,16 @@ noncomputable def arrowRelUnivPathGroupoidEquivWeak (J : C ⥤ D) [J.Full] [J.Fa
     (fun ψ ↦ WeakRelUnivObj.hom_ext (by simp))
   functor_unitIso_comp U := WeakRelUnivObj.hom_ext (by simp)
 
-/-- Total-space quotient bijection for Corollary 4.4: bijection between path-isomorphism classes
-of `J`-relative universes and isomorphism classes of weak `J`-relative universes. -/
+@[simp]
+lemma arrowRelUnivPathGroupoidEquivWeak_functor_obj (J : C ⥤ D) [J.Full] [J.Faithful]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) (U : ArrowRelUnivPathObj J hG) :
+    (arrowRelUnivPathGroupoidEquivWeak J hG).functor.obj U =
+      ⟨U.arrow, U.univ.toWeakRelUniverse⟩ := rfl
+
+/-- Corollary 4.4 (`cor:weq.relu.relwku`, `weq_relative_universe_weak_relative_universe`,
+total-space quotient bijection): path-isomorphism classes of `J`-relative universes correspond
+bijectively to isomorphism classes of weak `J`-relative universes. -/
+@[expose]
 noncomputable def arrowRelUnivPathQuotientEquivWeak (J : C ⥤ D) [J.Full] [J.Faithful]
     {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
     Quotient (arrowRelUnivPathSetoid J hG) ≃ Quotient (weakRelUnivSetoid J) where
@@ -1263,6 +1331,11 @@ noncomputable def arrowRelUnivPathQuotientEquivWeak (J : C ⥤ D) [J.Full] [J.Fa
   left_inv := Quotient.ind fun U ↦
     Quotient.sound ⟨ArrowRelUnivPathIso.ofArrowIso (Iso.refl U.arrow)⟩
   right_inv := Quotient.ind fun W ↦ Quotient.sound ⟨WeakRelUnivIso.refl W⟩
+
+@[simp, grind =]
+lemma arrowRelUnivPathQuotientEquivWeak_mk (J : C ⥤ D) [J.Full] [J.Faithful]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) (U : ArrowRelUnivPathObj J hG) :
+    arrowRelUnivPathQuotientEquivWeak J hG ⟦U⟧ = ⟦⟨U.arrow, U.univ.toWeakRelUniverse⟩⟧ := rfl
 
 end TotalSpaceCorollary44
 

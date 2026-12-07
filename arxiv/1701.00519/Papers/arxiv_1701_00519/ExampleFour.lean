@@ -21,9 +21,9 @@ import Mathlib.Tactic
 /-!
 # Example 3.4: Complete Non-$H$-Distance Quasimetric Space on Countable Ordinals
 
-This module formalizes Example 3.4 (`\label{E3.4}`, lines 761–888) of Mitrofan M. Choban and
-Vasile Berinde, *Two open problems in the fixed point theory of contractive type mappings on
-first-countable quasimetric spaces* (`arXiv:1701.00519v1`), verified under standard Lean axioms.
+This module formalizes Example 3.4 (`main.tex`, lines 761–888) of Mitrofan M.
+Choban and Vasile Berinde, *Two open problems in the fixed point theory of contractive type mappings
+on first-countable quasimetric spaces* (`arXiv:1701.00519v1`), verified under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ first-countable quasimetric spaces* (`arXiv:1701.00519v1`), verified under stand
 
 ## Source correspondence
 
-- `main.tex`, Example 3.4 (`\label{E3.4}`, lines 761–888).
+- `main.tex`, Example 3.4 (lines 761–888).
 
 ## Formalization notes
 
@@ -57,7 +57,7 @@ single-block convergent sequences (`ex34_property_2_part1_counterexample`,
 finite ordinals $k < \omega$ are isolated points of $(X, \mathcal{T}(d))$).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function PaperLib Set TopologicalSpace Topology
 open scoped Ordinal
@@ -143,6 +143,7 @@ section OrdinalDecomposition
 abbrev CountableOrdinal := {α : Ordinal.{0} // α < ω₁}
 
 /-- The limit part $l(\alpha) = \omega \cdot (\alpha / \omega)$ of an ordinal $\alpha$. -/
+@[expose]
 noncomputable def ordLimitPart (α : Ordinal.{0}) : Ordinal.{0} :=
   Ordinal.omega0 * (α / Ordinal.omega0)
 
@@ -151,6 +152,7 @@ lemma ordLimitPart_def (α : Ordinal.{0}) :
     ordLimitPart α = Ordinal.omega0 * (α / Ordinal.omega0) := rfl
 
 /-- The finite remainder $i(\alpha) \in \omega$ of an ordinal $\alpha$ modulo $\omega$. -/
+@[expose]
 noncomputable def ordFinitePart (α : Ordinal.{0}) : ℕ :=
   (α % Ordinal.omega0).card.toNat
 
@@ -159,6 +161,7 @@ lemma ordFinitePart_def (α : Ordinal.{0}) :
     ordFinitePart α = (α % Ordinal.omega0).card.toNat := rfl
 
 /-- The next limit ordinal $l'(\alpha) = l(\alpha) + \omega$ strictly above $\alpha$. -/
+@[expose]
 noncomputable def ordNextLimit (α : Ordinal.{0}) : Ordinal.{0} :=
   ordLimitPart α + Ordinal.omega0
 
@@ -283,6 +286,7 @@ end OrdinalDecomposition
 section MapAndDistance
 
 /-- The successor self-map $g(\alpha) = \alpha + 1$ on countable ordinals. -/
+@[expose]
 def ex34Map (x : CountableOrdinal) : CountableOrdinal :=
   ⟨x.1 + 1, (Cardinal.isSuccLimit_omega 1).add_one_lt x.2⟩
 
@@ -375,6 +379,7 @@ theorem mem_orbit_of_lt_of_ordLimitPart_eq {x y : CountableOrdinal}
     _ = y.1 := ordLimitPart_add_ordFinitePart y.1
 
 /-- The quasimetric $d : X \times X \to \mathbb{R}_+$ on countable ordinals. -/
+@[expose]
 noncomputable def ex34Dist (x y : CountableOrdinal) : ℝ :=
   if x = y then 0
   else if ordLimitPart x.1 = ordLimitPart y.1 then
@@ -451,7 +456,7 @@ end MapAndDistance
 
 section Properties
 
-/-- **Property 1 of Example 3.4** (`\label{E3.4}`, lines 789–799):
+/-- **Property 1 of Example 3.4** (`main.tex`, lines 789–799):
 1. $d$ is symmetric on the orbit $O(\alpha, g)$ and $d(g(x), g(y)) = 2^{-1} d(x, y)$ on
    $O(\alpha, g)$;
 2. $(g^n(\alpha))_{n \ge 0}$ is a Cauchy sequence in $(X, d)$;
@@ -576,7 +581,7 @@ private lemma iSup_le_of_eventually_le {f : ℕ → Ordinal.{0}} {c : Ordinal.{0
     obtain ⟨m, hmN, hnm⟩ := hex
     exact hnm.le.trans (hev m hmN)
 
-/-- **Property 2(3) of Example 3.4** (`\label{E3.4}`, line 810): whenever
+/-- **Property 2(3) of Example 3.4** (`main.tex`, line 810): whenever
 $\check{\alpha} = \vec{\alpha}$, $i(\alpha_n) \to \infty$ and the minimum limit point equals
 $\vec{\alpha}$. -/
 theorem ex34_property_2_part3 {u : ℕ → CountableOrdinal} (hu : ∃ γ, ConvergesTo ex34Dist u γ)
@@ -641,8 +646,8 @@ theorem ex34_property_2_part3 {u : ℕ → CountableOrdinal} (hu : ∃ γ, Conve
   rw [heq_dist]
   exact tendsto_half_pow_atTop.comp ht₀
 
-/-- **Property 2 of Example 3.4** (`\label{E3.4}`, lines 801–810, sharp form): for any
-convergent Cauchy sequence $(u_n)$ in $(X, d)$ with $\check{\alpha} = \sup_n l(u_n)$ and
+/-- **Property 2 of Example 3.4** (`main.tex`, lines 801–810, sharp form): for any convergent
+Cauchy sequence $(u_n)$ in $(X, d)$ with $\check{\alpha} = \sup_n l(u_n)$ and
 $\vec{\alpha} = \sup_n l'(u_n)$:
 1. Either $i(u_n) \to b$ for some $b \in \mathbb{N}$ or $i(u_n) \to \infty$;
 2. When $i(u_n) \to b \in \mathbb{N}$ and no initial term exceeds the strict tail supremum
@@ -909,7 +914,7 @@ theorem ex34_property_2_part2_counterexample :
     have hlim_z0 : ordLimitPart γ.1 = ordLimitPart z0.1 := by simp [z0, hlim0]
     exact (ex34_property_1 z0).2.2.2 γ hlim_z0 hγ
 
-/-- **Property 3 of Example 3.4** (`\label{E3.4}`, lines 813–881): $(X, d)$ is a complete
+/-- **Property 3 of Example 3.4** (`main.tex`, lines 813–881): $(X, d)$ is a complete
 $T_0$-quasimetric space. -/
 theorem ex34_property_3 : Metric.IsT0QuasiMetric ex34Dist ∧ IsComplete ex34Dist := by
   have hq : Metric.IsT0QuasiMetric ex34Dist := by
@@ -1069,8 +1074,8 @@ theorem ex34_property_3 : Metric.IsT0QuasiMetric ex34Dist ∧ IsComplete ex34Dis
     rw [heq_u, ex34Dist_self, dist_self]
     exact hε
 
-/-- **Property 4 of Example 3.4** (`\label{E3.4}`, line 883): $d(g(x), g(y)) < d(x, y)$ for all
-distinct $x, y \in X$. -/
+/-- **Property 4 of Example 3.4** (`main.tex` line 883): $d(g(x), g(y)) < d(x, y)$
+for all distinct $x, y \in X$. -/
 theorem ex34_property_4 {x y : CountableOrdinal} (hxy : x ≠ y) :
     ex34Dist (ex34Map x) (ex34Map y) < ex34Dist x y := by
   have hl_map : ∀ z : CountableOrdinal, ordLimitPart (ex34Map z).1 = ordLimitPart z.1 :=
@@ -1098,10 +1103,10 @@ where
     have h1 : (1 / 2 : ℝ) ^ k = 2 * (1 / 2 : ℝ) ^ (k + 1) := by ring
     linarith [half_pow_pos (k + 1)]
 
-/-- **Property 5 of Example 3.4** (`\label{E3.4}`, lines 885–887): for every $n \in \omega$,
-$X_n = \{\alpha \in X : i(\alpha) \le n\}$ is a closed, discrete, metrizable subspace of
-$(X, \mathcal{T}(d))$ satisfying $d(x, y) \ge 2^{-n}$ for all distinct $x, y \in X_n$, and
-$X \setminus X_n$ is open. -/
+/-- **Property 5 of Example 3.4** (`main.tex` lines 885–887): for every
+$n \in \omega$, $X_n = \{\alpha \in X : i(\alpha) \le n\}$ is a closed, discrete, metrizable
+subspace of $(X, \mathcal{T}(d))$ satisfying $d(x, y) \ge 2^{-n}$ for all distinct $x, y \in X_n$,
+and $X \setminus X_n$ is open. -/
 theorem ex34_property_5 (n : ℕ) :
     let X_n : Set CountableOrdinal := {x : CountableOrdinal | ordFinitePart x.1 ≤ n}
     @IsClosed CountableOrdinal (Metric.weakMetricTopology ex34Dist) X_n ∧

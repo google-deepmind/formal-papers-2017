@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.Floor
 # Standing Assumptions, Controlled Trajectories, and Discounted Exit Value Functions
 
 This module formalizes the foundational objects and single-branch trajectory/value theory of
-Bagagiolo and Maggistro (`arXiv:1710.07160v1`) under standard Lean axioms:
+Bagagiolo and Maggistro (`arXiv:1710.07160v3`) under standard Lean axioms:
 
 1. **Standing assumptions, constancy extensions, and branch Hamiltonians**: bounded Lipschitz
    branch dynamics (`IsBranchDynamics`), junction controllability

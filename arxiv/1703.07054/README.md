@@ -1,5 +1,7 @@
 # Name-free combinators for concurrency (`arXiv:1703.07054v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Lucius Gregory Meredith and Michael Stay, *"Name-free combinators for
 concurrency"* (`arXiv:1703.07054v2`), verified under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s.
@@ -26,23 +28,18 @@ replacing `x!(@Q) ↦ x!(Q)` with `x!(y) ↦ x!(*y)` in the $\pi$-to-$\rho$ tran
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Both literal headline theorems in `main.tex` (`arXiv:1703.07054v2`) are
-disproved under all standing and local hypotheses of the paper, strictly under standard Lean axioms:
-
-- **Theorem 1** (`main.tex:777-779`, `arXiv:1703.07054v2`): $P \stackrel{\centerdot}{\approx}_{\pi} Q \iff \llbracket P \rrbracket \stackrel{\centerdot}{\approx}_{\mathsf{FN}(P)} \llbracket Q \rrbracket$ is disproved by `Papers.arxiv_1703_07054.theorem1_literal_refuted` (direct negation of both the literal $\mathsf{FN}(P)$ and symmetrized $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$ biconditionals on `Papers.arxiv_1703_07054.yoshidaToRho`), `Papers.arxiv_1703_07054.theorem1_refuted_asymmetric_fn` (asymmetric observation set $\mathsf{FN}(P)$ on $P = 0$, $Q = \mathsf{m}(@0, @0)$), `Papers.arxiv_1703_07054.theorem1_refuted_backward_symmetric` (reverse direction `⇐` under $\mathsf{FN}(P) = \mathsf{FN}(Q)$), and `Papers.arxiv_1703_07054.theorem1_refuted_forward_symmetric` (forward direction `⇒` for $c \in \mathsf{FN}(P) \cap \mathsf{FN}(Q)$ and every $\mathcal{N} \ni c$, refuting both $\mathsf{FN}(P)$ and $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$). Standing-hypothesis non-vacuity is witnessed by `Papers.arxiv_1703_07054.yoshidaToRho_nonvacuity`, and the repaired strict-RHO variant (omitting `*(@(P)) ≡ P`) recovers exact faithfulness on atomic combinators in `Papers.arxiv_1703_07054.yoshidaAtomicToStrictRho_faithful`.
-- **Theorem 2 (Correctness)** (`main.tex:1054-1056`, `arXiv:1703.07054v2`): $P \stackrel{\centerdot}{\approx}_{\pi} Q \iff \llbracket P \rrbracket \stackrel{\centerdot}{\approx}_{r(\mathsf{FN}(P))} \llbracket Q \rrbracket$ is disproved by `Papers.arxiv_1703_07054.theorem2_literal_refuted` (direct negation of both the literal $\mathsf{FN}(P)$ and symmetrized $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$ biconditionals on `Papers.arxiv_1703_07054.piToRho`), `Papers.arxiv_1703_07054.theorem2_refuted_asymmetric_fn` (asymmetric observation set $\mathsf{FN}(P)$ on $P = 0$, $Q = a!(b)$), and `Papers.arxiv_1703_07054.theorem2_refuted_bound_payload` (forward direction `⇒` on the `new`-free, replication-free fragment with $\mathsf{FN}(P) = \mathsf{FN}(Q)$ under both plain $\pi$-calculus reduction and full Appendix §4.4 reduction with name equivalence, for every $\mathcal{N} \ni c$). Standing-hypothesis non-vacuity is witnessed by `Papers.arxiv_1703_07054.piToRho_nonvacuity`, while the repaired output rule $x!(y) \mapsto x!(*y)$ restores the expected weak `{c}`-barb in `Papers.arxiv_1703_07054.repaired_counterexample_exhibits_barb` and proves Appendix Example 1 in `Papers.arxiv_1703_07054.example_repaired_rho_barbedBisim`.
-
-Downstream results not formalized (depend on refuted Theorem 1 / Theorem 2): None (neither refuted
-theorem is invoked by any subsequent compiled theorem in `main.tex`).
-
 ## Formalization Notes
 
 All references below are to the compiled source `main.tex`
-(`arXiv:1703.07054v2`).
+(`arXiv:1703.07054v2`). Both literal headline biconditionals (**Theorem 1** and **Theorem 2**)
+are disproved under all standing and local hypotheses of the paper, strictly under standard Lean
+axioms. Downstream results not formalized (depending on Theorem 1 or Theorem 2): None (neither
+theorem is invoked by any subsequent compiled theorem in `main.tex`).
 
 ### Theorem 1 and the RHO Combinator Calculus (`main.tex:449-802`)
+
+Theorem 1 (`main.tex:777-779`, `arXiv:1703.07054v2`) states
+$P \stackrel{\centerdot}{\approx}_{\pi} Q \iff \llbracket P \rrbracket \stackrel{\centerdot}{\approx}_{\mathsf{FN}(P)} \llbracket Q \rrbracket$.
 
 1. **Structural congruence `*(@(P)) ≡ P` (Definition 3, `main.tex:475-481`) interacts globally with dereference reduction (`main.tex:467, 479-480, 777-779`):**
    In the RHO combinator calculus, structural congruence includes the commutative monoid laws
@@ -55,10 +52,11 @@ All references below are to the compiled source `main.tex`
    even on `new`-free, replication-free Yoshida processes—the reverse direction `⇐` even with
    $\mathsf{FN}(P) = \mathsf{FN}(Q)$
    (`Papers.arxiv_1703_07054.theorem1_refuted_backward_symmetric`), and the forward direction `⇒`
-   even with $c \in \mathsf{FN}(P) \cap \mathsf{FN}(Q)$
+   even with $c \in \mathsf{FN}(P) \cap \mathsf{FN}(Q)$ and every $\mathcal{N} \ni c$
    (`Papers.arxiv_1703_07054.theorem1_refuted_forward_symmetric`), yielding the direct refutation
-   `Papers.arxiv_1703_07054.theorem1_literal_refuted` for both $\mathsf{FN}(P)$ and
-   $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$ (with standing-hypothesis non-vacuity witness
+   `Papers.arxiv_1703_07054.theorem1_literal_refuted` of both the literal $\mathsf{FN}(P)$ and
+   symmetrized $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$ biconditionals on
+   `Papers.arxiv_1703_07054.yoshidaToRho` (with standing-hypothesis non-vacuity witness
    `Papers.arxiv_1703_07054.yoshidaToRho_nonvacuity`). It also affects Remark 1 at
    `main.tex:792-802`: although no rewrite rule introduces `*a`, the structural congruence law
    `*(@(P)) ≡ P` allows any process `P` to be rewritten to `*(@P)` and react with `m(@P, Q)`.
@@ -105,6 +103,9 @@ All references below are to the compiled source `main.tex`
 
 ### Theorem 2 and the Appendix $\pi$-to-$\rho$ Translation (`main.tex:839-1102`)
 
+Theorem 2 (Correctness, `main.tex:1054-1056`, `arXiv:1703.07054v2`) states
+$P \stackrel{\centerdot}{\approx}_{\pi} Q \iff \llbracket P \rrbracket \stackrel{\centerdot}{\approx}_{r(\mathsf{FN}(P))} \llbracket Q \rrbracket$.
+
 1. **Static quote-stripping output clause `[[x!(@Q)]]_2nd(n, p) = x!(Q)` (`main.tex:1011, 1054-1056`):**
    Every $\pi$-calculus name in the Appendix is a $\rho$-name $@Q$ (`main.tex:935-936`). Clause
    `main.tex:1011` strips the outer `@` statically at translation time:
@@ -115,12 +116,14 @@ All references below are to the compiled source `main.tex`
    occurs free in $R_y$ (for $y \neq @0$). Consequently, substituting $@R_c$ for $y$ leaves the
    payload $R_y$ unchanged instead of forwarding $c$, so $\llbracket P \rrbracket$ never produces a
    barb on $c$, whereas $Q = \mathsf{for}(y \leftarrow a)\, b!(c) \mid \mathsf{for}(z \leftarrow b)\, z!(d) \mid a!(c)$
-   is barbed bisimilar to $P$ in the $\pi$-calculus (for every observation set, under both `PiRed`
-   and full `PiRhoRed` with name equivalence `main.tex:965` in Definition 10) and
-   $\llbracket Q \rrbracket$ exhibits a weak barb on $c$
-   (`Papers.arxiv_1703_07054.theorem2_refuted_bound_payload` and
-   `Papers.arxiv_1703_07054.theorem2_literal_refuted`, with standing-hypothesis non-vacuity
-   witness `Papers.arxiv_1703_07054.piToRho_nonvacuity`).
+   is barbed bisimilar to $P$ in the $\pi$-calculus (for every observation set $\mathcal{N} \ni c$,
+   under both plain $\pi$-calculus reduction `PiRed` and full Appendix §4.4 reduction `PiRhoRed`
+   with name equivalence `main.tex:965` in Definition 10) and $\llbracket Q \rrbracket$ exhibits a
+   weak barb on $c$ (`Papers.arxiv_1703_07054.theorem2_refuted_bound_payload` and
+   `Papers.arxiv_1703_07054.theorem2_literal_refuted`, which directly negates both the literal
+   $\mathsf{FN}(P)$ and symmetrized $\mathsf{FN}(P) \cup \mathsf{FN}(Q)$ biconditionals on
+   `Papers.arxiv_1703_07054.piToRho`, with standing-hypothesis non-vacuity witness
+   `Papers.arxiv_1703_07054.piToRho_nonvacuity`).
 2. **Asymmetric observation set $r(\mathsf{FN}(P))$ (`main.tex:1054-1056`):**
    As in Theorem 1, taking $P = 0$ ($\mathsf{FN}(P) = \emptyset$) and $Q = a!(b)$ makes the
    right-hand side hold vacuously while $P \not\stackrel{\centerdot}{\approx}_{\pi} Q$

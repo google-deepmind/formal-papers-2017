@@ -19,11 +19,11 @@ import Mathlib.Tactic.FinCases
 /-!
 # Theorem 1 (Worst-Case Correctness of the Union-Find Decoder) and Section 5 Weighted Growth
 
-This module proves **Theorem 1** (`\label{theo:UF_perf}`, `main.tex:429-459`) of Nicolas Delfosse
-and Naomi H. Nickerson, *"Almost-linear time decoding algorithm for topological codes"*
-(`arXiv:1709.06218`), together with the **Section 5 Weighted Growth** variant
-(`main.tex:730-750`) and a general tightness theorem showing that the bound `t + 2 * s < d` is
-sharp on `toricCode2DGraph q hq` for every `q ≥ 2` and every `t + 2 * s = q`.
+This module proves **Theorem 1** (`main.tex:429-459`) of Nicolas Delfosse and Naomi H.
+Nickerson, *"Almost-linear time decoding algorithm for topological codes"* (`arXiv:1709.06218`),
+together with the **Section 5 Weighted Growth** variant (`main.tex:730-750`) and a general
+tightness theorem showing that the bound `t + 2 * s < d` is sharp on `toricCode2DGraph q hq` for
+every `q ≥ 2` and every `t + 2 * s = q`.
 
 ## Main definitions
 
@@ -37,7 +37,7 @@ sharp on `toricCode2DGraph q hq` for every `q ≥ 2` and every `t + 2 * s = q`.
   `HasBoundedForest` and `AllHalfClustersEven` yields a stabilizer-equivalent correction whenever
   `(ε₀.card + 2 * (err \ ε₀).card : ℕ∞) < G.code.zDistENat`.
 * `GraphCSSCode.naiveUFDecoder_correct`, `GraphCSSCode.naiveUFDecoder_correct_of_distENat`,
-  `naiveUFDecoder_correct_toricCode2D`: **Theorem 1** (`\label{theo:UF_perf}`) for Algorithm 1 on
+  `naiveUFDecoder_correct_toricCode2D`: **Theorem 1** (`main.tex:429-459`) for Algorithm 1 on
   arbitrary `GraphCSSCode` instances and on Kitaev's 2D toric code (`t + 2 * s < q`).
 * `GraphCSSCode.naiveUFDecoder_correct_purePauli`,
   `GraphCSSCode.naiveUFDecoder_correct_pureErasure`: pure-Pauli (`2 * s < d`) and pure-erasure
@@ -689,7 +689,7 @@ private lemma isForestEdges_of_fullHalfEdges_subset_acyclic [Fintype V] [Fintype
     omega
   exact hTU_acyc w ⟨⟨⟨hen hc.edges_nodup⟩, hne_nil⟩, hsn hc.support_nodup hc.edges_nodup⟩
 
-/-! ### Main Correctness Theorem (Theorem 1, `\label{theo:UF_perf}`) -/
+/-! ### Main Correctness Theorem (Theorem 1, `main.tex:429-459`) -/
 
 /-- **Core Theorem 1 Reduction**: any validated half-edge erasure `H` satisfying
 `G.fullHalfEdges ε₀ ⊆ H`, `G.HasBoundedForest ε₀ err H`, and `G.AllHalfClustersEven H σ` yields
@@ -816,7 +816,7 @@ theorem correct_of_hasBoundedForest [Fintype V] [Fintype E] [Fintype F]
     rw [hR_eq, edgeIndicator_symmDiff]
     exact Submodule.add_mem _ hR'_stab hC_stab
 
-/-- **Theorem 1 (`\label{theo:UF_perf}`, `main.tex:429-459`)**: Algorithm 1 (`naiveUFDecoder`)
+/-- **Theorem 1 (`main.tex:429-459`)**: Algorithm 1 (`naiveUFDecoder`)
 corrects every combined erasure `ε₀` and `Z`-error `err` satisfying
 `t + 2 * s < d_Z`, where `t = ε₀.card` is the number of erased qubits and `s = (err \ ε₀).card`
 is the number of non-erased Pauli `Z`-errors. -/
@@ -868,14 +868,77 @@ theorem naiveUFDecoder_correct_pureErasure [Fintype V] [Fintype E] [Fintype F]
 
 /-! ### Section 5: Weighted Growth Version of the Union-Find Decoder -/
 
-/-- Boundary size of `x`'s cluster in `H` (`main.tex:745-746`): the number of vertices in `x`'s
-cluster that are incident to at least one half-edge not yet in `H`. -/
+/-- Boundary size of `x`'s cluster in `H` (`main.tex:579-580, 745-746`): the number of
+boundary vertices in `x`'s cluster, i.e., vertices in `x`'s cluster incident to at least one
+edge not yet fully in `G.fullEdges H`. -/
 noncomputable def clusterBoundarySize [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (x : V ⊕ E) : ℕ := by
   classical
   exact (Finset.univ.filter fun v : V ↦
     (G.halfEdgeGraph H).Reachable x (.inl v) ∧
-      ∃ h : HalfEdge G, h.vertex = v ∧ h ∉ H).card
+      ∃ e : E, v ∈ G.ends e ∧ e ∉ G.fullEdges H).card
+
+/-- Characterization of `clusterBoundarySize` against any decidable predicate equivalent to
+boundary membership in `x`'s cluster. -/
+theorem clusterBoundarySize_eq_card_of_iff [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E]
+    (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (x : V ⊕ E)
+    (p : V → Prop) [DecidablePred p]
+    (hp : ∀ v : V, p v ↔
+      (G.halfEdgeGraph H).Reachable x (.inl v) ∧
+        ∃ e : E, v ∈ G.ends e ∧ e ∉ G.fullEdges H) :
+    G.clusterBoundarySize H x = (Finset.univ.filter p).card := by
+  classical
+  change (Finset.univ.filter fun v : V ↦
+    (G.halfEdgeGraph H).Reachable x (.inl v) ∧
+      ∃ e : E, v ∈ G.ends e ∧ e ∉ G.fullEdges H).card = _
+  congr 1
+  ext v
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact (hp v).symm
+
+/-- `clusterBoundarySize` depends only on the connected component of `x` in `G.halfEdgeGraph H`. -/
+theorem clusterBoundarySize_eq_of_reachable [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : GraphCSSCode V E F} {H : Finset (HalfEdge G)} {x y : V ⊕ E}
+    (hxy : (G.halfEdgeGraph H).Reachable x y) :
+    G.clusterBoundarySize H x = G.clusterBoundarySize H y := by
+  classical
+  simp only [clusterBoundarySize]
+  congr 1
+  ext v
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+  exact and_congr_left fun _ => ⟨fun h => hxy.symm.trans h, fun h => hxy.trans h⟩
+
+/-- Every odd cluster of `G.syndromeSet err` (when `G.fullHalfEdges ε₀ ⊆ H`) has strictly
+positive boundary size (`≥ 1`), including half-grown clusters. -/
+theorem clusterBoundarySize_pos_of_odd [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
+    {G : GraphCSSCode V E F} {ε₀ err : Finset E} {H : Finset (HalfEdge G)}
+    (hinit : G.fullHalfEdges ε₀ ⊆ H) {x : V ⊕ E}
+    (hodd : Odd (G.clusterSyndrome H (G.syndromeSet err) x).card) :
+    0 < G.clusterBoundarySize H x := by
+  classical
+  obtain ⟨h, _, hh_notH, hinc⟩ := exists_uncovered_error_halfEdge_of_odd hinit hodd
+  have he_not_full : h.edge ∉ G.fullEdges H := by
+    rw [mem_fullEdges_iff]
+    push Not
+    exact ⟨h.vertex, h.mem_ends, hh_notH⟩
+  have hmem : ∃ v : V, (G.halfEdgeGraph H).Reachable x (.inl v) ∧
+      ∃ e : E, v ∈ G.ends e ∧ e ∉ G.fullEdges H := by
+    rcases hinc with hv | he
+    · exact ⟨h.vertex, hv, h.edge, h.mem_ends, he_not_full⟩
+    · obtain ⟨u, hu⟩ := Finset.card_pos.mp hodd.pos
+      have hxu : (G.halfEdgeGraph H).Reachable x (.inl u) :=
+        ((G.mem_clusterSyndrome_iff H _ x u).mp hu).2
+      obtain ⟨p⟩ := he.symm.trans hxu
+      cases p with
+      | @cons _ y _ hadj _ =>
+        rcases y with v | e'
+        · have hv_mem : v ∈ G.ends h.edge := ((halfEdgeGraph_adj_inr_inl G H h.edge v).mp hadj).1
+          exact ⟨v, he.trans (SimpleGraph.Adj.reachable hadj), h.edge, hv_mem, he_not_full⟩
+        · exact False.elim ((halfEdgeGraph_adj_inr_inr G H h.edge e').mp hadj)
+  obtain ⟨v, hv_reach, hv_bd⟩ := hmem
+  rw [clusterBoundarySize, Finset.card_pos]
+  exact ⟨v, Finset.mem_filter.mpr ⟨Finset.mem_univ v, hv_reach, hv_bd⟩⟩
 
 /-- One step of the Section 5 **Weighted Growth** decoder (`main.tex:745-746`): if any odd cluster
 exists, select an odd cluster minimizing `clusterBoundarySize` and grow that single cluster by

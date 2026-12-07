@@ -62,18 +62,20 @@ independence (`finrank = 50`), and establishes all 22 mixed second-to-third-orde
   `+ recOp 0 * recOp 7 * recOp 7 - recOp 1 * recOp 5 * recOp 7`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
 /-! ### 1. PBW Coefficient Extraction and Triangular Linear Independence -/
 
 /-- Integer coefficient of a normal-form Weyl monomial `t : WTerm` in `f : WForm`. -/
+@[expose]
 def wformCoeff (t : WTerm) (f : WForm) : ℤ :=
   f.foldr (fun tc acc ↦ (if tc.1 = t then tc.2 else 0) + acc) 0
 
 /-- `ℝ`-linear functional extracting the normally ordered PBW coefficient of `t : WTerm` from an
 operator in `spatialOp` via `weylSymbol ∘ spatialToWeyl`. -/
+@[expose]
 noncomputable def wtermCoeffLinear (t : WTerm) : spatialOp →ₗ[ℝ] ℝ where
   toFun R :=
     ((weylSymbol (spatialToWeyl R)).coeff
@@ -89,7 +91,7 @@ private noncomputable def wtermDExp (t : WTerm) : Fin 4 →₀ ℕ :=
   Finsupp.single 1 t.b0 + Finsupp.single 2 t.b1 + Finsupp.single 3 t.b2
 private theorem wtermCoeffLinear_apply_exp (t : WTerm) (R : spatialOp) :
     wtermCoeffLinear t R =
-      ((weylSymbol (spatialToWeyl R)).coeff (wtermDExp t)).coeff (wtermXExp t) := rfl
+      ((weylSymbol (spatialToWeyl R)).coeff (wtermDExp t)).coeff (wtermXExp t) := by rfl
 private theorem xOp_pow_apply (i : Fin 4) (k : ℕ) (q : MvPolynomial (Fin 4) ℝ) :
     ((xOp i ^ k : WeylOp) : Module.End ℝ (MvPolynomial (Fin 4) ℝ)) q =
       MvPolynomial.X i ^ k * q := by
@@ -190,6 +192,7 @@ theorem linearIndependent_evalWForm_of_triangular {ι : Type*} [LinearOrder ι] 
   linearIndependent_evalWForm_of_order f id piv Function.injective_id hdiag htri
 
 /-- Computable upper-triangularity test on pre-evaluated `(WForm, pivot)` pairs. -/
+@[expose]
 def checkTriangularForms : List (WForm × WTerm) → Bool
   | [] => true
   | (wf, t) :: rest =>
@@ -197,6 +200,7 @@ def checkTriangularForms : List (WForm × WTerm) → Bool
       checkTriangularForms rest
 
 /-- Computable certificate checking that `pivs` covers `Fin m` and is upper-triangular for `f`. -/
+@[expose]
 def isValidTriangularPivots (m : ℕ) (f : Fin m → WForm) (pivs : List (Fin m × WTerm)) : Bool :=
   (List.finRange m).all (fun k ↦ pivs.any (fun p ↦ p.1 == k)) &&
     checkTriangularForms (pivs.map fun p ↦ (f p.1, p.2))
@@ -252,11 +256,13 @@ theorem linearIndependent_evalWForm_of_pivots {m : ℕ} (f : Fin m → WForm)
 
 /-- `ℝ`-submodule of `spatialOp` spanned by all unordered recursion-operator products
 `(l.map recOp).prod` of word length at most `n`. -/
+@[expose]
 noncomputable def recOpWordSpan (n : ℕ) : Submodule ℝ spatialOp :=
   Submodule.span ℝ { R : spatialOp | ∃ l : List (Fin 9), l.length ≤ n ∧ (l.map recOp).prod = R }
 
 /-- `ℝ`-submodule of `spatialOp` spanned by all nondecreasingly ordered recursion-operator products
 `(l.map recOp).prod` (`l.SortedLE`) of word length at most `n`. -/
+@[expose]
 noncomputable def recOpOrderedSpan (n : ℕ) : Submodule ℝ spatialOp :=
   Submodule.span ℝ
     { R : spatialOp | ∃ l : List (Fin 9), l.SortedLE ∧ l.length ≤ n ∧ (l.map recOp).prod = R }
@@ -377,6 +383,7 @@ theorem recOpWordSpan_eq_orderedSpan (n : ℕ) : recOpWordSpan n = recOpOrderedS
 
 /-- Word table for the fifty up-to-second-order recursion basis elements (`0..48` list the 49
 ordered monomials of degree 1 and 2, and `49` represents the unit `1`). -/
+@[expose]
 def sec22Word (k : Fin 50) : List (Fin 9) :=
   match k.val with
   | 0 => [0] | 1 => [0, 0] | 2 => [1] | 3 => [0, 1] | 4 => [1, 1] | 5 => [2]
@@ -390,6 +397,7 @@ def sec22Word (k : Fin 50) : List (Fin 9) :=
   | 48 => [8, 8] | _ => []
 
 /-- Normal-form `WForm` product of a word of recursion-operator indices `w : List (Fin 9)`. -/
+@[expose]
 def wformWord (w : List (Fin 9)) : WForm := w.foldr (fun i ↦ wformMul (wformRec i)) wformOne
 
 /-- Evaluating `wformWord w` yields the spatial operator product `(w.map recOp).prod`. -/
@@ -401,8 +409,10 @@ def wformWord (w : List (Fin 9)) : WForm := w.foldr (fun i ↦ wformMul (wformRe
     rw [wformWord, List.foldr_cons, evalWForm_mul, evalWForm_wformRec, ← wformWord, ih]; rfl
 
 /-- Normal-form `WForm` family for the fifty-element up-to-second-order recursion basis. -/
+@[expose]
 def wformSec22 (k : Fin 50) : WForm := wformWord (sec22Word k)
 /-- The fifty-element basis of up-to-second-order recursion operator monomials in `spatialOp`. -/
+@[expose]
 noncomputable def sec22BasisOp (k : Fin 50) : spatialOp := ((sec22Word k).map recOp).prod
 /-- Evaluating `wformSec22 k` recovers `sec22BasisOp k`. -/
 @[simp] theorem evalWForm_wformSec22 (k : Fin 50) : evalWForm (wformSec22 k) = sec22BasisOp k :=

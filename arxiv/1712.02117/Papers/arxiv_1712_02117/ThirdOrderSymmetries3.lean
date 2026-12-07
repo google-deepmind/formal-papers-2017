@@ -53,7 +53,7 @@ independence across all fifty-five entries, under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -61,15 +61,17 @@ namespace Papers.arxiv_1712_02117
 
 /-- Positive integer denominators (uniformly equal to `1`, as every entry in this batch has
 integer coefficients) for the third batch of fifty-five third-order generalized symmetries. -/
+@[expose]
 def thirdSymm3Denom : Fin 55 → ℕ := fun _ ↦ 1
 
-@[simp] theorem thirdSymm3Denom_apply (k : Fin 55) : thirdSymm3Denom k = 1 := rfl
+@[simp] theorem thirdSymm3Denom_apply (k : Fin 55) : thirdSymm3Denom k = 1 := by rfl
 
 /-- Every denominator `thirdSymm3Denom k` is nonzero. -/
 theorem thirdSymm3Denom_ne_zero : ∀ k : Fin 55, thirdSymm3Denom k ≠ 0 := by decide
 
 /-- Integer-coefficient canonical `WForm` normal forms for the fifty-five third-order
 generalized symmetry operators in the third batch. -/
+@[expose]
 def wformThirdSymm3 (k : Fin 55) : WForm :=
   match k.val with
   | 0 => [(⟨0,0,0,0,0,1,1⟩, 1)]
@@ -188,13 +190,15 @@ def wformThirdSymm3 (k : Fin 55) : WForm :=
 
 /-- Spatial differential operators in `spatialOp` for the third batch of fifty-five third-order
 generalized symmetries. -/
+@[expose]
 noncomputable def thirdSymm3Op (k : Fin 55) : spatialOp :=
   evalWFormDiv (thirdSymm3Denom k) (wformThirdSymm3 k)
 theorem thirdSymm3Op_def (k : Fin 55) :
-    thirdSymm3Op k = evalWFormDiv (thirdSymm3Denom k) (wformThirdSymm3 k) := rfl
+    thirdSymm3Op k = evalWFormDiv (thirdSymm3Denom k) (wformThirdSymm3 k) := by rfl
 
 /-- Spatial jet characteristics in `JetPoly` for the third batch of fifty-five third-order
 generalized symmetries. -/
+@[expose]
 noncomputable def thirdSymm3Char (k : Fin 55) : JetPoly := opToJetChar (thirdSymm3Op k)
 @[simp] theorem thirdSymm3Char_eq_evalJetFormDiv (k : Fin 55) :
     thirdSymm3Char k = evalJetFormDiv (thirdSymm3Denom k) (wformThirdSymm3 k) :=

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Achievable Information Rates for Symbol-Wise Decoding under Uniform Input
 
-This module formalizes Section III of `arXiv:1705.07011v1`, covering the
+This module formalizes Section III of `arXiv:1705.07011v7`, covering the
 achievable information rates (AIRs) under a uniform input distribution $p_X(x) = 1 / M$ for the
 three symbol-wise coded modulation schemes introduced in Section II:
 
@@ -90,7 +90,7 @@ three symbol-wise coded modulation schemes introduced in Section II:
 ## Source correspondence
 
 Corresponds to Section III (lines 228–318) of `CMH_finalversion_v02_arxive.tex`
-(`arXiv:1705.07011v1`, compiled under `\mathtoolsset{showonlyrefs}`):
+(`arXiv:1705.07011v7`, compiled under `\mathtoolsset{showonlyrefs}`):
 * Section III-A (lines 233–240; unnumbered display): `awgnMixtureDensity`, `airSDDSW`.
 * Section III-B (lines 242–250; unnumbered display): `airHdChaDSW`, `airHdChaDSW_eq_expectation`,
   `awgnAirHdChaDSW`.

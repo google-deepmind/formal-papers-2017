@@ -1,5 +1,7 @@
 # Providing Wireless Coverage to High-rise Buildings Using UAVs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"Providing Wireless Coverage to High-rise Buildings Using UAVs"* by Hazim
 Shakhatreh, Abdallah Khreishah, and Bo Ji (`arXiv:1705.09770v1`).
 
@@ -9,8 +11,7 @@ Shakhatreh, Abdallah Khreishah, and Bo Ji (`arXiv:1705.09770v1`).
 > entire building box; (2) **Theorem 2** (`ICC.tex:203-205`) claiming that $z_{\mathrm{UAV}} =
 > 0.5 z_b$ unconditionally minimizes total transmit power for symmetric indoor users; and (3)
 > **Theorem 3** (`ICC.tex:268-270`) claiming that $y_{\mathrm{UAV}} = 0.5 y_b$ unconditionally
-> minimizes total transmit power for symmetric indoor users. See **Refuted Key Results** and
-> **Formalization Notes** below.
+> minimizes total transmit power for symmetric indoor users. See **Formalization Notes** below.
 
 ## Source & Attribution
 
@@ -33,43 +34,6 @@ Shakhatreh, Abdallah Khreishah, and Bo Ji (`arXiv:1705.09770v1`).
   preprint `arXiv:1705.09770v1` by translating and formalizing its mathematical definitions,
   equations, algorithms, and theorems in Lean 4. No endorsement by or affiliation with the original
   authors or copyright holders is implied.
-
-## Refuted Key Results
-
-* **Section IV.A worst-location dominance claim (`ICC.tex:138`, `arXiv:1705.09770v1`)** —
-  disproved by `Papers.arxiv_1705_09770.disproof_worstCorner_maxIncidentAngle` (strictly larger
-  incident angle at the back-wall midpoint $(x_b, 0.5 y_b, 0)$ for every building with $y_b, z_b >
-  0$ and every $x_{\mathrm{UAV}}$) and `Papers.arxiv_1705_09770.disproof_worstCorner_maxPathLoss`
-  (strictly larger ITU path loss at $(x_b, 0.5 y_b, 0)$ at the Theorem 1 placement), with concrete
-  benchmark witness `Papers.arxiv_1705_09770.caseOne_benchmark_disproof_worstCorner`.
-  Theorem 1's prose claim ("minimizes the transmit power required to cover the building") relied on
-  this refuted box-wide back-corner dominance claim; accordingly, Theorem 1 is repaired and scoped
-  in the formalization to exact global optimality and uniqueness for the four symmetric back-wall
-  corners `worstCorner00`–`worstCorner11`, alongside the positive back-edge dominance regime
-  (`userPathLoss_midBuildingUav_backEdge_le_worstCorner00`). No further numbered theorems depend on
-  the refuted Section IV.A box-wide dominance claim.
-* **Theorem 2 (`ICC.tex:203-205`, `arXiv:1705.09770v1`)** — disproved by
-  `Papers.arxiv_1705_09770.disproof_theorem_two` (together with
-  `Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersZ_lt_mid` and
-  `Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersZ_lt_mid`): for $4$ distinct
-  users strictly inside the Table I building $(0, 20) \times (0, 50) \times (0, 200)$ symmetric
-  across both $z = 100$ and $y = 25$, the outdoor placement $(-1, 25, 1)$ strictly beats every
-  midplane placement $(x_{\mathrm{UAV}}, y_{\mathrm{UAV}}, 0.5 \times 200)$ in both total path
-  loss and total transmit power.
-  No further numbered theorems depend on Theorem 2; unconditional midplane stationarity, the
-  repaired convexity and stand-off global optimality regimes, Equation (13), and Algorithm 1
-  along the midplane line are formalized directly.
-* **Theorem 3 (`ICC.tex:268-270`, `arXiv:1705.09770v1`)** — disproved by
-  `Papers.arxiv_1705_09770.disproof_theorem_three` (together with
-  `Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersY_lt_mid` and
-  `Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersY_lt_mid`): for $4$ distinct
-  users strictly inside $(0, 20) \times (0, 50) \times (0, 200)$ symmetric across both $z = 100$
-  and $y = 25$, the outdoor placement $(-1, 1, 100)$ strictly beats every midplane placement
-  $(x_{\mathrm{UAV}}, 0.5 \times 50, z_{\mathrm{UAV}})$ in both total path loss and total
-  transmit power.
-  No further numbered theorems follow Theorem 3; unconditional midplane stationarity, the
-  repaired convexity regime, Equation (13), Algorithm 1, and Table I parameters are formalized
-  directly.
 
 ## Formalization Notes
 
@@ -98,7 +62,12 @@ and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.
   `Papers.arxiv_1705_09770.disproof_worstCorner_maxPathLoss`,
   `Papers.arxiv_1705_09770.caseOne_benchmark_disproof_worstCorner`). Along the back edge in the
   stand-off regime $0.5 z_b / \tan \theta^* \le x_b - x_{\mathrm{UAV}}$, the corners do dominate
-  (`Papers.arxiv_1705_09770.userPathLoss_midBuildingUav_backEdge_le_worstCorner00`).
+  (`Papers.arxiv_1705_09770.userPathLoss_midBuildingUav_backEdge_le_worstCorner00`). Theorem 1's
+  prose claim ("minimizes the transmit power required to cover the building") relied on this
+  refuted box-wide back-corner dominance claim; accordingly, Theorem 1 is repaired and scoped in
+  the formalization to exact global optimality and uniqueness for the four symmetric back-wall
+  corners `worstCorner00`–`worstCorner11`, alongside the positive back-edge dominance regime. No
+  further numbered theorems depend on the refuted Section IV.A box-wide dominance claim.
 * **Theorem 1 angle rounding and Pythagorean domain condition (`ICC.tex:154-157, 184`)**: The exact
   unique root of Equation (9) under the ITU-R M.2135 constants ($w = 20$, $g_3 = 15$) satisfies
   $\cos \theta^* \in (0.66061, 0.66063)$ (`Papers.arxiv_1705_09770.ituOptIncidentCos_mem_Ioo_tight`)
@@ -133,22 +102,27 @@ and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.
   $z_{\mathrm{UAV}} = 0.5 z_b$ (resp. $y_{\mathrm{UAV}} = 0.5 y_b$), even with the remaining
   coordinates optimized freely over $\mathbb{R}^2$.
 * **Concrete disproofs on strictly interior Table I users**:
-  * **Theorem 2 (`Papers.arxiv_1705_09770.disproof_theorem_two`)**: Four distinct strictly
-    interior users `counterexampleUsersZ` at $(1, 24, 1)$, $(1, 26, 1)$, $(1, 24, 199)$, and
-    $(1, 26, 199)$ in $(0, 20) \times (0, 50) \times (0, 200)$ are symmetric across both $z = 100$
-    and $y = 25$; the outdoor placement $(-1, 25, 1)$ strictly beats every midplane placement
-    $(x_{\mathrm{UAV}}, y_{\mathrm{UAV}}, 0.5 \times 200)$ in both total path loss
-    (`Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersZ_lt_mid`) and total
+  * **Theorem 2 (`ICC.tex:203-205`, `Papers.arxiv_1705_09770.disproof_theorem_two`)**: Four
+    distinct strictly interior users `counterexampleUsersZ` at $(1, 24, 1)$, $(1, 26, 1)$,
+    $(1, 24, 199)$, and $(1, 26, 199)$ in $(0, 20) \times (0, 50) \times (0, 200)$ are symmetric
+    across both $z = 100$ and $y = 25$; the outdoor placement $(-1, 25, 1)$ strictly beats every
+    midplane placement $(x_{\mathrm{UAV}}, y_{\mathrm{UAV}}, 0.5 \times 200)$ in both total path
+    loss (`Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersZ_lt_mid`) and total
     transmit power for all $v, B, N > 0$
-    (`Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersZ_lt_mid`).
-  * **Theorem 3 (`Papers.arxiv_1705_09770.disproof_theorem_three`)**: Four distinct strictly
-    interior users `counterexampleUsersY` at $(1, 1, 99)$, $(1, 49, 99)$, $(1, 1, 101)$, and
-    $(1, 49, 101)$ in $(0, 20) \times (0, 50) \times (0, 200)$ are symmetric across both $z = 100$
-    and $y = 25$; the outdoor placement $(-1, 1, 100)$ strictly beats every midplane placement
-    $(x_{\mathrm{UAV}}, 0.5 \times 50, z_{\mathrm{UAV}})$ in both total path loss
-    (`Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersY_lt_mid`) and total
+    (`Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersZ_lt_mid`). No further numbered
+    theorems depend on Theorem 2; unconditional midplane stationarity, the repaired convexity and
+    stand-off global optimality regimes, Equation (13), and Algorithm 1 along the midplane line
+    are formalized directly.
+  * **Theorem 3 (`ICC.tex:268-270`, `Papers.arxiv_1705_09770.disproof_theorem_three`)**: Four
+    distinct strictly interior users `counterexampleUsersY` at $(1, 1, 99)$, $(1, 49, 99)$,
+    $(1, 1, 101)$, and $(1, 49, 101)$ in $(0, 20) \times (0, 50) \times (0, 200)$ are symmetric
+    across both $z = 100$ and $y = 25$; the outdoor placement $(-1, 1, 100)$ strictly beats every
+    midplane placement $(x_{\mathrm{UAV}}, 0.5 \times 50, z_{\mathrm{UAV}})$ in both total path
+    loss (`Papers.arxiv_1705_09770.ituUavTotalPathLoss_counterexampleUsersY_lt_mid`) and total
     transmit power for all $v, B, N > 0$
-    (`Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersY_lt_mid`).
+    (`Papers.arxiv_1705_09770.totalTransmitPower_counterexampleUsersY_lt_mid`). No further numbered
+    theorems follow Theorem 3; unconditional midplane stationarity, the repaired convexity regime,
+    Equation (13), Algorithm 1, and Table I parameters are formalized directly.
 * **Sufficient global minimization regimes**: Under convexity, midplane optimality holds globally
   (`Papers.arxiv_1705_09770.uavTotalPathLoss_midZ_le_of_convexOn`,
   `Papers.arxiv_1705_09770.uavTotalPathLoss_midY_le_of_convexOn`). Moreover, under the geometric

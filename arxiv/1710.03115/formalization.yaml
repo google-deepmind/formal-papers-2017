@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1710.03115"
-  description: "Lean 4 formalization of \"A Topological Scott Convergence Theorem\" (arXiv:1710.03115v2)."
+  description: "Lean 4 formalization of \"A Topological Scott Convergence Theorem\" (arXiv:1710.03115v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1710.03115"
     source_category: "arxiv"
     arxiv: "1710.03115"
-    arxiv_version: "v2"
+    arxiv_version: "v4"
     submitted_date: "2017-10-09"
     updated_date: "2019-03-21"
     doi: "10.23638/LMCS-15(1:29)2019"

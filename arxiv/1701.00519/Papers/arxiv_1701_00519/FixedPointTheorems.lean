@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_1701_00519.Defs
-public import Mathlib.Topology.MetricSpace.Contracting
 
 import Mathlib.Tactic
+import Mathlib.Topology.MetricSpace.Contracting
 
 /-!
 # Fixed Point Theorems on Distance, Quasimetric, and Local $b$-Metric Spaces
@@ -36,7 +36,8 @@ theory of contractive type mappings on first-countable quasimetric spaces* (`arX
   and complete quasimetric spaces.
 - `thm_2_4`: Theorem 2.6 on contractions in complete $H$-distance spaces
   satisfying the local $b$-metric inequality.
-- `isCauchySeq_sumSymmetrizeDist_iff`, `isDislocatedComplete_iff_completeSpace_sumSymmetrize`,
+- `isCauchySeq_sumSymmetrizeDist_iff`, `isDislocatedComplete_iff_isComplete_sumSymmetrizeDist`,
+  `isDislocatedComplete_iff_completeSpace_sumSymmetrize`,
   `isDislocatedComplete_iff_isComplete_of_symm`, `lemma_4_1`,
   `thm_4_2_contraction_dislocatedComplete`: Section 4 equivalence between dislocated completeness
   of $(X, d)$ and completeness of $(X, d_s)$, Lemma 4.1, and the Banach
@@ -44,8 +45,8 @@ theory of contractive type mappings on first-countable quasimetric spaces* (`arX
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\label{P2.1}`, lines 294–478) and Section 4
-  (`\label{L4.1}`, lines 900–953).
+- `main.tex`, Section 2 (Proposition 2.1, Theorem 2.2, Theorem 2.3, Corollary 2.4, Corollary 2.5,
+  Theorem 2.6, lines 294–478) and Section 4 (Lemma 4.1, lines 900–953).
 -/
 
 public section
@@ -61,8 +62,8 @@ section Proposition21
 
 variable {X : Type*}
 
-/-- Proposition 2.1 (`\label{P2.1}`, Lipschitz case): in an $H$-distance space $(X, d)$, any
-$\lambda$-Lipschitzian self-map $\varphi$ with a convergent Picard orbit $O(x_0, \varphi)$ is
+/-- Proposition 2.1 (`main.tex`, lines 294–300, Lipschitz case): in an $H$-distance space $(X, d)$,
+any $\lambda$-Lipschitzian self-map $\varphi$ with a convergent Picard orbit $O(x_0, \varphi)$ is
 $\mathcal{T}(d)$-continuous and fixes the limit $a$. -/
 theorem prop_2_1_lipschitz {d : X → X → ℝ} (hH : IsHDistance d)
     {lam : ℝ} {φ : X → X} (hφ : IsLipschitzWith d lam φ)
@@ -107,8 +108,8 @@ private lemma exists_pos_forall_lt_le {X : Type*} {d : X → X → ℝ} (hH : Is
       · exact (min_le_left _ _).trans (hN n hlt hne)
       · exact min_le_right _ _
 
-/-- Proposition 2.1 (`\label{P2.1}`, general continuous case in $\mathcal{T}(d)$): in any
-$H$-distance space $(X, d)$, if $\varphi : X \to X$ is $\mathcal{T}(d)$-continuous and
+/-- Proposition 2.1 (`main.tex`, lines 294–300, general continuous case in $\mathcal{T}(d)$):
+in any $H$-distance space $(X, d)$, if $\varphi : X \to X$ is $\mathcal{T}(d)$-continuous and
 $d(a, \varphi^n(x_0)) \to 0$, then $\varphi(a) = a$. -/
 theorem prop_2_1_continuous_of_isHDistance {d : X → X → ℝ} (hH : IsHDistance d)
     {φ : X → X}
@@ -179,9 +180,9 @@ theorem prop_2_1_continuous_of_isHDistance {d : X → X → ℝ} (hH : IsHDistan
   rw [hm1] at hlt
   exact lt_irrefl _ hlt
 
-/-- Proposition 2.1 (`\label{P2.1}`, continuous case with forward-ball neighborhoods): in an
-$H$-distance space $(X, d)$ whose forward open balls are $\mathcal{T}(d)$-neighborhoods of their
-centers, any $\mathcal{T}(d)$-continuous self-map with a convergent Picard orbit has a fixed
+/-- Proposition 2.1 (`main.tex`, lines 294–300, continuous case with forward-ball neighborhoods):
+in an $H$-distance space $(X, d)$ whose forward open balls are $\mathcal{T}(d)$-neighborhoods of
+their centers, any $\mathcal{T}(d)$-continuous self-map with a convergent Picard orbit has a fixed
 point. -/
 theorem prop_2_1_continuous {d : X → X → ℝ} (hH : IsHDistance d)
     (hball : ∀ x : X, ∀ r > 0,
@@ -233,9 +234,10 @@ private lemma isFixedPt_of_iterate_eq_of_tendsto_step {d : X → X → ℝ} (hN 
   have hd0 : d (φ^[k] y) (φ (φ^[k] y)) = 0 := tendsto_const_nhds_iff.mp hconst
   exact ((hN.eq_zero_iff_of_isHDistance hH).mp hd0).symm
 
-/-- Theorem 2.2: let $d$ be simultaneously an $N$-distance and an $H$-distance on
-$X$, let $\varphi : X \to X$ be $\mathcal{T}(d)$-continuous or $\lambda$-Lipschitzian, and assume
-that for some $e \in X$ the Picard orbit $O(e, \varphi)$ has an accumulation point and satisfies
+/-- Theorem 2.2 (`main.tex`, lines 312–330): let $d$ be simultaneously an $N$-distance and an
+$H$-distance on $X$, let $\varphi : X \to X$ be $\mathcal{T}(d)$-continuous or
+$\lambda$-Lipschitzian, and assume that for some $e \in X$ the Picard orbit $O(e, \varphi)$
+has an accumulation point and satisfies
 $\lim_{n \to \infty} d(\varphi^n(e), \varphi^{n+1}(e)) = 0$. Then:
 1. $\mathrm{Fix}(\varphi) \ne \emptyset$ and every accumulation point of $O(e, \varphi)$ is a
    fixed point of $\varphi$;
@@ -327,8 +329,8 @@ theorem thm_2_2 {d : X → X → ℝ} (hN : IsNDistance d) (hH : IsHDistance d)
     simpa using isFixedPt_of_iterate_eq_of_tendsto_step hN hH (hall y) hm hper0
 
 /-- Bridge from set-accumulation point
-`AccPt b (Filter.principal (Set.range (fun n ↦ φ^[n + 1] e)))` to `thm_2_2` in an
-$(N, H)$-distance space. -/
+`AccPt b (Filter.principal (Set.range (fun n ↦ φ^[n + 1] e)))` to Theorem 2.2
+(`thm_2_2`, `main.tex`, lines 312–330) in an $(N, H)$-distance space. -/
 theorem thm_2_2_of_accPt {d : X → X → ℝ} (hN : IsNDistance d) (hH : IsHDistance d)
     {φ : X → X}
     (hφ : @Continuous X X (Metric.weakMetricTopology d) (Metric.weakMetricTopology d) φ ∨
@@ -413,9 +415,9 @@ private lemma IsContractionWith.tendsto_dist_iterate_zero {d : X → X → ℝ} 
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hpow
     (fun n ↦ hd.nonneg _ _) (fun n ↦ hφ.dist_iterate_le x y n)
 
-/-- Theorem 2.3: let $d$ be simultaneously an $N$-distance and an $H$-distance on
-$X$ and let $\varphi : X \to X$ be a $\lambda$-contraction such that for some $a \in X$ the
-Picard orbit $O(a, \varphi)$ has an accumulation point. Then:
+/-- Theorem 2.3 (`main.tex`, lines 379–392): let $d$ be simultaneously an $N$-distance and an
+$H$-distance on $X$ and let $\varphi : X \to X$ be a $\lambda$-contraction such that for some
+$a \in X$ the Picard orbit $O(a, \varphi)$ has an accumulation point. Then:
 1. $\varphi$ is $\mathcal{T}(d)$-continuous and has a unique fixed point;
 2. every periodic point of $\varphi$ is a fixed point of $\varphi$;
 3. every Picard orbit converges (and dislocated-converges) to the unique fixed point. -/
@@ -458,8 +460,8 @@ theorem thm_2_3 {d : X → X → ℝ} (hN : IsNDistance d) (hH : IsHDistance d)
   refine ⟨⟨hφ.isLipschitzWith.continuous_weakMetricTopology hN.isDistance, ⟨b, hb_fix, huniq⟩⟩,
     h22.2.2.1 hstep_all, ⟨b, hb_fix, horb_conv⟩⟩
 
-/-- Corollary 2.4: specialization of Theorem 2.2 to $T_0$-quasimetric
-$H$-distance spaces. -/
+/-- Corollary 2.4 (`main.tex`, lines 420–439): specialization of Theorem 2.2 to
+$T_0$-quasimetric $H$-distance spaces. -/
 theorem cor_2_4 {d : X → X → ℝ} [Metric.IsT0QuasiMetric d] (hH : IsHDistance d)
     {φ : X → X}
     (hφ : @Continuous X X (Metric.weakMetricTopology d) (Metric.weakMetricTopology d) φ ∨
@@ -478,17 +480,19 @@ theorem cor_2_4 {d : X → X → ℝ} [Metric.IsT0QuasiMetric d] (hH : IsHDistan
       @T2Space X (Metric.weakMetricTopology d)) :=
   thm_2_2 isNDistance_of_isT0QuasiMetric hH hφ e hacc hstep
 
-/-- Corollary 2.5: in a complete $T_0$-quasimetric $H$-distance space $(X, d)$,
-any $\mathcal{T}(d)$-continuous or $\lambda$-Lipschitzian self-map $\varphi$ that is contractive
-along each Picard orbit has a fixed point, has no periodic non-fixed points, and has every Picard
-orbit Cauchy-convergent to a fixed point. -/
+/-- Corollary 2.5 (`main.tex`, lines 441–459): in a complete $T_0$-quasimetric $H$-distance
+space $(X, d)$, any $\mathcal{T}(d)$-continuous or $\lambda$-Lipschitzian self-map $\varphi$
+that is contractive along each Picard orbit $O(x, \varphi) = \{\varphi^n(x) : n \ge 1\}$ has a
+fixed point, has no periodic non-fixed points, and has every Picard orbit Cauchy-convergent to a
+fixed point. -/
 theorem cor_2_5 [Nonempty X] {d : X → X → ℝ} [Metric.IsT0QuasiMetric d]
     (hcomp : IsComplete d) (hH : IsHDistance d)
     {φ : X → X}
     (hφ : @Continuous X X (Metric.weakMetricTopology d) (Metric.weakMetricTopology d) φ ∨
       ∃ lam, IsLipschitzWith d lam φ)
     (horb : ∀ x : X, ∃ μ : ℝ, 0 ≤ μ ∧ μ < 1 ∧
-      ∀ n m : ℕ, d (φ (φ^[n] x)) (φ (φ^[m] x)) ≤ μ * d (φ^[n] x) (φ^[m] x)) :
+      ∀ n m : ℕ, 1 ≤ n → 1 ≤ m →
+        d (φ (φ^[n] x)) (φ (φ^[m] x)) ≤ μ * d (φ^[n] x) (φ^[m] x)) :
     (∃ p, Function.IsFixedPt φ p) ∧
     (∀ y : X, ∀ m : ℕ, 1 ≤ m → φ^[m] y = y → Function.IsFixedPt φ y) ∧
     (∀ x : X, IsCauchySeq d (fun n ↦ φ^[n] x) ∧
@@ -500,104 +504,117 @@ theorem cor_2_5 [Nonempty X] {d : X → X → ℝ} [Metric.IsT0QuasiMetric d]
   have horb_cauchy : ∀ x : X, IsCauchySeq d (fun n ↦ φ^[n] x) := by
     intro x
     obtain ⟨μ, hμ0, hμ1, hμ⟩ := horb x
-    have hshift : ∀ k n m : ℕ, d (φ^[n + k] x) (φ^[m + k] x) ≤ μ ^ k * d (φ^[n] x) (φ^[m] x) := by
-      intro k
-      induction k with
-      | zero => intro n m; simp
-      | succ k ih =>
-        intro n m
-        have hn : n + (k + 1) = (n + k) + 1 := by ring
-        have hm : m + (k + 1) = (m + k) + 1 := by ring
-        rw [hn, hm, Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ']
-        calc d (φ (φ^[n + k] x)) (φ (φ^[m + k] x))
-            ≤ μ * d (φ^[n + k] x) (φ^[m + k] x) := hμ (n + k) (m + k)
-          _ ≤ μ * (μ ^ k * d (φ^[n] x) (φ^[m] x)) := mul_le_mul_of_nonneg_left (ih n m) hμ0
-          _ = μ * μ ^ k * d (φ^[n] x) (φ^[m] x) := by ring
-    have hchain_fwd : ∀ p q : ℕ, p ≤ q →
-        d (φ^[p] x) (φ^[q] x) ≤ d x (φ x) * ∑ i ∈ Finset.Ico p q, μ ^ i := by
-      intro p q hpq
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hpq
-      induction k with
-      | zero => simp [hd.self]
-      | succ k ih =>
-        have hstep_k : d (φ^[p + k] x) (φ^[p + k + 1] x) ≤ μ ^ (p + k) * d x (φ x) := by
-          have h := hshift (p + k) 0 1
-          rw [zero_add, Nat.add_comm 1 (p + k), Function.iterate_one] at h
-          exact h
-        calc d (φ^[p] x) (φ^[p + (k + 1)] x)
-            ≤ d (φ^[p] x) (φ^[p + k] x) + d (φ^[p + k] x) (φ^[p + k + 1] x) :=
-              Metric.IsT0QuasiMetric.triangle d _ _ _
-          _ ≤ d x (φ x) * (∑ i ∈ Finset.Ico p (p + k), μ ^ i) + μ ^ (p + k) * d x (φ x) :=
-              add_le_add (ih (Nat.le_add_right p k)) hstep_k
-          _ = d x (φ x) * ∑ i ∈ Finset.Ico p (p + (k + 1)), μ ^ i := by
-              rw [← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right p k)]
-              ring
-    have hchain_bwd : ∀ p q : ℕ, q ≤ p →
-        d (φ^[p] x) (φ^[q] x) ≤ d (φ x) x * ∑ i ∈ Finset.Ico q p, μ ^ i := by
-      intro p q hqp
-      obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hqp
-      induction k with
-      | zero => simp [hd.self]
-      | succ k ih =>
-        have hstep_k : d (φ^[q + k + 1] x) (φ^[q + k] x) ≤ μ ^ (q + k) * d (φ x) x := by
-          have h := hshift (q + k) 1 0
-          rw [zero_add, Nat.add_comm 1 (q + k), Function.iterate_one] at h
-          exact h
-        calc d (φ^[q + (k + 1)] x) (φ^[q] x)
-            ≤ d (φ^[q + k + 1] x) (φ^[q + k] x) + d (φ^[q + k] x) (φ^[q] x) := by
-              rw [← Nat.add_assoc]
-              exact Metric.IsT0QuasiMetric.triangle d _ _ _
-          _ ≤ μ ^ (q + k) * d (φ x) x + d (φ x) x * ∑ i ∈ Finset.Ico q (q + k), μ ^ i :=
-              add_le_add hstep_k (ih (Nat.le_add_right q k))
-          _ = d (φ x) x * ∑ i ∈ Finset.Ico q (q + (k + 1)), μ ^ i := by
-              rw [← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right q k)]
-              ring
+    let y : X := φ x
+    have hμy : ∀ n m : ℕ, d (φ (φ^[n] y)) (φ (φ^[m] y)) ≤ μ * d (φ^[n] y) (φ^[m] y) := by
+      intro n m
+      simpa only [y, ← Function.iterate_succ_apply] using
+        hμ (n + 1) (m + 1) (Nat.succ_pos n) (Nat.succ_pos m)
+    have hy_cauchy : IsCauchySeq d (fun n ↦ φ^[n] y) := by
+      have hshift : ∀ k n m : ℕ, d (φ^[n + k] y) (φ^[m + k] y) ≤ μ ^ k * d (φ^[n] y) (φ^[m] y) := by
+        intro k
+        induction k with
+        | zero => intro n m; simp
+        | succ k ih =>
+          intro n m
+          have hn : n + (k + 1) = (n + k) + 1 := by ring
+          have hm : m + (k + 1) = (m + k) + 1 := by ring
+          rw [hn, hm, Function.iterate_succ_apply', Function.iterate_succ_apply', pow_succ']
+          calc d (φ (φ^[n + k] y)) (φ (φ^[m + k] y))
+              ≤ μ * d (φ^[n + k] y) (φ^[m + k] y) := hμy (n + k) (m + k)
+            _ ≤ μ * (μ ^ k * d (φ^[n] y) (φ^[m] y)) := mul_le_mul_of_nonneg_left (ih n m) hμ0
+            _ = μ * μ ^ k * d (φ^[n] y) (φ^[m] y) := by ring
+      have hchain_fwd : ∀ p q : ℕ, p ≤ q →
+          d (φ^[p] y) (φ^[q] y) ≤ d y (φ y) * ∑ i ∈ Finset.Ico p q, μ ^ i := by
+        intro p q hpq
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hpq
+        induction k with
+        | zero => simp [hd.self]
+        | succ k ih =>
+          have hstep_k : d (φ^[p + k] y) (φ^[p + k + 1] y) ≤ μ ^ (p + k) * d y (φ y) := by
+            have h := hshift (p + k) 0 1
+            rw [zero_add, Nat.add_comm 1 (p + k), Function.iterate_one] at h
+            exact h
+          calc d (φ^[p] y) (φ^[p + (k + 1)] y)
+              ≤ d (φ^[p] y) (φ^[p + k] y) + d (φ^[p + k] y) (φ^[p + k + 1] y) :=
+                Metric.IsT0QuasiMetric.triangle d _ _ _
+            _ ≤ d y (φ y) * (∑ i ∈ Finset.Ico p (p + k), μ ^ i) + μ ^ (p + k) * d y (φ y) :=
+                add_le_add (ih (Nat.le_add_right p k)) hstep_k
+            _ = d y (φ y) * ∑ i ∈ Finset.Ico p (p + (k + 1)), μ ^ i := by
+                rw [← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right p k)]
+                ring
+      have hchain_bwd : ∀ p q : ℕ, q ≤ p →
+          d (φ^[p] y) (φ^[q] y) ≤ d (φ y) y * ∑ i ∈ Finset.Ico q p, μ ^ i := by
+        intro p q hqp
+        obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hqp
+        induction k with
+        | zero => simp [hd.self]
+        | succ k ih =>
+          have hstep_k : d (φ^[q + k + 1] y) (φ^[q + k] y) ≤ μ ^ (q + k) * d (φ y) y := by
+            have h := hshift (q + k) 1 0
+            rw [zero_add, Nat.add_comm 1 (q + k), Function.iterate_one] at h
+            exact h
+          calc d (φ^[q + (k + 1)] y) (φ^[q] y)
+              ≤ d (φ^[q + k + 1] y) (φ^[q + k] y) + d (φ^[q + k] y) (φ^[q] y) := by
+                rw [← Nat.add_assoc]
+                exact Metric.IsT0QuasiMetric.triangle d _ _ _
+            _ ≤ μ ^ (q + k) * d (φ y) y + d (φ y) y * ∑ i ∈ Finset.Ico q (q + k), μ ^ i :=
+                add_le_add hstep_k (ih (Nat.le_add_right q k))
+            _ = d (φ y) y * ∑ i ∈ Finset.Ico q (q + (k + 1)), μ ^ i := by
+                rw [← Nat.add_assoc, Finset.sum_Ico_succ_top (Nat.le_add_right q k)]
+                ring
+      rw [isCauchySeq_iff]
+      intro ε hε
+      let C : ℝ := max (d y (φ y)) (d (φ y) y) + 1
+      have hC : 0 < C := by positivity [hd.nonneg y (φ y)]
+      have h1μ : 0 < 1 - μ := sub_pos.mpr hμ1
+      have htend_geom : Tendsto (fun N : ℕ ↦ C * (μ ^ N / (1 - μ))) atTop (nhds 0) := by
+        have h0 := (tendsto_pow_atTop_nhds_zero_of_lt_one hμ0 hμ1).div_const (1 - μ)
+        simpa using h0.const_mul C
+      obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp htend_geom) ε hε
+      refine ⟨N, fun m n hm hn ↦ ?_⟩
+      have hgeom_bound : ∀ a b : ℕ, N ≤ a → a ≤ b →
+          ∑ i ∈ Finset.Ico a b, μ ^ i ≤ μ ^ N / (1 - μ) := by
+        intro a b hNa hab
+        calc ∑ i ∈ Finset.Ico a b, μ ^ i
+            ≤ ∑ i ∈ Finset.Ico N b, μ ^ i :=
+              Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_left hNa)
+                fun i _ _ ↦ pow_nonneg hμ0 i
+          _ ≤ μ ^ N / (1 - μ) := by
+              have hsum_eq : (∑ i ∈ Finset.Ico N b, μ ^ i) * (1 - μ) = μ ^ N - μ ^ b := by
+                have h1 := geom_sum_Ico (ne_of_lt hμ1) (show N ≤ b from hNa.trans hab)
+                calc (∑ i ∈ Finset.Ico N b, μ ^ i) * (1 - μ)
+                    = -((∑ i ∈ Finset.Ico N b, μ ^ i) * (μ - 1)) := by ring
+                  _ = -(μ ^ b - μ ^ N) := by
+                      rw [h1, div_mul_cancel₀ _ (sub_ne_zero.mpr (ne_of_lt hμ1))]
+                  _ = μ ^ N - μ ^ b := by ring
+              rw [le_div_iff₀ h1μ, hsum_eq]
+              linarith [pow_nonneg hμ0 b]
+      have hN_lt : C * (μ ^ N / (1 - μ)) < ε := by
+        have h1 := hN N le_rfl
+        rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
+        exact h1
+      rcases le_total m n with hmn | hnm
+      · calc d (φ^[m] y) (φ^[n] y)
+            ≤ d y (φ y) * ∑ i ∈ Finset.Ico m n, μ ^ i := hchain_fwd m n hmn
+          _ ≤ C * (μ ^ N / (1 - μ)) := by
+              refine mul_le_mul ?_ (hgeom_bound m n hm hmn)
+                (Finset.sum_nonneg fun i _ ↦ pow_nonneg hμ0 i) hC.le
+              linarith [le_max_left (d y (φ y)) (d (φ y) y)]
+          _ < ε := hN_lt
+      · calc d (φ^[m] y) (φ^[n] y)
+            ≤ d (φ y) y * ∑ i ∈ Finset.Ico n m, μ ^ i := hchain_bwd m n hnm
+          _ ≤ C * (μ ^ N / (1 - μ)) := by
+              refine mul_le_mul ?_ (hgeom_bound n m hn hnm)
+                (Finset.sum_nonneg fun i _ ↦ pow_nonneg hμ0 i) hC.le
+              linarith [le_max_right (d y (φ y)) (d (φ y) y)]
+          _ < ε := hN_lt
     rw [isCauchySeq_iff]
     intro ε hε
-    let C : ℝ := max (d x (φ x)) (d (φ x) x) + 1
-    have hC : 0 < C := by positivity [hd.nonneg x (φ x)]
-    have h1μ : 0 < 1 - μ := sub_pos.mpr hμ1
-    have htend_geom : Tendsto (fun N : ℕ ↦ C * (μ ^ N / (1 - μ))) atTop (nhds 0) := by
-      have h0 := (tendsto_pow_atTop_nhds_zero_of_lt_one hμ0 hμ1).div_const (1 - μ)
-      simpa using h0.const_mul C
-    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp htend_geom) ε hε
-    refine ⟨N, fun m n hm hn ↦ ?_⟩
-    have hgeom_bound : ∀ a b : ℕ, N ≤ a → a ≤ b →
-        ∑ i ∈ Finset.Ico a b, μ ^ i ≤ μ ^ N / (1 - μ) := by
-      intro a b hNa hab
-      calc ∑ i ∈ Finset.Ico a b, μ ^ i
-          ≤ ∑ i ∈ Finset.Ico N b, μ ^ i :=
-            Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_left hNa)
-              fun i _ _ ↦ pow_nonneg hμ0 i
-        _ ≤ μ ^ N / (1 - μ) := by
-            have hsum_eq : (∑ i ∈ Finset.Ico N b, μ ^ i) * (1 - μ) = μ ^ N - μ ^ b := by
-              have h1 := geom_sum_Ico (ne_of_lt hμ1) (show N ≤ b from hNa.trans hab)
-              calc (∑ i ∈ Finset.Ico N b, μ ^ i) * (1 - μ)
-                  = -((∑ i ∈ Finset.Ico N b, μ ^ i) * (μ - 1)) := by ring
-                _ = -(μ ^ b - μ ^ N) := by
-                    rw [h1, div_mul_cancel₀ _ (sub_ne_zero.mpr (ne_of_lt hμ1))]
-                _ = μ ^ N - μ ^ b := by ring
-            rw [le_div_iff₀ h1μ, hsum_eq]
-            linarith [pow_nonneg hμ0 b]
-    have hN_lt : C * (μ ^ N / (1 - μ)) < ε := by
-      have h1 := hN N le_rfl
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg (by positivity)] at h1
-      exact h1
-    rcases le_total m n with hmn | hnm
-    · calc d (φ^[m] x) (φ^[n] x)
-          ≤ d x (φ x) * ∑ i ∈ Finset.Ico m n, μ ^ i := hchain_fwd m n hmn
-        _ ≤ C * (μ ^ N / (1 - μ)) := by
-            refine mul_le_mul ?_ (hgeom_bound m n hm hmn)
-              (Finset.sum_nonneg fun i _ ↦ pow_nonneg hμ0 i) hC.le
-            linarith [le_max_left (d x (φ x)) (d (φ x) x)]
-        _ < ε := hN_lt
-    · calc d (φ^[m] x) (φ^[n] x)
-          ≤ d (φ x) x * ∑ i ∈ Finset.Ico n m, μ ^ i := hchain_bwd m n hnm
-        _ ≤ C * (μ ^ N / (1 - μ)) := by
-            refine mul_le_mul ?_ (hgeom_bound n m hn hnm)
-              (Finset.sum_nonneg fun i _ ↦ pow_nonneg hμ0 i) hC.le
-            linarith [le_max_right (d x (φ x)) (d (φ x) x)]
-        _ < ε := hN_lt
+    obtain ⟨N, hN⟩ := (isCauchySeq_iff.mp hy_cauchy) ε hε
+    refine ⟨N + 1, fun m n hm hn ↦ ?_⟩
+    obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+    obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
+    simpa only [y, Function.iterate_succ_apply] using hN m' n' (by omega) (by omega)
   have horb_fix : ∀ x : X, ∃ p, Function.IsFixedPt φ p ∧ ConvergesTo d (fun n ↦ φ^[n] x) p := by
     intro x
     obtain ⟨p, hp⟩ := (isComplete_iff.mp hcomp) _ (horb_cauchy x)
@@ -888,8 +905,8 @@ private lemma isCauchySeq_of_isLocalBMetric_contraction {d : X → X → ℝ} {�
         mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
     _ = ε := mul_div_cancel₀ ε (by positivity)
 
-/-- Theorem 2.6: let $(X, d)$ be a complete $H$-distance space satisfying the
-local $b$-metric inequality `IsLocalBMetric d δ a`, and let $\varphi : X \to X$ be a
+/-- Theorem 2.6 (`main.tex`, lines 462–474): let $(X, d)$ be a complete $H$-distance space
+satisfying the local $b$-metric inequality `IsLocalBMetric d δ a`, and let $\varphi : X \to X$ be a
 $\lambda$-contraction. Then:
 1. $\varphi$ is $\mathcal{T}(d)$-continuous and has a unique fixed point;
 2. every periodic point of $\varphi$ is a fixed point of $\varphi$;
@@ -935,6 +952,28 @@ theorem isCauchySeq_sumSymmetrizeDist_iff {d : X → X → ℝ} (hd : IsDistance
     refine ⟨N, fun m n hm hn ↦ ?_⟩
     simp only [Metric.sumSymmetrizeDist_def]
     linarith [hN m n hm hn, hN n m hn hm]
+
+/-- A distance space $(X, d)$ is dislocated complete if and only if $(X, d_s)$ is complete
+(`main.tex`, Section 4, line 917). -/
+theorem isDislocatedComplete_iff_isComplete_sumSymmetrizeDist {d : X → X → ℝ}
+    (hd : IsDistance d) :
+    IsDislocatedComplete d ↔ IsComplete (Metric.sumSymmetrizeDist d) := by
+  have hconv : ∀ (u : ℕ → X) (x : X),
+      DislocatedConvergesTo d u x ↔ ConvergesTo (Metric.sumSymmetrizeDist d) u x := by
+    intro u x
+    rw [dislocatedConvergesTo_iff, convergesTo_iff]
+    have hfun :
+        (fun n ↦ Metric.sumSymmetrizeDist d (u n) x) =
+          fun n ↦ Metric.sumSymmetrizeDist d x (u n) := by
+      ext n
+      simp only [Metric.sumSymmetrizeDist_def, add_comm]
+    rw [hfun]
+  rw [isDislocatedComplete_iff, isComplete_iff]
+  refine ⟨fun h u hu ↦ ?_, fun h u hu ↦ ?_⟩
+  · obtain ⟨x, hx⟩ := h u ((isCauchySeq_sumSymmetrizeDist_iff hd).mp hu)
+    exact ⟨x, (hconv u x).mp hx⟩
+  · obtain ⟨x, hx⟩ := h u ((isCauchySeq_sumSymmetrizeDist_iff hd).mpr hu)
+    exact ⟨x, (hconv u x).mpr hx⟩
 
 /-- A $T_0$-quasimetric space $(X, d)$ is dislocated complete if and only if $(X, d_s)$ is a
 complete metric space (`Metric.sumSymmetrizeMetricSpace d`). -/
@@ -989,8 +1028,8 @@ theorem isDislocatedComplete_iff_isComplete_of_symm {d : X → X → ℝ}
   exact ⟨fun h u hu ↦ let ⟨x, hx⟩ := h u hu; ⟨x, (hconv u x).mp hx⟩,
     fun h u hu ↦ let ⟨x, hx⟩ := h u hu; ⟨x, (hconv u x).mpr hx⟩⟩
 
-/-- Lemma 4.1: in an $N$-distance space $(X, d)$, every dislocated convergent
-sequence has a unique dislocated limit. -/
+/-- Lemma 4.1 (`main.tex`, lines 923–925): in an $N$-distance space $(X, d)$, every dislocated
+convergent sequence has a unique dislocated limit. -/
 theorem lemma_4_1 {d : X → X → ℝ} (hN : IsNDistance d) {u : ℕ → X} {x y : X}
     (hx : DislocatedConvergesTo d u x) (hy : DislocatedConvergesTo d u y) :
     x = y := by

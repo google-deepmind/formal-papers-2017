@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Wang, "On the non-Abelian Lie bracket
-   and the generalized covariant Hamilton system", arXiv:1711.04629 (v1),
+   and the generalized covariant Hamilton system", arXiv:1711.04629 (v4),
    https://arxiv.org/abs/1711.04629. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 This module provides non-vacuity witnesses on genuine Lie-algebraic, symplectic, and differential
 carriers together with coupled formal Lean counterexamples for the nine compiled-source statement
 discrepancies in Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized Covariant Hamilton
-Systems"* (`arXiv:1711.04629v1`).
+Systems"* (`arXiv:1711.04629v4`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Systems"* (`arXiv:1711.04629v1`).
     `𝔰𝔬(3)*` Poisson-W system with nonzero `curvatureOp_covariantTimeOp_coord`,
     `curvatureOp_covariantTimeOp_coord_self`, and `sum_curvatureOp_covariantTimeOp_coord`
     (Theorem 8).
-- **Coupled counterexamples to compiled-source discrepancies (`arXiv:1711.04629v1`)**:
+- **Coupled counterexamples to compiled-source discrepancies (`arXiv:1711.04629v4`)**:
   - `interior_vs_wedge_counterexample`: Section 1.2 (`i_{X_f^M} Ω` is a nonzero 1-form
     `-(df + f dχ)` rather than the 2-form `df ∧ dχ`).
   - `gpwb_jacobi_dim4_counterexample`: Section 1.3, Theorem 4(3) (the GPWB Jacobiator on 4D
@@ -75,7 +75,7 @@ Systems"* (`arXiv:1711.04629v1`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1711.04629v1`), Sections 1.1–1.3 and Section 2.
+- `main.tex` (`arXiv:1711.04629v4`), Sections 1.1–1.3 and Section 2.
 
 ## Formalization notes
 
@@ -618,7 +618,7 @@ theorem heisenbergFrame_covariantTimeOp_witness :
 
 end NonVacuityWitnesses
 
-/-! ### Coupled Counterexamples to Compiled-Source Discrepancies in `arXiv:1711.04629v1` -/
+/-! ### Coupled Counterexamples to Compiled-Source Discrepancies in `arXiv:1711.04629v4` -/
 
 section SourceDiscrepancyCounterexamples
 

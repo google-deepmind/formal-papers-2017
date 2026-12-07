@@ -87,7 +87,7 @@ category `C` with a `PathGroupoid C` carrying a groupoid of object paths and a f
     `SplitEssSurj`, `SplitFull`, `IsWeakEquivalence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -98,7 +98,7 @@ universe w v v₁ v₂ v₃ u u₁ u₂ u₃
 section IdToIsoAndGaunt
 
 /-- Canonical isomorphism induced by an equality between two objects in a category (`\idtoiso`). -/
-def idToIso {C : Type u} [Category.{v} C] {a b : C} (h : a = b) : a ≅ b :=
+@[expose] def idToIso {C : Type u} [Category.{v} C] {a b : C} (h : a = b) : a ≅ b :=
   eqToIso h
 
 lemma idToIso_def {C : Type u} [Category.{v} C] {a b : C} (h : a = b) :
@@ -139,7 +139,7 @@ lemma idToIso_map {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.
 
 /-- A category is gaunt when the canonical map from `PLift (a = b)` to `a ≅ b` is bijective for
 all objects `a` and `b`. Under `Prop`-valued equality, this is the strict univalence condition. -/
-def IsGauntCategory (C : Type u) [Category.{v} C] : Prop :=
+@[expose] def IsGauntCategory (C : Type u) [Category.{v} C] : Prop :=
   ∀ a b : C, Function.Bijective (fun h : PLift (a = b) ↦ eqToIso h.down)
 
 lemma isGauntCategory_def (C : Type u) [Category.{v} C] :
@@ -334,7 +334,7 @@ theorem inv_inv {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) {a b : C}
 
 /-- The discrete path groupoid on `C`, taking `PLift (a = b)` as paths and `eqToIso` as
 `idToIso`. -/
-@[simps]
+@[expose, simps]
 def discrete (C : Type u) [Category.{v} C] : PathGroupoid.{0} C where
   Hom a b := PLift (a = b)
   id _ := ⟨rfl⟩
@@ -351,7 +351,7 @@ def discrete (C : Type u) [Category.{v} C] : PathGroupoid.{0} C where
 
 /-- The path groupoid on `Type u` whose paths are equivalences `α ≃ β`, corresponding to
 univalence for the universe of sets. -/
-@[simps]
+@[expose, simps]
 def types : PathGroupoid.{u} (Type u) where
   Hom α β := α ≃ β
   id := Equiv.refl
@@ -378,6 +378,7 @@ structure PreshvPath {C : Type u} [Category.{v} C] (F G : Cᵒᵖ ⥤ Type v) : 
 
 /-- The canonical path groupoid on `Cᵒᵖ ⥤ Type v`, whose paths are `PreshvPath` families of
 type-level equivalences, built directly over `PathGroupoid.types`. -/
+@[expose]
 def preshv (C : Type u) [Category.{v} C] : PathGroupoid.{max u v} (Cᵒᵖ ⥤ Type v) where
   Hom := PreshvPath
   id F := ⟨fun X ↦ PathGroupoid.types.id (F.obj X), fun _ _ ↦ rfl⟩
@@ -424,6 +425,7 @@ structure FunctorPath {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Categ
 
 /-- The canonical path groupoid on a functor category `C ⥤ D` induced by a path groupoid
 `GD` on the target category `D`. -/
+@[expose]
 def functor (C : Type u₁) [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (GD : PathGroupoid.{w} D) : PathGroupoid.{max u₁ w} (C ⥤ D) where
   Hom := FunctorPath GD
@@ -455,6 +457,7 @@ def functor (C : Type u₁) [Category.{v₁} C] {D : Type u₂} [Category.{v₂}
     simp [GD.idToIso_comp]
 
 /-- Transport a path groupoid along a fully faithful functor `F : D ⥤ C`. -/
+@[expose]
 def ofFullyFaithful {D : Type u₁} [Category.{v₁} D] {C : Type u₂} [Category.{v₂} C]
     (G : PathGroupoid.{w} C) (F : D ⥤ C) (hF : F.FullyFaithful) : PathGroupoid.{w} D where
   Hom a b := G.Hom (F.obj a) (F.obj b)
@@ -476,7 +479,7 @@ def ofFullyFaithful {D : Type u₁} [Category.{v₁} D] {C : Type u₂} [Categor
 
 /-- Path groupoid induced on a full subcategory `P.FullSubcategory` from an ambient path groupoid
 on `C`. -/
-@[simps]
+@[expose, simps]
 def fullSubcategory {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C)
     (P : ObjectProperty C) : PathGroupoid.{w} P.FullSubcategory where
   Hom a b := G.Hom a.obj b.obj
@@ -498,12 +501,13 @@ def fullSubcategory {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C)
 
 /-- A path groupoid `G` on `C` is univalent when `G.idToIso : G.Hom a b → (a ≅ b)` is bijective
 for all objects `a` and `b`. -/
-def IsUnivalent {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) : Prop :=
+@[expose] def IsUnivalent {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) : Prop :=
   ∀ a b : C, Function.Bijective (G.idToIso (a := a) (b := b))
 
 lemma isUnivalent_def {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) :
-    G.IsUnivalent ↔ ∀ a b : C, Function.Bijective (G.idToIso (a := a) (b := b)) :=
-  Iff.rfl
+    G.IsUnivalent ↔ ∀ a b : C, Function.Bijective (G.idToIso (a := a) (b := b)) := by
+  let _ := @PathGroupoid.idToIso _ _ G
+  exact Iff.rfl
 
 @[simp, grind =]
 theorem isUnivalent_iff {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) :
@@ -517,7 +521,7 @@ theorem isUnivalent_iff {C : Type u} [Category.{v} C] (G : PathGroupoid.{w} C) :
     exact ⟨fun _ _ hpq ↦ h.1 _ _ hpq, fun e ↦ h.2 e⟩
 
 /-- A univalent path groupoid identifies paths between objects with categorical isomorphisms. -/
-noncomputable def IsUnivalent.isoToPathEquiv {C : Type u} [Category.{v} C]
+@[expose] noncomputable def IsUnivalent.isoToPathEquiv {C : Type u} [Category.{v} C]
     {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) (a b : C) :
     G.Hom a b ≃ (a ≅ b) :=
   Equiv.ofBijective (G.idToIso (a := a) (b := b)) (hG a b)
@@ -635,7 +639,7 @@ end PathGroupoidSection
 section FunctorProperties
 
 /-- A functor is a weak equivalence if it is full, faithful, and essentially surjective. -/
-def IsWeakEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
+@[expose] def IsWeakEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) : Prop :=
   F.Full ∧ F.Faithful ∧ F.EssSurj
 
@@ -670,6 +674,7 @@ theorem isWeakEquivalence_iff_isEquivalence {C : Type u₁} [Category.{v₁} C]
     fun _ ↦ isWeakEquivalence_of_isEquivalence F⟩
 
 /-- Promote a weak equivalence to a bundled equivalence of categories `C ≌ D`. -/
+@[expose]
 noncomputable def equivalenceOfIsWeakEquivalence {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     C ≌ D :=
@@ -708,33 +713,33 @@ theorem essSurj {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v
   ⟨fun d ↦ ⟨S.objPreimage d, ⟨S.iso d⟩⟩⟩
 
 /-- Construct `SplitEssSurj` computably from an equivalence of categories. -/
-@[simps]
+@[expose, simps]
 def ofEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (e : C ≌ D) : SplitEssSurj e.functor where
   objPreimage := e.inverse.obj
   iso := e.counitIso.app
 
 /-- Construct `SplitEssSurj` noncomputably from `Functor.EssSurj`. -/
-@[simps]
+@[expose, simps]
 noncomputable def ofEssSurj {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) [F.EssSurj] : SplitEssSurj F where
   objPreimage := F.objPreimage
   iso := F.objObjPreimageIso
 
 /-- Construct `SplitEssSurj` noncomputably from `Functor.IsEquivalence`. -/
-@[simps!]
+@[expose, simps!]
 noncomputable def ofIsEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) [F.IsEquivalence] : SplitEssSurj F :=
   ofEssSurj F
 
 /-- The identity functor is split essentially surjective. -/
-@[simps]
+@[expose, simps]
 def id (C : Type u₁) [Category.{v₁} C] : SplitEssSurj (𝟭 C) where
   objPreimage d := d
   iso := Iso.refl
 
 /-- Composition of split essentially surjective functors is split essentially surjective. -/
-@[simps]
+@[expose, simps]
 def comp {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {E : Type u₃} [Category.{v₃} E] {F : C ⥤ D} {G : D ⥤ E}
     (hF : SplitEssSurj F) (hG : SplitEssSurj G) : SplitEssSurj (F ⋙ G) where
@@ -764,39 +769,39 @@ theorem full {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂
   ⟨fun f ↦ ⟨S.preimage f, S.map_preimage f⟩⟩
 
 /-- Construct `SplitFull` from `Functor.FullyFaithful`. -/
-@[simps]
+@[expose, simps]
 def ofFullyFaithful {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {F : C ⥤ D} (hF : F.FullyFaithful) : SplitFull F where
   preimage := hF.preimage
   map_preimage := hF.map_preimage
 
 /-- Construct `SplitFull` computably from an equivalence of categories. -/
-@[simps!]
+@[expose, simps!]
 def ofEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (e : C ≌ D) : SplitFull e.functor :=
   ofFullyFaithful e.fullyFaithfulFunctor
 
 /-- Construct `SplitFull` noncomputably from `Functor.Full`. -/
-@[simps]
+@[expose, simps]
 noncomputable def ofFull {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) [F.Full] : SplitFull F where
   preimage := F.preimage
   map_preimage := F.map_preimage
 
 /-- Construct `SplitFull` noncomputably from `Functor.IsEquivalence`. -/
-@[simps!]
+@[expose, simps!]
 noncomputable def ofIsEquivalence {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) [F.IsEquivalence] : SplitFull F :=
   ofFull F
 
 /-- The identity functor is split full. -/
-@[simps]
+@[expose, simps]
 def id (C : Type u₁) [Category.{v₁} C] : SplitFull (𝟭 C) where
   preimage f := f
   map_preimage _ := rfl
 
 /-- Composition of split full functors is split full. -/
-@[simps]
+@[expose, simps]
 def comp {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     {E : Type u₃} [Category.{v₃} E] {F : C ⥤ D} {G : D ⥤ E}
     (hF : SplitFull F) (hG : SplitFull G) : SplitFull (F ⋙ G) where
@@ -806,10 +811,12 @@ def comp {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     rw [hF.map_preimage, hG.map_preimage]
 
 /-- The Yoneda embedding `yoneda : C ⥤ Cᵒᵖ ⥤ Type v` is computably split full. -/
+@[expose]
 def yoneda (C : Type u) [Category.{v} C] : SplitFull (CategoryTheory.yoneda (C := C)) :=
   ofFullyFaithful Yoneda.fullyFaithful
 
 /-- The inclusion of any full subcategory is computably split full. -/
+@[expose]
 def objectPropertyι {C : Type u} [Category.{v} C] (P : ObjectProperty C) :
     SplitFull P.ι :=
   ofFullyFaithful P.fullyFaithfulι
@@ -838,12 +845,14 @@ noncomputable abbrev rezkEta (C : Type u) [Category.{v} C] : C ⥤ RezkCompletio
     (ShrinkHoms.equivalence.{v} ((yoneda (C := C)).EssImageSubcategory)).functor
 
 /-- Full faithful inclusion of `RezkCompletion C` into the presheaf category `Cᵒᵖ ⥤ Type v`. -/
+@[expose]
 noncomputable def rezkInclusion (C : Type u) [Category.{v} C] :
     RezkCompletion C ⥤ (Cᵒᵖ ⥤ Type v) :=
   (ShrinkHoms.equivalence.{v} ((yoneda (C := C)).EssImageSubcategory)).inverse ⋙
     (yoneda (C := C)).essImage.ι
 
 /-- `rezkInclusion C` is fully faithful. -/
+@[expose]
 noncomputable def rezkInclusionFullyFaithful (C : Type u) [Category.{v} C] :
     (rezkInclusion C).FullyFaithful :=
   (ShrinkHoms.equivalence.{v} _).fullyFaithfulInverse.comp
@@ -851,6 +860,7 @@ noncomputable def rezkInclusionFullyFaithful (C : Type u) [Category.{v} C] :
 
 /-- The canonical path groupoid on `RezkCompletion C`, induced from the presheaf path groupoid
 `PathGroupoid.preshv C` along the fully faithful inclusion `rezkInclusion C`. -/
+@[expose]
 noncomputable def rezkPathGroupoid (C : Type u) [Category.{v} C] :
     PathGroupoid.{max u v} (RezkCompletion C) :=
   (PathGroupoid.preshv C).ofFullyFaithful (rezkInclusion C) (rezkInclusionFullyFaithful C)
@@ -873,11 +883,13 @@ theorem isWeakEquivalence_rezkEta (C : Type u) [Category.{v} C] :
   ⟨inferInstance, inferInstance, inferInstance⟩
 
 /-- `rezkEta C` is split essentially surjective (noncomputably in Lean with choice). -/
+@[expose]
 noncomputable def SplitEssSurj.rezkEta (C : Type u) [Category.{v} C] :
     SplitEssSurj (rezkEta C) :=
   SplitEssSurj.ofEssSurj _
 
 /-- `rezkEta C` is noncomputably split full via Yoneda preimage and hom-shrinking. -/
+@[expose]
 noncomputable def SplitFull.rezkEta (C : Type u) [Category.{v} C] :
     SplitFull (rezkEta C) :=
   SplitFull.ofFullyFaithful
@@ -885,6 +897,7 @@ noncomputable def SplitFull.rezkEta (C : Type u) [Category.{v} C] :
       (ShrinkHoms.equivalence.{v} _).fullyFaithfulFunctor)
 
 /-- Composing `rezkEta C` with `rezkInclusion C` recovers `yoneda` up to natural isomorphism. -/
+@[expose]
 noncomputable def rezkEtaCompInclusionIso (C : Type u) [Category.{v} C] :
     rezkEta C ⋙ rezkInclusion C ≅ yoneda :=
   (Functor.associator _ _ _).symm ≪≫
@@ -895,6 +908,7 @@ noncomputable def rezkEtaCompInclusionIso (C : Type u) [Category.{v} C] :
 
 /-- Precomposition with `rezkEta C` induces an equivalence of functor categories
 `(RezkCompletion C ⥤ D) ≌ (C ⥤ D)` for any target category `D`. -/
+@[expose]
 noncomputable def rezkUniversalEquiv (C : Type u₁) [Category.{v₁} C]
     (D : Type u₂) [Category.{v₂} D] :
     (RezkCompletion C ⥤ D) ≌ (C ⥤ D) :=
@@ -911,6 +925,7 @@ theorem rezkUniversalEquiv_functor (C : Type u₁) [Category.{v₁} C]
 
 /-- Precomposition with `rezkEta C` induces an equivalence on core groupoids of functors
 `Core (RezkCompletion C ⥤ D) ≌ Core (C ⥤ D)`. -/
+@[expose]
 noncomputable def rezkUniversalCoreEquiv (C : Type u₁) [Category.{v₁} C]
     (D : Type u₂) [Category.{v₂} D] :
     Core (RezkCompletion C ⥤ D) ≌ Core (C ⥤ D) :=
@@ -924,6 +939,7 @@ theorem rezkUniversalCoreEquiv_functor (C : Type u₁) [Category.{v₁} C]
   rfl
 
 /-- Extension of a functor `F : C ⥤ D` along `rezkEta C` to `RezkCompletion C ⥤ D`. -/
+@[expose]
 noncomputable def rezkExtend {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Category.{v₂} D]
     (F : C ⥤ D) : RezkCompletion C ⥤ D :=
   (rezkUniversalEquiv C D).inverse.obj F
@@ -935,6 +951,7 @@ lemma rezkExtend_def {C : Type u₁} [Category.{v₁} C] {D : Type u₂} [Catego
 
 /-- The canonical natural isomorphism witnessing that `rezkExtend F` extends `F` along
 `rezkEta C`. -/
+@[expose]
 noncomputable def rezkEtaCompRezkExtendIso {C : Type u₁} [Category.{v₁} C]
     {D : Type u₂} [Category.{v₂} D] (F : C ⥤ D) :
     rezkEta C ⋙ rezkExtend F ≅ F :=

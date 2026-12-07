@@ -1,22 +1,24 @@
-# Walk Entropy and Walk-Regularity (`arXiv:1708.09700v1`)
+# Walk Entropy and Walk-Regularity (`arXiv:1708.09700v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Walk entropy and walk-regularity* by Kyle Kloster, Daniel Král', and
-Blair D. Sullivan (`arXiv:1708.09700v1`).
+Blair D. Sullivan (`arXiv:1708.09700v4`).
 
 ## Source & Attribution
 
 - **Title**: *Walk entropy and walk-regularity*
 - **Author(s)**: Kyle Kloster, Daniel Král', and Blair D. Sullivan
-- **Source**: https://arxiv.org/abs/1708.09700 (`arXiv:1708.09700v1`, submitted 2017-08-31, updated 2018-02-07)
+- **Source**: https://arxiv.org/abs/1708.09700 (`arXiv:1708.09700v4`, submitted 2017-08-31, updated 2018-02-07)
 - **Copyright**: Copyright © 2017 Kyle Kloster, Daniel Král', and Blair D. Sullivan (retained under CC BY 4.0).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is provided "as-is" without warranties of any kind (see Section 5 of CC BY 4.0, https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1708_09700/Counterexample.lean` and `Papers/arxiv_1708_09700/ClassifyingTemperatures.lean`) and companion documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from the source preprint `arXiv:1708.09700v1`, translating its mathematical definitions, constructions, theorems, conjectures, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_1708_09700/Counterexample.lean` and `Papers/arxiv_1708_09700/ClassifyingTemperatures.lean`) and companion documentation (`README.md`) are an AI-generated Lean 4 formalization adapted from the source preprint `arXiv:1708.09700v4`, translating its mathematical definitions, constructions, theorems, conjectures, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 All definitions, theorems, corollaries, spectral identities, and conjecture refutations in
-`arXiv:1708.09700v1`—including Benzi's accumulation-point theorem (Theorem 1, cited from
+`arXiv:1708.09700v4`—including Benzi's accumulation-point theorem (Theorem 1, cited from
 *Linear Algebra Appl.* 443 (2014), Theorem 2.2)—are formalized and proved in Lean under standard
 Lean axioms, with zero `sorry`s:
 

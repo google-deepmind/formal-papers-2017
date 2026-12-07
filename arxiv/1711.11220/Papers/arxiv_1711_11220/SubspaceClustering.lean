@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ery Arias-Castro, Jue Wang, "RANSAC
-   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v5,
+   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v1,
    https://arxiv.org/abs/1711.11220. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Data.Finset.Powerset
 # RANSAC, Hardt–Moitra, and Spectral Curvature Subspace Clustering
 
 Formalization of Section 3 of Arias-Castro and Wang, *RANSAC Algorithms for Subspace Recovery
-and Subspace Clustering* (`arXiv:1711.11220v5`), analyzing three subspace clustering methods in
+and Subspace Clustering* (`arXiv:1711.11220v1`), analyzing three subspace clustering methods in
 the noiseless general-position setting, proved unconditionally under standard Lean axioms.
 
 ## Main results

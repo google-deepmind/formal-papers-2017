@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arezoo Khatibi, Omid Khatibi, "Criteria for
-   the Application of Double Exponential Transformation", arXiv:1704.05752 (v1),
+   the Application of Double Exponential Transformation", arXiv:1704.05752 (v2),
    https://arxiv.org/abs/1704.05752. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -42,7 +42,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Double-Exponential Quadrature, Sinc-Galerkin Error Comparison, and Benchmark Integrals
 
 This module formalizes Sections 1, 2, and 3 of Arezoo Khatibi and Omid Khatibi,
-*Criteria for the Application of Double Exponential Transformation* (`arXiv:1704.05752v1`):
+*Criteria for the Application of Double Exponential Transformation* (`arXiv:1704.05752v2`):
 
 1. **Double-exponential quadrature and change of variables**: infinite and asymmetrically truncated
    double-exponential trapezoidal sums (`deTrapezoidalInf`, `deTrapezoidalTrunc`), node count
@@ -109,7 +109,7 @@ This module formalizes Sections 1, 2, and 3 of Arezoo Khatibi and Omid Khatibi,
 
 ## Source correspondence
 
-- `arXiv:1704.05752v1`:
+- `arXiv:1704.05752v2`:
   - Section 1 (`Conception of Double Exponential Transformation`): Equations (1.1)–(1.10).
   - Section 2 (`Numerical Experience and Comparison between D.E Approximation Error and S.E
     Transformation Approximation Error in Sinc Theory`): Theorem 2.1, Lemma 2.2, and Lemma 2.3.

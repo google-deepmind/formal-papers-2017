@@ -61,7 +61,7 @@ the external theorem axiom `AlgebraicGeometry.deligne_weil_theorem`.
      `AlgebraicGeometry.deligne_weil_theorem`).
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Limits AlgebraicGeometry PaperLib
 open scoped Polynomial PowerSeries

@@ -1,5 +1,7 @@
 # Characteristic and Universal Tensor Product Kernels
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zoltán Szabó and Bharath K. Sriperumbudur, *Characteristic and Universal Tensor Product Kernels* (*Journal of Machine Learning Research* 18(233):1–29, 2018; Submitted 8/17; Revised 6/18; Published 7/18; `arXiv:1708.08157`, updated 2018-08-02).
 
 ## Formalization Notes
@@ -28,7 +30,7 @@ Lean 4 formalization of Zoltán Szabó and Bharath K. Sriperumbudur, *Characteri
 - **Title**: *Characteristic and Universal Tensor Product Kernels*
 - **Author(s)**: Zoltán Szabó, Bharath K. Sriperumbudur
 - **Copyright**: Copyright © 2018 Zoltán Szabó and Bharath K. Sriperumbudur (retained under CC BY 4.0; attribution requirements at http://jmlr.org/papers/v18/szabo18a.html).
-- **Source**: https://arxiv.org/abs/1708.08157 (`arXiv:1708.08157`, JMLR 2018 published revision `17-492.tex`, Submitted 8/17; Revised 6/18; Published 7/18; updated 2018-08-02); *Journal of Machine Learning Research* 18(233):1–29, 2018 (http://jmlr.org/papers/v18/szabo18a.html)
+- **Source**: https://arxiv.org/abs/1708.08157 (`arXiv:1708.08157v4`, JMLR 2018 published revision `17-492.tex`, Submitted 8/17; Revised 6/18; Published 7/18; updated 2018-08-02); *Journal of Machine Learning Research* 18(233):1–29, 2018 (http://jmlr.org/papers/v18/szabo18a.html)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source article. No endorsement by or affiliation with the original authors or copyright holders is implied.

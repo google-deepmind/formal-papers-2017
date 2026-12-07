@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373v1. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373v3. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 # Planar Linear Periodic Systems, Floquet Multipliers, and Associated Riccati Equations
 
 This module formalizes the Section 1 foundations of planar periodic linear systems and their
-associated scalar Riccati equations from Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v1`),
+associated scalar Riccati equations from Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v3`),
 building on `PaperLib.Analysis.ODE.Floquet` and `PaperLib.Analysis.ODE.Riccati`.
 
 ## Main declarations
@@ -53,7 +53,7 @@ building on `PaperLib.Analysis.ODE.Floquet` and `PaperLib.Analysis.ODE.Riccati`.
 
 ## Source correspondence
 
-- Specification file: `arXiv:1705.02373v1` (`main.tex`, Section 1, lines 234–296).
+- Specification file: `arXiv:1705.02373v3` (`main.tex`, Section 1, lines 234–296).
 - Planar linear periodic system (Eq. (1)): `planarMatrix`, `IsPlanarLinearSolOn`,
   `IsPlanarLinearSol`, `IsNormalSol`, `IsFloquetMultiplier`.
 - Floquet multiplier product identity (Eq. (2)):

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Wang, "On the non-Abelian Lie bracket
-   and the generalized covariant Hamilton system", arXiv:1711.04629 (v1),
+   and the generalized covariant Hamilton system", arXiv:1711.04629 (v4),
    https://arxiv.org/abs/1711.04629. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Non-Abelian Gauge-Covariant Operators, Divergence Identities, and Reciprocal Tensors
 
 This module formalizes Section 2 of Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized
-Covariant Hamilton Systems"* (`arXiv:1711.04629v1`) on top of `Papers.arxiv_1711_04629.Defs`:
+Covariant Hamilton Systems"* (`arXiv:1711.04629v4`) on top of `Papers.arxiv_1711_04629.Defs`:
 
 1. **Gauge curvature and Qsu operator expansions**: `curvatureOp_eq_sum`, `qsuOp_eq_sum`,
    `curvatureOp_skew`, vanishing for commuting derivations (`curvatureOp_eq_zero_of_commute`,
@@ -44,7 +44,7 @@ Covariant Hamilton Systems"* (`arXiv:1711.04629v1`) on top of `Papers.arxiv_1711
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1711.04629v1`), Section 2:
+- `main.tex` (`arXiv:1711.04629v4`), Section 2:
   - Claim 1: `curvatureOp_eq_sum`, `qsuOp_eq_sum`.
   - Corollary 3: `qsuForceScalar_eq_sum`,
     `reciprocalCurlForce_eq_neg_structureForce`, `reciprocalCurlForce_skew`,

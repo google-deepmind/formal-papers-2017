@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meysam Masoudi, Cicek Cavdar, "Device vs
    Edge Computing for Mobile Services: Delay-aware Decision Making to Minimize Power
-   Consumption", arXiv:1711.03771 (v1), https://arxiv.org/abs/1711.03771. Original paper
+   Consumption", arXiv:1711.03771 (v2), https://arxiv.org/abs/1711.03771. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the effective unit-power SINR metric `EI_{i,j,n}`, the single-user si
 minimum transmit power formula (`\eqref{Effective_Interference}`), monotonicity of minimum
 transmit power in effective interference, and the counterexample refutations of Proposition 1
 and its channel-allocation criterion (`\eqref{Channel_Allocation}`) from
-Section IV-A of Masoudi and Cavdar (`arXiv:1711.03771v1`).
+Section IV-A of Masoudi and Cavdar (`arXiv:1711.03771v2`).
 
 ## Main declarations
 

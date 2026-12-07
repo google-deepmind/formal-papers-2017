@@ -1,5 +1,7 @@
 # Association and Load Optimization with User Priorities in Load-Coupled Heterogeneous Networks
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Zhaohui Yang, Wei Xu, Jianfeng Shi, Hao Xu, and Ming Chen,
 *Association and Load Optimization with User Priorities in Load-Coupled Heterogeneous Networks*
 (`arXiv:1710.06587v1`).

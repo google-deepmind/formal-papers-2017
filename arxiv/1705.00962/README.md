@@ -1,5 +1,7 @@
 # A New Fractional Derivative and its Fractional Integral with Some Applications (`arXiv:1705.00962v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Fahed Zulfeqarr, Amit Ujlayan, and Priyanka Ahuja's
 preprint *"A new fractional derivative and its fractional integral with some example"* (titled in
 the compiled LaTeX body *"A New Fractional Derivative and its Fractional Integral with some

@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Basic.Real.Sign
 public import Papers.arxiv_1703_02518.Defs
+public import Mathlib.Basic.Real.Sign
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Data.EReal.Operations
@@ -42,7 +42,7 @@ updates and adaptive sampling quantities in Appendix B of Perekrestenko, Cevher,
 3. **Non-vacuity concrete witness (`exists_nonvacuous_primalDualSetup`)**:
    - An explicit two-variable Lasso `PrimalDualSetup (Fin 2) (EuclideanSpace ℝ (Fin 2))` showing
      all setup hypotheses hold jointly with nontrivial support set, positive dual residual, and
-     positive general-convexity constant `F_genconv`.
+     positive general-convexity constant `fGenconv`.
 -/
 
 public section
@@ -179,6 +179,35 @@ theorem lipschitzingReg_hasBoundedSupport {lam B : ℝ} (hB : 0 ≤ B) :
     rw [Real.norm_eq_abs]
     exact (lipschitzingReg_ne_top_iff lam B u).mp hu⟩
 
+/-- For all $\lambda, B \in \mathbb{R}$, `lipschitzingReg lam B` is lower semicontinuous. -/
+theorem lipschitzingReg_lowerSemicontinuous {lam B : ℝ} :
+    LowerSemicontinuous (lipschitzingReg lam B) := by
+  rw [lowerSemicontinuous_iff_isClosed_preimage]
+  intro c
+  induction c using EReal.rec with
+  | bot =>
+    have hemp : lipschitzingReg lam B ⁻¹' Set.Iic (⊥ : EReal) = ∅ := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false]
+      exact not_le_of_gt (bot_lt_iff_ne_bot.mpr (lipschitzingReg_ne_bot lam B x))
+    rw [hemp]
+    exact isClosed_empty
+  | coe r =>
+    have hpre : lipschitzingReg lam B ⁻¹' Set.Iic (r : EReal) =
+        Set.Icc (-B) B ∩ {x : ℝ | lam * |x| ≤ r} := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_inter_iff, Set.mem_Icc,
+        Set.mem_ofPred_eq]
+      by_cases hx : |x| ≤ B
+      · rw [lipschitzingReg_of_abs_le hx, EReal.coe_le_coe_iff]
+        exact ⟨fun h ↦ ⟨abs_le.mp hx, h⟩, fun h ↦ h.2⟩
+      · rw [lipschitzingReg_of_lt_abs (not_le.mp hx)]
+        exact ⟨fun h ↦ absurd h (not_le_of_gt (EReal.coe_lt_top r)),
+          fun h ↦ absurd (abs_le.mpr h.1) hx⟩
+    rw [hpre]
+    exact isClosed_Icc.inter (isClosed_le (continuous_const.mul continuous_abs) continuous_const)
+  | top => simp
+
 /-- Exact Fenchel conjugate of the Lipschitzing-trick regularizer (Section 4.1, line 1021):
 $\bar{g}_i^*(u) = B \max(0, |u| - \lambda)$ for $B \ge 0$. -/
 theorem fenchelConjugate_lipschitzingReg {lam B : ℝ} (hB : 0 ≤ B) (u : ℝ) :
@@ -279,7 +308,7 @@ theorem lasso_iterate_coord_bound {ι : Type*} {H : Type*} [Fintype ι]
   exact ⟨hcoord, fun i ↦ lipschitzingReg_of_abs_le (hcoord i)⟩
 
 /-- Coordinate-wise duality gap formula for modified Lasso and sparse logistic regression
-(Section 4.1, equation `(21)`). -/
+(Section 4.1, eq. `(21)`, `adaptive-CD-aistats.tex:1025-1030`). -/
 theorem lasso_coordDualityGap_eq {ι : Type*} {H : Type*} [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (P : PrimalDualSetup ι H) {lam B : ℝ} (hB : 0 ≤ B)
@@ -295,7 +324,7 @@ theorem lasso_coordDualityGap_eq {ι : Type*} {H : Type*} [Fintype ι]
   ring
 
 /-- Total duality gap decomposition for modified Lasso and sparse logistic regression
-(Section 4.1, equation `(21)`). -/
+(Section 4.1, eq. `(21)`, `adaptive-CD-aistats.tex:1025-1030`). -/
 theorem lasso_primalDualityGap_eq {ι : Type*} {H : Type*} [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (P : PrimalDualSetup ι H) {lam B : ℝ} (hB : 0 ≤ B)
@@ -685,7 +714,7 @@ theorem fenchelConjugate_hingeLossConjugate {y : ℝ} (hy : y ^ 2 = 1) (s : ℝ)
     · rwa [max_eq_left hneg']
 
 /-- The scaled SVM dual regularizer $g_i(\alpha_i) = \frac{1}{n} \phi_i^*(-\alpha_i)$
-(Section 4.2, equation `(22)`, line 1046). -/
+(Section 4.2, eq. `(22)`, `adaptive-CD-aistats.tex:1045-1047`). -/
 noncomputable def svmReg (n : ℕ) (y αi : ℝ) : EReal :=
   if (-αi) * y ∈ Set.Icc (-1 : ℝ) 0 then (((-αi * y) / (n : ℝ) : ℝ) : EReal) else ⊤
 
@@ -787,6 +816,34 @@ theorem svmReg_hasBoundedSupport (n : ℕ) {y : ℝ} (hy : y ^ 2 = 1) :
         _ = u ^ 2 := mul_one _
     linarith
   nlinarith [sq_abs u, abs_nonneg u]
+
+/-- For all $n \in \mathbb{N}$ and $y \in \mathbb{R}$, `svmReg n y` is lower semicontinuous. -/
+theorem svmReg_lowerSemicontinuous {n : ℕ} {y : ℝ} :
+    LowerSemicontinuous (svmReg n y) := by
+  rw [lowerSemicontinuous_iff_isClosed_preimage]
+  intro c
+  induction c using EReal.rec with
+  | bot =>
+    have hemp : svmReg n y ⁻¹' Set.Iic (⊥ : EReal) = ∅ := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_empty_iff_false, iff_false]
+      exact not_le_of_gt (bot_lt_iff_ne_bot.mpr (svmReg_ne_bot n y x))
+    rw [hemp]
+    exact isClosed_empty
+  | coe r =>
+    have hpre : svmReg n y ⁻¹' Set.Iic (r : EReal) =
+        {x : ℝ | x * y ∈ Set.Icc (0 : ℝ) 1} ∩ {x : ℝ | (-x * y) / (n : ℝ) ≤ r} := by
+      ext x
+      simp only [Set.mem_preimage, Set.mem_Iic, Set.mem_inter_iff, Set.mem_ofPred_eq]
+      by_cases hx : x * y ∈ Set.Icc (0 : ℝ) 1
+      · rw [svmReg_of_mem hx, EReal.coe_le_coe_iff]
+        exact ⟨fun h ↦ ⟨hx, h⟩, fun h ↦ h.2⟩
+      · rw [svmReg_of_notMem hx]
+        exact ⟨fun h ↦ absurd h (not_le_of_gt (EReal.coe_lt_top r)), fun h ↦ absurd h.1 hx⟩
+    rw [hpre]
+    exact (isClosed_Icc.preimage (continuous_id.mul continuous_const)).inter
+      (isClosed_le ((continuous_id.neg.mul continuous_const).div_const _) continuous_const)
+  | top => simp
 
 /-- Exact Fenchel conjugate of `svmReg n y` for $n > 0$ and $y^2 = 1$:
 $g_i^*(v) = \frac{1}{n} \phi_i(-n v)$. -/
@@ -1122,7 +1179,7 @@ theorem exists_nonvacuous_primalDualSetup :
       dualResidual P α 0 = 2 ∧
       0 < dualResidual P α 0 ∧
       dualResidual P α 1 = 0 ∧
-      0 < F_genconv P α p ∧
+      0 < fGenconv P α p ∧
       (coordDualityGap P α 0).toReal = 6 := by
   let H := EuclideanSpace ℝ (Fin 2)
   let a0 : H := WithLp.toLp 2 ![1, 0]
@@ -1227,7 +1284,7 @@ theorem exists_nonvacuous_primalDualSetup :
     rw [← real_inner_self_eq_norm_sq]
     change ∑ i : Fin 2, (WithLp.ofLp a0 i) * (WithLp.ofLp a0 i) = 1
     simp [a0, Fin.sum_univ_two]
-  have hF : F_genconv P α p = 4 := by
+  have hF : fGenconv P α p = 4 := by
     rw [F_genconv_def, hsupp, Finset.sum_singleton, hres0, ha0_norm]
     simp [P, p]
     norm_num

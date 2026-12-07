@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1705.02373"
-  description: "Lean 4 formalization of \"Some results on Ricatti Equations, Floquet Theory and Applications\" (arXiv:1705.02373v1)."
+  description: "Lean 4 formalization of \"Some results on Ricatti Equations, Floquet Theory and Applications\" (arXiv:1705.02373v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/1705.02373"
     source_category: "arxiv"
     arxiv: "1705.02373"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2017-05-05"
     updated_date: "2017-10-30"
 

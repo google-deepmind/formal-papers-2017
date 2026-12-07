@@ -54,7 +54,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -66,18 +66,38 @@ $t^{a_0} x^{a_1} y^{a_2} z^{a_3} \partial_x^{b_0} \partial_y^{b_1} \partial_z^{b
 structure WTerm where
   /-- Exponents of `t, x, y, z` and `∂_x, ∂_y, ∂_z`. -/
   (a0 a1 a2 a3 b0 b1 b2 : ℕ)
-  deriving DecidableEq
+
+/-- Exposed decidable equality on `WTerm` for kernel `decide` reduction across modules. -/
+@[expose]
+def decEqWTerm (u v : WTerm) : Decidable (u = v) :=
+  match u, v with
+  | ⟨a0, a1, a2, a3, b0, b1, b2⟩, ⟨a0', a1', a2', a3', b0', b1', b2'⟩ =>
+    if h0 : a0 = a0' then if h1 : a1 = a1' then if h2 : a2 = a2' then
+    if h3 : a3 = a3' then if h4 : b0 = b0' then if h5 : b1 = b1' then
+    if h6 : b2 = b2' then
+      isTrue (by subst h0 h1 h2 h3 h4 h5 h6; rfl)
+    else isFalse (fun h => WTerm.noConfusion h fun _ _ _ _ _ _ h' => h6 h')
+    else isFalse (fun h => WTerm.noConfusion h fun _ _ _ _ _ h' _ => h5 h')
+    else isFalse (fun h => WTerm.noConfusion h fun _ _ _ _ h' _ _ => h4 h')
+    else isFalse (fun h => WTerm.noConfusion h fun _ _ _ h' _ _ _ => h3 h')
+    else isFalse (fun h => WTerm.noConfusion h fun _ _ h' _ _ _ _ => h2 h')
+    else isFalse (fun h => WTerm.noConfusion h fun _ h' _ _ _ _ _ => h1 h')
+    else isFalse (fun h => WTerm.noConfusion h fun h' _ _ _ _ _ _ => h0 h')
+
+instance : DecidableEq WTerm := decEqWTerm
 
 /-- Sorted list of `(WTerm, ℤ)` pairs representing an integer-coefficient spatial Weyl operator. -/
 abbrev WForm : Type := List (WTerm × ℤ)
 
 /-- Strict lexicographical ordering on `WTerm` for canonical normal forms. -/
+@[expose]
 def wTermLt (u v : WTerm) : Bool :=
   u.a0 < v.a0 || (u.a0 == v.a0 && (u.a1 < v.a1 || (u.a1 == v.a1 &&
     (u.a2 < v.a2 || (u.a2 == v.a2 && (u.a3 < v.a3 || (u.a3 == v.a3 &&
       (u.b0 < v.b0 || (u.b0 == v.b0 && (u.b1 < v.b1 || (u.b1 == v.b1 && u.b2 < v.b2)))))))))))
 
 /-- Insert a scalar multiple `(t, c)` into a canonical `WForm`. -/
+@[expose]
 def wformInsert (t : WTerm) (c : ℤ) (f : WForm) : WForm :=
   if c = 0 then f
   else match f with
@@ -88,65 +108,80 @@ def wformInsert (t : WTerm) (c : ℤ) (f : WForm) : WForm :=
     else (t', c') :: wformInsert t c rest
 
 /-- The unit `1` in `WForm`. -/
+@[expose]
 def wformOne : WForm := [(⟨0, 0, 0, 0, 0, 0, 0⟩, 1)]
 
 /-- Addition of two `WForm` operators. -/
+@[expose]
 def wformAdd (f g : WForm) : WForm := g.foldr (fun tc acc ↦ wformInsert tc.1 tc.2 acc) f
 
 /-- Integer scalar multiplication on `WForm`. -/
+@[expose]
 def wformSmul (k : ℤ) (f : WForm) : WForm :=
   f.foldr (fun tc acc ↦ wformInsert tc.1 (k * tc.2) acc) []
 
 /-- Subtraction of two `WForm` operators. -/
+@[expose]
 def wformSub (f g : WForm) : WForm := wformAdd f (wformSmul (-1) g)
 
 /-- Increment the exponent of coordinate `x_i` (`0 = t, 1 = x, 2 = y, 3 = z`). -/
+@[expose]
 def wXBump : Fin 4 → WTerm → WTerm
   | 0, t => { t with a0 := t.a0 + 1 } | 1, t => { t with a1 := t.a1 + 1 }
   | 2, t => { t with a2 := t.a2 + 1 } | 3, t => { t with a3 := t.a3 + 1 }
 
 /-- Increment the exponent of spatial derivative `∂_{s+1}`. -/
+@[expose]
 def wDBump : Fin 3 → WTerm → WTerm
   | 0, t => { t with b0 := t.b0 + 1 } | 1, t => { t with b1 := t.b1 + 1 }
   | 2, t => { t with b2 := t.b2 + 1 }
 
 /-- Read the exponent of spatial coordinate `x_{s+1}` (`0 = x, 1 = y, 2 = z`). -/
+@[expose]
 def wXGet : Fin 3 → WTerm → ℕ
   | 0, t => t.a1 | 1, t => t.a2 | 2, t => t.a3
 
 /-- Decrement the exponent of spatial coordinate `x_{s+1}` by one. -/
+@[expose]
 def wXDec : Fin 3 → WTerm → WTerm
   | 0, t => { t with a1 := t.a1 - 1 } | 1, t => { t with a2 := t.a2 - 1 }
   | 2, t => { t with a3 := t.a3 - 1 }
 
 /-- Left multiplication by coordinate `x_i` on `WForm`. -/
+@[expose]
 def wformMulX (i : Fin 4) (f : WForm) : WForm :=
   f.foldr (fun tc acc ↦ wformInsert (wXBump i tc.1) tc.2 acc) []
 
 /-- Left multiplication by spatial derivative `∂_{s+1}` on `WForm`. -/
+@[expose]
 def wformMulD (s : Fin 3) (f : WForm) : WForm :=
   f.foldr (fun tc acc ↦
     wformInsert (wXDec s tc.1) ((wXGet s tc.1 : ℤ) * tc.2)
       (wformInsert (wDBump s tc.1) tc.2 acc)) []
 
 /-- Left multiplication by a single scaled normal-form monomial `c * t` on `WForm`. -/
+@[expose]
 def wformMulTerm (t : WTerm) (c : ℤ) (g : WForm) : WForm :=
   wformSmul c ((wformMulX 0)^[t.a0] ((wformMulX 1)^[t.a1] ((wformMulX 2)^[t.a2]
     ((wformMulX 3)^[t.a3] ((wformMulD 0)^[t.b0] ((wformMulD 1)^[t.b1]
       ((wformMulD 2)^[t.b2] g)))))))
 
 /-- Multiplication of two `WForm` operators. -/
+@[expose]
 def wformMul (f g : WForm) : WForm :=
   f.foldr (fun tc acc ↦ wformAdd (wformMulTerm tc.1 tc.2 g) acc) []
 
 /-- Nonnegative integer power of a `WForm` operator. -/
+@[expose]
 def wformPow (f : WForm) : ℕ → WForm
   | 0 => wformOne | n + 1 => wformMul f (wformPow f n)
 
 /-- Ring commutator `[f, g] = f * g - g * f` on `WForm`. -/
+@[expose]
 def wformComm (f g : WForm) : WForm := wformSub (wformMul f g) (wformMul g f)
 
 /-- Contribution of a single scaled monomial `(t, c)` to `[heatOp, ·]` in `WForm`. -/
+@[expose]
 def wformHeatCommTerm (t : WTerm) (c : ℤ) (acc : WForm) : WForm :=
   let a1 := wformInsert { t with a0 := t.a0 - 1 } (t.a0 * c) acc
   let a2 := wformInsert { t with a1 := t.a1 - 2 } (-((t.a1 * (t.a1 - 1) : ℕ) : ℤ) * c) a1
@@ -157,22 +192,26 @@ def wformHeatCommTerm (t : WTerm) (c : ℤ) (acc : WForm) : WForm :=
   wformInsert { t with a3 := t.a3 - 1, b2 := t.b2 + 1 } (-2 * t.a3 * c) a6
 
 /-- Computable commutator `[heatOp, f]` in `WForm`. -/
+@[expose]
 def wformHeatComm (f : WForm) : WForm :=
   f.foldr (fun tc acc ↦ wformHeatCommTerm tc.1 tc.2 acc) []
 
 /-- Evaluate a normal-form Weyl monomial `WTerm` in `spatialOp`. -/
+@[expose]
 noncomputable def evalWTerm (t : WTerm) : spatialOp :=
   spatialXOp 0 ^ t.a0 * spatialXOp 1 ^ t.a1 * spatialXOp 2 ^ t.a2 * spatialXOp 3 ^ t.a3 *
     spatialDOp 0 ^ t.b0 * spatialDOp 1 ^ t.b1 * spatialDOp 2 ^ t.b2
 
 /-- Evaluate a `WForm` normal-form operator in `spatialOp`. -/
+@[expose]
 noncomputable def evalWForm (f : WForm) : spatialOp :=
   f.foldr (fun tc acc ↦ (tc.2 : ℝ) • evalWTerm tc.1 + acc) 0
 
 /-- Evaluate a `WForm` operator scaled by the reciprocal `(d : ℝ)⁻¹`. -/
+@[expose]
 noncomputable def evalWFormDiv (d : ℕ) (f : WForm) : spatialOp := (d : ℝ)⁻¹ • evalWForm f
 
-@[simp] theorem evalWForm_nil : evalWForm [] = 0 := rfl
+@[simp] theorem evalWForm_nil : evalWForm [] = 0 := by rfl
 
 @[simp] theorem evalWForm_one : evalWForm wformOne = 1 := by simp [wformOne, evalWForm, evalWTerm]
 
@@ -531,6 +570,7 @@ private theorem evalWForm_heatCommTerm (t : WTerm) (c : ℤ) (acc : WForm) :
 /-! ### 2. The Nine Recursion Operators and `recOpSubalgebra` -/
 
 /-- Normal-form `WForm` representation of the nine recursion operators. -/
+@[expose]
 def wformRec : Fin 9 → WForm
   | 0 => [(⟨0, 1, 0, 0, 0, 0, 0⟩, 1), (⟨1, 0, 0, 0, 1, 0, 0⟩, 2)]
   | 1 => [(⟨0, 0, 1, 0, 0, 0, 0⟩, 1), (⟨1, 0, 0, 0, 0, 1, 0⟩, 2)]
@@ -545,6 +585,7 @@ def wformRec : Fin 9 → WForm
 /-- The nine first-order recursion operators `R_1, ..., R_9` in `spatialOp`:
 `2t ∂_x + x`, `2t ∂_y + y`, `2t ∂_z + z`, `-x ∂_y + y ∂_x`, `-x ∂_z + z ∂_x`, `∂_x`,
 `-y ∂_z + z ∂_y`, `∂_y`, and `∂_z`. -/
+@[expose]
 noncomputable def recOp : Fin 9 → spatialOp
   | 0 => (2 : ℝ) • (spatialXOp 0 * spatialDOp 0) + spatialXOp 1
   | 1 => (2 : ℝ) • (spatialXOp 0 * spatialDOp 1) + spatialXOp 2
@@ -566,7 +607,7 @@ theorem recOp_def :
       | 5 => spatialDOp 0
       | 6 => -(spatialXOp 2 * spatialDOp 2) + spatialXOp 3 * spatialDOp 1
       | 7 => spatialDOp 1
-      | 8 => spatialDOp 2 := rfl
+      | 8 => spatialDOp 2 := by rfl
 
 @[simp] theorem evalWForm_wformRec (i : Fin 9) : evalWForm (wformRec i) = recOp i := by
   fin_cases i <;> simp [wformRec, recOp, evalWForm, evalWTerm] <;> abel
@@ -579,6 +620,7 @@ theorem heatCommutator_recOp (i : Fin 9) : heatCommutator (recOp i) = 0 := by
   rw [← evalWForm_wformRec i, ← evalWForm_heatComm, wformHeatComm_wformRec i, evalWForm_nil]
 
 /-- The `ℝ`-subalgebra of `spatialOp` generated by the nine recursion operators `recOp`. -/
+@[expose]
 noncomputable def recOpSubalgebra : Subalgebra ℝ spatialOp := Algebra.adjoin ℝ (Set.range recOp)
 
 /-- Every operator in `recOpSubalgebra` has vanishing heat commutator. -/
@@ -771,12 +813,12 @@ theorem opApplyJet_mul_aux (R S : spatialOp) :
     intro S
     rcases hx with ⟨i, rfl⟩ | ⟨s, rfl⟩
     · have hEq : (⟨MvPolynomial.weylMulX ℝ i, xOp_mem_spatialOp i⟩ : spatialOp) =
-          spatialXOp i := rfl
+          spatialXOp i := by rfl
       refine LinearMap.ext fun Q ↦ ?_
       rw [hEq, spatialToWeyl_mul, spatialToWeyl_spatialXOp, weylSymbol_xOp_mul,
         mul_apply_eq_comp, symbolApplyJet_C_X_mul, symbolApplyJet_xOp]
     · have hEq : (⟨MvPolynomial.weylPderiv ℝ s.succ, dOp_succ_mem_spatialOp s⟩ : spatialOp) =
-          spatialDOp s := rfl
+          spatialDOp s := by rfl
       refine LinearMap.ext fun Q ↦ ?_
       rw [hEq, spatialToWeyl_mul, spatialToWeyl_spatialDOp, weylSymbol_dOp_mul,
         mul_apply_eq_comp, symbolApplyJet_X_mul_add_pderiv, symbolApplyJet_dOp_succ]
@@ -809,6 +851,7 @@ theorem opApplyJet_mul_aux (R S : spatialOp) :
 /-- Action of a spatial differential operator `R : spatialOp` as an endomorphism of `JetPoly`,
 sending `spatialXOp i` to multiplication by `X (Sum.inl i)` and `spatialDOp s` to
 `totalDeriv s.succ`. -/
+@[expose]
 noncomputable def opApplyJet : spatialOp →ₐ[ℝ] Module.End ℝ JetPoly where
   toFun R := symbolApplyJet (weylSymbol (spatialToWeyl R))
   map_one' := LinearMap.ext fun Q ↦ by
@@ -825,7 +868,7 @@ noncomputable def opApplyJet : spatialOp →ₐ[ℝ] Module.End ℝ JetPoly wher
     rfl
 
 theorem opApplyJet_def (R : spatialOp) (Q : JetPoly) :
-    opApplyJet R Q = symbolApplyJet (weylSymbol (spatialToWeyl R)) Q := rfl
+    opApplyJet R Q = symbolApplyJet (weylSymbol (spatialToWeyl R)) Q := by rfl
 
 /-- Multiplicative composition law for `opApplyJet`. -/
 theorem opApplyJet_mul (R S : spatialOp) (Q : JetPoly) :
@@ -932,12 +975,15 @@ theorem invarianceDefect_opApplyJet (R : spatialOp) (Q : JetPoly) :
   exact eq_add_of_sub_eq' hQ
 
 /-- A spatial operator `R : spatialOp` is a linear recursion operator if it maps every invariant
-jet polynomial to an invariant jet polynomial. -/
+jet polynomial to an invariant jet polynomial (`(3+1)`-D heat-equation specialization of
+Definition 1.1, `main.tex:157-159`). -/
+@[expose]
 def IsRecursionOp (R : spatialOp) : Prop :=
   ∀ Q : JetPoly, IsInvariantJetPoly Q → IsInvariantJetPoly (opApplyJet R Q)
 
 theorem isRecursionOp_def (R : spatialOp) :
-    IsRecursionOp R = ∀ Q : JetPoly, IsInvariantJetPoly Q → IsInvariantJetPoly (opApplyJet R Q) :=
+    IsRecursionOp R =
+      ∀ Q : JetPoly, IsInvariantJetPoly Q → IsInvariantJetPoly (opApplyJet R Q) := by
   rfl
 
 /-- Any spatial operator commuting with `heatOp` preserves `IsInvariantJetPoly`. -/
@@ -954,7 +1000,8 @@ private theorem isInvariantJetPoly_U : IsInvariantJetPoly (MvPolynomial.X (Sum.i
   simp only [totalDeriv_zero_inr, totalDeriv_succ_inr, zero_add, ← Finsupp.single_add]; abel
 
 /-- A spatial differential operator preserves `IsInvariantJetPoly` (is a recursion operator)
-iff `opToJetChar R` satisfies `IsInvariantJetPoly`. -/
+iff `opToJetChar R` satisfies `IsInvariantJetPoly` (`(3+1)`-D heat-equation specialization of
+Proposition 1.1, `main.tex:164-165`). -/
 theorem isInvariantJetPoly_opApplyJet_iff (R : spatialOp) :
     IsRecursionOp R ↔ IsInvariantJetPoly (opToJetChar R) := by
   constructor
@@ -984,11 +1031,13 @@ theorem isRecursionOp_of_mem_recOpSubalgebra {R : spatialOp} (hR : R ∈ recOpSu
 
 /-- Normal-form `WForm` representation of the first ten point-symmetry operators (`0..8 ↦ recOp`,
 `9 ↦ -1`). -/
+@[expose]
 def wformSub10 (k : Fin 10) : WForm :=
   if hk : k.val < 9 then wformRec ⟨k.val, hk⟩ else wformSmul (-1) wformOne
 
 /-- Spatial differential operators associated to `ptGen (sub10Idx k)` (`recOp` for `0..8`, `-1`
 for `X_{10}`). -/
+@[expose]
 noncomputable def sub10ToSpatialOp (k : Fin 10) : spatialOp :=
   if hk : k.val < 9 then recOp ⟨k.val, hk⟩ else -1
 
@@ -997,6 +1046,7 @@ noncomputable def sub10ToSpatialOp (k : Fin 10) : spatialOp :=
   fin_cases k <;> simp [wformSub10, sub10ToSpatialOp, neg_smul]
 
 /-- Normal-form `WForm` bracket table for `recOp`. -/
+@[expose]
 def wformRecBracket (i j : Fin 9) : WForm :=
   if i.val < j.val then
     let t := ptGenTerm i.val j.val
@@ -1008,6 +1058,7 @@ def wformRecBracket (i j : Fin 9) : WForm :=
 
 /-- Expected commutator `[recOp i, recOp j]` in `spatialOp`, matching the subalgebra structure
 constants with `-1` in place of `X_{10}`. -/
+@[expose]
 noncomputable def recOpBracket (i j : Fin 9) : spatialOp :=
   if i.val < j.val then
     let t := ptGenTerm i.val j.val
@@ -1032,12 +1083,14 @@ theorem comm_recOp_eq (i j : Fin 9) :
 
 /-- Evolutionary characteristic `f U - ∑ i, ξ^i D_i(U)` of an affine point vector field on spatial
 jet space `JetPoly`. -/
+@[expose]
 noncomputable def affineVFEvolChar (V : AffinePointVF) : JetPoly :=
   MvPolynomial.rename Sum.inl V.f * MvPolynomial.X (Sum.inr 0) -
     ∑ i : Fin 4, MvPolynomial.rename Sum.inl (V.ξ i) * totalDeriv i (MvPolynomial.X (Sum.inr 0))
 
 /-- Evolutionary operator `-recOp i` (`i < 9`) and `1` (`i = 9`) matching `ptGen (sub10Idx i)`
 under `opToJetChar`. -/
+@[expose]
 noncomputable def ptSub10EvolOp (k : Fin 10) : spatialOp := -sub10ToSpatialOp k
 
 /-- Each of the first nine point generators `ptGen i` (`i < 9`) matches `-recOp i` via
@@ -1077,12 +1130,12 @@ theorem affineVFEvolChar_ptGen_nine :
 theorem affineVFEvolChar_ptGen_sub10 (k : Fin 10) :
     affineVFEvolChar (ptGen (sub10Idx k)) = opToJetChar (ptSub10EvolOp k) := by
   by_cases hk : k.val < 9
-  · have hidx : sub10Idx k = ⟨k.val, by omega⟩ := rfl
+  · have hidx : sub10Idx k = ⟨k.val, by omega⟩ := by rfl
     have heq : ptSub10EvolOp k = -recOp ⟨k.val, hk⟩ := by simp [ptSub10EvolOp, sub10ToSpatialOp, hk]
     rw [hidx, heq]; exact affineVFEvolChar_ptGen_lt_nine ⟨k.val, hk⟩
   · have hk9 : k = 9 := Fin.ext (by omega)
     subst hk9
-    have hidx : sub10Idx 9 = 9 := rfl
+    have hidx : sub10Idx 9 = 9 := by rfl
     have heq : ptSub10EvolOp 9 = 1 := by simp [ptSub10EvolOp, sub10ToSpatialOp, neg_neg]
     rw [hidx, heq]; exact affineVFEvolChar_ptGen_nine
 
@@ -1129,8 +1182,8 @@ theorem affineVFEvolChar_bracket_sub10 (i j : Fin 10) :
       -(sub10ToSpatialOp i * sub10ToSpatialOp j - sub10ToSpatialOp j * sub10ToSpatialOp i) := by
     rw [ptSub10EvolOp, ptSub10EvolOp]; simp only [neg_mul, mul_neg, neg_neg]; abel
   rw [hsub, hcomm, lie_sub10_eq, ptGenBracket_def]
-  have hidx_i : (sub10Idx i).val = i.val := rfl
-  have hidx_j : (sub10Idx j).val = j.val := rfl
+  have hidx_i : (sub10Idx i).val = i.val := by rfl
+  have hidx_j : (sub10Idx j).val = j.val := by rfl
   rw [hidx_i, hidx_j]
   have hterm (a b : Fin 10) :
       affineVFEvolChar (((ptGenTerm a.val b.val).1.1 : ℝ) • ptGen (ptGenTerm a.val b.val).1.2 +

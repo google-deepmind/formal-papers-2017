@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meysam Masoudi, Cicek Cavdar, "Device vs
    Edge Computing for Mobile Services: Delay-aware Decision Making to Minimize Power
-   Consumption", arXiv:1711.03771 (v1), https://arxiv.org/abs/1711.03771. Original paper
+   Consumption", arXiv:1711.03771 (v2), https://arxiv.org/abs/1711.03771. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Formalizes the Channel assignment, Power Allocation, and Decision making (C-PAD)
 power subproblem (Section IV-B.2, `\eqref{main_cpad_problem}` and `\eqref{cpad_problem}`), the
 user offloading decision rule (`\eqref{OffloadingDM}`), the J-PAD and C-PAD iterative algorithm
 transitions (Section V, Algorithms 1 and 2), and the variable/constraint/operation complexity
-counts (Section V-C, Table 1) of Masoudi and Cavdar (`arXiv:1711.03771v1`).
+counts (Section V-C, Table 1) of Masoudi and Cavdar (`arXiv:1711.03771v2`).
 
 ## Main declarations
 

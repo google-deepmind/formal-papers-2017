@@ -156,7 +156,6 @@ theorem isAdmissibleLambda_def (σ : ℝ) (lam : ℝ → ℂ) :
         ∃ ε : ℝ, 0 < ε ∧ ε < σ ∧ ∀ t ∈ Set.Ioo (-ε) ε, lam t = 1) := by rfl
 
 /-- Logical characterization of `IsAdmissibleLambda`. -/
-@[simp]
 theorem isAdmissibleLambda_iff {σ : ℝ} {lam : ℝ → ℂ} :
     IsAdmissibleLambda σ lam ↔
       ContinuousOn lam (Set.Ioo (-σ) σ) ∧ Bornology.IsBounded (lam '' Set.Ioo (-σ) σ) ∧
@@ -715,8 +714,8 @@ theorem exists_ne_pvmUnitaryGroup_of_weightedGenModulus_pos (P : TauCeti.ProjVal
 
 /-! ### 3. Theorem 2: Functional Estimates for Linear Approximation Methods -/
 
-/-- Theorem 2 (functional estimate): for every admissible symbol `lam` on `(-σ, σ)` and all
-`x, f ∈ H`, `‖⟪x - Λ x, f⟫_ℂ‖` is bounded by the `P.diag f`-weighted `L²` norm of
+/-- **Theorem 2** (`Теорема 2`, `arXiv:1703.04655v1`, Section 5, `main.tex:396-408`, Eq. (12)):
+functional estimate bounding `‖⟪x - Λ x, f⟫_ℂ‖` by the `P.diag f`-weighted `L²` norm of
 `θ(t) / √(Γ(V; δ t))` times `ω_φ(x; L_{2,V}([0, δ]))`. -/
 theorem theorem_2_ineq (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
@@ -733,9 +732,9 @@ theorem theorem_2_ineq (P : TauCeti.ProjValMeasure ℝ H)
     norm_sqrtGamma_eq_weightedGenModulus P hφ hψ hV x hδ,
     norm_adjoint_restrictedInvComp_spectral P hψ hV hδ lam hlam f, mul_comm] at h1
 
-/-- Theorem 2 (sharpness and extremal element): for every `f ∈ H`, equality holds in
-`theorem_2_ineq` at `x̃ = ∫ (conj(θ(t)) / Γ(V; δ t)) dE(t) f`, and whenever the `f`-factor is
-strictly positive, `x̃` satisfies `x̃ ≠ U_t x̃` for some `t : ℝ`. -/
+/-- **Theorem 2** sharpness (`Теорема 2`, `arXiv:1703.04655v1`, Section 5, `main.tex:386-408`,
+Eq. (12)): for every `f ∈ H`, equality holds at `x̃ = ∫ (conj(θ(t)) / Γ(V; δ t)) dE(t) f`, and
+whenever the `f`-factor is positive, `x̃ ≠ U_t x̃` for some `t : ℝ`. -/
 theorem theorem_2_sharp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ)
@@ -776,7 +775,8 @@ private lemma integral_theta_const_one_eq {ψ V : ℝ → ℝ} {δ σ : ℝ} (h�
   by_cases ht : t ∈ Set.Ioo (-σ) σ <;>
     simp [thetaSymbol_const_one hσ t, ht, div_eq_mul_inv]
 
-/-- Theorem 2 specialized to the orthogonal spectral projection `λ ≡ 1` onto `W_σ`. -/
+/-- **Theorem 2** projection case (`Теорема 2`, `arXiv:1703.04655v1`, Section 5,
+`main.tex:402-408`): specialization to the orthogonal spectral projection `λ ≡ 1` onto `W_σ`. -/
 theorem theorem_2_proj (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) (x f : H) :
@@ -787,7 +787,8 @@ theorem theorem_2_proj (P : TauCeti.ProjValMeasure ℝ H)
   have h := theorem_2_ineq P hφ hψ hV hδ (fun _ ↦ (1 : ℂ)) (isAdmissibleLambda_const_one hσ) x f
   rwa [approxMethod_const_one P hσ, integral_theta_const_one_eq hσ (P.diag f)] at h
 
-/-- Sharpness of the spectral-projection inequality `theorem_2_proj`. -/
+/-- **Theorem 2** projection sharpness (`Теорема 2`, `arXiv:1703.04655v1`, Section 5,
+`main.tex:402-408`): equality in `theorem_2_proj`. -/
 theorem theorem_2_proj_sharp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) (f : H) :
@@ -1061,7 +1062,8 @@ theorem theorem_3_norm_eq (P : TauCeti.ProjValMeasure ℝ H)
       nlinarith
     linarith
 
-/-- Theorem 3 (repaired method inequality): for every admissible `lam` and every `x ∈ H`,
+/-- **Theorem 3** (`Теорема 3`, `arXiv:1703.04655v1`, Section 6, `main.tex:472-488`, Eq. (14),
+repaired constant):
 `‖x - Λ x‖² ≤ exactMethodConst (AssociatedPsi φ) V δ σ lam * ω_φ(x; L_{2,V}([0, δ]))²`. -/
 theorem theorem_3_ineq (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
@@ -1084,8 +1086,9 @@ theorem theorem_3_ineq (P : TauCeti.ProjValMeasure ℝ H)
           weightedGenModulus P φ hφ 2 V x δ ^ 2 :=
         mul_le_mul_of_nonneg_right (theorem_3_norm_le P hψ hV hδ lam hlam) (sq_nonneg _)
 
-/-- Theorem 3 (sharpness of the linear-method inequality): when `P.proj [t, t + ε] ≠ 0` for all
-`t ∈ ℝ` and `ε > 0`, no constant `0 ≤ c < exactMethodConst` bounds `‖x - Λ x‖² / ω_φ(...)²`. -/
+/-- **Theorem 3** sharpness (`Теорема 3`, `arXiv:1703.04655v1`, Section 6, `main.tex:472-488`,
+Eq. (14)): when `P.proj [t, t + ε] ≠ 0` for all `t ∈ ℝ` and `ε > 0`, no constant
+`0 ≤ c < exactMethodConst` bounds `‖x - Λ x‖² / ω_φ(...)²`. -/
 theorem theorem_3_sharp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ)
@@ -1122,7 +1125,8 @@ theorem theorem_3_sharp (P : TauCeti.ProjValMeasure ℝ H)
   have hsq := pow_lt_pow_left₀ hx (mul_nonneg (Real.sqrt_nonneg c) hmod_pos.le) two_ne_zero
   rwa [mul_pow, Real.sq_sqrt hc0] at hsq
 
-/-- Exact infimum characterization of `exactMethodConst` under full spectral support. -/
+/-- **Theorem 3** infimum constant (`Теорема 3`, `arXiv:1703.04655v1`, Section 6,
+`main.tex:472-488`): exact infimum characterization of `exactMethodConst`. -/
 theorem theorem_3_inf_const (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ)
@@ -1139,8 +1143,8 @@ theorem theorem_3_inf_const (P : TauCeti.ProjValMeasure ℝ H)
   obtain ⟨x, _, hx⟩ := theorem_3_sharp P hφ hψ hV hδ lam hlam hsupp hC0 (lt_of_not_ge hlt)
   exact not_lt_of_ge (hC x) hx
 
-/-- Theorem 3 (best approximation inequality):
-`E_σ(x)² ≤ (1 / 𝒢(V, δ, σ)) * ω_φ(x; L_{2,V}([0, δ]))²`. -/
+/-- **Theorem 3** best approximation (`Теорема 3`, `arXiv:1703.04655v1`, Section 6,
+`main.tex:472-488`, Eq. (15)): `E_σ(x)² ≤ (1 / 𝒢(V, δ, σ)) * ω_φ(x; L_{2,V}([0, δ]))²`. -/
 theorem theorem_3_bestApprox (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) (x : H) :
@@ -1150,8 +1154,8 @@ theorem theorem_3_bestApprox (P : TauCeti.ProjValMeasure ℝ H)
     ← exactMethodConst_const_one hψ hV hδ hσ]
   exact theorem_3_ineq P hφ hψ hV hδ (fun _ ↦ (1 : ℂ)) (isAdmissibleLambda_const_one hσ) x
 
-/-- Theorem 3 (sharpness of the best-approximation inequality): when `P.proj [t, t + ε] ≠ 0` for
-all `t ∈ ℝ` and `ε > 0`, `1 / 𝒢(V, δ, σ)` is the sharp constant in `theorem_3_bestApprox`. -/
+/-- **Theorem 3** best-approximation sharpness (`Теорема 3`, `arXiv:1703.04655v1`, Section 6,
+`main.tex:472-488`, Eq. (15)): under full support, `1 / 𝒢(V, δ, σ)` is sharp. -/
 theorem theorem_3_bestApprox_sharp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsWeight V) {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ)
@@ -1182,8 +1186,8 @@ private theorem bestSpectralApprox_le_l2 (P : TauCeti.ProjValMeasure ℝ H)
         rw [Real.sqrt_mul (by positivity), Real.sqrt_div zero_le_one, Real.sqrt_one,
           Real.sqrt_sq (weightedGenModulus_nonneg P φ hφ 2 hV x hδ.le)]
 
-/-- Corollary 2 (`2 ≤ p < ∞`): for a normalized weight `V` and `2 ≤ p`,
-`E_σ(x) ≤ (1 / √(𝒢(V, δ, σ))) * ω_φ(x; L_{p,V}([0, δ]))`. -/
+/-- **Corollary 2** (`Следствие 2`, `2 ≤ p < ∞`, `arXiv:1703.04655v1`, Section 6,
+`main.tex:491-497`, Eq. (16)): `E_σ(x) ≤ (1 / √(𝒢(V, δ, σ))) * ω_φ(x; L_{p,V}([0, δ]))`. -/
 theorem corollary_2_lp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsNormalizedWeight V) {δ σ p : ℝ} (hδ : 0 < δ) (hσ : 0 < σ)
@@ -1195,8 +1199,8 @@ theorem corollary_2_lp (P : TauCeti.ProjValMeasure ℝ H)
   exact (bestSpectralApprox_le_l2 P hφ hψ hV.isWeight hδ hσ x).trans
     (mul_le_mul_of_nonneg_left (weightedGenModulus_two_le P hφ hV x hδ hp) (by positivity))
 
-/-- Corollary 2 (`p = ∞`): for a normalized weight `V`,
-`E_σ(x) ≤ (1 / √(𝒢(V, δ, σ))) * ω_φ(x; δ)`. -/
+/-- **Corollary 2** (`Следствие 2`, `p = ∞`, `arXiv:1703.04655v1`, Section 6,
+`main.tex:491-497`, Eq. (16)): `E_σ(x) ≤ (1 / √(𝒢(V, δ, σ))) * ω_φ(x; δ)`. -/
 theorem corollary_2_sup (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ))
     {V : ℝ → ℝ} (hV : IsNormalizedWeight V) {δ σ : ℝ} (hδ : 0 < δ) (hσ : 0 < σ) (x : H) :

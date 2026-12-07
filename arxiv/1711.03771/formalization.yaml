@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1711.03771"
     source_category: "arxiv"
     arxiv: "1711.03771"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2017-11-10"
     updated_date: "2019-06-21"
     venue: "arXiv cs.IT (2017)"

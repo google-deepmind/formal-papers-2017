@@ -1,9 +1,11 @@
-# Formalization of *Building your path to escape from home* (`arXiv:1709.10506v1`)
+# Formalization of *Building your path to escape from home* (`arXiv:1709.10506v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas,
 propositions, theorems, corollaries, and proofs of **Building your path to escape from home** by
 Daniel R. Figueiredo, Giulio Iacobelli, Roberto I. Oliveira, Bruce Reed, and Rodrigo Ribeiro
-([`arXiv:1709.10506v1`](https://arxiv.org/abs/1709.10506v1), submitted 2017-09-29).
+([`arXiv:1709.10506v2`](https://arxiv.org/abs/1709.10506v2), submitted 2017-09-29).
 
 All Lean declarations reside in `namespace Papers.arxiv_1709_10506` across the 27 Lean modules
 listed in the Module Guide below.
@@ -13,7 +15,7 @@ listed in the Module Guide below.
 - **Title**: *Building your path to escape from home*
 - **Author(s)**: Daniel R. Figueiredo, Giulio Iacobelli, Roberto I. Oliveira, Bruce Reed, Rodrigo Ribeiro
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1709.10506v1 (`arXiv:1709.10506v1`, submitted 2017-09-29); arXiv math.PR (2017)
+- **Source**: https://arxiv.org/abs/1709.10506v2 (`arXiv:1709.10506v2`, submitted 2017-09-29); arXiv math.PR (2017)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -45,7 +47,7 @@ listed in the Module Guide below.
 
 ## Formalization Notes
 
-During formalization of `arXiv:1709.10506v1`, four compiled statements were found to require minor
+During formalization of `arXiv:1709.10506v2`, four compiled statements were found to require minor
 precision adjustments under the paper's standing hypotheses. Each is paired with a compiling
 genuine-carrier counterexample to the unamended wording and a sharp repaired formulation proved
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):

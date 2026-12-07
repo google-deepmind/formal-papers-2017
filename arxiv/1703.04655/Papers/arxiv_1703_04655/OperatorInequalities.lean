@@ -12,15 +12,18 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.Normed.Operator.NNNorm
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 /-!
 # Operator Inequalities in a Complex Hilbert Space
 
-This module formalizes Section 2 of Babenko and Konareva (`arXiv:1703.04655v1`), establishing sharp
-inner-product and norm inequalities for commuting bounded linear operators `S, T : H →L[ℂ] H` on a
-complex Hilbert space `H` such that `S` is injective on `T(H)` and `(S|_{T(H)})⁻¹ T` defines a
-bounded linear operator on `H`.
+This module formalizes Section 2 of Babenko and Konareva (`arXiv:1703.04655v1`,
+`main.tex:173-244`), establishing sharp inner-product and norm inequalities for commuting bounded
+linear operators `S, T : H →L[ℂ] H` on a complex Hilbert space `H` such that `S` is injective on
+`T(H)` and `(S|_{T(H)})⁻¹ T` defines a bounded linear operator on `H`.
 
 ## Main definitions and results
 
@@ -30,11 +33,17 @@ bounded linear operator on `H`.
 * `AdjointRangeCondition`: the range inclusion `((S|_{T(H)})⁻¹ T)†(H) ⊆ S(T(H))`.
 * `restrictedInvApply` and `extremalElement`: the restricted inverse `(S|_{T(H)})⁻¹` on `S(T(H))`
   and the extremal vector `x̃ = (S|_{T(H)})⁻¹ (((S|_{T(H)})⁻¹ T)† f)`.
-* `theorem_1_ineq`, `theorem_1_sharp_inner`, `theorem_1_sharp`: Theorem 1 (sharp inner-product
-  inequality and attainment at `extremalElement`).
+* `theorem_1_ineq`, `theorem_1_sharp_inner`, `theorem_1_sharp`: Theorem 1 (`Теорема 1`,
+  `main.tex:177-190`, Eqs. (5)–(7)) — sharp inner-product inequality and attainment at
+  `extremalElement`.
 * `corollary_1_ineq`, `corollary_1_sharp`, `corollary_1_inf_const`, `corollary_1_attained`:
-  Corollary 1 (sharp operator-norm inequality, exact best constant, and attainment when the
-  adjoint achieves its operator norm).
+  Corollary 1 (`Следствие 1`, `main.tex:219-225`, Eq. (8)) — sharp operator-norm inequality,
+  exact best constant, and attainment when the adjoint achieves its operator norm.
+* `diagInvSuccOp`, `not_hasBoundedRestrictedInvComp_diagInvSuccOp`,
+  `not_exists_norm_bound_diagInvSuccOp`, `not_exists_inner_bound_diagInvSuccOp`: concrete
+  `ℓ²(ℕ)` counterexample demonstrating that injectivity of `S` on `T(H)` alone does not suffice
+  for Theorem 1 or Corollary 1 without boundedness of `(S|_{T(H)})⁻¹ T`.
+* `section2_hypotheses_inhabited_l2`: concrete non-vacuity witness on `ℓ²(ℕ)`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -65,7 +74,6 @@ theorem hasBoundedRestrictedInvComp_def (S T : H →L[ℂ] H) :
   rfl
 
 /-- Characterization of `HasBoundedRestrictedInvComp`. -/
-@[simp]
 theorem hasBoundedRestrictedInvComp_iff (S T : H →L[ℂ] H) :
     HasBoundedRestrictedInvComp S T ↔
       Set.InjOn S (T.range : Set H) ∧
@@ -254,15 +262,16 @@ theorem inner_apply_eq_inner_adjoint {S T : H →L[ℂ] H}
     ⟪T x, f⟫_ℂ = ⟪S x, (restrictedInvComp S T h).adjoint f⟫_ℂ := by
   rw [← restrictedInvComp_apply_self S T hcomm h x, ContinuousLinearMap.adjoint_inner_right]
 
-/-- Sharp upper bound on `‖⟪T x, f⟫_ℂ‖` in terms of `‖S x‖` and
-`‖((S|_{T(H)})⁻¹ T)† f‖`. -/
+/-- **Theorem 1** (`Теорема 1`, `arXiv:1703.04655v1`, Section 2, `main.tex:177-190`, Eq. (5)):
+sharp upper bound on `‖⟪T x, f⟫_ℂ‖` in terms of `‖S x‖` and `‖((S|_{T(H)})⁻¹ T)† f‖`. -/
 theorem theorem_1_ineq {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T) (x f : H) :
     ‖⟪T x, f⟫_ℂ‖ ≤ ‖S x‖ * ‖(restrictedInvComp S T h).adjoint f‖ := by
   rw [inner_apply_eq_inner_adjoint hcomm h x f]
   exact norm_inner_le_norm (S x) ((restrictedInvComp S T h).adjoint f)
 
-/-- Exact complex inner-product evaluation at `extremalElement h hcond f`. -/
+/-- **Theorem 1** (`Теорема 1`, `arXiv:1703.04655v1`, Section 2, `main.tex:177-190`, Eqs. (6)–(7)):
+exact complex inner-product evaluation at `extremalElement h hcond f`. -/
 theorem theorem_1_sharp_inner {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T)
     (hcond : AdjointRangeCondition S T h) (f : H) :
@@ -274,7 +283,8 @@ theorem theorem_1_sharp_inner {S T : H →L[ℂ] H}
   push_cast
   rfl
 
-/-- Equality is attained in the inner-product inequality at `extremalElement h hcond f`. -/
+/-- **Theorem 1** sharpness (`Теорема 1`, `arXiv:1703.04655v1`, Section 2, `main.tex:177-190`,
+Eqs. (6)–(7)): equality is attained in `theorem_1_ineq` at `extremalElement h hcond f`. -/
 theorem theorem_1_sharp {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T)
     (hcond : AdjointRangeCondition S T h) (f : H) :
@@ -286,7 +296,8 @@ theorem theorem_1_sharp {S T : H →L[ℂ] H}
 
 /-! ### Norm Inequality and Exact Constant -/
 
-/-- Norm inequality bounding `‖T x‖` by `‖S x‖ * ‖((S|_{T(H)})⁻¹ T)†‖`. -/
+/-- **Corollary 1** (`Следствие 1`, `arXiv:1703.04655v1`, Section 2, `main.tex:219-225`, Eq. (8)):
+norm inequality bounding `‖T x‖` by `‖S x‖ * ‖((S|_{T(H)})⁻¹ T)†‖`. -/
 theorem corollary_1_ineq {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T) (x : H) :
     ‖T x‖ ≤ ‖S x‖ * ‖(restrictedInvComp S T h).adjoint‖ := by
@@ -312,8 +323,9 @@ theorem corollary_1_ineq {S T : H →L[ℂ] H}
           rw [mul_assoc]
     exact le_of_mul_le_mul_right h4 hpos
 
-/-- Sharpness of the norm inequality: under `AdjointRangeCondition`, no nonnegative constant
-strictly smaller than `‖((S|_{T(H)})⁻¹ T)†‖` satisfies `‖T x‖ ≤ c * ‖S x‖` for all `x`. -/
+/-- **Corollary 1** sharpness (`Следствие 1`, `arXiv:1703.04655v1`, Section 2,
+`main.tex:219-225`, Eq. (8)): under `AdjointRangeCondition`, no nonnegative constant strictly
+smaller than `‖((S|_{T(H)})⁻¹ T)†‖` satisfies `‖T x‖ ≤ c * ‖S x‖` for all `x`. -/
 theorem corollary_1_sharp {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T)
     (hcond : AdjointRangeCondition S T h) {c : ℝ} (hc0 : 0 ≤ c)
@@ -346,8 +358,9 @@ theorem corollary_1_sharp {S T : H →L[ℂ] H}
       _ ≤ ‖T xtilde‖ * ‖f‖ := hcs
   exact lt_of_mul_lt_mul_right hmul hf_pos.le
 
-/-- The exact best constant in `‖T x‖ ≤ C * ‖S x‖` under `AdjointRangeCondition` is
-`‖((S|_{T(H)})⁻¹ T)†‖`. -/
+/-- **Corollary 1** best constant (`Следствие 1`, `arXiv:1703.04655v1`, Section 2,
+`main.tex:219-225`, Eq. (8)): the exact best constant in `‖T x‖ ≤ C * ‖S x‖` under
+`AdjointRangeCondition` is `‖((S|_{T(H)})⁻¹ T)†‖`. -/
 theorem corollary_1_inf_const {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T)
     (hcond : AdjointRangeCondition S T h) :
@@ -361,8 +374,9 @@ theorem corollary_1_inf_const {S T : H →L[ℂ] H}
     obtain ⟨x, hx⟩ := corollary_1_sharp hcomm h hcond hC0 (lt_of_not_ge hlt)
     exact not_lt_of_ge (hC x) hx
 
-/-- If a unit vector `f` attains the operator norm of `((S|_{T(H)})⁻¹ T)†`, then the norm
-inequality is attained with equality at `extremalElement h hcond f`. -/
+/-- **Corollary 1** attainment (`Следствие 1`, `arXiv:1703.04655v1`, Section 2,
+`main.tex:219-225`, Eq. (8)): if a unit vector `f` attains the operator norm of
+`((S|_{T(H)})⁻¹ T)†`, then equality holds at `extremalElement h hcond f`. -/
 theorem corollary_1_attained {S T : H →L[ℂ] H}
     (hcomm : S.comp T = T.comp S) (h : HasBoundedRestrictedInvComp S T)
     (hcond : AdjointRangeCondition S T h) {f : H} (hf : ‖f‖ = 1)
@@ -381,6 +395,244 @@ theorem corollary_1_attained {S T : H →L[ℂ] H}
     _ = ‖T (extremalElement h hcond f)‖ := by rw [hf, mul_one]
 
 end HilbertInequalities
+
+/-! ### Section 2 Counterexample and Non-Vacuity on `ℓ²(ℕ)` -/
+
+section CounterexampleAndWitness
+
+open scoped lp ENNReal
+
+private lemma inv_nat_succ_norm_le_one (n : ℕ) :
+    ‖((n : ℂ) + 1)⁻¹‖ ≤ 1 := by
+  rw [norm_inv, show (n : ℂ) + 1 = (((n : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
+    Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  exact inv_le_one_of_one_le₀ (by linarith [Nat.cast_nonneg (α := ℝ) n])
+
+/-- Diagonal contraction `x ↦ (n ↦ (n + 1)⁻¹ * x n)` on `ℓ²(ℕ, ℂ)`. -/
+noncomputable def diagInvSuccOp :
+    lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
+  LinearMap.mkContinuous
+    { toFun := fun x ↦
+        ⟨fun n : ℕ ↦ ((n : ℂ) + 1)⁻¹ * x n,
+          Memℓp.mono' (lp.memℓp x) fun n ↦ by
+            rw [norm_mul]
+            simpa using mul_le_mul_of_nonneg_right (inv_nat_succ_norm_le_one n) (norm_nonneg (x n))⟩
+      map_add' := fun x y ↦ by
+        ext n
+        simp only [lp.coeFn_add, Pi.add_apply, mul_add]
+      map_smul' := fun c x ↦ by
+        ext n
+        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+        change ((n : ℂ) + 1)⁻¹ * (c * x n) = c * (((n : ℂ) + 1)⁻¹ * x n)
+        ring }
+    1
+    (fun x ↦ by
+      rw [one_mul]
+      refine lp.norm_mono (by norm_num) fun n ↦ ?_
+      change ‖((n : ℂ) + 1)⁻¹ * x n‖ ≤ ‖x n‖
+      rw [norm_mul]
+      simpa using mul_le_mul_of_nonneg_right (inv_nat_succ_norm_le_one n) (norm_nonneg (x n)))
+
+/-- Pointwise evaluation of `diagInvSuccOp`. -/
+@[simp]
+theorem diagInvSuccOp_apply (x : lp (fun _ : ℕ ↦ ℂ) 2) (n : ℕ) :
+    diagInvSuccOp x n = ((n : ℂ) + 1)⁻¹ * x n := by
+  simp [diagInvSuccOp]
+
+/-- `diagInvSuccOp` commutes with the identity operator on `ℓ²(ℕ, ℂ)`. -/
+theorem diagInvSuccOp_comm_id :
+    diagInvSuccOp.comp (ContinuousLinearMap.id ℂ _) =
+      (ContinuousLinearMap.id ℂ _).comp diagInvSuccOp := by
+  ext x n; simp [diagInvSuccOp_apply]
+
+/-- `diagInvSuccOp` is injective on `id.range` (the whole space `ℓ²(ℕ, ℂ)`). -/
+theorem injOn_diagInvSuccOp_range_id :
+    Set.InjOn diagInvSuccOp
+      ((ContinuousLinearMap.id ℂ (lp (fun _ : ℕ ↦ ℂ) 2)).range :
+        Set (lp (fun _ : ℕ ↦ ℂ) 2)) := by
+  intro x _ y _ hxy
+  ext n
+  have hn := congrArg (fun z : lp (fun _ : ℕ ↦ ℂ) 2 ↦ z n) hxy
+  simp only [diagInvSuccOp_apply] at hn
+  have hne : ((n : ℂ) + 1)⁻¹ ≠ 0 := by
+    rw [show (n : ℂ) + 1 = (((n : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl]
+    exact inv_ne_zero (by exact_mod_cast (by positivity : (0 : ℝ) < (n : ℝ) + 1).ne')
+  exact mul_left_cancel₀ hne hn
+
+/-- `diagInvSuccOp` and `id` do NOT satisfy `HasBoundedRestrictedInvComp`: no bounded operator
+`R` satisfies `diagInvSuccOp ∘L R = id`. -/
+theorem not_hasBoundedRestrictedInvComp_diagInvSuccOp :
+    ¬ HasBoundedRestrictedInvComp diagInvSuccOp (ContinuousLinearMap.id ℂ _) := by
+  intro ⟨_, R, hSR, _⟩
+  obtain ⟨N, hN⟩ := exists_nat_gt ‖R‖
+  let e : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 N (1 : ℂ)
+  have he_norm : ‖e‖ = 1 := by
+    simp [e, lp.norm_single (E := fun _ : ℕ ↦ ℂ) (p := 2) (by norm_num) N (1 : ℂ)]
+  have hSR_e : diagInvSuccOp (R e) = e :=
+    congrArg (fun L : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 ↦ L e) hSR
+  have hN_coord := congrArg (fun z : lp (fun _ : ℕ ↦ ℂ) 2 ↦ z N) hSR_e
+  simp only [diagInvSuccOp_apply] at hN_coord
+  have heN : e N = (1 : ℂ) := by simp [e]
+  rw [heN] at hN_coord
+  have hRN : R e N = (N : ℂ) + 1 := by
+    have hinv : (N : ℂ) + 1 ≠ 0 := by
+      rw [show (N : ℂ) + 1 = (((N : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl]
+      exact_mod_cast (by positivity : (0 : ℝ) < (N : ℝ) + 1).ne'
+    calc
+      R e N = ((N : ℂ) + 1) * (((N : ℂ) + 1)⁻¹ * R e N) := by
+        rw [← mul_assoc, mul_inv_cancel₀ hinv, one_mul]
+      _ = ((N : ℂ) + 1) * 1 := by rw [hN_coord]
+      _ = (N : ℂ) + 1 := mul_one _
+  have hle1 : (N : ℝ) + 1 ≤ ‖R e‖ := by
+    have h1 := lp.norm_apply_le_norm (by norm_num : (2 : ℝ≥0∞) ≠ 0) (R e) N
+    rw [hRN, show (N : ℂ) + 1 = (((N : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
+      Complex.norm_real, Real.norm_of_nonneg (by positivity)] at h1
+    exact h1
+  have hle2 : ‖R e‖ ≤ ‖R‖ := by
+    simpa [he_norm, mul_one] using R.le_opNorm e
+  linarith
+
+/-- Counterexample to the literal Corollary 1 (`Следствие 1`, `main.tex:219-225`) without
+boundedness of `(S|_{T(H)})⁻¹ T`: `diagInvSuccOp` and `T = id` commute and `diagInvSuccOp` is
+injective on `T(H)`, yet no finite constant `C` bounds `‖T x‖ ≤ C * ‖S x‖`. -/
+theorem not_exists_norm_bound_diagInvSuccOp :
+    ¬ ∃ C : ℝ, ∀ x : lp (fun _ : ℕ ↦ ℂ) 2,
+      ‖ContinuousLinearMap.id ℂ _ x‖ ≤ C * ‖diagInvSuccOp x‖ := by
+  rintro ⟨C, hC⟩
+  obtain ⟨N, hN⟩ := exists_nat_gt C
+  let e : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 N (1 : ℂ)
+  have he_norm : ‖e‖ = 1 := by
+    simp [e, lp.norm_single (E := fun _ : ℕ ↦ ℂ) (p := 2) (by norm_num) N (1 : ℂ)]
+  have hSe : diagInvSuccOp e = lp.single 2 N (((N : ℂ) + 1)⁻¹) := by
+    ext n
+    by_cases hn : n = N
+    · subst hn; simp [e]
+    · simp [e, hn]
+  have hSe_norm : ‖diagInvSuccOp e‖ = ((N : ℝ) + 1)⁻¹ := by
+    rw [hSe, lp.norm_single (E := fun _ : ℕ ↦ ℂ) (p := 2) (by norm_num)]
+    rw [norm_inv, show (N : ℂ) + 1 = (((N : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
+      Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have hbound := hC e
+  simp only [ContinuousLinearMap.id_apply, he_norm, hSe_norm] at hbound
+  have hpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+  have hmul := mul_le_mul_of_nonneg_right hbound hpos.le
+  rw [mul_assoc, inv_mul_cancel₀ hpos.ne', mul_one, one_mul] at hmul
+  linarith
+
+/-- Counterexample to the literal Theorem 1 (`Теорема 1`, `main.tex:177-190`) without boundedness
+of `(S|_{T(H)})⁻¹ T`: there exists `f ∈ ℓ²(ℕ, ℂ)` (`f n = (n + 1)^{-3/4}`) for which no finite
+constant `M` satisfies `‖⟪T x, f⟫_ℂ‖ ≤ M * ‖S x‖` for all `x ∈ ℓ²(ℕ, ℂ)`. -/
+theorem not_exists_inner_bound_diagInvSuccOp :
+    ∃ f : lp (fun _ : ℕ ↦ ℂ) 2, ¬ ∃ M : ℝ, ∀ x : lp (fun _ : ℕ ↦ ℂ) 2,
+      ‖⟪ContinuousLinearMap.id ℂ _ x, f⟫_ℂ‖ ≤ M * ‖diagInvSuccOp x‖ := by
+  have hsum :
+      Summable (fun n : ℕ ↦ ‖((((n : ℝ) + 1) ^ (-(3 / 4 : ℝ)) : ℝ) : ℂ)‖ ^ (2 : ℝ)) := by
+    have hnat : Summable (fun n : ℕ ↦ 1 / (n : ℝ) ^ (3 / 2 : ℝ)) :=
+      Real.summable_one_div_nat_rpow.mpr (by norm_num : (1 : ℝ) < 3 / 2)
+    have hs : Summable (fun n : ℕ ↦ 1 / ((n + 1 : ℕ) : ℝ) ^ (3 / 2 : ℝ)) :=
+      (summable_nat_add_iff 1).mpr hnat
+    refine hs.congr fun n ↦ ?_
+    have hpos : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+    rw [Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _),
+      ← Real.rpow_mul hpos.le, show (-(3 / 4 : ℝ)) * 2 = -(3 / 2 : ℝ) by norm_num,
+      Real.rpow_neg hpos.le, one_div]
+    push_cast
+    rfl
+  have hf_mem : Memℓp (fun n : ℕ ↦ ((((n : ℝ) + 1) ^ (-(3 / 4 : ℝ)) : ℝ) : ℂ)) 2 := by
+    rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
+    simpa using hsum
+  refine ⟨⟨_, hf_mem⟩, ?_⟩
+  rintro ⟨M, hM⟩
+  let K : ℝ := max M 0
+  obtain ⟨N, hN⟩ := exists_nat_gt (K ^ 4)
+  let e : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 N (1 : ℂ)
+  have hSe : diagInvSuccOp e = lp.single 2 N (((N : ℂ) + 1)⁻¹) := by
+    ext n
+    by_cases hn : n = N
+    · subst hn; simp [e]
+    · simp [e, hn]
+  have hSe_norm : ‖diagInvSuccOp e‖ = ((N : ℝ) + 1)⁻¹ := by
+    rw [hSe, lp.norm_single (E := fun _ : ℕ ↦ ℂ) (p := 2) (by norm_num)]
+    rw [norm_inv, show (N : ℂ) + 1 = (((N : ℝ) + 1 : ℝ) : ℂ) by push_cast; rfl,
+      Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+  have hpos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+  have hinner :
+      ‖⟪ContinuousLinearMap.id ℂ _ e, (⟨_, hf_mem⟩ : lp (fun _ : ℕ ↦ ℂ) 2)⟫_ℂ‖ =
+        ((N : ℝ) + 1) ^ (-(3 / 4 : ℝ)) := by
+    simp only [ContinuousLinearMap.id_apply, e]
+    rw [lp.inner_single_left (𝕜 := ℂ) N (1 : ℂ) ⟨_, hf_mem⟩]
+    change ‖⟪(1 : ℂ), ((((N : ℝ) + 1) ^ (-(3 / 4 : ℝ)) : ℝ) : ℂ)⟫_ℂ‖ = _
+    simp [RCLike.inner_apply, Complex.norm_real,
+      Real.norm_of_nonneg (Real.rpow_nonneg hpos.le _)]
+  have hbound := hM e
+  rw [hinner, hSe_norm] at hbound
+  have hmul : ((N : ℝ) + 1) ^ (1 / 4 : ℝ) ≤ M := by
+    have hstep := mul_le_mul_of_nonneg_right hbound hpos.le
+    rw [mul_assoc, inv_mul_cancel₀ hpos.ne', mul_one,
+      show ((N : ℝ) + 1) ^ (-(3 / 4 : ℝ)) * ((N : ℝ) + 1) =
+        ((N : ℝ) + 1) ^ (1 / 4 : ℝ) by
+        conv_lhs => arg 2; rw [← Real.rpow_one ((N : ℝ) + 1)]
+        rw [← Real.rpow_add hpos]
+        norm_num] at hstep
+    exact hstep
+  have hK : ((N : ℝ) + 1) ^ (1 / 4 : ℝ) ≤ K := hmul.trans (le_max_left M 0)
+  have hpow : (N : ℝ) + 1 ≤ K ^ 4 := by
+    have h4 := Real.rpow_le_rpow (Real.rpow_nonneg hpos.le _) hK (by norm_num : (0 : ℝ) ≤ 4)
+    rw [← Real.rpow_mul hpos.le] at h4
+    norm_num at h4
+    exact h4
+  linarith
+
+/-- Non-vacuity witness on `ℓ²(ℕ, ℂ)` showing `HasBoundedRestrictedInvComp`,
+`AdjointRangeCondition`, and commuting operators are jointly inhabited on a non-degenerate
+infinite-dimensional Hilbert space with `S = (2 : ℂ) • id` and `T = diagInvSuccOp`. -/
+theorem section2_hypotheses_inhabited_l2 :
+    ∃ (S T : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2),
+      S.comp T = T.comp S ∧
+      ∃ (h : HasBoundedRestrictedInvComp S T), AdjointRangeCondition S T h := by
+  let S : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 :=
+    (2 : ℂ) • ContinuousLinearMap.id ℂ _
+  let T : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 := diagInvSuccOp
+  let R : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2 := (2⁻¹ : ℂ) • diagInvSuccOp
+  have hcomm : S.comp T = T.comp S := by
+    ext x n; simp [S, T]
+  have hSR : S.comp R = T := by
+    ext x n
+    simp only [S, T, R, ContinuousLinearMap.comp_apply, smul_apply, ContinuousLinearMap.id_apply,
+      lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, diagInvSuccOp_apply]
+    ring
+  have hR_range : ∀ x, R x ∈ T.range := fun x ↦
+    ⟨(2⁻¹ : ℂ) • x, by simp [T, R]⟩
+  have hInj : Set.InjOn S (T.range : Set _) := by
+    intro x _ y _ hxy
+    ext n
+    have hn := congrArg (fun z : lp (fun _ : ℕ ↦ ℂ) 2 ↦ z n) hxy
+    simp only [S, smul_apply, ContinuousLinearMap.id_apply,
+      lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hn
+    exact mul_left_cancel₀ (by norm_num : (2 : ℂ) ≠ 0) hn
+  have hhas : HasBoundedRestrictedInvComp S T := ⟨hInj, R, hSR, hR_range⟩
+  refine ⟨S, T, hcomm, hhas, fun f ↦ ?_⟩
+  have hreq : restrictedInvComp S T hhas = R := restrictedInvComp_eq_of_spec hhas hSR hR_range
+  rw [hreq]
+  have hRadj : R.adjoint = R := by
+    apply ContinuousLinearMap.ext
+    intro x
+    refine ext_inner_right ℂ fun y ↦ ?_
+    rw [ContinuousLinearMap.adjoint_inner_left, lp.inner_eq_tsum, lp.inner_eq_tsum]
+    congr 1; ext n
+    simp only [R, smul_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, diagInvSuccOp_apply]
+    have hconj1 : starRingEnd ℂ (2⁻¹ : ℂ) = (2⁻¹ : ℂ) := by
+      rw [show (2⁻¹ : ℂ) = ((2⁻¹ : ℝ) : ℂ) by norm_num]
+      exact Complex.conj_ofReal _
+    have hconj2 : starRingEnd ℂ (((n : ℂ) + 1)⁻¹) = ((n : ℂ) + 1)⁻¹ := by simp
+    rw [RCLike.inner_apply, RCLike.inner_apply, map_mul, map_mul, hconj1, hconj2]
+    ring
+  rw [hRadj]
+  refine ⟨(4⁻¹ : ℂ) • f, ?_⟩
+  simp [S, T, R, smul_smul]
+  norm_num
+
+end CounterexampleAndWitness
 
 end Papers.arxiv_1703_04655
 

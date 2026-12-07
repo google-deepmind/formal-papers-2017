@@ -30,7 +30,7 @@ capacity of $[N, K]$ MDS coded private information retrieval over $M$ records (`
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 2.1: `entropyBaseQ_W_eq` (Eq. (1)),
   `entropyBaseQ_W_all_eq` (Eq. (1)),
   `condEntropyBaseQ_W_all_given_storedData_subset` (MDS recovery),

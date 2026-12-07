@@ -12,8 +12,6 @@ module
 -/
 
 public import PaperLib.Algebra.NonAssoc.LeftSymmetric
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
-public import Mathlib.RingTheory.Derivation.Basic
 
 /-!
 # Core Structures and Predicates for BiHom-Novikov Algebras
@@ -21,8 +19,8 @@ public import Mathlib.RingTheory.Derivation.Basic
 This module defines the fundamental algebraic structures and predicates from Sections 1–3 of
 Shuangjian Guo, Xiaohui Zhang, and Shengxiang Wang, *The construction and deformation of
 BiHom-Novikov algebras* (`arXiv:1712.08000v1`), formulated over an arbitrary commutative ring `R`
-on canonical `Mathlib` and `PaperLib` carriers (`LinearMap` bilinear maps, `LinearEquiv`,
-`LinearMap.BilinForm`, and `LinearMap.IsLeftSymmetric`).
+on canonical `Mathlib` and `PaperLib` carriers (`LinearMap` bilinear maps, `LinearEquiv`, and
+`LinearMap.IsLeftSymmetric`).
 
 ## Main declarations
 
@@ -67,7 +65,7 @@ clarifications and counterexamples concerning downstream theorem hypotheses and 
 coboundary formulas.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_08000
 
@@ -284,6 +282,7 @@ structure IsInvolutiveBiHomNovikov (μ : A →ₗ[R] A →ₗ[R] A) (α β : A �
   invol_right (x : A) : β (β x) = x
 
 /-- The linear automorphism associated to an involutive linear endomorphism `α` (`α (α x) = x`). -/
+@[expose]
 def involutiveEquiv (α : A →ₗ[R] A) (hα : ∀ x : A, α (α x) = x) : A ≃ₗ[R] A where
   toFun := α
   invFun := α
@@ -318,7 +317,7 @@ structure IsBiHomRotaBaxterOp (μ : A →ₗ[R] A →ₗ[R] A) (wt : R) (P : A �
   map_mul_rb (x y : A) : μ (P x) (P y) = P (μ (P x) y + μ x (P y) + wt • μ x y)
 
 /-- Characterizing equivalence for `IsBiHomRotaBaxterOp`. -/
-@[simp, grind =] theorem isBiHomRotaBaxterOp_iff {μ : A →ₗ[R] A →ₗ[R] A} {wt : R}
+theorem isBiHomRotaBaxterOp_iff {μ : A →ₗ[R] A →ₗ[R] A} {wt : R}
     {P : A →ₗ[R] A} :
     IsBiHomRotaBaxterOp μ wt P ↔
       ∀ x y : A, μ (P x) (P y) = P (μ (P x) y + μ x (P y) + wt • μ x y) :=
@@ -359,6 +358,7 @@ section Witness
 variable (R)
 
 /-- Swap involution `(x₁, x₂) ↦ (x₂, x₁)` on `R × R`. -/
+@[expose]
 def swapEnd : (R × R) →ₗ[R] (R × R) where
   toFun p := (p.2, p.1)
   map_add' _ _ := rfl
@@ -367,6 +367,7 @@ def swapEnd : (R × R) →ₗ[R] (R × R) where
 @[simp, grind =] theorem swapEnd_apply (p : R × R) : swapEnd R p = (p.2, p.1) := rfl
 
 /-- Twisted non-commutative multiplication `(x₁, x₂) ⋆ (y₁, y₂) = (x₂ y₁, x₁ y₂)` on `R × R`. -/
+@[expose]
 def swapTwistedMul : (R × R) →ₗ[R] (R × R) →ₗ[R] (R × R) where
   toFun x :=
     { toFun := fun y ↦ (x.2 * y.1, x.1 * y.2)

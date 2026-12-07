@@ -12,7 +12,6 @@ module
 -/
 
 public import CslibFrontier.DataStructure.DisjointSet.Tarjan
-public import Papers.arxiv_1709_06218.Ackermann
 public import Papers.arxiv_1709_06218.Theorem1
 
 import Mathlib.Data.Nat.Log
@@ -20,9 +19,9 @@ import Mathlib.Data.Nat.Log
 /-!
 # Section 4 Data-Structure Primitives: Weighted Union, Support Table, Boundary Lists, and Tarjan UF
 
-This module formalizes the Section 4 (`\label{sec:complexity}`, `main.tex:502-643`) data-structure
-building blocks of Nicolas Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding algorithm
-for topological codes"* (`arXiv:1709.06218`):
+This module formalizes the Section 4 (`main.tex:502-643`) data-structure building blocks of
+Nicolas Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding algorithm for topological
+codes"* (`arXiv:1709.06218`):
 
 ## Main definitions
 
@@ -41,8 +40,9 @@ for topological codes"* (`arXiv:1709.06218`):
 
 * `WeightedUnionTable.relabels_le_log`, `WeightedUnionTable.totalRelabels_le`: every vertex is
   relabeled at most `Nat.log 2 n` times, giving `O(n log n)` total relabeling work.
-* `GraphCSSCode.supportToHalfEdges_growList_eq_syncGrowStep`: under `BipartiteFrontier`, growing
-  incident edges of all odd-cluster vertices via `growSupportEdge` matches `syncGrowStep` exactly.
+* `GraphCSSCode.supportToHalfEdges_growVerticesSupport_eq_syncGrowStep`: under
+  `BipartiteFrontier`, growing incident edges of all odd-cluster vertices matches `syncGrowStep`
+  exactly.
 * `ufFind_spec`, `ufUnion_spec`: exact `Rep`, `rootD`, and single-step Tarjan potential bounds
   inherited directly from `Cslib.DataStructure.DisjointSet.UnionFind.tarjanUniformAmortized`.
 -/
@@ -319,7 +319,9 @@ def supportToHalfEdges [Fintype V] [Fintype E] [DecidableEq V]
 theorem mem_supportToHalfEdges_iff [Fintype V] [Fintype E] [DecidableEq V]
     (G : GraphCSSCode V E F) (sup : E → SupportState V) (h : HalfEdge G) :
     h ∈ G.supportToHalfEdges sup ↔ sup h.edge = .grown ∨ sup h.edge = .halfGrown h.vertex := by
-  simp [supportToHalfEdges]
+  change (h ∈ Finset.univ.filter fun h' : G.HalfEdge ↦
+    sup h'.edge = .grown ∨ sup h'.edge = .halfGrown h'.vertex) ↔ _
+  simp
 
 /-- A support table `sup` is valid if whenever `sup e = .halfGrown v`, we have `v ∈ G.ends e`. -/
 def ValidSupport (G : GraphCSSCode V E F) (sup : E → SupportState V) : Prop :=
@@ -361,6 +363,7 @@ theorem initSupport_eq_grown_iff [DecidableEq E] (ε₀ : Finset E) (e : E) :
 
 theorem validSupport_initSupport [DecidableEq E] (G : GraphCSSCode V E F) (ε₀ : Finset E) :
     G.ValidSupport (initSupport (V := V) ε₀) := by
+  change ∀ e v, initSupport (V := V) ε₀ e = .halfGrown v → v ∈ G.ends e
   intro e v h
   simp only [initSupport] at h
   split_ifs at h
@@ -369,7 +372,7 @@ theorem supportToHalfEdges_initSupport [Fintype V] [Fintype E] [DecidableEq V] [
     (G : GraphCSSCode V E F) (ε₀ : Finset E) :
     G.supportToHalfEdges (initSupport ε₀) = G.fullHalfEdges ε₀ := by
   ext h
-  rw [mem_supportToHalfEdges_iff, mem_fullHalfEdges_iff]
+  rw [G.mem_supportToHalfEdges_iff, G.mem_fullHalfEdges_iff]
   simp only [initSupport]
   split_ifs with he
   · simp [he]
@@ -384,7 +387,23 @@ def isBoundaryVertex [Fintype E] [DecidableEq V] (G : GraphCSSCode V E F)
 theorem isBoundaryVertex_eq_true_iff [Fintype E] [DecidableEq V] (G : GraphCSSCode V E F)
     (sup : E → SupportState V) (v : V) :
     G.isBoundaryVertex sup v = true ↔ ∃ e : E, v ∈ G.ends e ∧ sup e ≠ .grown := by
-  simp [isBoundaryVertex, Finset.Nonempty]
+  change decide (Finset.univ.filter fun e : E ↦ v ∈ G.ends e ∧ sup e ≠ .grown).Nonempty = true ↔ _
+  simp [Finset.Nonempty]
+
+/-- Under `G.supportToHalfEdges sup`, `clusterBoundarySize` counts the vertices in `x`'s cluster
+satisfying `G.isBoundaryVertex sup v = true`. -/
+theorem clusterBoundarySize_supportToHalfEdges [Fintype V] [Fintype E]
+    [DecidableEq V] [DecidableEq E]
+    (G : GraphCSSCode V E F) (sup : E → SupportState V) (x : V ⊕ E)
+    [DecidablePred fun v : V ↦
+      (G.halfEdgeGraph (G.supportToHalfEdges sup)).Reachable x (.inl v) ∧
+        G.isBoundaryVertex sup v = true] :
+    G.clusterBoundarySize (G.supportToHalfEdges sup) x =
+      (Finset.univ.filter fun v : V ↦
+        (G.halfEdgeGraph (G.supportToHalfEdges sup)).Reachable x (.inl v) ∧
+          G.isBoundaryVertex sup v = true).card := by
+  refine G.clusterBoundarySize_eq_card_of_iff _ x _ fun v => ?_
+  simp [fullEdges_supportToHalfEdges, isBoundaryVertex_eq_true_iff]
 
 /-- Update a support table along a list of active vertices `vs`, returning the new support table
 and the list of newly `.grown` fusion edges. -/

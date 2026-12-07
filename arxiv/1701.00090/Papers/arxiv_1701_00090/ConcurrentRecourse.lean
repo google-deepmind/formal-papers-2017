@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke Shang, Felix T. S. Chan, Stephen Karungaru,
    Kenji Terada, Zuren Feng, and Liangjun Ke, "Two-stage robust optimization for orienteering
-   problem with stochastic weights", arXiv:1701.00090 (v1), https://arxiv.org/abs/1701.00090.
+   problem with stochastic weights", arXiv:1701.00090 (v3), https://arxiv.org/abs/1701.00090.
    Original paper copyright (c) 2016–2017 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_1701_00090.Deterministic
 
 Formalization of Section 3.2 of Ke Shang, Felix T. S. Chan, Stephen Karungaru, Kenji Terada, Zuren
 Feng, and Liangjun Ke, *Two-stage robust optimization for orienteering problem with stochastic
-weights* (`2ro.tex`, `arXiv:1701.00090v1`): `Recourse-Concurrent`
+weights* (`2ro.tex`, `arXiv:1701.00090v3`): `Recourse-Concurrent`
 (`\label{eq:rc}`, `\eqref{2rm2:1}`, `\eqref{2rm2:2}`, `\eqref{2rm2:4}`–`\eqref{2rm2:6}`), suffix
 cancellation, repaired Backward Checking equivalence, weight antitonicity, and 2D Euclidean
 counterexamples for Algorithm 2 (`\label{algorithm:2}`).

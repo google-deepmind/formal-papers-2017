@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 This module develops the 1D junction Hamilton–Jacobi–Bellman (HJB) viscosity theory on `ℝ` and on
 the three-branch star network `ThreeStar` (`TR`) for Sections 3–4 of Bagagiolo and Maggistro
-(`arXiv:1710.07160v1`), proved under standard Lean axioms.
+(`arXiv:1710.07160v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

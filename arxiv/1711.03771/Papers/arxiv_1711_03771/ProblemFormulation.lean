@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meysam Masoudi, Cicek Cavdar, "Device vs
    Edge Computing for Mobile Services: Delay-aware Decision Making to Minimize Power
-   Consumption", arXiv:1711.03771 (v1), https://arxiv.org/abs/1711.03771. Original paper
+   Consumption", arXiv:1711.03771 (v2), https://arxiv.org/abs/1711.03771. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalizes the mixed-integer nonlinear programming (MINLP) problem from Section 
 `PaperLib.Optimization.BigM.IntervalIndicator`, the delay-to-rate constraint equivalence
 (`\eqref{Delay_equivalent}` and `\eqref{constraint_C3}`), the algebraic discrepancy in the
 expanded objective `\eqref{total_power_consumption}`, and the mathematical all-local upper bound
-and interference-free lower bound from Section VI of Masoudi and Cavdar (`arXiv:1711.03771v1`).
+and interference-free lower bound from Section VI of Masoudi and Cavdar (`arXiv:1711.03771v2`).
 
 ## Main declarations
 

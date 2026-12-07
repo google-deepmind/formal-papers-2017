@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Order.Archimedean.Basic
 
 This module formalizes the canonical filtration model and main metatheorems of Section 4.2 of
 *Reasoning About Bounds in Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen,
-`arXiv:1703.03346v2`). Using the bounded Lindenbaum Boolean algebras and ultrafilter restriction
+`arXiv:1703.03346v6`). Using the bounded Lindenbaum Boolean algebras and ultrafilter restriction
 developed in `Lindenbaum.lean`, it establishes:
 
 - the lower-depth characteristic formula `charFormulaLower ρ v` (`⟪v⁻⟫`) of an ultrafilter `v` on
@@ -53,7 +53,7 @@ developed in `Lindenbaum.lean`, it establishes:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 4.2):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 4.2):
   - Lemma 4.5: `filtrationL_nonempty_of_filtrationM_nonempty`.
   - Lemma 4.6: `max_filtrationL_le_min_filtrationM`.
   - Lemma 4.7: `mem_sup_truthSet_charFormula_iff`, `provable_iff_disj_charFormulaLower`.

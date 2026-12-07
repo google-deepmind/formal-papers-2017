@@ -24,10 +24,10 @@ sources:
     author_endorsement: "not-contacted"
     year: 2017
     submitted_date: "2017-09-29"
-    url: "https://arxiv.org/abs/1709.10506v1"
+    url: "https://arxiv.org/abs/1709.10506v2"
     source_category: "arxiv"
     arxiv: "1709.10506"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.PR (2017)"
 
 related_formalizations:

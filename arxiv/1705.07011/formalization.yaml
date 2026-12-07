@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1705.07011"
     source_category: "arxiv"
     arxiv: "1705.07011"
-    arxiv_version: "v1"
+    arxiv_version: "v7"
     submitted_date: "2017-05-19"
     updated_date: "2017-11-02"
     doi: "10.1109/JLT.2017.2766978"

@@ -1,9 +1,11 @@
-# RANSAC Algorithms for Subspace Recovery and Subspace Clustering (`arXiv:1711.11220v5`)
+# RANSAC Algorithms for Subspace Recovery and Subspace Clustering (`arXiv:1711.11220v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Compiled source: Ery Arias-Castro and Jue Wang, *RANSAC Algorithms for Subspace Recovery and
-Subspace Clustering*, `arXiv:1711.11220v5` (`paper-v5.tex`).
+Subspace Clustering*, `arXiv:1711.11220v1` (`paper-v5.tex`).
 
 1. **Section 2.1, Proposition 1 proof (`paper-v5.tex:183`)**:
    - **Compiled statement**: *"(The reader is invited to verify that this still holds true as long
@@ -123,7 +125,7 @@ Subspace Clustering*, `arXiv:1711.11220v5` (`paper-v5.tex`).
 - **Title**: *RANSAC Algorithms for Subspace Recovery and Subspace Clustering*
 - **Author(s)**: Ery Arias-Castro, Jue Wang
 - **Copyright**: Copyright © 2017 Ery Arias-Castro, Jue Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1711.11220 (`arXiv:1711.11220v5`); arXiv math.ST (2017)
+- **Source**: https://arxiv.org/abs/1711.11220 (`arXiv:1711.11220v1`); arXiv math.ST (2017)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -133,7 +135,7 @@ Subspace Clustering*, `arXiv:1711.11220v5` (`paper-v5.tex`).
 This repository formalizes the mathematical assumptions, algorithm exactness properties,
 combinatorial probabilities, iteration-count distributions, finite-sample polynomial and
 constant-order bounds, and spectral affinity matrix properties in Arias-Castro and Wang
-(`arXiv:1711.11220v5`, `paper-v5.tex`), proved unconditionally under standard Lean axioms
+(`arXiv:1711.11220v1`, `paper-v5.tex`), proved unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Formalized results**: Sections 1.1–1.3 (Assumption 1, Assumption 2, Remark 1 linear vs.

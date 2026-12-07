@@ -187,85 +187,51 @@ private lemma dualityGap_toReal_eq {ι H : Type*} [Fintype ι] [NormedAddCommGro
 private lemma CDPolicy.iterate_dom {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [DecidableEq ι] {P : PrimalDualSetup ι H} (pol : CDPolicy P)
     {α₀ : ι → ℝ} (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i) :
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i) :
     ∀ {t : ℕ} (ω : Fin t → ι) (j : ι), P.g j (pol.iterate α₀ ω j) ≠ ⊤
   | 0, _, j => by simpa [CDPolicy.iterate_zero] using hα₀ j
   | _ + 1, ω, j => by
     rw [CDPolicy.iterate_succ]
     have hprev := pol.iterate_dom hα₀ hstep (Fin.init ω)
-    exact dom_of_isExactCoordStep P hprev (hstep _ hprev _) j
+    exact dom_of_isExactCoordStep P hprev (hstep (Fin.init ω) hprev _) j
 
 private lemma CDPolicy.expectation_const {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {P : PrimalDualSetup ι H} (pol : CDPolicy P) (α₀ : ι → ℝ)
-    (c : ℝ) : ∀ t : ℕ, pol.expectation α₀ t (fun _ ↦ c) = c
-  | 0 => by simp [CDPolicy.expectation_zero]
-  | t + 1 => by
-    rw [CDPolicy.expectation_succ]
-    have hstep : (fun α ↦ oneStepExpectation (pol.prob α) (pol.step α) (fun _ ↦ c)) =
-        fun _ ↦ c := by
-      ext α
-      rw [oneStepExpectation_apply, ← Finset.sum_mul,
-        ((isProbVec_iff (pol.prob α)).mp (pol.hprob α)).2, one_mul]
-    rw [hstep, pol.expectation_const α₀ c t]
+    (c : ℝ) (t : ℕ) : pol.expectation α₀ t (fun _ ↦ c) = c := by
+  rw [CDPolicy.expectation_apply]
+  exact pol.trajExpectation_const α₀ c t
 
 private lemma CDPolicy.expectation_const_mul {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {P : PrimalDualSetup ι H} (pol : CDPolicy P) (α₀ : ι → ℝ)
-    (c : ℝ) (Φ : (ι → ℝ) → ℝ) :
-    ∀ t : ℕ, pol.expectation α₀ t (fun α ↦ c * Φ α) = c * pol.expectation α₀ t Φ
-  | 0 => by simp [CDPolicy.expectation_zero]
-  | t + 1 => by
-    rw [CDPolicy.expectation_succ, CDPolicy.expectation_succ]
-    have hstep : (fun α ↦ oneStepExpectation (pol.prob α) (pol.step α) (fun x ↦ c * Φ x)) =
-        fun α ↦ c * oneStepExpectation (pol.prob α) (pol.step α) Φ := by
-      ext α
-      simp only [oneStepExpectation_apply, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      ring
-    rw [hstep, pol.expectation_const_mul α₀ c _ t]
+    (c : ℝ) (Φ : (ι → ℝ) → ℝ) (t : ℕ) :
+    pol.expectation α₀ t (fun α ↦ c * Φ α) = c * pol.expectation α₀ t Φ := by
+  simp_rw [CDPolicy.expectation_apply]
+  exact pol.trajExpectation_const_mul α₀ c t (fun ω ↦ Φ (pol.iterate α₀ ω))
 
 private lemma CDPolicy.expectation_add {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {P : PrimalDualSetup ι H} (pol : CDPolicy P) (α₀ : ι → ℝ)
-    (Φ₁ Φ₂ : (ι → ℝ) → ℝ) :
-    ∀ t : ℕ,
-      pol.expectation α₀ t (fun α ↦ Φ₁ α + Φ₂ α) =
-        pol.expectation α₀ t Φ₁ + pol.expectation α₀ t Φ₂
-  | 0 => by simp [CDPolicy.expectation_zero]
-  | t + 1 => by
-    rw [CDPolicy.expectation_succ, CDPolicy.expectation_succ, CDPolicy.expectation_succ]
-    have hstep :
-        (fun α ↦ oneStepExpectation (pol.prob α) (pol.step α) (fun x ↦ Φ₁ x + Φ₂ x)) =
-        fun α ↦ oneStepExpectation (pol.prob α) (pol.step α) Φ₁ +
-          oneStepExpectation (pol.prob α) (pol.step α) Φ₂ := by
-      ext α
-      simp only [oneStepExpectation_apply, mul_add, Finset.sum_add_distrib]
-    rw [hstep, pol.expectation_add α₀ _ _ t]
+    (Φ₁ Φ₂ : (ι → ℝ) → ℝ) (t : ℕ) :
+    pol.expectation α₀ t (fun α ↦ Φ₁ α + Φ₂ α) =
+      pol.expectation α₀ t Φ₁ + pol.expectation α₀ t Φ₂ := by
+  simp_rw [CDPolicy.expectation_apply]
+  exact pol.trajExpectation_add α₀ t (fun ω ↦ Φ₁ (pol.iterate α₀ ω)) (fun ω ↦ Φ₂ (pol.iterate α₀ ω))
 
 private lemma CDPolicy.expectation_sub {ι H : Type*} [Fintype ι] [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] {P : PrimalDualSetup ι H} (pol : CDPolicy P) (α₀ : ι → ℝ)
     (Φ₁ Φ₂ : (ι → ℝ) → ℝ) (t : ℕ) :
     pol.expectation α₀ t (fun α ↦ Φ₁ α - Φ₂ α) =
       pol.expectation α₀ t Φ₁ - pol.expectation α₀ t Φ₂ := by
-  have h : (fun α ↦ Φ₁ α - Φ₂ α) = fun α ↦ Φ₁ α + (-1) * Φ₂ α := by ext α; ring
-  rw [h, pol.expectation_add, pol.expectation_const_mul]
-  ring
+  simp_rw [CDPolicy.expectation_apply]
+  exact pol.trajExpectation_sub α₀ t (fun ω ↦ Φ₁ (pol.iterate α₀ ω)) (fun ω ↦ Φ₂ (pol.iterate α₀ ω))
 
 private lemma CDPolicy.expectation_mono_of_iterate {ι H : Type*} [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] {P : PrimalDualSetup ι H} (pol : CDPolicy P)
-    (α₀ : ι → ℝ) {Φ₁ Φ₂ : (ι → ℝ) → ℝ} :
-    ∀ (t : ℕ), (∀ ω : Fin t → ι, Φ₁ (pol.iterate α₀ ω) ≤ Φ₂ (pol.iterate α₀ ω)) →
-      pol.expectation α₀ t Φ₁ ≤ pol.expectation α₀ t Φ₂
-  | 0, h => by
-    rw [CDPolicy.expectation_zero, CDPolicy.expectation_zero]
-    simpa [CDPolicy.iterate_zero] using h default
-  | t + 1, h => by
-    rw [CDPolicy.expectation_succ, CDPolicy.expectation_succ]
-    refine pol.expectation_mono_of_iterate α₀ t fun ω ↦ ?_
-    simp only [oneStepExpectation_apply]
-    refine Finset.sum_le_sum fun i _ ↦ ?_
-    refine mul_le_mul_of_nonneg_left ?_
-      (((isProbVec_iff (pol.prob (pol.iterate α₀ ω))).mp (pol.hprob (pol.iterate α₀ ω))).1 i)
-    have hsnoc := h (Fin.snoc ω i)
-    simpa [CDPolicy.iterate_succ, Fin.init_snoc, Fin.snoc_last] using hsnoc
+    (α₀ : ι → ℝ) {Φ₁ Φ₂ : (ι → ℝ) → ℝ} (t : ℕ)
+    (h : ∀ ω : Fin t → ι, Φ₁ (pol.iterate α₀ ω) ≤ Φ₂ (pol.iterate α₀ ω)) :
+    pol.expectation α₀ t Φ₁ ≤ pol.expectation α₀ t Φ₂ := by
+  simp_rw [CDPolicy.expectation_apply]
+  exact pol.trajExpectation_mono α₀ h
 
 private lemma sum_Ico_sub (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
     ∑ k ∈ Finset.Ico a b, (f k - f (k + 1)) = f a - f b := by
@@ -278,13 +244,16 @@ private lemma sum_Ico_sub (f : ℕ → ℝ) {a b : ℕ} (hab : a ≤ b) :
 private lemma expectation_F_genconv_le_of_pointwise {ι H : Type*} [Fintype ι]
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [DecidableEq ι] {P : PrimalDualSetup ι H}
     (pol : CDPolicy P) {α₀ : ι → ℝ} (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {F0 : ℝ}
-    (hpt : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → F_genconv P α (pol.prob α) ≤ F0)
+    (hpt : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) ≤ F0)
     (k : ℕ) :
-    pol.expectation α₀ k (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0 := by
-  rw [← pol.expectation_const α₀ F0 k]
-  exact pol.expectation_mono_of_iterate α₀ k fun ω ↦ hpt _ (pol.iterate_dom hα₀ hstep ω)
+    pol.trajExpectation α₀ k
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0 := by
+  rw [← pol.trajExpectation_const α₀ F0 k]
+  exact pol.trajExpectation_mono α₀ fun ω ↦ hpt ω (pol.iterate_dom hα₀ hstep ω)
 
 /-- Scalar recurrence solver for the sequence
 $u_{k+1} \le (1 - \theta) u_k + \frac{\theta^2}{2} C$ with $\theta \in (0, p_{\min}]$ and
@@ -361,7 +330,7 @@ private lemma geometric_recurrence_bound {u : ℕ → ℝ} {pMin C : ℝ}
 
 end Helpers
 
-/-! ### Theorem 3.3 (`thm:main`): suboptimality and duality gap convergence rates -/
+/-! ### Theorem 3.3: suboptimality and duality gap convergence rates -/
 
 section MainConvergence
 
@@ -379,7 +348,8 @@ theorem expectedSuboptimality_apply (P : PrimalDualSetup ι H) (pol : CDPolicy P
     (α₀ αStar : ι → ℝ) (t : ℕ) :
     expectedSuboptimality P pol α₀ αStar t =
       pol.expectation α₀ t (fun α ↦ (primalObj P α).toReal - (primalObj P αStar).toReal) := by
-  simp [expectedSuboptimality]
+  unfold expectedSuboptimality
+  simp only [pol.expectation_apply]
 
 /-- Real-valued phase-transition time
 $t_0 := \max\bigl\{0, \frac{1}{p_{\min}}
@@ -393,8 +363,9 @@ theorem phaseTransitionTime_def (pMin F0 ε₀ : ℝ) (n : ℕ) :
       max 0 ((1 / pMin) * Real.log ((2 * ε₀) / ((n : ℝ) ^ 2 * pMin * F0))) := by
   simp [phaseTransitionTime]
 
-/-- **One-step suboptimality recurrence (Theorem 3.3 proof)**: under coherent sampling with
-minimum active probability $p_{\min} > 0$, any $\theta \in (0, p_{\min}]$ satisfies
+/-- **One-step suboptimality recurrence (Theorem 3.3 proof,
+`adaptive-CD-aistats.tex:1430-1439`)**: under coherent (possibly time- and history-dependent)
+sampling with minimum active probability $p_{\min} > 0$, any $\theta \in (0, p_{\min}]$ satisfies
 $\mathbb{E}[\varepsilon_A^{(t+1)}] \le (1 - \theta)\mathbb{E}[\varepsilon_A^{(t)}] +
 \frac{\theta^2 n^2}{2} F^\circ$. -/
 theorem oneStep_suboptimality_recurrence [DecidableEq ι] (P : PrimalDualSetup ι H)
@@ -402,11 +373,16 @@ theorem oneStep_suboptimality_recurrence [DecidableEq ι] (P : PrimalDualSetup �
     (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     {pMin F0 : ℝ}
-    (hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α))
-    (hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+    (hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {t : ℕ}
-    (hF0 : pol.expectation α₀ t (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0)
+    (hF0 : pol.trajExpectation α₀ t
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0)
     {θ : ℝ} (hθ : θ ∈ Set.Ioc 0 pMin) :
     expectedSuboptimality P pol α₀ αStar (t + 1) ≤
       (1 - θ) * expectedSuboptimality P pol α₀ αStar t +
@@ -416,45 +392,43 @@ theorem oneStep_suboptimality_recurrence [DecidableEq ι] (P : PrimalDualSetup �
   have hStar_obj : primalObj P αStar ≠ ⊤ := primalObj_ne_top_of_dom P hαStar
   let cStar : ℝ := (primalObj P αStar).toReal
   have hpt : ∀ ω : Fin t → ι,
-      oneStepExpectation (pol.prob (pol.iterate α₀ ω)) (pol.step (pol.iterate α₀ ω))
+      oneStepExpectation (pol.prob ω (pol.iterate α₀ ω)) (pol.step ω (pol.iterate α₀ ω))
         (fun x ↦ (primalObj P x).toReal - cStar) ≤
       (1 - θ) * ((primalObj P (pol.iterate α₀ ω)).toReal - cStar) +
         (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) *
-          F_genconv P (pol.iterate α₀ ω) (pol.prob (pol.iterate α₀ ω)) := by
+          fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) := by
     intro ω
     set α := pol.iterate α₀ ω
     have hα : ∀ j, P.g j (α j) ≠ ⊤ := pol.iterate_dom hα₀ hstep ω
-    obtain ⟨hdesc, hF_eq⟩ := coherent_descent_remark P hg_lsc α hα (pol.prob α) (hcoh α hα)
-      (pol.step α) (hstep α hα) hθ_pos (fun i hi ↦ le_trans hθ_le (hpMin α hα i hi))
+    obtain ⟨hdesc, hF_eq⟩ := coherent_descent_remark P hg_lsc α hα
+      (pol.prob ω α) (hcoh ω hα) (pol.step ω α) (hstep ω hα) hθ_pos
+      (fun i hi ↦ le_trans hθ_le (hpMin ω hα i hi))
     rw [hF_eq hμ] at hdesc
     have hgap_ge : (primalObj P α).toReal - cStar ≤ (primalDualityGap P α).toReal := by
       have hne := primalDualityGap_ne_top_of_dom P hα
       rw [primalDualityGap_apply] at hne ⊢
       exact suboptimality_le_dualityGap P α αStar (dualMap P α) hStar_obj hne
     have hstep_sub :
-        oneStepExpectation (pol.prob α) (pol.step α) (fun x ↦ (primalObj P x).toReal - cStar) =
-          oneStepExpectation (pol.prob α) (pol.step α) (fun x ↦ (primalObj P x).toReal) -
+        oneStepExpectation (pol.prob ω α) (pol.step ω α)
+          (fun x ↦ (primalObj P x).toReal - cStar) =
+          oneStepExpectation (pol.prob ω α) (pol.step ω α) (fun x ↦ (primalObj P x).toReal) -
             cStar := by
       simp only [oneStepExpectation_apply, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
-        ((isProbVec_iff (pol.prob α)).mp (pol.hprob α)).2, one_mul]
+        ((isProbVec_iff (pol.prob ω α)).mp (pol.hprob ω α)).2, one_mul]
     rw [hstep_sub]
     have hθ_mul : θ * ((primalObj P α).toReal - cStar) ≤ θ * (primalDualityGap P α).toReal :=
       mul_le_mul_of_nonneg_left hgap_ge hθ_pos.le
     linarith
-  have hexp := pol.expectation_mono_of_iterate α₀
-    (Φ₁ := fun α ↦ oneStepExpectation (pol.prob α) (pol.step α)
-      (fun x ↦ (primalObj P x).toReal - cStar))
-    (Φ₂ := fun α ↦ (1 - θ) * ((primalObj P α).toReal - cStar) +
-      (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * F_genconv P α (pol.prob α))
-    t hpt
+  have hexp := pol.trajExpectation_mono α₀ hpt
   rw [← CDPolicy.expectation_succ, ← expectedSuboptimality_apply,
-    pol.expectation_add, pol.expectation_const_mul, pol.expectation_const_mul,
-    ← expectedSuboptimality_apply] at hexp
+    pol.trajExpectation_add, pol.trajExpectation_const_mul, pol.trajExpectation_const_mul] at hexp
   have hF_nonneg : 0 ≤ θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2 := by positivity
+  rw [expectedSuboptimality_apply (t := t), CDPolicy.expectation_apply]
   linarith [mul_le_mul_of_nonneg_left hF0 hF_nonneg]
 
-/-- **Theorem 3.3 (eq. `(9)`)**: for general convex regularizers ($\mu_i = 0$) and
-coherent sampling with $p_i^{(t)} \ge p_{\min}$ on the active support,
+/-- **Theorem 3.3 (eq. `(9)`, `adaptive-CD-aistats.tex:599-607`)**: for general convex
+regularizers ($\mu_i = 0$) and arbitrary coherent time- and history-dependent sampling with
+$p_i^{(t)} \ge p_{\min}$ on the active support,
 $\mathbb{E}[\varepsilon_A^{(t)}] \le \frac{2 F^\circ n^2 + 2\varepsilon_A^{(0)} / p_{\min}}
 {2 / p_{\min} + t}$. -/
 theorem main_suboptimality_rate [DecidableEq ι] (P : PrimalDualSetup ι H)
@@ -463,11 +437,16 @@ theorem main_suboptimality_rate [DecidableEq ι] (P : PrimalDualSetup ι H)
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     (hε₀_nonneg : 0 ≤ expectedSuboptimality P pol α₀ αStar 0)
     {pMin F0 : ℝ} (hpMin_pos : 0 < pMin) (hpMin_le : pMin ≤ 1) (hF0_pos : 0 < F0)
-    (hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α))
-    (hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+    (hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {t : ℕ}
-    (hF0 : ∀ k < t, pol.expectation α₀ k (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0) :
+    (hF0 : ∀ k < t, pol.trajExpectation α₀ k
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0) :
     expectedSuboptimality P pol α₀ αStar t ≤
       (2 * F0 * (Fintype.card ι : ℝ) ^ 2 +
         2 * expectedSuboptimality P pol α₀ αStar 0 / pMin) /
@@ -504,8 +483,9 @@ theorem main_suboptimality_rate [DecidableEq ι] (P : PrimalDualSetup ι H)
     ring
   rwa [hnum] at hrate
 
-/-- **Theorem 3.3 (Appendix A, eq. `(29)`)**: after the burn-in phase
-$t \ge t_0 := \max\{0, \frac{1}{p_{\min}} \log(\frac{2\varepsilon_A^{(0)}}{n^2 p_{\min} F^\circ})\}$
+/-- **Theorem 3.3 (Appendix A, eq. `(29)`, `adaptive-CD-aistats.tex:1440-1443`)**: after the
+burn-in phase $t \ge t_0 := \max\{0, \frac{1}{p_{\min}}
+\log(\frac{2\varepsilon_A^{(0)}}{n^2 p_{\min} F^\circ})\}$
 (with integer phase transition $k_0 = \lceil t_0 \rceil$),
 $\mathbb{E}[\varepsilon_A^{(t)}] \le \frac{2 F^\circ n^2}{2 / p_{\min} + t - \lceil t_0 \rceil}$. -/
 theorem main_phase_suboptimality_bound [DecidableEq ι] [Nonempty ι]
@@ -514,11 +494,16 @@ theorem main_phase_suboptimality_bound [DecidableEq ι] [Nonempty ι]
     (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     {pMin F0 : ℝ} (hpMin_pos : 0 < pMin) (hpMin_le : pMin ≤ 1) (hF0_pos : 0 < F0)
-    (hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α))
-    (hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+    (hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {t : ℕ}
-    (hF0 : ∀ k < t, pol.expectation α₀ k (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0)
+    (hF0 : ∀ k < t, pol.trajExpectation α₀ k
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0)
     (ht : phaseTransitionTime pMin F0
       (expectedSuboptimality P pol α₀ αStar 0) (Fintype.card ι) ≤ (t : ℝ)) :
     expectedSuboptimality P pol α₀ αStar t ≤
@@ -615,7 +600,7 @@ theorem main_phase_suboptimality_bound [DecidableEq ι] [Nonempty ι]
       2 / pMin + (t : ℝ) - (k0 : ℝ) := by ring
   rwa [hnum, hden] at hrate
 
-/-- **Theorem 3.3 (eq. `(11)`)**: whenever
+/-- **Theorem 3.3 (eq. `(11)`, `adaptive-CD-aistats.tex:618-622`)**: whenever
 $t \ge \max\bigl\{\lceil t_0 \rceil, \lceil t_0 \rceil + \frac{4 F^\circ n^2}{\varepsilon}
 - \frac{2}{p_{\min}}\bigr\}$, the expected suboptimality satisfies
 $\mathbb{E}[\varepsilon_A^{(t)}] \le \varepsilon / 2$. -/
@@ -626,11 +611,16 @@ theorem main_suboptimality_threshold [DecidableEq ι] [Nonempty ι]
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     {pMin F0 ε : ℝ} (hpMin_pos : 0 < pMin) (hpMin_le : pMin ≤ 1)
     (hF0_pos : 0 < F0) (hε_pos : 0 < ε)
-    (hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α))
-    (hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+    (hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {t : ℕ}
-    (hF0 : ∀ k < t, pol.expectation α₀ k (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0)
+    (hF0 : ∀ k < t, pol.trajExpectation α₀ k
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0)
     (ht : max (Nat.ceil (phaseTransitionTime pMin F0
         (expectedSuboptimality P pol α₀ αStar 0) (Fintype.card ι)) : ℝ)
       ((Nat.ceil (phaseTransitionTime pMin F0
@@ -686,6 +676,23 @@ noncomputable def trajAvgDual (P : PrimalDualSetup ι H) (pol : CDPolicy P) (α�
     ∑ t ∈ Finset.Ico T0 T,
       if ht : t ≤ T then dualMap P (pol.iterate α₀ (trajPrefix ht ω)) else 0
 
+omit [Fintype ι] in
+theorem trajPrefix_apply {T t : ℕ} (ht : t ≤ T) (ω : Fin T → ι) (k : Fin t) :
+    trajPrefix ht ω k = ω ⟨k.1, Nat.lt_of_lt_of_le k.2 ht⟩ := by rfl
+
+theorem trajAvgPrimal_def (P : PrimalDualSetup ι H) (pol : CDPolicy P) (α₀ : ι → ℝ)
+    (T0 T : ℕ) (ω : Fin T → ι) :
+    trajAvgPrimal P pol α₀ T0 T ω =
+      (((T - T0 : ℕ) : ℝ)⁻¹) •
+        ∑ t ∈ Finset.Ico T0 T, if ht : t ≤ T then pol.iterate α₀ (trajPrefix ht ω) else 0 := by rfl
+
+theorem trajAvgDual_def (P : PrimalDualSetup ι H) (pol : CDPolicy P) (α₀ : ι → ℝ)
+    (T0 T : ℕ) (ω : Fin T → ι) :
+    trajAvgDual P pol α₀ T0 T ω =
+      (((T - T0 : ℕ) : ℝ)⁻¹) •
+        ∑ t ∈ Finset.Ico T0 T,
+          if ht : t ≤ T then dualMap P (pol.iterate α₀ (trajPrefix ht ω)) else 0 := by rfl
+
 private lemma trajPrefix_snoc {κ : Type*} {T t : ℕ} (ht : t ≤ T)
     (ω : Fin T → κ) (i : κ) :
     trajPrefix (Nat.le_succ_of_le ht) (Fin.snoc ω i) = trajPrefix ht ω := by
@@ -706,39 +713,31 @@ private lemma sum_trajProb_prefix {P : PrimalDualSetup ι H} (pol : CDPolicy P) 
         Fin.init_snoc, Fin.snoc_last]
       rw [Fintype.sum_prod_type, Finset.sum_comm]
       have hinner : ∀ ω : Fin T → ι,
-          ∑ i : ι, pol.trajProb α₀ ω * pol.prob (pol.iterate α₀ ω) i *
+          ∑ i : ι, pol.trajProb α₀ ω * pol.prob ω (pol.iterate α₀ ω) i *
             Φ (pol.iterate α₀ (trajPrefix htT ω)) =
           pol.trajProb α₀ ω * Φ (pol.iterate α₀ (trajPrefix htT ω)) := by
         intro ω
         have hfac : ∀ i : ι,
-            pol.trajProb α₀ ω * pol.prob (pol.iterate α₀ ω) i *
+            pol.trajProb α₀ ω * pol.prob ω (pol.iterate α₀ ω) i *
               Φ (pol.iterate α₀ (trajPrefix htT ω)) =
             (pol.trajProb α₀ ω * Φ (pol.iterate α₀ (trajPrefix htT ω))) *
-              pol.prob (pol.iterate α₀ ω) i := fun i ↦ by ring
+              pol.prob ω (pol.iterate α₀ ω) i := fun i ↦ by ring
         simp_rw [hfac]
         rw [← Finset.mul_sum,
-          ((isProbVec_iff (pol.prob (pol.iterate α₀ ω))).mp (pol.hprob (pol.iterate α₀ ω))).2,
+          ((isProbVec_iff (pol.prob ω (pol.iterate α₀ ω))).mp
+            (pol.hprob ω (pol.iterate α₀ ω))).2,
           mul_one]
       refine (Finset.sum_congr rfl fun ω _ ↦ hinner ω).trans
         (sum_trajProb_prefix pol α₀ T htT Φ)
     · have hid : ∀ ω : Fin (T + 1) → ι, trajPrefix le_rfl ω = ω := fun ω ↦ by
         ext k; rfl
       simp_rw [hid]
-      rw [CDPolicy.expectation_succ, ← sum_trajProb_prefix pol α₀ T le_rfl]
-      rw [← (Fin.snocEquiv (fun _ : Fin (T + 1) ↦ ι)).sum_comp]
-      simp only [Fin.snocEquiv_apply, CDPolicy.trajProb_succ, CDPolicy.iterate_succ,
-        Fin.init_snoc, Fin.snoc_last, oneStepExpectation_apply]
-      rw [Fintype.sum_prod_type, Finset.sum_comm]
-      refine Finset.sum_congr rfl fun ω _ ↦ ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ ↦ ?_
-      have hidT : trajPrefix le_rfl ω = ω := by ext k; rfl
-      rw [hidT]
-      ring
+      rw [CDPolicy.expectation_apply, CDPolicy.trajExpectation_apply]
 
 private lemma dualityGap_trajAvg_le [DecidableEq ι] (P : PrimalDualSetup ι H)
     (pol : CDPolicy P) (α₀ : ι → ℝ) (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {T0 T : ℕ} (hT0 : T0 < T) (ω : Fin T → ι) :
     dualityGap P (trajAvgPrimal P pol α₀ T0 T ω) (trajAvgDual P pol α₀ T0 T ω) ≠ ⊤ ∧
       (dualityGap P (trajAvgPrimal P pol α₀ T0 T ω) (trajAvgDual P pol α₀ T0 T ω)).toReal ≤
@@ -939,11 +938,13 @@ private lemma dualityGap_trajAvg_le [DecidableEq ι] (P : PrimalDualSetup ι H)
     Finset.sum_le_sum fun i _ ↦ hgstar_real i
   linarith
 
-/-- **Theorem 3.3 (eq. `(10)`)**: whenever $\alpha^\star$ minimizes
-$\mathcal{O}_A$ on the effective domain, $\frac{2}{p_{\min}} \le \frac{4 F^\circ n^2}{\varepsilon}$,
+/-- **Theorem 3.3 (eq. `(10)`, `adaptive-CD-aistats.tex:608-615`)**: whenever $\alpha^\star$
+minimizes $\mathcal{O}_A$ on the effective domain,
+$\frac{2}{p_{\min}} \le \frac{4 F^\circ n^2}{\varepsilon}$,
 and $T \ge t_0 + 2 + \frac{5 F^\circ n^2}{\varepsilon} - \frac{1}{p_{\min}}$ (where the $+2$
 accounts for integer rounding of $t_0$ and $T_0$), there exists a burn-in cutoff $T_0' < T$ such
-that the averaged iterates $(\bar{\alpha}, \bar{w})$ over $[T_0', T)$ satisfy
+that for any coherent (possibly time- and history-dependent) sampling policy, the averaged iterates
+$(\bar{\alpha}, \bar{w})$ over $[T_0', T)$ satisfy
 $\mathbb{E}[G(\bar{\alpha}, \bar{w})] \le \varepsilon$. -/
 theorem main_duality_gap_complexity [DecidableEq ι] [Nonempty ι]
     (P : PrimalDualSetup ι H)
@@ -955,11 +956,16 @@ theorem main_duality_gap_complexity [DecidableEq ι] [Nonempty ι]
     {pMin F0 ε : ℝ} (hpMin_pos : 0 < pMin) (hpMin_le : pMin ≤ 1)
     (hF0_pos : 0 < F0) (hε_pos : 0 < ε)
     (hε_small : 2 / pMin ≤ (4 * F0 * (Fintype.card ι : ℝ) ^ 2) / ε)
-    (hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α))
-    (hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+    (hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {T : ℕ}
-    (hF0 : ∀ k < T, pol.expectation α₀ k (fun α ↦ F_genconv P α (pol.prob α)) ≤ F0)
+    (hF0 : ∀ k < T, pol.trajExpectation α₀ k
+      (fun ω ↦ fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω))) ≤ F0)
     (hT : phaseTransitionTime pMin F0
         (expectedSuboptimality P pol α₀ αStar 0) (Fintype.card ι) + 2 +
         (5 * F0 * (Fintype.card ι : ℝ) ^ 2) / ε - 1 / pMin ≤ (T : ℝ)) :
@@ -1023,38 +1029,44 @@ theorem main_duality_gap_complexity [DecidableEq ι] [Nonempty ι]
             (θ ^ 2 * n ^ 2 / 2) * F0 := by
       intro k hk
       have hpt : ∀ ω : Fin k → ι,
-          oneStepExpectation (pol.prob (pol.iterate α₀ ω)) (pol.step (pol.iterate α₀ ω))
-            (fun x ↦ (primalObj P x).toReal - cStar) ≤
-          ((primalObj P (pol.iterate α₀ ω)).toReal - cStar) -
-            θ * (primalDualityGap P (pol.iterate α₀ ω)).toReal +
-            (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) *
-              F_genconv P (pol.iterate α₀ ω) (pol.prob (pol.iterate α₀ ω)) := by
+          oneStepExpectation (pol.prob ω (pol.iterate α₀ ω))
+              (pol.step ω (pol.iterate α₀ ω))
+              (fun x ↦ (primalObj P x).toReal - cStar) ≤
+            ((primalObj P (pol.iterate α₀ ω)).toReal - cStar) -
+              θ * (primalDualityGap P (pol.iterate α₀ ω)).toReal +
+              (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) *
+                fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) := by
         intro ω
         set α := pol.iterate α₀ ω
         have hα : ∀ j, P.g j (α j) ≠ ⊤ := pol.iterate_dom hα₀ hstep ω
-        obtain ⟨hdesc, hF_eq⟩ := coherent_descent_remark P hg_lsc α hα (pol.prob α) (hcoh α hα)
-          (pol.step α) (hstep α hα) hθ_pos (fun i hi ↦ le_trans hθ_le_pMin (hpMin α hα i hi))
+        obtain ⟨hdesc, hF_eq⟩ := coherent_descent_remark P hg_lsc α hα
+          (pol.prob ω α) (hcoh ω hα) (pol.step ω α) (hstep ω hα) hθ_pos
+          (fun i hi ↦ le_trans hθ_le_pMin (hpMin ω hα i hi))
         rw [hF_eq hμ] at hdesc
         have hstep_sub :
-            oneStepExpectation (pol.prob α) (pol.step α)
-              (fun x ↦ (primalObj P x).toReal - cStar) =
-              oneStepExpectation (pol.prob α) (pol.step α) (fun x ↦ (primalObj P x).toReal) -
-                cStar := by
+            oneStepExpectation (pol.prob ω α) (pol.step ω α)
+                (fun x ↦ (primalObj P x).toReal - cStar) =
+              oneStepExpectation (pol.prob ω α) (pol.step ω α)
+                  (fun x ↦ (primalObj P x).toReal) - cStar := by
           simp only [oneStepExpectation_apply, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul,
-            ((isProbVec_iff (pol.prob α)).mp (pol.hprob α)).2, one_mul]
+            ((isProbVec_iff (pol.prob ω α)).mp (pol.hprob ω α)).2, one_mul]
         rw [hstep_sub]
         linarith
-      have hexp := pol.expectation_mono_of_iterate α₀
-        (Φ₁ := fun α ↦ oneStepExpectation (pol.prob α) (pol.step α)
-          (fun x ↦ (primalObj P x).toReal - cStar))
-        (Φ₂ := fun α ↦ ((primalObj P α).toReal - cStar) - θ * (primalDualityGap P α).toReal +
-          (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) * F_genconv P α (pol.prob α))
-        k hpt
+      have hexp := pol.trajExpectation_mono α₀ (t := k)
+        (Ψ₁ := fun ω ↦ oneStepExpectation (pol.prob ω (pol.iterate α₀ ω))
+          (pol.step ω (pol.iterate α₀ ω)) (fun x ↦ (primalObj P x).toReal - cStar))
+        (Ψ₂ := fun ω ↦ ((primalObj P (pol.iterate α₀ ω)).toReal - cStar) -
+          θ * (primalDualityGap P (pol.iterate α₀ ω)).toReal +
+          (θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2) *
+            fGenconv P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)))
+        hpt
       rw [← CDPolicy.expectation_succ, ← expectedSuboptimality_apply,
-        pol.expectation_add, pol.expectation_sub, pol.expectation_const_mul,
-        pol.expectation_const_mul, ← expectedSuboptimality_apply] at hexp
+        pol.trajExpectation_add, pol.trajExpectation_sub, pol.trajExpectation_const_mul,
+        pol.trajExpectation_const_mul] at hexp
       have hF_nonneg : 0 ≤ θ ^ 2 * (Fintype.card ι : ℝ) ^ 2 / 2 := by positivity
       dsimp only [n]
+      rw [expectedSuboptimality_apply (t := k), CDPolicy.expectation_apply,
+        CDPolicy.expectation_apply]
       linarith [mul_le_mul_of_nonneg_left (hF0 k hk) hF_nonneg]
     have hsum_gap :
         θ * ∑ k ∈ Finset.Ico T0' T,
@@ -1239,7 +1251,7 @@ theorem isProbVec_lipschitzNormImportanceProb (P : PrimalDualSetup ι H) {L : ι
 theorem F_genconv_le_of_boundedSupport (P : PrimalDualSetup ι H)
     {L : ι → ℝ} (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i))
     {α p : ι → ℝ} (hα : ∀ i, P.g i (α i) ≠ ⊤) (hcoh : IsCoherent P α p) :
-    F_genconv P α p ≤
+    fGenconv P α p ≤
       (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) *
         ∑ i ∈ supportSet P α, (L i ^ 2 * ‖P.a i‖ ^ 2) / p i := by
   obtain ⟨_, hcoh_pos⟩ := (isCoherent_iff P α p).mp hcoh
@@ -1275,7 +1287,7 @@ private lemma F_genconv_le_of_weighted_bound (P : PrimalDualSetup ι H)
     {w : ι → ℝ} (hw : ∀ i ∈ supportSet P α, (L i ^ 2 * ‖P.a i‖ ^ 2) / p i ≤ w i)
     (hw_nonneg : ∀ i, 0 ≤ w i)
     {F0 : ℝ} (hF0_ge : (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * ∑ i, w i ≤ F0) :
-    F_genconv P α p ≤ F0 := by
+    fGenconv P α p ≤ F0 := by
   have hbd := F_genconv_le_of_boundedSupport P hsupp hα hcoh
   have hsub :
       ∑ i ∈ supportSet P α, (L i ^ 2 * ‖P.a i‖ ^ 2) / p i ≤ ∑ i ∈ Finset.univ, w i :=
@@ -1286,19 +1298,21 @@ private lemma F_genconv_le_of_weighted_bound (P : PrimalDualSetup ι H)
     positivity
   linarith [mul_le_mul_of_nonneg_left hsub hpref]
 
-/-- **Remark 3.4 (Uniform sampling; Dünner et al. 2016, Theorem 9)**: setting $p_i^{(t)} = 1/n$
-in Theorem 3.3 yields
+/-- **Remark 3.4 (Uniform sampling; `adaptive-CD-aistats.tex:648-650`; Dünner et al. 2016,
+Theorem 9)**: setting $p_i^{(t)} = 1/n$ in Theorem 3.3 yields
 $\mathbb{E}[\varepsilon_A^{(t)}] \le \frac{2 F^\circ n^2 + 2 n \varepsilon_A^{(0)}}{2n + t}$
 with $F^\circ \ge \frac{4}{n\beta}\sum_{i=1}^n L_i^2 \|a_i\|^2$. -/
 theorem uniform_sampling_rate_corollary [DecidableEq ι] [Nonempty ι]
     (P : PrimalDualSetup ι H)
     (hg_lsc : ∀ i, LowerSemicontinuous (P.g i)) (hμ : ∀ i, P.μ i = 0)
     {L : ι → ℝ} (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i))
-    (pol : CDPolicy P) (hprob : pol.prob = fun _ ↦ (uniformProb : ι → ℝ))
-    (α₀ αStar : ι → ℝ)
+    (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
+    (hprob : ∀ {k : ℕ} (ω : Fin k → ι),
+      pol.prob ω (pol.iterate α₀ ω) = (uniformProb : ι → ℝ))
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     (hε₀_nonneg : 0 ≤ expectedSuboptimality P pol α₀ αStar 0)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {F0 : ℝ} (hF0_pos : 0 < F0)
     (hF0_ge : (4 / ((Fintype.card ι : ℝ) * P.β)) * ∑ i, L i ^ 2 * ‖P.a i‖ ^ 2 ≤ F0)
     (t : ℕ) :
@@ -1312,32 +1326,29 @@ theorem uniform_sampling_rate_corollary [DecidableEq ι] [Nonempty ι]
   let pMin : ℝ := 1 / n
   have hpMin_pos : 0 < pMin := div_pos one_pos hn_pos
   have hpMin_le : pMin ≤ 1 := by
-    dsimp only [pMin]
-    rw [div_le_one hn_pos]
-    exact hn_ge_one
-  have hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α) := by
-    intro α _
-    rw [hprob, isCoherent_iff]
+    dsimp only [pMin]; rw [div_le_one hn_pos]; exact hn_ge_one
+  have hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) := by
+    intro k ω _; rw [hprob ω, isCoherent_iff]
     exact ⟨isProbVec_uniformProb, fun _ _ ↦ hpMin_pos⟩
-  have hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i := by
-    intro α _ i _
-    simp only [hprob, uniformProb_apply]
-    exact le_rfl
+  have hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i := by
+    intro k ω _ i _; simp only [hprob ω, uniformProb_apply]; exact le_rfl
   have hF0_ge' :
       (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) *
         ∑ i, (Fintype.card ι : ℝ) * (L i ^ 2 * ‖P.a i‖ ^ 2) ≤ F0 := by
     have halg : (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) *
           ∑ i, (Fintype.card ι : ℝ) * (L i ^ 2 * ‖P.a i‖ ^ 2) =
         (4 / ((Fintype.card ι : ℝ) * P.β)) * ∑ i, L i ^ 2 * ‖P.a i‖ ^ 2 := by
-      rw [← Finset.mul_sum]
-      field_simp [hn_pos.ne', P.hβ.ne']
+      rw [← Finset.mul_sum]; field_simp [hn_pos.ne', P.hβ.ne']
     rwa [halg]
   have hmain := main_suboptimality_rate P hg_lsc hμ pol α₀ αStar hα₀ hαStar hε₀_nonneg
     hpMin_pos hpMin_le hF0_pos hcoh hpMin hstep (t := t)
-    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun α hdom ↦
-      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh α hdom)
+    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun ω hdom ↦
+      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh ω hdom)
         (fun i _ ↦ by
-          simp only [hprob, uniformProb_apply]
+          simp only [hprob ω, uniformProb_apply]
           have hdiv : (L i ^ 2 * ‖P.a i‖ ^ 2) / (1 / (Fintype.card ι : ℝ)) =
               (Fintype.card ι : ℝ) * (L i ^ 2 * ‖P.a i‖ ^ 2) := by
             field_simp [hn_pos.ne']
@@ -1345,27 +1356,27 @@ theorem uniform_sampling_rate_corollary [DecidableEq ι] [Nonempty ι]
         (fun _ ↦ by positivity) hF0_ge') k)
   have hnum : 2 * F0 * n ^ 2 + 2 * expectedSuboptimality P pol α₀ αStar 0 / pMin =
       2 * F0 * n ^ 2 + 2 * n * expectedSuboptimality P pol α₀ αStar 0 := by
-    dsimp only [pMin]
-    field_simp [hn_pos.ne']
+    dsimp only [pMin]; field_simp [hn_pos.ne']
   have hden : 2 / pMin + (t : ℝ) = 2 * n + (t : ℝ) := by
-    dsimp only [pMin]
-    field_simp [hn_pos.ne']
+    dsimp only [pMin]; field_simp [hn_pos.ne']
   dsimp only [n] at hmain hnum hden
   rwa [hnum, hden] at hmain
 
-/-- **Remark 3.4 (Importance sampling; Zhao & Zhang 2014, Theorem 5)**: setting
-$p_i^{(t)} = L_i / \sum_j L_j$ with $L_i > 0$ in Theorem 3.3 yields the rate in eq. `(9)` with
-$p_{\min} = (\min_i L_i) / \sum_j L_j$ and
+/-- **Remark 3.4 (Importance sampling; `adaptive-CD-aistats.tex:648-650`; Zhao & Zhang 2014,
+Theorem 5)**: setting $p_i^{(t)} = L_i / \sum_j L_j$ with $L_i > 0$ in Theorem 3.3 yields the rate
+in eq. `(9)` with $p_{\min} = (\min_i L_i) / \sum_j L_j$ and
 $F^\circ \ge \frac{4 (\sum_j L_j) \sum_i L_i \|a_i\|^2}{n^2 \beta}$. -/
 theorem importance_sampling_rate_corollary [DecidableEq ι] [Nonempty ι]
     (P : PrimalDualSetup ι H)
     (hg_lsc : ∀ i, LowerSemicontinuous (P.g i)) (hμ : ∀ i, P.μ i = 0)
     {L : ι → ℝ} (hL_pos : ∀ i, 0 < L i) (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i))
-    (pol : CDPolicy P) (hprob : pol.prob = fun _ ↦ lipschitzImportanceProb L)
-    (α₀ αStar : ι → ℝ)
+    (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
+    (hprob : ∀ {k : ℕ} (ω : Fin k → ι),
+      pol.prob ω (pol.iterate α₀ ω) = lipschitzImportanceProb L)
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     (hε₀_nonneg : 0 ≤ expectedSuboptimality P pol α₀ αStar 0)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {F0 : ℝ} (hF0_pos : 0 < F0)
     (hF0_ge : (4 * (∑ j, L j) * ∑ i, L i * ‖P.a i‖ ^ 2) /
       ((Fintype.card ι : ℝ) ^ 2 * P.β) ≤ F0)
@@ -1382,42 +1393,40 @@ theorem importance_sampling_rate_corollary [DecidableEq ι] [Nonempty ι]
   let pMin : ℝ := Lmin / S_L
   have hpMin_pos : 0 < pMin := div_pos hLmin_pos hSL_pos
   have hpMin_le : pMin ≤ 1 := by
-    dsimp only [pMin]
-    rw [div_le_one hSL_pos]
+    dsimp only [pMin]; rw [div_le_one hSL_pos]
     obtain ⟨i₀, _⟩ := Finset.univ_nonempty (α := ι)
     exact le_trans (Finset.inf'_le L (Finset.mem_univ i₀))
       (Finset.single_le_sum (fun j _ ↦ (hL_pos j).le) (Finset.mem_univ i₀))
-  have hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α) := by
-    intro α _
-    rw [hprob, isCoherent_iff]
+  have hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) := by
+    intro k ω _; rw [hprob ω, isCoherent_iff]
     exact ⟨isProbVec_lipschitzImportanceProb hL_pos, fun i _ ↦ div_pos (hL_pos i) hSL_pos⟩
-  have hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i := by
-    intro α _ i _
-    simp only [hprob, lipschitzImportanceProb_apply]
+  have hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i := by
+    intro k ω _ i _; simp only [hprob ω, lipschitzImportanceProb_apply]
     exact div_le_div_of_nonneg_right (Finset.inf'_le L (Finset.mem_univ i)) hSL_pos.le
   have hF0_ge' :
       (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * ∑ i, S_L * (L i * ‖P.a i‖ ^ 2) ≤ F0 := by
     have halg : (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * ∑ i, S_L * (L i * ‖P.a i‖ ^ 2) =
         (4 * (∑ j, L j) * ∑ i, L i * ‖P.a i‖ ^ 2) / ((Fintype.card ι : ℝ) ^ 2 * P.β) := by
-      rw [← Finset.mul_sum]
-      ring
+      rw [← Finset.mul_sum]; ring
     rwa [halg]
   exact main_suboptimality_rate P hg_lsc hμ pol α₀ αStar hα₀ hαStar hε₀_nonneg
     hpMin_pos hpMin_le hF0_pos hcoh hpMin hstep
-    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun α hdom ↦
-      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh α hdom)
+    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun ω hdom ↦
+      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh ω hdom)
         (fun i _ ↦ by
-          simp only [hprob, lipschitzImportanceProb_apply]
+          simp only [hprob ω, lipschitzImportanceProb_apply]
           have hLi_ne : L i ≠ 0 := (hL_pos i).ne'
           have hdiv : (L i ^ 2 * ‖P.a i‖ ^ 2) / (L i / ∑ j, L j) =
               S_L * (L i * ‖P.a i‖ ^ 2) := by
-            dsimp only [S_L]
-            field_simp [hLi_ne, hSL_pos.ne']
+            dsimp only [S_L]; field_simp [hLi_ne, hSL_pos.ne']
           exact le_of_eq hdiv)
         (fun i ↦ by have hLi := (hL_pos i).le; positivity) hF0_ge') k)
 
-/-- **Remark 3.4 (Column-norm importance sampling)**: setting
-$p_i^{(t)} = L_i \|a_i\| / \sum_j L_j \|a_j\|$ with $L_i > 0$ and $a_i \ne 0$ in Theorem 3.3
+/-- **Remark 3.4 (Column-norm importance sampling, `adaptive-CD-aistats.tex:648-650`)**:
+setting $p_i^{(t)} = L_i \|a_i\| / \sum_j L_j \|a_j\|$ with $L_i > 0$ and $a_i \ne 0$ in Theorem 3.3
 yields the rate in eq. `(9)` with $p_{\min} = (\min_i L_i \|a_i\|) / \sum_j L_j \|a_j\|$ and
 $F^\circ \ge \frac{4 (\sum_i L_i \|a_i\|)^2}{n^2 \beta}$. -/
 theorem importance_sampling_norm_rate_corollary [DecidableEq ι] [Nonempty ι]
@@ -1425,11 +1434,13 @@ theorem importance_sampling_norm_rate_corollary [DecidableEq ι] [Nonempty ι]
     (hg_lsc : ∀ i, LowerSemicontinuous (P.g i)) (hμ : ∀ i, P.μ i = 0)
     {L : ι → ℝ} (hL_pos : ∀ i, 0 < L i) (ha_ne : ∀ i, P.a i ≠ 0)
     (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i))
-    (pol : CDPolicy P) (hprob : pol.prob = fun _ ↦ lipschitzNormImportanceProb P L)
-    (α₀ αStar : ι → ℝ)
+    (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
+    (hprob : ∀ {k : ℕ} (ω : Fin k → ι),
+      pol.prob ω (pol.iterate α₀ ω) = lipschitzNormImportanceProb P L)
     (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hαStar : ∀ i, P.g i (αStar i) ≠ ⊤)
     (hε₀_nonneg : 0 ≤ expectedSuboptimality P pol α₀ αStar 0)
-    (hstep : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i, IsExactCoordStep P α (pol.step α i) i)
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
     {F0 : ℝ} (hF0_pos : 0 < F0)
     (hF0_ge : (4 * (∑ i, L i * ‖P.a i‖) ^ 2) / ((Fintype.card ι : ℝ) ^ 2 * P.β) ≤ F0)
     (t : ℕ) :
@@ -1449,39 +1460,36 @@ theorem importance_sampling_norm_rate_corollary [DecidableEq ι] [Nonempty ι]
   let pMin : ℝ := wMin / S_w
   have hpMin_pos : 0 < pMin := div_pos hwMin_pos hSw_pos
   have hpMin_le : pMin ≤ 1 := by
-    dsimp only [pMin]
-    rw [div_le_one hSw_pos]
+    dsimp only [pMin]; rw [div_le_one hSw_pos]
     obtain ⟨i₀, _⟩ := Finset.univ_nonempty (α := ι)
     exact le_trans (Finset.inf'_le w (Finset.mem_univ i₀))
       (Finset.single_le_sum (fun j _ ↦ (hw_pos j).le) (Finset.mem_univ i₀))
-  have hcoh : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → IsCoherent P α (pol.prob α) := by
-    intro α _
-    rw [hprob, isCoherent_iff]
+  have hcoh : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      IsCoherent P (pol.iterate α₀ ω) (pol.prob ω (pol.iterate α₀ ω)) := by
+    intro k ω _; rw [hprob ω, isCoherent_iff]
     exact ⟨isProbVec_lipschitzNormImportanceProb P hL_pos ha_ne,
       fun i _ ↦ div_pos (hw_pos i) hSw_pos⟩
-  have hpMin : ∀ α, (∀ j, P.g j (α j) ≠ ⊤) → ∀ i ∈ supportSet P α, pMin ≤ pol.prob α i := by
-    intro α _ i _
-    simp only [hprob, lipschitzNormImportanceProb_apply]
+  have hpMin : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i ∈ supportSet P (pol.iterate α₀ ω),
+        pMin ≤ pol.prob ω (pol.iterate α₀ ω) i := by
+    intro k ω _ i _; simp only [hprob ω, lipschitzNormImportanceProb_apply]
     exact div_le_div_of_nonneg_right (Finset.inf'_le w (Finset.mem_univ i)) hSw_pos.le
   have hF0_ge' :
       (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * ∑ i, S_w * w i ≤ F0 := by
     have halg : (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * ∑ i, S_w * w i =
         (4 * (∑ i, L i * ‖P.a i‖) ^ 2) / ((Fintype.card ι : ℝ) ^ 2 * P.β) := by
-      rw [← Finset.mul_sum]
-      dsimp only [S_w, w]
-      ring
+      rw [← Finset.mul_sum]; dsimp only [S_w, w]; ring
     rwa [halg]
   exact main_suboptimality_rate P hg_lsc hμ pol α₀ αStar hα₀ hαStar hε₀_nonneg
     hpMin_pos hpMin_le hF0_pos hcoh hpMin hstep
-    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun α hdom ↦
-      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh α hdom)
+    (fun k _ ↦ expectation_F_genconv_le_of_pointwise pol hα₀ hstep (fun ω hdom ↦
+      F_genconv_le_of_weighted_bound P hsupp hdom (hcoh ω hdom)
         (fun i _ ↦ by
-          simp only [hprob, lipschitzNormImportanceProb_apply]
+          simp only [hprob ω, lipschitzNormImportanceProb_apply]
           have hwi_ne : w i ≠ 0 := (hw_pos i).ne'
           have hdiv : (L i ^ 2 * ‖P.a i‖ ^ 2) / ((L i * ‖P.a i‖) / ∑ j, L j * ‖P.a j‖) =
               S_w * w i := by
-            dsimp only [S_w, w] at hwi_ne ⊢
-            field_simp [hwi_ne, hSw_pos.ne']
+            dsimp only [S_w, w] at hwi_ne ⊢; field_simp [hwi_ne, hSw_pos.ne']
           exact le_of_eq hdiv)
         (fun i ↦ mul_nonneg hSw_pos.le (hw_pos i).le) hF0_ge') k)
 end MainConvergence

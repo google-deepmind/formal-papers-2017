@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Wang, "On the non-Abelian Lie bracket
-   and the generalized covariant Hamilton system", arXiv:1711.04629 (v1),
+   and the generalized covariant Hamilton system", arXiv:1711.04629 (v4),
    https://arxiv.org/abs/1711.04629. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import TauCeti.RingTheory.Derivation.FirstOrder
 
 This module establishes the foundational mathematical definitions and `@[simp]` / `_def` rewriting
 APIs for the formalization of Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized
-Covariant Hamilton Systems"* (`arXiv:1711.04629v1`), built on Mathlib, TauCeti, and PaperLib
+Covariant Hamilton Systems"* (`arXiv:1711.04629v4`), built on Mathlib, TauCeti, and PaperLib
 carriers:
 
 1. **Lie algebra axioms and structure constants**: `IsLieAlgebraDe1`, `structureConstants`.
@@ -39,7 +39,7 @@ carriers:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1711.04629v1`):
+- `main.tex` (`arXiv:1711.04629v4`):
   - Section 1.1: `\label{de1}` (`IsLieAlgebraDe1`), `\label{le1}` (`structureConstants`).
   - Section 1.2: `\eqref{e2}` (`canonicalCotangentSymplecticForm`), `\eqref{eq1}`, `\eqref{e1}`
     (`wDynamics`, `nghsTimeDeriv`, `covariantTimeOp`,

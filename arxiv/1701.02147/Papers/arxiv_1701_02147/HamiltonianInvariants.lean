@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: S. Breiter and K. Langner,
 "Kustaanheimo-Stiefel transformation with an arbitrary defining vector",
-arXiv:1701.02147v1 (2017-01-09), https://arxiv.org/abs/1701.02147,
+arXiv:1701.02147v2 (2017-01-09), https://arxiv.org/abs/1701.02147,
 DOI 10.1007/s10569-017-9754-z. Original paper copyright (c) 2017 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # KS Hamiltonian, Sundman Extended Phase Space, and Oscillator Invariants
 
 Formalization of Sections 4.1, 4.2.1, and 4.3 of S. Breiter and K. Langner, *"Kustaanheimo-Stiefel
-transformation with an arbitrary defining vector"* (`arXiv:1701.02147v1`,
+transformation with an arbitrary defining vector"* (`arXiv:1701.02147v2`,
 `main.tex`, lines 669–824 and 922–948; Section 4.2.2 is formalized
 in `Papers.arxiv_1701_02147.KeplerInvariants`):
 
@@ -102,7 +102,7 @@ in `Papers.arxiv_1701_02147.KeplerInvariants`):
 
 ## Implementation notes
 
-* **Section 4.1, line 757 (`arXiv:1701.02147v1`)**: The printed equation of motion
+* **Section 4.1, line 757 (`arXiv:1701.02147v2`)**: The printed equation of motion
   `(V*)' = {V*, K} = ∂P/∂v*` omits the minus sign required by Hamilton's equations on `(v*, V*)`
   (`dV*/dτ = -∂K/∂v* = -∂P/∂v*`). Repaired in `vstarMom_poissonBracket_ksExtHam` and
   `hamiltonianVectorField_ksExtH0_add`; refuted by `vstarMom_sign_counterexample`.
@@ -633,7 +633,7 @@ theorem hamiltonianVectorField_ksExtHam (α μ : ℝ) {Rstar : ℍ → ℍ → �
     ring
   exact hamiltonianVectorField_ksExtH0_add α μ hP
 
-/-- Repaired evolution rate of `V*` (correcting line 757 of `arXiv:1701.02147v1`):
+/-- Repaired evolution rate of `V*` (correcting line 757 of `arXiv:1701.02147v2`):
 `{V*, K} = -∂P/∂v*`. -/
 theorem vstarMom_poissonBracket_ksExtHam (α μ : ℝ) {P : (ℍ × ℍ) × (ℝ × ℝ) → ℝ}
     {v V dvP dVP : ℍ} {vstar Vstar dvstarP : ℝ}
@@ -654,7 +654,7 @@ theorem vstarMom_poissonBracket_ksExtHam (α μ : ℝ) {P : (ℍ × ℍ) × (ℝ
     hamiltonianVectorField_ksExtH0_add α μ hP]
   simp
 
-/-- Counterexample to the printed sign `(V*)' = ∂P/∂v*` on line 757 of `arXiv:1701.02147v1`:
+/-- Counterexample to the printed sign `(V*)' = ∂P/∂v*` on line 757 of `arXiv:1701.02147v2`:
 for `P((v, V), (v*, V*)) = v*`, `{V*, K} = -1 ≠ 1 = ∂P/∂v*`. -/
 theorem vstarMom_sign_counterexample :
     let P : (ℍ × ℍ) × (ℝ × ℝ) → ℝ := fun y ↦ y.2.1

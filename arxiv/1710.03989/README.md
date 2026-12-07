@@ -1,5 +1,7 @@
 # Locally Lipschitz Vector Optimization Problems: Second-Order Constraint Qualifications, Regularity Condition and KKT Necessary Optimality Conditions
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:1710.03989v4` (staged LaTeX manuscript `POST-D-18-00159-R1.tex`),
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 external megatheorems or conditional open-conjecture hypotheses.

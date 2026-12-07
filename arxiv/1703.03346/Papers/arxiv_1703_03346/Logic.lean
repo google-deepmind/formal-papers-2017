@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import Mathlib.Data.Rat.Cast.Order
 # Modal Logic for Transition Weight Bounds and Bisimulation Invariance
 
 This module formalizes Section 3 of *Reasoning About Bounds in Weighted Transition Systems*
-(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`). It defines the syntax of the modal
+(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`). It defines the syntax of the modal
 logic `WeightedModalFormula AP` (`p`, `¬ φ`, `φ ∧ ψ`, `L_r φ`, `M_r φ` for `r : NNRat`), derived
 connectives (`bot`, `top`, `or`, `imp`, `iff`, `diamond`, `box`), Tarskian satisfaction semantics
 over `WeightedTransitionSystem AP S`, validity, satisfiability, the robot vacuum cleaner formula
@@ -45,7 +45,7 @@ Hennessy–Milner bisimulation invariance theorem.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 3):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 3):
   - Definition 3.1 (syntax of $\mathcal{L}$): `WeightedModalFormula`.
   - Definition 3.2 (semantics $\models$, $\llbracket \varphi \rrbracket$, satisfiability, validity):
     `WeightedModalFormula.Satisfies`, `WeightedModalFormula.truthSet`,

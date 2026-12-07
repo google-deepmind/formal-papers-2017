@@ -1,14 +1,15 @@
 # Shell Curvature in Geometric Algebra (`arXiv:1710.11542v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This Lean 4 formalization covers the sound mathematical definitions, shell-kinematic identities,
 `Spin(3)` rotor curvature decomposition, and scaling analysis of Gregory–Agarwal–Lasenby under
 **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), while formally **refuting**
 three compiled Section 2 bivector-derivative formulas (`Bending.tex:357,364,374`,
 `arXiv:1710.11542v1`) via an explicit smooth immersion counterexample (`parabolicPlate`) and
-omitting their strictly dependent downstream formulas (see `## Refuted Key Results` and
-`## Formalization Notes` below). Experimental apparatus, stereographic camera triangulation,
-empirical trace plots, and heuristic `~` order-of-magnitude fits in Sections 3, 4.1, and 4.2 are
-outside formalization scope.
+omitting their strictly dependent downstream formulas (see `## Formalization Notes` below).
+Experimental apparatus, stereographic camera triangulation, empirical trace plots, and heuristic
+`~` order-of-magnitude fits in Sections 3, 4.1, and 4.2 are outside formalization scope.
 
 ## Source & Attribution
 
@@ -19,19 +20,6 @@ outside formalization scope.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Three compiled Section 2 display equations (`arXiv:1710.11542v1`, stated in prose rather than
-`\newtheorem` environments — specifically the prose rotor-derivative proposition 10 (Bending.tex:357),
-i.e., Eq. (10), and its curvature-representation consequences Eqs. (11)–(12)) fail in general when
-the rotation plane varies over the shell, even under all standing and local hypotheses of Section 2:
-
-- Eq. (10) (Bending.tex:357, arXiv:1710.11542v1): $Y \cdot \partial R = -\frac{1}{2}(Y \cdot \partial A) R$ — refuted by `Papers.arxiv_1710_11542.refute_eq10_rotor_deriv`.
-- Eq. (11) (Bending.tex:364, arXiv:1710.11542v1): commutator representation $\mathsf{H}(Y) = (\mathsf{U} - \mathsf{G}) \mathsf{B}(Y) - \bar{\mathsf{F}}((R E_3 \tilde{R}) \times (Y \cdot \partial A))$ — refuted by `Papers.arxiv_1710_11542.refute_eq11_commutator_repr`.
-- Eq. (12) (`\label{HRepresentation}`, Bending.tex:374, arXiv:1710.11542v1): $\mathsf{H}(Y) = (\mathsf{U} - \mathsf{G}) \mathsf{B}(Y) - \bar{\mathsf{F}}((R E_3 \tilde{R}) \cdot (Y \cdot \partial A))$ — refuted by `Papers.arxiv_1710_11542.refute_eq12_HRepresentation`.
-
-Downstream results not formalized (depend on refuted Eq. (12) / `HRepresentation`): Eq. (19) (Bending.tex:740, $\mathsf{H}_{ij} = \partial_j \theta_i - \theta_k \gamma^k_{ji}$), the bivector symmetry condition $\partial_i \theta_j = \partial_j \theta_i$ (Bending.tex:743-745), and its use $\partial_1\theta_2 = \partial_2\theta_1$ in the scaling table (Bending.tex:772).
 
 ## Standing-Hypothesis Witness and Commuting-Axis Case
 
@@ -49,14 +37,21 @@ corresponding change-of-curvature decomposition hold and are proved positively i
 ### 1. Rotor Derivative and Exponential Bivector Representation (Eqs. 10–12, Refuted)
 
 - **Source location**: `Bending.tex:357` (Eq. 10), `Bending.tex:364` (Eq. 11), and
-  `Bending.tex:374` (`\label{HRepresentation}`, Eq. 12) in `arXiv:1710.11542v1`.
+  `Bending.tex:374` (`\label{HRepresentation}`, Eq. 12) in `arXiv:1710.11542v1` (stated in prose
+  rather than `\newtheorem` environments — specifically the prose rotor-derivative proposition 10
+  and its curvature-representation consequences Eqs. (11)–(12)).
 - **Mathematical observation**: Writing the rotor $R = \exp(-A/2) = \exp(-\hat{A}\theta/2)$ with
   $\theta \ge 0$ and $\hat{A}^2 = -1$, the paper writes
-  $Y \cdot \partial R = -\frac{1}{2}(Y \cdot \partial A) R$ and substitutes this into Eq. (9) to
-  obtain Eqs. (11)–(12). Because bivectors in $\mathrm{Cl}(3, 0)$ do not in general commute with
-  their directional derivatives ($[A, Y \cdot \partial A] \neq 0$ when the plane of rotation varies
+  $Y \cdot \partial R = -\frac{1}{2}(Y \cdot \partial A) R$ (Eq. 10) and substitutes this into
+  Eq. (9) to obtain the commutator representation
+  $\mathsf{H}(Y) = (\mathsf{U} - \mathsf{G}) \mathsf{B}(Y) - \bar{\mathsf{F}}((R E_3 \tilde{R}) \times (Y \cdot \partial A))$
+  (Eq. 11) and
+  $\mathsf{H}(Y) = (\mathsf{U} - \mathsf{G}) \mathsf{B}(Y) - \bar{\mathsf{F}}((R E_3 \tilde{R}) \cdot (Y \cdot \partial A))$
+  (Eq. 12). Because bivectors in $\mathrm{Cl}(3, 0)$ do not in general commute with their
+  directional derivatives ($[A, Y \cdot \partial A] \neq 0$ when the plane of rotation varies
   spatially), the exponential derivative does not factor as $-\frac{1}{2}(Y \cdot \partial A) R$;
-  Duhamel's formula introduces a non-vanishing commutator correction.
+  Duhamel's formula introduces a non-vanishing commutator correction, so Eqs. (10)–(12) fail in
+  general even under all standing and local hypotheses of Section 2.
 - **Formal witness and refutations (standard Lean axioms)**:
   - `Papers.arxiv_1710_11542.section2_hypotheses_nonvacuous` exhibits the smooth polynomial
     immersion pair `planeImmersion` $X(u_0, u_1) = (u_0, u_1, 0)$ and `parabolicPlate`
@@ -76,9 +71,11 @@ corresponding change-of-curvature decomposition hold and are proved positively i
     `Papers.arxiv_1710_11542.fderiv_exp_neg_half_of_commute`,
     `Papers.arxiv_1710_11542.fderiv_exp_neg_half_const_axis`, and
     `Papers.arxiv_1710_11542.changeOfCurvature_exp_rotor_decomp`.
-- **Omitted downstream dependents**: Eq. (19) (`Bending.tex:740`) and the deduced symmetry
-  condition $\partial_i \theta_j = \partial_j \theta_i$ (`Bending.tex:743-745`, used at
-  `Bending.tex:772`) rely directly on Eq. (12) and are omitted.
+- **Omitted downstream dependents**: Eq. (19) (`Bending.tex:740`,
+  $\mathsf{H}_{ij} = \partial_j \theta_i - \theta_k \gamma^k_{ji}$), the deduced bivector symmetry
+  condition $\partial_i \theta_j = \partial_j \theta_i$ (`Bending.tex:743-745`), and its use
+  $\partial_1\theta_2 = \partial_2\theta_1$ in the scaling table (`Bending.tex:772`) rely directly
+  on Eq. (12) (`HRepresentation`) and are omitted.
 
 ### 2. Dual-Frame Index Range in Eq. (18) (Clarified and Repaired)
 

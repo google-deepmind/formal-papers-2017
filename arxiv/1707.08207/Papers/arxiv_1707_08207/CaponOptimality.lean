@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Lan, Wei Liu, "A Fully
-   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v1),
+   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v2),
    https://arxiv.org/abs/1707.08207. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,44 +10,45 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.NoncommMatrix.DivisionRingRank
+import PaperLib.LinearAlgebra.NoncommMatrix.DivisionRingRank
 public import Papers.arxiv_1707_08207.QuaternionGradient
 
 /-!
 # Global Quadratic Optimality of the Full Quaternion-Valued Capon Beamformer
 
-Formalizes the constrained quadratic minimization problem (Eqs. (12)–(13)) and global
-uniqueness/optimality of `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ` (Eq. (16)) in Section III.A of
-Xiang Lan and Wei Liu,
-*A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays* (`arXiv:1707.08207v1`).
+Formalizes the constrained quadratic minimization problem (`sub:MA`, `eq:minrob`, `eq:QSM`,
+Eqs. (12)–(13), `A_Fully_Quaternion-Valued_Capon_Beamformer_Based_on_Crossed-Dipole_Arrays.tex`
+lines 210–218) and global uniqueness/optimality of `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ` (`eq:w`,
+Eq. (16), lines 240–244) in Section III.A of Xiang Lan and Wei Liu,
+*A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays* (`arXiv:1707.08207v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_1707_08207.IsQuatHermitianPosDef`: Predicate characterizing Hermitian positive
   definite quaternion covariance matrices `R ∈ ℍ^{N × N}` (`Rᴴ = R` and `Re(vᴴ R v) > 0` for
-  `v ≠ 0`).
+  `v ≠ 0`) (`sub:MA`, `eq:QSM`, Eq. (13), lines 215–218).
 * `Papers.arxiv_1707_08207.IsQuatHermitianPosDef.isRcNonsingular`: Nonsingularity of every
-  Hermitian positive definite quaternion matrix (Eq. (13) standing assumption).
+  Hermitian positive definite quaternion matrix (`sub:MA`, `eq:QSM`, Eq. (13) standing assumption).
 * `Papers.arxiv_1707_08207.fullQCaponOptWeight_feasible`: Proof that `w_opt` satisfies the
-  distortionless constraint `w_optᴴ C = f` (Eq. (10)).
+  distortionless constraint `w_optᴴ C = f` (`sub:MA`, `eq:constraint`, Eq. (10), lines 196–199).
 * `Papers.arxiv_1707_08207.fullQCapon_quadForm_decomp`: Orthogonal Pythagoras decomposition
   `Re(wᴴ R w) = Re(w_optᴴ R w_opt) + Re((w - w_opt)ᴴ R (w - w_opt))` for every feasible `w`.
 * `Papers.arxiv_1707_08207.fullQCapon_global_min_le`,
   `Papers.arxiv_1707_08207.fullQCapon_global_min_eq_iff`: Global constrained minimization
-  theorem (Eq. (12)) showing `w_opt` uniquely minimizes output power `wᴴ R w` subject to
-  `wᴴ C = f`.
+  theorem (`sub:MA`, `eq:minrob`, Eq. (12), lines 211–213) showing `w_opt` uniquely minimizes
+  output power `wᴴ R w` subject to `wᴴ C = f`.
 * `Papers.arxiv_1707_08207.fullQCapon_min_power`: Closed-form minimum output power
   `w_optᴴ R w_opt = f (Cᴴ R⁻¹ C)⁻¹ fᴴ`.
 
 ## Source correspondence
 
-* Section III.A, Eqs. (12)–(16) (lines 210–245): `IsQuatHermitianPosDef`,
-  `IsQuatHermitianPosDef.isRcNonsingular`, `fullQCaponOptWeight_feasible`,
-  `fullQCapon_quadForm_decomp`, `fullQCapon_global_min_le`, `fullQCapon_global_min_eq_iff`,
-  `fullQCapon_min_power`.
+* Section III.A (`sub:MA`), Eqs. (10), (12)–(13), (16) (`eq:constraint`, `eq:minrob`, `eq:QSM`,
+  `eq:w`, lines 196–245): `IsQuatHermitianPosDef`, `IsQuatHermitianPosDef.isRcNonsingular`,
+  `fullQCaponOptWeight_feasible`, `fullQCapon_quadForm_decomp`, `fullQCapon_global_min_le`,
+  `fullQCapon_global_min_eq_iff`, `fullQCapon_min_power`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1707_08207
 
@@ -63,7 +64,7 @@ private lemma rcInv_mul_of_ns {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- A square quaternion matrix `R ∈ ℍ^{N × N}` is Hermitian positive definite if `Rᴴ = R` and
 `Re(vᴴ R v) > 0` for every non-zero column vector `v ∈ ℍ^{N × 1}`. -/
-def IsQuatHermitianPosDef {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) : Prop :=
+@[expose] def IsQuatHermitianPosDef {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) : Prop :=
   Rᴴ = R ∧ ∀ v : Matrix (Fin N) (Fin 1) ℍ, v ≠ 0 → 0 < ((vᴴ * R * v) 0 0).re
 
 theorem isQuatHermitianPosDef_iff {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) :
@@ -130,7 +131,7 @@ theorem IsQuatHermitianPosDef.isRcNonsingular {N : ℕ} {R : Matrix (Fin N) (Fin
   exact lt_irrefl 0 hpos
 
 /-- The optimal full Q-Capon weight vector `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ` satisfies the
-distortionless constraint `w_optᴴ C = f` (Eq. (10)). -/
+distortionless constraint `w_optᴴ C = f` (`sub:MA`, `eq:constraint`, Eq. (10), lines 196–199). -/
 theorem fullQCaponOptWeight_feasible {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     (hR : Rᴴ = R) (hR_ns : R.IsRcNonsingular)
     (C : Matrix (Fin N) (Fin 2) ℍ) (f : Matrix (Fin 1) (Fin 2) ℍ)
@@ -196,7 +197,7 @@ theorem fullQCapon_quadForm_decomp {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
   have h00 := congrArg QuaternionAlgebra.re (congr_fun (congr_fun hexp 0) 0)
   simpa [Matrix.add_apply] using h00
 
-/-- **Global Constrained Minimization Inequality (Eq. (12))**:
+/-- **Global Constrained Minimization Inequality (`sub:MA`, `eq:minrob`, Eq. (12), lines 211–213)**:
 when `R` is Hermitian positive definite and `Cᴴ R⁻¹ C` is nonsingular, `w_opt` achieves the
 global minimum of the output power `Re(wᴴ R w)` over all weight vectors `w` satisfying
 `wᴴ C = f`. -/
@@ -210,9 +211,9 @@ theorem fullQCapon_global_min_le {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
   rw [fullQCapon_quadForm_decomp hR.hermitian hR.isRcNonsingular hG_ns hw]
   linarith [hR.nonneg_re (w - fullQCaponOptWeight R C f)]
 
-/-- **Uniqueness of the Global Constrained Minimizer (Eq. (12))**:
-a feasible weight vector `w` (`wᴴ C = f`) attains the minimum output power if and only if
-`w = w_opt`. -/
+/-- **Uniqueness of the Global Constrained Minimizer (`sub:MA`, `eq:minrob`, Eq. (12),
+lines 211–213)**: a feasible weight vector `w` (`wᴴ C = f`) attains the minimum output power if
+and only if `w = w_opt`. -/
 theorem fullQCapon_global_min_eq_iff {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     (hR : IsQuatHermitianPosDef R)
     {C : Matrix (Fin N) (Fin 2) ℍ} {f : Matrix (Fin 1) (Fin 2) ℍ}

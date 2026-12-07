@@ -28,7 +28,7 @@ functions of unconditioned records given $(\mathcal{W}_\Lambda, \mathcal{Q})$.
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 3.1 (`Lemma 4`): `capacityAchieving_condEntropyBaseQ_A_all` (Eq. (18)),
   `capacityAchieving_condEntropyBaseQ_A_all_given_W_theta` (Eq. (19)),
   `capacityAchieving_condEntropyBaseQ_A_all_given_W_compl` (Eq. (20)).

@@ -10,11 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1706_07009.CyclotomicPrimes
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.OddEulerFactor
 public import PaperLib.NumberTheory.ExplicitPrimeAbundancy.OddPrimeFactor
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 
+import Papers.arxiv_1706_07009.CyclotomicPrimes
 import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Tactic.Linarith
@@ -69,11 +69,9 @@ with a concrete witness on $29645 = 5 \cdot 7^2 \cdot 11^2$.
   `one_le_specialExponent`, `card_exactSqPrimes_eq`, `card_splitPrimes_two_eq`,
   `card_splitPrimes_three_eq`, and
   `specialExponent_add_threeMultiplicity_add_two_mul_add_higherPowMultiplicity_le`.
-- `main.tex` (`arXiv:1706.07009v3`), Section 2, Lemma 4 (`\label{ts1s2}`, Equations (10)–(11)):
+- `main.tex` (`arXiv:1706.07009v3`), Section 2, Lemma 4 (Equations (10)–(11)):
   `card_splitPrimes_one_add_modSplitPrimes_two_two_le` and `card_splitPrimes_one_le`.
-- `main.tex` (`arXiv:1706.07009v3`), Section 2, Equations (12)–(16) (`\label{3lower}`,
-  `\label{sbruteupper}`, `\label{4tf4}`, `\label{omegabreakdownwithout3}`,
-  `\label{omegabreakdownwith3}`):
+- `main.tex` (`arXiv:1706.07009v3`), Section 2, Equations (12)–(16):
   `card_modSplitPrimes_two_one_add_three_one_le_threeMultiplicity`,
   `card_splitPrimes_one_add_two_mul_two_two_add_three_mul_three_two_le`,
   `four_mul_card_higherPowPrimes_le_higherPowMultiplicity`,
@@ -82,7 +80,7 @@ with a concrete witness on $29645 = 5 \cdot 7^2 \cdot 11^2$.
   `cardDistinctFactors_eq_of_odd_perfect_three_dvd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1706_07009
 
@@ -93,7 +91,7 @@ section PartitionDefinitions
 
 /-- The set of prime factors $p \ne 3$ of $N$ distinct from `N.eulerSpecialPrime` whose
 exponent in $N$ equals $2$. -/
-def exactSqPrimes (N : ℕ) : Finset ℕ :=
+@[expose] def exactSqPrimes (N : ℕ) : Finset ℕ :=
   N.primeFactors.filter fun p ↦ p ≠ 3 ∧ p ≠ N.eulerSpecialPrime ∧ N.factorization p = 2
 
 /-- Definitional unfolding of `exactSqPrimes`. -/
@@ -112,7 +110,7 @@ theorem mem_exactSqPrimes {N p : ℕ} :
   simp [exactSqPrimes]
 
 /-- The product of all primes in `exactSqPrimes N`. -/
-def exactSqProd (N : ℕ) : ℕ := ∏ p ∈ exactSqPrimes N, p
+@[expose] def exactSqProd (N : ℕ) : ℕ := ∏ p ∈ exactSqPrimes N, p
 
 /-- Definitional unfolding of `exactSqProd`. -/
 theorem exactSqProd_def (N : ℕ) : exactSqProd N = ∏ p ∈ exactSqPrimes N, p := rfl
@@ -124,7 +122,7 @@ theorem exactSqProd_def (N : ℕ) : exactSqProd N = ∏ p ∈ exactSqPrimes N, p
 
 /-- The set of prime factors $p \ne 3$ of $N$ distinct from `N.eulerSpecialPrime` whose
 exponent in $N$ is at least $4$. -/
-def higherPowPrimes (N : ℕ) : Finset ℕ :=
+@[expose] def higherPowPrimes (N : ℕ) : Finset ℕ :=
   N.primeFactors.filter fun p ↦ p ≠ 3 ∧ p ≠ N.eulerSpecialPrime ∧ 4 ≤ N.factorization p
 
 /-- Definitional unfolding of `higherPowPrimes`. -/
@@ -143,7 +141,7 @@ theorem mem_higherPowPrimes {N p : ℕ} :
   simp [higherPowPrimes]
 
 /-- The product of all primes in `higherPowPrimes N`. -/
-def higherPowProd (N : ℕ) : ℕ := ∏ p ∈ higherPowPrimes N, p
+@[expose] def higherPowProd (N : ℕ) : ℕ := ∏ p ∈ higherPowPrimes N, p
 
 /-- Definitional unfolding of `higherPowProd`. -/
 theorem higherPowProd_def (N : ℕ) : higherPowProd N = ∏ p ∈ higherPowPrimes N, p := rfl
@@ -156,7 +154,7 @@ theorem higherPowProd_def (N : ℕ) : higherPowProd N = ∏ p ∈ higherPowPrime
 /-- The subset of `exactSqPrimes N` classified by $\Omega(\sigma_1(p^2))$: $i = 1$ selects
 $\Omega(\sigma_1(p^2)) = 1$, $i = 2$ selects $\Omega(\sigma_1(p^2)) = 2$, $i = 3$ selects
 $3 \le \Omega(\sigma_1(p^2))$, and all other indices return $\emptyset$. -/
-def splitPrimes (N i : ℕ) : Finset ℕ :=
+@[expose] def splitPrimes (N i : ℕ) : Finset ℕ :=
   if i = 1 then (exactSqPrimes N).filter fun p ↦ Ω (σ 1 (p ^ 2)) = 1
   else if i = 2 then (exactSqPrimes N).filter fun p ↦ Ω (σ 1 (p ^ 2)) = 2
   else if i = 3 then (exactSqPrimes N).filter fun p ↦ 3 ≤ Ω (σ 1 (p ^ 2))
@@ -175,7 +173,7 @@ theorem splitPrimes_def (N i : ℕ) : splitPrimes N i =
 @[simp] theorem splitPrimes_one (i : ℕ) : splitPrimes 1 i = ∅ := by simp [splitPrimes]
 
 /-- The product of all primes in `splitPrimes N i`. -/
-def splitProd (N i : ℕ) : ℕ := ∏ p ∈ splitPrimes N i, p
+@[expose] def splitProd (N i : ℕ) : ℕ := ∏ p ∈ splitPrimes N i, p
 
 /-- Definitional unfolding of `splitProd`. -/
 theorem splitProd_def (N i : ℕ) : splitProd N i = ∏ p ∈ splitPrimes N i, p := rfl
@@ -186,7 +184,7 @@ theorem splitProd_def (N i : ℕ) : splitProd N i = ∏ p ∈ splitPrimes N i, p
 @[simp] theorem splitProd_one (i : ℕ) : splitProd 1 i = 1 := by simp [splitProd]
 
 /-- The subset of primes in `splitPrimes N i` satisfying $p \equiv j \pmod{3}$. -/
-def modSplitPrimes (N i j : ℕ) : Finset ℕ := (splitPrimes N i).filter fun p ↦ p % 3 = j
+@[expose] def modSplitPrimes (N i j : ℕ) : Finset ℕ := (splitPrimes N i).filter fun p ↦ p % 3 = j
 
 /-- Definitional unfolding of `modSplitPrimes`. -/
 theorem modSplitPrimes_def (N i j : ℕ) :
@@ -198,7 +196,7 @@ theorem modSplitPrimes_def (N i j : ℕ) :
 @[simp] theorem modSplitPrimes_one (i j : ℕ) : modSplitPrimes 1 i j = ∅ := by simp [modSplitPrimes]
 
 /-- The product of all primes in `modSplitPrimes N i j`. -/
-def modSplitProd (N i j : ℕ) : ℕ := ∏ p ∈ modSplitPrimes N i j, p
+@[expose] def modSplitProd (N i j : ℕ) : ℕ := ∏ p ∈ modSplitPrimes N i j, p
 
 /-- Definitional unfolding of `modSplitProd`. -/
 theorem modSplitProd_def (N i j : ℕ) :
@@ -210,7 +208,7 @@ theorem modSplitProd_def (N i j : ℕ) :
 @[simp] theorem modSplitProd_one (i j : ℕ) : modSplitProd 1 i j = 1 := by simp [modSplitProd]
 
 /-- The $3$-adic valuation $v_3(N)$ of $N$. -/
-def threeMultiplicity (N : ℕ) : ℕ := N.factorization 3
+@[expose] def threeMultiplicity (N : ℕ) : ℕ := N.factorization 3
 
 /-- Definitional unfolding of `threeMultiplicity`. -/
 theorem threeMultiplicity_def (N : ℕ) : threeMultiplicity N = N.factorization 3 := rfl
@@ -222,7 +220,7 @@ theorem threeMultiplicity_def (N : ℕ) : threeMultiplicity N = N.factorization 
 
 /-- The total multiplicity $\sum_{p \in \mathrm{higherPowPrimes}(N)} v_p(N)$ of prime factors of
 $N$ distinct from $3$ and `N.eulerSpecialPrime` appearing to at least the fourth power. -/
-def higherPowMultiplicity (N : ℕ) : ℕ := ∑ p ∈ higherPowPrimes N, N.factorization p
+@[expose] def higherPowMultiplicity (N : ℕ) : ℕ := ∑ p ∈ higherPowPrimes N, N.factorization p
 
 /-- Definitional unfolding of `higherPowMultiplicity`. -/
 theorem higherPowMultiplicity_def (N : ℕ) :

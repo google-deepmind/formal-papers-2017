@@ -9,8 +9,12 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.AlgebraicGeometry.PerverseSheaves.DworkRationalityProof
-public import PaperLib.AlgebraicGeometry.PerverseSheaves.WeilConjectures
+import PaperLib.AlgebraicGeometry.PerverseSheaves.DworkRationalityProof
+import PaperLib.AlgebraicGeometry.PerverseSheaves.WeilConjectures
+public import Mathlib.AlgebraicGeometry.Morphisms.Proper
+public import Mathlib.AlgebraicGeometry.Morphisms.Separated
+public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import PaperLib.NumberTheory.ArithmeticGeometry.HasseWeilZeta
 public import PaperLib.RingTheory.WittVector.LambdaRing.SpecialLambdaRing
 
@@ -63,7 +67,7 @@ theorem axiom `AlgebraicGeometry.deligne_weil_theorem`.
      with $|\alpha| = q^{i/2}$ (via `AlgebraicGeometry.deligne_weil_theorem`).
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Limits AlgebraicGeometry PaperLib
 open scoped Polynomial PowerSeries
@@ -259,7 +263,7 @@ theorem toricPolynomial_oppositeSeries_int_smul_X (a : ℤ) :
 
 /-- Section 2 Example 3 (`lambdarings.tex`, line 73): the double Teichmüller element
 $[[\;[a]\;]] \in W(W(A))$ for $a \in A$. -/
-noncomputable def doubleTeichmuller {A : Type*} [CommRing A] (a : A) :
+@[expose] noncomputable def doubleTeichmuller {A : Type*} [CommRing A] (a : A) :
     BigWittVector (BigWittVector A) :=
   BigWittVector.teichmuller (BigWittVector.teichmuller a)
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 Foundational carriers, Higman word order, MacNeille upper polarities, poset classes, syntactic
 stability rules, syntactic closure operator, and concrete benchmark alphabets for Hans-Jürgen
 Bandelt and Maurice Pouzet, *A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$,
-the free monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`).
+the free monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v2`).
 
 ## Main declarations
 
@@ -53,16 +53,16 @@ the free monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`).
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Section 2 (lines 369–410, 471–473): `FreeOrderedMonoid`,
+- `arXiv:1712.08516v2`, Section 2 (lines 369–410, 471–473): `FreeOrderedMonoid`,
   `FreeOrderedMonoid.le_iff_exists_orderEmbedding`, `FreeOrderedMonoid.liftOrderMonoidEquiv`,
   `FreeOrderedMonoid.IsPrefix`, `FreeOrderedMonoid.IsSuffix`,
   `FreeOrderedMonoid.macNeilleUpperClosure`, `FreeOrderedMonoid.IsMacNeilleClosedUpper`,
   `FreeOrderedMonoid.closedUnion`, `FreeOrderedMonoid.dedekindCutOrderIsoClosedUpper`.
-- `arXiv:1712.08516v1`, Section 3 (lines 508–535, 630–635, 699–702): `IsFGLowerSet`,
+- `arXiv:1712.08516v2`, Section 3 (lines 508–535, 630–635, 699–702): `IsFGLowerSet`,
   `IsNonemptyFGLowerSet`, `IsFGUpperSet`, `IsOrderedTree`,
   `isDualForestPoset_iff_incompatible_of_incomparable`, `AreCompatible`,
   `AreIncompatible`, `IsConditionalLattice`.
-- `arXiv:1712.08516v1`, Section 4 (lines 726–804, 855–858, 885–901, 986):
+- `arXiv:1712.08516v2`, Section 4 (lines 726–804, 855–858, 885–901, 986):
   `FreeOrderedMonoid.IsCancellationStable`, `FreeOrderedMonoid.IsReductionStable`,
   `FreeOrderedMonoid.IsPermutationStable`, `FreeOrderedMonoid.IsMeetStable`,
   `FreeOrderedMonoid.IsPermutoReductionStable`, `FreeOrderedMonoid.IsExtendedMeetStable`,
@@ -760,7 +760,7 @@ theorem IsMacNeilleClosedUpper.isNormalCut_lowerBounds {Y : Set (FreeOrderedMono
 
 /-- Canonical Galois polarity order isomorphism between MacNeille closed lower sets
 (`Order.IsNormalCut`) ordered by inclusion and MacNeille closed upper sets
-(`IsMacNeilleClosedUpper`) ordered by reverse inclusion (`arXiv:1712.08516v1`, Section 2,
+(`IsMacNeilleClosedUpper`) ordered by reverse inclusion (`arXiv:1712.08516v2`, Section 2,
 lines 405–407). -/
 def normalCutOrderIsoClosedUpper :
     {S : Set (FreeOrderedMonoid Λ) // Order.IsNormalCut S} ≃o
@@ -1302,7 +1302,7 @@ end FreeOrderedMonoid
 /-! ### 6. Concrete benchmark alphabets (`SignAlphabet` and `ThreeLetterVPoset`) -/
 
 /-- The two-letter sign alphabet $\{+,-\}$ coding forward and backward arcs of oriented graphs
-(Sections 1, 2, and 5 of `arXiv:1712.08516v1`), ordered as a two-element antichain. -/
+(Sections 1, 2, and 5 of `arXiv:1712.08516v2`), ordered as a two-element antichain. -/
 inductive SignAlphabet : Type
   /-- The positive sign letter $+$. -/
   | plus
@@ -1363,7 +1363,7 @@ theorem areIncompatible_plus_minus : AreIncompatible plus minus := by
   have h2 : c = minus := hc (Set.mem_insert_of_mem plus rfl)
   exact absurd (h1.symm.trans h2) (by decide)
 
-/-- Concrete Section 2 benchmark (`arXiv:1712.08516v1`, lines 420–421): in
+/-- Concrete Section 2 benchmark (`arXiv:1712.08516v2`, lines 420–421): in
 `FreeOrderedMonoid SignAlphabet`, `{of plus, of minus}^{\nabla\Delta} = Set.univ`. -/
 theorem macNeilleUpperClosure_plus_minus_eq_univ :
     FreeOrderedMonoid.macNeilleUpperClosure
@@ -1385,7 +1385,7 @@ end SignAlphabet
 
 /-- The three-letter $\vee$-poset alphabet $\{\nu, \lambda, \mu\}$ with $\nu < \lambda$,
 $\nu < \mu$, and $\lambda, \mu$ incomparable (Section 1 Figure 2 and Section 4 Conjecture, lines
-1029–1032 of `arXiv:1712.08516v1`). -/
+1029–1032 of `arXiv:1712.08516v2`). -/
 inductive ThreeLetterVPoset : Type
   /-- The bottom letter $\nu = \lambda \wedge \mu$. -/
   | nu

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import Papers.arxiv_1712_08516.Completion
 
 Formalization of the syntactic rule theory in Section 4 (*Closed upper sets*, lines 711–859) of
 Hans-Jürgen Bandelt and Maurice Pouzet, *A syntactic approach to the MacNeille completion of
-$\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`),
+$\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v2`),
 establishing:
 
 1. **MacNeille pair closures and stability of closed upper sets**: explicit formulas for the
@@ -75,7 +75,7 @@ establishing:
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Section 4, Lemma 4.1 (lines 726–771):
+- `arXiv:1712.08516v2`, Section 4, Lemma 4.1 (lines 726–771):
   `FreeOrderedMonoid.macNeilleUpperClosure_pair_of_areIncompatible`,
   `FreeOrderedMonoid.macNeilleUpperClosure_pair_of_isGLB`,
   `FreeOrderedMonoid.macNeilleUpperClosure_sq_of_lt`,
@@ -88,7 +88,7 @@ establishing:
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.isPermutationStable`,
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.isMeetStable`,
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.isSyntacticallyStable`.
-- `arXiv:1712.08516v1`, Section 4, permuto-reduction and extended meet remarks (lines 774–794):
+- `arXiv:1712.08516v2`, Section 4, permuto-reduction and extended meet remarks (lines 774–794):
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.isPermutoReductionStable`,
   `FreeOrderedMonoid.mem_of_lt_of_isReductionStable`,
   `FreeOrderedMonoid.isGLB_pair_of_areIncompatible`,
@@ -97,15 +97,15 @@ establishing:
   `FreeOrderedMonoid.forall_areIncomparable_exists_isGLB_iff_isConditionalMeetSemilattice`,
   `FreeOrderedMonoid.isExtendedMeetStable_iff_isCancellationStable_and_isMeetStable`,
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.isExtendedMeetStable`.
-- `arXiv:1712.08516v1`, Section 4, Lemma 4.2 (lines 795–832):
+- `arXiv:1712.08516v2`, Section 4, Lemma 4.2 (lines 795–832):
   `FreeOrderedMonoid.isSyntacticallyStable_iff_isCompoundStable`.
-- `arXiv:1712.08516v1`, Section 4, Lemma 4.3 (lines 836–850):
+- `arXiv:1712.08516v2`, Section 4, Lemma 4.3 (lines 836–850):
   `FreeOrderedMonoid.IsCancellationStable.mul`,
   `FreeOrderedMonoid.IsReductionStable.mul`,
   `FreeOrderedMonoid.IsPermutationStable.mul`,
   `FreeOrderedMonoid.IsMeetStable.mul`,
   `FreeOrderedMonoid.IsSyntacticallyStable.mul`.
-- `arXiv:1712.08516v1`, Section 4, syntactic closure inclusion (line 858):
+- `arXiv:1712.08516v2`, Section 4, syntactic closure inclusion (line 858):
   `FreeOrderedMonoid.syntacticClosure_subset_macNeilleUpperClosure`.
 
 -/

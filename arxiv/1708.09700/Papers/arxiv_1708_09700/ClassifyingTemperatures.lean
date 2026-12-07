@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kyle Kloster, Daniel Král', and
-   Blair D. Sullivan, "Walk entropy and walk-regularity", arXiv:1708.09700 (v1),
+   Blair D. Sullivan, "Walk entropy and walk-regularity", arXiv:1708.09700 (v4),
    https://arxiv.org/abs/1708.09700. Original paper copyright (c) 2017 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import Mathlib.Topology.Compactness.CountablyCompact
 
 This module formalizes Section 3, the infinite-temperature classification statement from the
 Abstract and Section 1, and the Section 4 open-conjecture characterizations of Kyle Kloster,
-Daniel Král', and Blair D. Sullivan, *"Walk entropy and walk-regularity"*, `arXiv:1708.09700v1`:
+Daniel Král', and Blair D. Sullivan, *"Walk entropy and walk-regularity"*, `arXiv:1708.09700v4`:
 
 1. **Closedness and spectral asymptotic separation**: for any finite simple graph `G`, the set of
    nonnegative inverse temperatures maximizing `G.walkEntropy` is closed, and if `G` is not

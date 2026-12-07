@@ -51,7 +51,7 @@ the complete equivalence in Proposition 1.1 under standard Lean axioms
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -119,7 +119,7 @@ theorem invarianceDefect_def (Q : JetPoly) :
     invarianceDefect Q =
       totalDeriv 0 Q -
         (totalDeriv 1 (totalDeriv 1 Q) + totalDeriv 2 (totalDeriv 2 Q) +
-          totalDeriv 3 (totalDeriv 3 Q)) := rfl
+          totalDeriv 3 (totalDeriv 3 Q)) := by rfl
 
 /-- Additivity of the invariance defect operator `invarianceDefect`. -/
 theorem invarianceDefect_add (Q₁ Q₂ : JetPoly) :
@@ -141,7 +141,7 @@ theorem invarianceDefect_smul (r : ℝ) (Q : JetPoly) :
 def IsInvariantJetPoly (Q : JetPoly) : Prop := invarianceDefect Q = 0
 
 theorem isInvariantJetPoly_def (Q : JetPoly) :
-    IsInvariantJetPoly Q = (invarianceDefect Q = 0) := rfl
+    IsInvariantJetPoly Q = (invarianceDefect Q = 0) := by rfl
 
 /-- Evaluation of a jet polynomial `Q : JetPoly` along a function `u : (Fin 4 → ℝ) → ℝ`. -/
 noncomputable def evalJetPoly (Q : JetPoly) (u : (Fin 4 → ℝ) → ℝ) (v : Fin 4 → ℝ) : ℝ :=
@@ -149,7 +149,7 @@ noncomputable def evalJetPoly (Q : JetPoly) (u : (Fin 4 → ℝ) → ℝ) (v : F
 
 theorem evalJetPoly_def (Q : JetPoly) (u : (Fin 4 → ℝ) → ℝ) (v : Fin 4 → ℝ) :
     evalJetPoly Q u v =
-      MvPolynomial.eval (Sum.elim v fun α ↦ partialIter (embedSpatial α) u v) Q := rfl
+      MvPolynomial.eval (Sum.elim v fun α ↦ partialIter (embedSpatial α) u v) Q := by rfl
 
 @[simp, grind =]
 theorem evalJetPoly_zero (u : (Fin 4 → ℝ) → ℝ) (v : Fin 4 → ℝ) :
@@ -329,7 +329,7 @@ noncomputable def opToJetChar : spatialOp →ₗ[ℝ] JetPoly :=
   symbolToJet.comp (weylSymbolLinearEquiv.toLinearMap.comp spatialToWeyl.toLinearMap)
 
 theorem opToJetChar_def (R : spatialOp) :
-    opToJetChar R = symbolToJet (weylSymbol (spatialToWeyl R)) := rfl
+    opToJetChar R = symbolToJet (weylSymbol (spatialToWeyl R)) := by rfl
 
 /-- Expansion of `opToJetChar R` as a sum over the PBW support of `weylSymbol (spatialToWeyl R)`. -/
 theorem opToJetChar_eq_sum (R : spatialOp) :
@@ -350,7 +350,7 @@ theorem opToJetChar_mulLeft_dMonomial (p : MvPolynomial (Fin 4) ℝ) (β : Fin 3
   have hW : spatialToWeyl ⟨(mulLeftOp p * dMonomialOp (embedSpatial β) : WeylOp).1,
         spatialOp.mul_mem (mulLeftOp_mem_spatialOp p)
           (dMonomialOp_embedSpatial_mem_spatialOp β)⟩ =
-      mulLeftOp p * dMonomialOp (embedSpatial β) := Subtype.ext rfl
+      mulLeftOp p * dMonomialOp (embedSpatial β) := by exact Subtype.ext rfl
   rw [opToJetChar_def, hW, weylSymbol_mulLeftOp_mul_dMonomialOp, symbolToJet_monomial,
     restrictSpatial_embedSpatial]
 
@@ -429,7 +429,8 @@ theorem opToJetChar_commutator_heatOp (R : spatialOp) :
     ⟨(mulLeftOp p * dMonomialOp (embedSpatial β) : WeylOp).1,
       spatialOp.mul_mem (mulLeftOp_mem_spatialOp p) (dMonomialOp_embedSpatial_mem_spatialOp β)⟩
   have hbW (p : MvPolynomial (Fin 4) ℝ) (β : Fin 3 →₀ ℕ) :
-      spatialToWeyl (bOp p β) = mulLeftOp p * dMonomialOp (embedSpatial β) := Subtype.ext rfl
+      spatialToWeyl (bOp p β) = mulLeftOp p * dMonomialOp (embedSpatial β) := by
+    exact Subtype.ext rfl
   have hR : R = ∑ α ∈ (weylSymbol (spatialToWeyl R)).support,
       bOp ((weylSymbol (spatialToWeyl R)).coeff α) (restrictSpatial α) := by
     apply spatialToWeyl_injective
@@ -526,7 +527,8 @@ theorem opToJetChar_commutator_heatOp (R : spatialOp) :
   exact Finset.sum_congr rfl fun α _ ↦ hbasis _ _
 
 /-- A spatial differential operator `R : spatialOp` commutes with `heatOp` if and only if its jet
-characteristic `opToJetChar R` satisfies `IsInvariantJetPoly`. -/
+characteristic `opToJetChar R` satisfies `IsInvariantJetPoly` (`(3+1)`-D heat-equation
+specialization of Proposition 1.1, `main.tex:164-165`). -/
 theorem proposition_1_1_commute_iff_invariant (R : spatialOp) :
     heatOp * spatialToWeyl R = spatialToWeyl R * heatOp ↔ IsInvariantJetPoly (opToJetChar R) := by
   rw [← sub_eq_zero, isInvariantJetPoly_def, ← spatialToWeyl_heatCommutator,
@@ -540,7 +542,8 @@ theorem proposition_1_1_commute_iff_invariant (R : spatialOp) :
     rw [h0, spatialToWeyl_zero]
 
 /-- A spatial differential operator `R : spatialOp` preserves `IsHeatSolution` if and only if its
-jet characteristic `opToJetChar R` satisfies `IsInvariantJetPoly`. -/
+jet characteristic `opToJetChar R` satisfies `IsInvariantJetPoly` (`(3+1)`-D heat-equation
+specialization of Proposition 1.1, `main.tex:164-165`). -/
 theorem proposition_1_1_preserves_iff_invariant (R : spatialOp) :
     (∀ u, IsHeatSolution u → IsHeatSolution (evalWeylOp (spatialToWeyl R) u)) ↔
       IsInvariantJetPoly (opToJetChar R) :=

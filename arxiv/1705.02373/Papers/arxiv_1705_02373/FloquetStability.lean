@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 # Floquet Multiplier Stability Criteria for Planar Periodic Linear Systems
 
 This module formalizes (under standard Lean axioms) Theorem 4.1 of Araujo, Lemos, Alves, and
-Pedroso (`arXiv:1705.02373v1`), giving necessary and sufficient conditions in terms of Floquet
+Pedroso (`arXiv:1705.02373v3`), giving necessary and sufficient conditions in terms of Floquet
 multipliers for uniform stability and uniform asymptotic stability of planar periodic linear
 systems `X' = A(t)X`.
 
@@ -38,7 +38,7 @@ systems `X' = A(t)X`.
 
 ## Source correspondence
 
-- Source file: `arXiv:1705.02373v1` (`main.tex`, Section 4, lines 594–602).
+- Source file: `arXiv:1705.02373v3` (`main.tex`, Section 4, lines 594–602).
 - Theorem 4.1: `thm4_1_part1_counterexample`, `thm4_1_part1_repaired`, `thm4_1_part2`.
 
 ## Formalization notes

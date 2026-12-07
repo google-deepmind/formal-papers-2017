@@ -3,6 +3,7 @@ module
 public import Papers.arxiv_1711_05418.WaveletMultiplier
 public import Papers.arxiv_1711_05418.UncertaintyL2Local
 
+import Papers.arxiv_1711_05418.SchattenCriteria
 import PaperLib.Analysis.OperatorIdeal.PartialTrace
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -162,6 +163,8 @@ section
 variable {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
   (hS_fin : T.hcm.measure S < ∞) (hF_fin : T.hcm.measure F < ∞)
 include hS_fin hF_fin
+/-- Eq. `(5.2)` (`main.tex:1243-1246`): $L_{S,F}$ is trace class for finite-measure sets
+$S, F$. -/
 theorem mem_traceClass_phaseSpaceOp :
     T.phaseSpaceOp S F hS hF ∈ ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge
         (Lp ℂ 2 T.hcm.measure) (Lp ℂ 2 T.hcm.measure)).finiteSubmodule :=
@@ -173,7 +176,7 @@ private lemma nuclearENorm_phaseSpaceOp_ne_top : (T.phaseSpaceOp S F hS hF).nucl
     TauCeti.OperatorIdealFamily.gauge_traceClass] at hmem; exact hmem.ne
 theorem isCompactOperator_phaseSpaceOp : IsCompactOperator (T.phaseSpaceOp S F hS hF) :=
   isCompactOperator_of_nuclearENorm_ne_top (T.nuclearENorm_phaseSpaceOp_ne_top _ _ hS_fin hF_fin)
-/-- Eq. `(5.2)` (`\label{eq:s1fsophs}`):
+/-- Eq. `(5.2)` (`main.tex:1244-1246`):
 $\|L_{S,F}\|_{S_1}.\mathrm{toReal} = \|F_F E_S\|_{S_2}^2$. -/
 theorem toReal_nuclearENorm_phaseSpaceOp_eq_sq_schatten_two :
     (T.phaseSpaceOp S F hS hF).nuclearENorm.toReal =
@@ -182,7 +185,7 @@ theorem toReal_nuclearENorm_phaseSpaceOp_eq_sq_schatten_two :
   T.phaseSpaceOp_eq_adjoint_comp S F hS hF ▸
     (sq_toReal_gauge_schatten_two_eq_nuclearENorm_adjoint_comp
       (T.isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin.ne hF_fin.ne)).symm
-/-- Eq. `(5.2)` (`\label{eq:s1fsophs}`): $\|L_{S,F}\|_{S_1} = \|F_F E_S\|_{S_2}^2$. -/
+/-- Eq. `(5.2)` (`main.tex:1244-1246`): $\|L_{S,F}\|_{S_1} = \|F_F E_S\|_{S_2}^2$. -/
 theorem nuclearENorm_phaseSpaceOp_eq_sq_schatten_two :
     (T.phaseSpaceOp S F hS hF).nuclearENorm =
       (TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge
@@ -346,9 +349,9 @@ theorem norm_phaseSpaceOp_lt_one_iff_isWeaklyAnnihilating :
     exact zero_ne_one (by rw [← hφ_norm 0 (by simp [h1]), hweak (φ 0) hEφ0 hFφ0, norm_zero])
 end
 
-/-! ### 2. Theorem 5.1: Wavelet Multiplier Representation (`\label{FSRO}`) -/
+/-! ### 2. Theorem 5.1: Wavelet Multiplier Representation (`main.tex:1254-1263`) -/
 
-/-- Theorem 5.1 (`\label{FSRO}`): $L_{S,F} = \mu(S) P_{F, \phi, \phi}$. -/
+/-- Theorem 5.1 (`main.tex:1254-1263`): $L_{S,F} = \mu(S) P_{F, \phi, \phi}$. -/
 theorem phaseSpaceOp_eq_smul_waveletSetMultiplier
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_pos : 0 < T.hcm.measure S) (hS_fin : T.hcm.measure S < ∞) :
@@ -365,7 +368,7 @@ theorem phaseSpaceOp_eq_smul_waveletSetMultiplier
     multiplicationOperator_indicatorLinfty T.hcm.measure F hF, ← T.transform_freqLimitingOp F hF,
     T.transform.inner_map_map, T.phaseSpaceOp_def, comp_apply, comp_apply]
   exact ((isSelfAdjoint_timeLimitingOp T.hcm.measure S hS).isSymmetric g _).symm
-/-- Theorem 5.1 (`\label{FSRObb}`): $L_{S,F} = \mu(S) P_{\chi_F, \phi, \phi}$. -/
+/-- Theorem 5.1 (`main.tex:1254-1263`): $L_{S,F} = \mu(S) P_{\chi_F, \phi, \phi}$. -/
 theorem phaseSpaceOp_eq_smul_waveletMultiplier
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_pos : 0 < T.hcm.measure S) (hS_fin : T.hcm.measure S < ∞)
@@ -379,8 +382,10 @@ theorem phaseSpaceOp_eq_smul_waveletMultiplier
   intro φ hφ₂; rw [← T.waveletSetMultiplier_eq_waveletMultiplierL1 F hF hF_fin.ne φ φ hφ₂ hφ₂]
   exact T.phaseSpaceOp_eq_smul_waveletSetMultiplier hS hF hS_pos hS_fin
 
-/-! ### 3. Corollary 5.2: Trace Formula and Orthonormal Bounds (`\label{cor:tracefs}`) -/
+/-! ### 3. Corollary 5.2: Trace Formula and Orthonormal Bounds (`main.tex:1279-1285`) -/
 
+/-- Corollary 5.2 (`main.tex:1279-1285`): trace identity
+$\mathrm{tr}(L_{S,F}) = \mu(S)\,\mathrm{tr}(P_{F,\phi,\phi})$. -/
 theorem operatorTrace_phaseSpaceOp_eq_mul_waveletMultiplier
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_pos : 0 < T.hcm.measure S) (hS_fin : T.hcm.measure S < ∞)
@@ -398,7 +403,7 @@ section
 variable {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
   (hS_fin : T.hcm.measure S < ∞) (hF_fin : T.hcm.measure F < ∞)
 include hS_fin hF_fin
-/-- Corollary 5.2 (`\label{tracefs}`): $\mathrm{tr}(L_{S,F}) =
+/-- Corollary 5.2 (`main.tex:1279-1285`): $\mathrm{tr}(L_{S,F}) =
 \int_S \int_F |\mathcal{K}(x, \xi)|^2\,\mathrm{d}\mu(\xi)\,\mathrm{d}\mu(x)$. -/
 theorem operatorTrace_phaseSpaceOp_eq_double_integral :
     (T.phaseSpaceOp S F hS hF).operatorTrace =
@@ -406,20 +411,39 @@ theorem operatorTrace_phaseSpaceOp_eq_double_integral :
   have h1 : (T.phaseSpaceOp S F hS hF).operatorTrace =
       ∫ ξ in F, ∫ x in S, ((‖T.kernel x ξ‖ ^ 2 : ℝ) : ℂ) ∂T.hcm.measure ∂T.hcm.measure := by
     rw [T.phaseSpaceOp_eq_adjoint_comp S F hS hF,
-      operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two, ← Complex.ofReal_pow,
+      operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two
+        (T.isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin.ne hF_fin.ne),
+      ← Complex.ofReal_pow,
       T.sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin.ne hF_fin.ne]
     simp_rw [← RCLike.ofReal_eq_complex_ofReal, integral_ofReal]
   have : Fact (T.hcm.measure S < ∞) := ⟨hS_fin⟩; have : Fact (T.hcm.measure F < ∞) := ⟨hF_fin⟩
-  refine h1.trans (integral_integral_swap (Integrable.of_bound
-    (Complex.continuous_ofReal.comp ((T.kernel_continuous.comp continuous_swap).norm.pow 2)
-      ).aestronglyMeasurable (T.cK ^ 2) (Eventually.of_forall fun ⟨ξ, x⟩ ↦ by
-    simpa [Function.uncurry_apply_pair, Real.norm_of_nonneg (sq_nonneg _)] using
-      pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x ξ) 2)))
+  have hprod : (T.hcm.measure.restrict F).prod (T.hcm.measure.restrict S) =
+      ((T.hcm.measure.restrict F).prod (T.hcm.measure.restrict S)).restrict
+        (T.hcm.cone ×ˢ T.hcm.cone) := by
+    rw [← Measure.prod_restrict, Measure.restrict_restrict T.hcm.cone_measurableSet,
+      Measure.restrict_restrict T.hcm.cone_measurableSet, Set.inter_comm _ F, Set.inter_comm _ S,
+      ← Measure.restrict_restrict hF, ← Measure.restrict_restrict hS, T.hcm.measure_restrict_cone]
+  have hker : ContinuousOn (fun p : _ × _ ↦ ((‖T.kernel p.2 p.1‖ ^ 2 : ℝ) : ℂ))
+      (T.hcm.cone ×ˢ T.hcm.cone) := by
+    refine Complex.continuous_ofReal.comp_continuousOn ((ContinuousOn.norm ?_).pow 2)
+    exact T.kernel_continuous.comp continuous_swap.continuousOn fun _ hp ↦ ⟨hp.2, hp.1⟩
+  refine h1.trans (integral_integral_swap ?_)
+  rw [hprod]
+  refine Integrable.of_bound
+    (hker.aestronglyMeasurable (T.hcm.cone_measurableSet.prod T.hcm.cone_measurableSet))
+    (T.cK ^ 2) ?_
+  filter_upwards [ae_restrict_mem (T.hcm.cone_measurableSet.prod T.hcm.cone_measurableSet)] with
+    ⟨ξ, x⟩ ⟨hξ, hx⟩
+  simpa [Real.norm_of_nonneg (sq_nonneg _)] using
+    pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x hx ξ hξ) 2
+/-- Corollary 5.2 (`main.tex:1279-1285`): trace upper bound
+$\mathrm{Re}\,\mathrm{tr}(L_{S,F}) \le c_{\mathcal{K}}^2 \mu(S)\mu(F)$. -/
 theorem re_operatorTrace_phaseSpaceOp_le :
     ((T.phaseSpaceOp S F hS hF).operatorTrace).re ≤
       T.cK ^ 2 * T.hcm.measure.real S * T.hcm.measure.real F := by
   rw [← RCLike.re_eq_complex_re, T.phaseSpaceOp_eq_adjoint_comp S F hS hF,
-    ← sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp]
+    ← sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp
+      (T.isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin.ne hF_fin.ne)]
   exact T.sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp_le
     hS hF hS_fin.ne hF_fin.ne
 /-- Orthonormal sum trace bound: $\sum_i \mathrm{Re}\,\langle L_{S,F} f_i, f_i \rangle \le
@@ -542,7 +566,7 @@ theorem hasSum_norm_sq_inner_phaseSpaceEigenfunctions (f : Lp ℂ 2 T.hcm.measur
     HasSum (fun n ↦ ‖⟪T.phaseSpaceEigenfunctions hS hF hS_fin hF_fin n, f⟫_ℂ‖ ^ 2)
       (‖f‖ ^ 2 - ‖T.phaseSpaceKerProj S F hS hF f‖ ^ 2) :=
   (T.spectralSpec hS hF hS_fin hF_fin).2.2.2.2.2.2.2.2.2.2.2.2 f
-/-- Eq. `\label{eq.eigen}`: $\|L_{S,F} \varphi_n - \varphi_n\| = 1 - \lambda_n$. -/
+/-- Eq. `(5.8)` (`main.tex:1306-1308`): $\|L_{S,F} \varphi_n - \varphi_n\| = 1 - \lambda_n$. -/
 theorem norm_phaseSpaceOp_eigenfunction_sub {n : ℕ}
     (hn : 0 < T.phaseSpaceEigenvalues hS hF hS_fin hF_fin n) :
     ‖T.phaseSpaceOp S F hS hF (T.phaseSpaceEigenfunctions hS hF hS_fin hF_fin n) -
@@ -551,7 +575,7 @@ theorem norm_phaseSpaceOp_eigenfunction_sub {n : ℕ}
   rw [T.phaseSpaceOp_phaseSpaceEigenfunctions, norm_sub_rev, eig_sub_smul, norm_smul,
     Complex.norm_real, Real.norm_of_nonneg (sub_nonneg.mpr <| T.phaseSpaceEigenvalues_le_one
       hS hF hS_fin hF_fin n), T.norm_phaseSpaceEigenfunctions hS hF hS_fin hF_fin hn.ne', mul_one]
-/-- Eq. `\label{eq.eigen}`: $\mathrm{Re}\,\langle \varphi_n - L_{S,F}\varphi_n,
+/-- Eq. `(5.8)` (`main.tex:1306-1308`): $\mathrm{Re}\,\langle \varphi_n - L_{S,F}\varphi_n,
 \varphi_n \rangle = 1 - \lambda_n$. -/
 theorem re_inner_eigenfunction_sub_phaseSpaceOp {n : ℕ}
     (hn : 0 < T.phaseSpaceEigenvalues hS hF hS_fin hF_fin n) :
@@ -568,7 +592,7 @@ theorem isEpsLocalized_phaseSpaceEigenfunction {n : ℕ}
   have hnorm := T.norm_phaseSpaceEigenfunctions hS hF hS_fin hF_fin hn.ne'
   (isEpsLocalized_iff _ _ _).mpr ⟨fun h0 ↦ by simp [h0] at hnorm,
     by rw [T.norm_phaseSpaceOp_eigenfunction_sub hS hF hS_fin hF_fin hn, hnorm, mul_one]⟩
-/-- Eq. `\label{eq.eigenbis}`:
+/-- Eq. `(5.9)` (`main.tex:1310-1314`):
 $\|L_{S,F}^2 \varphi_n - L_{S,F}\varphi_n\| = (1 - \lambda_n)\|L_{S,F}\varphi_n\|$. -/
 theorem norm_phaseSpaceOp_sq_eigenfunction_sub {n : ℕ}
     (hn : 0 < T.phaseSpaceEigenvalues hS hF hS_fin hF_fin n) :
@@ -592,7 +616,7 @@ theorem isEpsLocalized_phaseSpaceOp_eigenfunction {n : ℕ}
     (T.norm_phaseSpaceOp_sq_eigenfunction_sub hS hF hS_fin hF_fin hn).le⟩
 end CanonicalSpectralAPI
 
-/-! ### 5. Proposition 5.3: Comparison of Measures of Localization (`\label{prop.comparison}`) -/
+/-! ### 5. Proposition 5.3: Comparison of Measures of Localization (`main.tex:1317-1338`) -/
 
 private lemma two_mul_re_inner_sub_phaseSpaceOp (S F : Set (EuclideanSpace ℝ (Fin d)))
     (hS : MeasurableSet S) (hF : MeasurableSet F) (f : Lp ℂ 2 T.hcm.measure) :
@@ -659,7 +683,7 @@ theorem re_inner_sub_phaseSpaceOp_le_two_mul
     have := norm_pos_iff.mpr hf0; nlinarith [norm_nonneg (T.phaseSpaceOp S F hS hF f - f)]
   exact (T.re_inner_sub_phaseSpaceOp_le_sq_add hS hF hf).trans
     (mul_le_mul_of_nonneg_right (by nlinarith) (sq_nonneg ‖f‖))
-/-- Prop. 5.3(3) (`\label{eqnewdef}`): $\mathrm{Re}\,\langle f - L_{S,F} f, f \rangle \le
+/-- Prop. 5.3(3) (`main.tex:1329-1333`): $\mathrm{Re}\,\langle f - L_{S,F} f, f \rangle \le
 \varepsilon \|f\|^2 \implies \mathrm{IsEpsLocalized}\,\sqrt{\varepsilon}\,L_{S,F}\,f$. -/
 theorem isEpsLocalized_phaseSpaceOp_sqrt_of_re_inner_sub_le
     {ε : ℝ} {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
@@ -679,7 +703,7 @@ theorem isEpsLocalized_phaseSpaceOp_sqrt_of_re_inner_sub_le
     have := sq_pos_of_pos (norm_pos_iff.mpr hf0); nlinarith [sq_nonneg ‖L f - f‖]
   rw [← Real.sqrt_sq (norm_nonneg (L f - f)), ← Real.sqrt_sq (norm_nonneg f), ← Real.sqrt_mul hε₀]
   exact Real.sqrt_le_sqrt (by linarith)
-/-- Prop. 5.3(4) (`\label{eqap1ep2L}`): for $0 < \varepsilon_1 < 1$,
+/-- Prop. 5.3(4) (`main.tex:1334-1337`): for $0 < \varepsilon_1 < 1$,
 $\mathrm{Re}\,\langle f - L_{S,F} f, f \rangle < (2\varepsilon_1 + \varepsilon_2)\|f\|^2$. -/
 theorem re_inner_sub_phaseSpaceOp_lt_of_mem_L2LocalizedSet
     {ε₁ ε₂ : ℝ} (hε₁₀ : 0 < ε₁) (hε₁₁ : ε₁ < 1) {S F : Set (EuclideanSpace ℝ (Fin d))}
@@ -775,6 +799,8 @@ theorem lt_eigenvalueCount_iff {lam : ℕ → ℝ} (hanti : Antitone lam)
 
 /-! ### 7. Theorem 5.4 / Theorem D(1): Spectral Characterization of $L^2(\varepsilon, S, F)$ -/
 
+/-- Theorem 5.4 / Theorem D(1) (`main.tex:494-508`, `main.tex:1424-1448`): spectral
+characterization of $L^2(\varepsilon, S, F)$ in terms of the eigenbasis of $L_{S,F}$. -/
 theorem mem_L2PhaseSpaceSet_iff_spectral (ε : ℝ) {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F) (hS_fin : T.hcm.measure S < ∞)
     (hF_fin : T.hcm.measure F < ∞) (f : Lp ℂ 2 T.hcm.measure) :
@@ -801,7 +827,7 @@ theorem mem_L2PhaseSpaceSet_iff_spectral (ε : ℝ) {S F : Set (EuclideanSpace �
     rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun n _ ↦ by ring]
   constructor <;> intro h <;> linarith
 
-/-! ### 8. Theorem 5.5 / Theorem D(2): Finite Spectral Approximation (`\label{thaproximtion}`) -/
+/-! ### 8. Theorem 5.5 / Theorem D(2): Finite Spectral Approximation (`main.tex:1453-1464`) -/
 
 theorem norm_sq_spectralProj_ge {ε₀ ε : ℝ} (hε₀ : 0 < ε₀) (hε₁ : ε₀ < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
@@ -838,7 +864,7 @@ theorem norm_sq_spectralProj_ge {ε₀ ε : ℝ} (hε₀ : 0 < ε₀) (hε₁ : 
     ((ε₀ - ε) * ‖f‖ ^ 2) / ε₀ by field_simp [hε₀.ne'], div_le_iff₀ hε₀]
   linarith [mul_le_mul_of_nonneg_left (by linarith [sq_nonneg ‖T.phaseSpaceKerProj S F hS hF f‖] :
     ∑' k, ‖⟪φ (k + N₀), f⟫_ℂ‖ ^ 2 ≤ ‖f‖ ^ 2 - S₁) (sub_nonneg.mpr hε₁.le)]
-/-- Theorem 5.5 / Theorem D(2) (`\label{thaproximtion}`, `\label{eq.aproximtion}`):
+/-- Theorem 5.5 / Theorem D(2) (Eq. `(5.24)`, `main.tex:494-508`, `main.tex:1453-1464`):
 $\|f - \sum_{n < n(\varepsilon_0, S, F)} \langle \varphi_n, f \rangle \varphi_n\| \le
 \sqrt{\varepsilon / \varepsilon_0} \|f\|$. -/
 theorem norm_sub_spectralProj_le {ε₀ ε : ℝ} (hε₀ : 0 < ε₀) (hε₁ : ε₀ < 1) (hε : 0 ≤ ε)
@@ -869,8 +895,11 @@ theorem norm_sub_spectralProj_le {ε₀ ε : ℝ} (hε₀ : 0 < ε₀) (hε₁ :
   exact Real.sqrt_le_sqrt
     (by linarith [T.norm_sq_spectralProj_ge hε₀ hε₁ hS hF hS_fin hF_fin hf])
 
-/-! ### 9. Corollary 5.6: Spectral Approximation on Localized Sets (`\label{eq.aproximtion2}`) -/
+/-! ### 9. Corollary 5.6: Spectral Approximation on Localized Sets (`main.tex:1483-1495`) -/
 
+/-- Corollary 5.6(1) (Eq. `(5.26)`, `main.tex:1483-1488`): spectral approximation error bound
+$\|f - P_{N_0} f\|_{2,\mu} \le \sqrt{(2\varepsilon_1 + \varepsilon_2)/\varepsilon_0}\,\|f\|_{2,\mu}$
+for $f \in L^2(\varepsilon_1, \varepsilon_2, S, F)$. -/
 theorem norm_sub_spectralProj_le_of_mem_L2LocalizedSet
     {ε₀ ε₁ ε₂ : ℝ} (hε₀ : 0 < ε₀) (hε₀₁ : ε₀ < 1) (hε₁₀ : 0 < ε₁) (hε₁₁ : ε₁ < 1)
     (hε₂₀ : 0 < ε₂) {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
@@ -882,6 +911,10 @@ theorem norm_sub_spectralProj_le_of_mem_L2LocalizedSet
     ‖f - ∑ n ∈ Finset.range N₀, ⟪φ n, f⟫_ℂ • φ n‖ ≤ Real.sqrt ((2 * ε₁ + ε₂) / ε₀) * ‖f‖ :=
   T.norm_sub_spectralProj_le hε₀ hε₀₁ (by linarith) hS hF hS_fin hF_fin
     (T.mem_L2PhaseSpaceSet_of_mem_L2LocalizedSet hε₁₀ hε₁₁ hS hF hf)
+
+/-- Corollary 5.6(2) (Eq. `(5.27)`, `main.tex:1489-1493`): spectral approximation error bound
+$\|f - P_{N_0} f\|_{2,\mu} \le \sqrt{2\varepsilon / \varepsilon_0}\,\|f\|_{2,\mu}$ for
+$\varepsilon$-localized vectors with respect to $L_{S,F}$. -/
 theorem norm_sub_spectralProj_le_of_isEpsLocalized
     {ε₀ ε : ℝ} (hε₀ : 0 < ε₀) (hε₀₁ : ε₀ < 1) (hε_pos : 0 < ε) (hε_lt : ε < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)

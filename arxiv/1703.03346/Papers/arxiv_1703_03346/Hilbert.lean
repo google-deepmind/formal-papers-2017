@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 # Hilbert Axiomatic System, Soundness, and Derived Theorems
 
 This module formalizes Section 4.1 of *Reasoning About Bounds in Weighted Transition Systems*
-(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`). It defines the Hilbert-style
+(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`). It defines the Hilbert-style
 deducibility relation `WeightedModalFormula.Provable` (`⊢ φ`), finite-premise deducibility
 `SetProvable` (`Φ ⊢ φ`), consistency (`IsConsistent`, `IsSetConsistent`), proves propositional
 tautology completeness for the classical Hilbert basis (so every propositional tautology over
@@ -45,7 +45,7 @@ strong soundness (`Φ ⊢ φ → Φ ⊨ φ`).
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 4.1):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 4.1):
   - Definition ($\vdash$, Table 1 axioms `A1`, `A2`, `A2'`, `A3`, `A3'`, `A4`, `A5`, `A5'`, `A6`,
     `A7`, rules `R1`, `R1'`, `R2`, consistency): `WeightedModalFormula.Provable`,
     `WeightedModalFormula.SetProvable`, `WeightedModalFormula.IsConsistent`,
@@ -56,7 +56,7 @@ strong soundness (`Φ ⊢ φ → Φ ⊨ φ`).
     `WeightedModalFormula.provable_T3`, `WeightedModalFormula.provable_T4`,
     `WeightedModalFormula.provable_T5`.
   - Theorem 4.2: `WeightedModalFormula.soundness`.
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 3 remark on invalid conjunction schemas):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 3 remark on invalid conjunction schemas):
   - `WeightedModalFormula.not_valid_L_and_schema`,
     `WeightedModalFormula.not_valid_M_and_schema`.
 

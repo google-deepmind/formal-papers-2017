@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ import Mathlib.Data.Multiset.DershowitzManna
 
 Complete formalization of Section 3 (*Closed lower sets*, lines 501–709) of Hans-Jürgen Bandelt and
 Maurice Pouzet, *A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free
-monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`), establishing:
+monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v2`), establishing:
 
 1. **Higman's theorem on $\Lambda^{\ast}$ and its lattice consequences**: well-quasi-ordering of
    `FreeOrderedMonoid Λ`, descending chain condition on `LowerSet (FreeOrderedMonoid Λ)`, finite
@@ -78,17 +78,17 @@ monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`), establishing:
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Theorem 3.1 (lines 516–520):
+- `arXiv:1712.08516v2`, Theorem 3.1 (lines 516–520):
   `FreeOrderedMonoid.instWellQuasiOrderedLE`,
   `FreeOrderedMonoid.wellFoundedLT_lowerSet_of_wellQuasiOrderedLE`,
   `FreeOrderedMonoid.isFGUpperSet_of_isUpperSet`,
   `FreeOrderedMonoid.wellFoundedLT_dedekindCut_of_wellQuasiOrderedLE`.
-- `arXiv:1712.08516v1`, Section 3 remark on infinite antichains (lines 525–526):
+- `arXiv:1712.08516v2`, Section 3 remark on infinite antichains (lines 525–526):
   `FreeOrderedMonoid.not_wellQuasiOrderedLE_discreteAntichain_nat`,
   `FreeOrderedMonoid.wellFoundedLT_dedekindCut_discreteAntichain_nat`.
-- `arXiv:1712.08516v1`, Birkhoff's theorem on finitely generated lower sets (lines 586–588):
+- `arXiv:1712.08516v2`, Birkhoff's theorem on finitely generated lower sets (lines 586–588):
   `wellFoundedLT_subtype_isFGLowerSet`.
-- `arXiv:1712.08516v1`, Lemma 3.2 (lines 563–622):
+- `arXiv:1712.08516v2`, Lemma 3.2 (lines 563–622):
   `FreeOrderedMonoid.wellFoundedLT_freeOrderedMonoid`,
   `FreeOrderedMonoid.closedLower_isFGLowerSet_and_wellFoundedLT_of_inter_principal`,
   `FreeOrderedMonoid.inter_principal_isFGLowerSet_of_closedLower`,
@@ -98,25 +98,25 @@ monoid over an ordered alphabet $\Lambda$* (`arXiv:1712.08516v1`), establishing:
   `FreeOrderedMonoid.not_wellFoundedLT_orderDual_nat`,
   `FreeOrderedMonoid.not_wellFoundedLT_dedekindCut_orderDual_nat`,
   `FreeOrderedMonoid.lemma_3_2_necessity_counterexample`.
-- `arXiv:1712.08516v1`, Section 3 remarks after Lemma 3.2 (lines 623–629):
+- `arXiv:1712.08516v2`, Section 3 remarks after Lemma 3.2 (lines 623–629):
   `FreeOrderedMonoid.exists_finset_macNeilleUpperClosure_eq_of_wellFoundedLT`,
   `isConditionalMeetSemilattice_of_isDualForestPoset`,
   `isConditionalLattice_of_isDualForestPoset_wellFoundedLT`,
   `FreeOrderedMonoid.closedLower_isFGLowerSet_and_wellFoundedLT_of_isConditionalMeetSemilattice`,
   `FreeOrderedMonoid.closedLower_isFGLowerSet_and_wellFoundedLT_of_isConditionalLattice`,
   `FreeOrderedMonoid.closedLower_isFGLowerSet_and_wellFoundedLT_of_isDualForestPoset`.
-- `arXiv:1712.08516v1`, Lemma 3.3 (lines 636–697):
+- `arXiv:1712.08516v2`, Lemma 3.3 (lines 636–697):
   `FreeOrderedMonoid.forall_isNonemptyFGLowerSet_isNormalCut_iff`,
   `FreeOrderedMonoid.not_isNormalCut_lowerClosure_lam_mu`,
   `FreeOrderedMonoid.isNormalCut_of_isAntichain_univ`.
-- `arXiv:1712.08516v1`, Theorem 3.4 (lines 557–559 & 700–708):
+- `arXiv:1712.08516v2`, Theorem 3.4 (lines 557–559 & 700–708):
   `FreeOrderedMonoid.closedLower_characterization_iff`,
   `FreeOrderedMonoid.closedLower_characterization_of_isDualForestPoset`,
   `FreeOrderedMonoid.closedLower_characterization_sigma_lattice_subtype_not_isMin`.
 
 ## Formalization Notes
 
-- **Statement discrepancy in Lemma 3.2 (`arXiv:1712.08516v1`, lines 563–570)**:
+- **Statement discrepancy in Lemma 3.2 (`arXiv:1712.08516v2`, lines 563–570)**:
   The necessity proof of Lemma 3.2 (lines 568–569) deduces that $\Lambda$ is well-founded from the
   assumption that $\Lambda^{\ast}$ (or its MacNeille completion) is well-founded, whereas the
   left-hand side of Lemma 3.2 states only that all MacNeille closed lower sets of $\Lambda^{\ast}$

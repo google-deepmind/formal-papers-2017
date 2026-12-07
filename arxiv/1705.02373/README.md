@@ -1,16 +1,18 @@
-# Formalization of *Some results on Ricatti Equations, Floquet Theory and Applications* (`arXiv:1705.02373v1`)
+# Formalization of *Some results on Ricatti Equations, Floquet Theory and Applications* (`arXiv:1705.02373v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete Lean 4 formalization of:
 
 > Anderson L. A. de Araujo, Abílio Lemos, Alexandre Miranda Alves, and Kennedy Martins Pedroso,
 > *Some results on Ricatti Equations, Floquet Theory and Applications*,
-> `arXiv:1705.02373v1` (`main.tex`, lines 1–878).
+> `arXiv:1705.02373v3` (`main.tex`, lines 1–878).
 
 All definitions, lemmas, propositions, theorems, corollaries, and examples in the compiled manuscript are formalized inside `namespace Papers.arxiv_1705_02373` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
 ## Formalization Notes
 
-During the formalization of Anderson L. A. de Araujo, Abílio Lemos, Alexandre Miranda Alves, and Kennedy Martins Pedroso, *Some results on Ricatti Equations, Floquet Theory and Applications* (`arXiv:1705.02373v1`, `main.tex`), six statement discrepancies were identified in the compiled text. For each item below, the formalization includes both a compiling counterexample on genuine mathematical carriers satisfying all standing assumptions of the paper and a sharp amended theorem proved under standard Lean axioms.
+During the formalization of Anderson L. A. de Araujo, Abílio Lemos, Alexandre Miranda Alves, and Kennedy Martins Pedroso, *Some results on Ricatti Equations, Floquet Theory and Applications* (`arXiv:1705.02373v3`, `main.tex`), six statement discrepancies were identified in the compiled text. For each item below, the formalization includes both a compiling counterexample on genuine mathematical carriers satisfying all standing assumptions of the paper and a sharp amended theorem proved under standard Lean axioms.
 
 ### 1. Nonvanishing Condition in Proctor's Riccati Quotient (Proposition 1.1(1), `main.tex:278`)
 
@@ -69,16 +71,16 @@ During the formalization of Anderson L. A. de Araujo, Abílio Lemos, Alexandre M
 - **Title**: *Some results on Ricatti Equations, Floquet Theory and Applications*
 - **Authors**: Anderson L. A. de Araujo, Abílio Lemos, Alexandre Miranda Alves, Kennedy Martins Pedroso
 - **Copyright / Public Domain Dedication**: Dedicated to the public domain under CC0 1.0 Universal (`https://creativecommons.org/publicdomain/zero/1.0/`); no copyright is claimed by the original authors on the source preprint.
-- **Source**: <https://arxiv.org/abs/1705.02373> (`arXiv:1705.02373v1`, submitted 2017-05-05)
+- **Source**: <https://arxiv.org/abs/1705.02373> (`arXiv:1705.02373v3`, submitted 2017-05-05)
 - **Source Paper License**: CC0 1.0 Universal (<https://creativecommons.org/publicdomain/zero/1.0/>; legal code at <https://creativecommons.org/publicdomain/zero/1.0/legalcode>)
 - **Disclaimer of Warranties**: The work is provided as-is without warranties of any kind (see Section 4(b) of CC0 1.0 Universal at <https://creativecommons.org/publicdomain/zero/1.0/legalcode>).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying markdown documentation (`README.md`) are an AI-generated formalization adapted from the preprint `arXiv:1705.02373v1`. No endorsement by or affiliation with the original authors is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and accompanying markdown documentation (`README.md`) are an AI-generated formalization adapted from the preprint `arXiv:1705.02373v3`. No endorsement by or affiliation with the original authors is implied.
 
 ## Scope
 
 - **Compiled TeX scope**: Covers all active mathematical definitions, numbered results, proofs, and active examples in `main.tex` up to `\end{document}` (lines 1–878). The `%`-commented `Example 2` (`main.tex:662–691`) is excluded from the compiled PDF and therefore omitted.
 - **Axioms**: Every theorem and counterexample in `Papers.arxiv_1705_02373` depends solely on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
-- **Mathematical discrepancies & repairs**: Six literal statements in `arXiv:1705.02373v1` (Proposition 1.1(1), Theorem 1.4, Theorem 1.5, Theorem 4.1(i), the second statement of Theorem 4.2, and Example 1) do not hold as stated. For each of these six items, the formalization provides both a compiling counterexample on genuine mathematical carriers satisfying all standing assumptions of the paper and a sharp amended theorem. See `## Formalization Notes` for full mathematical details.
+- **Mathematical discrepancies & repairs**: Six literal statements in `arXiv:1705.02373v3` (Proposition 1.1(1), Theorem 1.4, Theorem 1.5, Theorem 4.1(i), the second statement of Theorem 4.2, and Example 1) do not hold as stated. For each of these six items, the formalization provides both a compiling counterexample on genuine mathematical carriers satisfying all standing assumptions of the paper and a sharp amended theorem. See `## Formalization Notes` for full mathematical details.
 
 ## Module Map
 

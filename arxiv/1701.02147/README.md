@@ -1,12 +1,14 @@
-# Kustaanheimo–Stiefel Transformation with an Arbitrary Defining Vector (`arXiv:1701.02147v1`)
+# Kustaanheimo–Stiefel Transformation with an Arbitrary Defining Vector (`arXiv:1701.02147v2`)
 
-Lean 4 (`v4.36.0`, `module` system) formalization of S. Breiter and K. Langner, *Kustaanheimo-Stiefel transformation with an arbitrary defining vector* (`arXiv:1701.02147v1`, `main.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of S. Breiter and K. Langner, *Kustaanheimo-Stiefel transformation with an arbitrary defining vector* (`arXiv:1701.02147v2`, `main.tex`).
 
 ## Formalization Notes
 
-Paper: Slawomir Breiter and Krzysztof Langner, *"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"*, [arXiv:1701.02147v1](https://arxiv.org/abs/1701.02147v1) (submitted `2017-01-09`, metadata updated `2017-01-20`, DOI `10.1007/s10569-017-9754-z`).
+Paper: Slawomir Breiter and Krzysztof Langner, *"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"*, [arXiv:1701.02147v2](https://arxiv.org/abs/1701.02147v2) (submitted `2017-01-09`, metadata updated `2017-01-20`, DOI `10.1007/s10569-017-9754-z`).
 
-All references below refer to the compiled text of `main.tex` (`arXiv:1701.02147v1`) prior to `\end{document}`. Under the paper's standing conventions ($r > 0$, $\alpha > 0$, $\|\mathbf{c}\| = 1$, Poisson bracket $\{q, H\} = +\partial H/\partial p$, $\{p, H\} = -\partial H/\partial q$), five statements in the source text exhibit statement discrepancies that are resolved explicitly in Lean.
+All references below refer to the compiled text of `main.tex` (`arXiv:1701.02147v2`) prior to `\end{document}`. Under the paper's standing conventions ($r > 0$, $\alpha > 0$, $\|\mathbf{c}\| = 1$, Poisson bracket $\{q, H\} = +\partial H/\partial p$, $\{p, H\} = -\partial H/\partial q$), five statements in the source text exhibit statement discrepancies that are resolved explicitly in Lean.
 
 ---
 
@@ -70,7 +72,7 @@ All references below refer to the compiled text of `main.tex` (`arXiv:1701.02147
 
 - **Title**: *Kustaanheimo-Stiefel transformation with an arbitrary defining vector*
 - **Author(s)**: Slawomir Breiter and Krzysztof Langner (Astronomical Observatory Institute, Faculty of Physics, Adam Mickiewicz University)
-- **Source**: [https://arxiv.org/abs/1701.02147v1](https://arxiv.org/abs/1701.02147v1) (`arXiv:1701.02147v1`, submitted `2017-01-09`, metadata updated `2017-01-20`, `main.tex`); DOI: [10.1007/s10569-017-9754-z](https://doi.org/10.1007/s10569-017-9754-z); Journal: *Celestial Mechanics and Dynamical Astronomy* (math-ph)
+- **Source**: [https://arxiv.org/abs/1701.02147v2](https://arxiv.org/abs/1701.02147v2) (`arXiv:1701.02147v2`, submitted `2017-01-09`, metadata updated `2017-01-20`, `main.tex`); DOI: [10.1007/s10569-017-9754-z](https://doi.org/10.1007/s10569-017-9754-z); Journal: *Celestial Mechanics and Dynamical Astronomy* (math-ph)
 - **Copyright**: Copyright © 2017 Slawomir Breiter and Krzysztof Langner (retained by the authors under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
@@ -81,7 +83,7 @@ All references below refer to the compiled text of `main.tex` (`arXiv:1701.02147
 - **Module root**: `Papers.arxiv_1701_02147.*` (six submodules exporting all declarations in `namespace Papers.arxiv_1701_02147`).
 - **Axiom footprint**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) across every declaration in `Papers.arxiv_1701_02147.*`, with zero `sorry`s, zero external axioms, and zero open-conjecture assumptions.
 - **Canonical carriers**: All constructions operate directly on `ℍ` (`Quaternion ℝ`), `EuclideanSpace ℝ (Fin 3)`, `PaperLib.Algebra.Quaternion.{SpatialRotation,AttitudeRotation}`, and `TauCeti`'s symplectic, Pauli, and cross-product foundations (`TauCeti.pauli`, `TauCeti.crossProductMatrix`, `TauCeti.stdSymplecticForm`, `TauCeti.SymplecticForm.extended`).
-- **Formalization notes**: Five statement discrepancies in `arXiv:1701.02147v1` (`main.tex`, lines 595, 639, 757, 892, and 988) are refuted by explicit Lean counterexamples and replaced by their exact amended statements; see `## Formalization Notes`.
+- **Formalization notes**: Five statement discrepancies in `arXiv:1701.02147v2` (`main.tex`, lines 595, 639, 757, 892, and 988) are refuted by explicit Lean counterexamples and replaced by their exact amended statements; see `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 

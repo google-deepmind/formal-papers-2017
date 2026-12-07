@@ -14,20 +14,21 @@ public import Papers.arxiv_1703_02518.Defs
 public import Papers.arxiv_1703_02518.BoundedSupportAndDescent
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import Papers.arxiv_1703_02518.Applications
+
 /-!
 # Adaptive Sampling Strategies: Gap-Wise and Adaptive–Uniform Mixture
 
 This module formalizes Sections 3.2.1, 3.3, and 3.4 (together with the Appendix proof of
 Theorem 3.7) of Perekrestenko, Cevher, and Jaggi (`arXiv:1703.02518v1`):
 
-- **Definition 3.5 (`nonuniformity`) & Lemma 3.6**: the nonuniformity
-  measure $\chi(x) := \sqrt{1 + n^2 \mathrm{Var}[p]}$, the bounds
-  $1 \le \chi(x) \le \sqrt{n}$ for $x \in \mathbb{R}^n_+$, and the norm identity
-  $\|x\|_2 = \frac{\chi(x)}{\sqrt{n}} \|x\|_1$.
-- **Strategy I — Gap-wise sampling (Theorem 3.7, `theorem_gapwise`)**: sampling coordinates
-  proportionally to $G_i(\alpha^{(t)})$ (`gapwiseProb`), the one-step recursion
-  (Appendix A, eq. `(33)`), the $O(1/t)$ suboptimality bound `theorem_gapwise` (eq. `(12)`), and
-  the best-case / worst-case $\chi(\vec{G}) \ge n^{1/6}$ comparisons against uniform sampling.
+- **Definition 3.5 & Lemma 3.6**: the nonuniformity measure
+  $\chi(x) := \sqrt{1 + n^2 \mathrm{Var}[p]}$, the bounds $1 \le \chi(x) \le \sqrt{n}$ for
+  $x \in \mathbb{R}^n_+$, and the norm identity $\|x\|_2 = \frac{\chi(x)}{\sqrt{n}} \|x\|_1$.
+- **Strategy I — Gap-wise sampling (Theorem 3.7)**: sampling coordinates proportionally to
+  $G_i(\alpha^{(t)})$ (`gapwiseProb`), the one-step recursion (Appendix A, eq. `(33)`), the
+  $O(1/t)$ suboptimality bound `Papers.arxiv_1703_02518.theorem_gapwise` (eq. `(12)`), and the
+  best-case / worst-case $\chi(\vec{G}) \ge n^{1/6}$ comparisons against uniform sampling.
 - **Strategy II — Adaptive & Uniform mixture (eqs. `(15)`–`(19)`)**:
   support-set uniform sampling (`supportSetUniformProb`), adaptive residual sampling
   (`adaptiveResidualProb`), their $\sigma$-mixture (`mixedAdaptiveUniformProb`), coherence,
@@ -68,9 +69,9 @@ section Nonuniformity
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Definition 3.5**: the nonuniformity measure $\chi(x) := \sqrt{1 + n^2
-\mathrm{Var}[p]}$ of $x \in \mathbb{R}^\iota$, where $p = x / \|x\|_1$ (and $\chi(0) := 1$).
--/
+/-- **Definition 3.5 (`adaptive-CD-aistats.tex:658-663`)**: the
+nonuniformity measure $\chi(x) := \sqrt{1 + n^2 \mathrm{Var}[p]}$ of $x \in \mathbb{R}^\iota$,
+where $p = x / \|x\|_1$ (and $\chi(0) := 1$). -/
 noncomputable def nonuniformity (x : ι → ℝ) : ℝ :=
   if ∑ i, |x i| = 0 then 1
   else
@@ -139,8 +140,8 @@ theorem nonuniformity_le_sqrt_card [Nonempty ι] {x : ι → ℝ} (hx : ∀ i, 0
     exact mul_le_mul_of_nonneg_left
       (Finset.sum_sq_le_sq_sum_of_nonneg fun i _ ↦ hx i) (zero_le_one.trans hn_ge_one)
 
-/-- **Lemma 3.6**: for every $x \in \mathbb{R}^\iota_+$,
-$\|x\|_2 = \frac{\chi(x)}{\sqrt{n}} \|x\|_1$. -/
+/-- **Lemma 3.6 (`adaptive-CD-aistats.tex:664-671`)**: for every
+$x \in \mathbb{R}^\iota_+$, $\|x\|_2 = \frac{\chi(x)}{\sqrt{n}} \|x\|_1$. -/
 theorem norm_two_eq_nonuniformity_mul_norm_one {x : ι → ℝ} (hx : ∀ i, 0 ≤ x i) :
     Real.sqrt (∑ i, x i ^ 2) = (nonuniformity x / Real.sqrt (Fintype.card ι)) * ∑ i, x i := by
   have hs1_eq : ∑ j, |x j| = ∑ j, x j := Finset.sum_congr rfl fun j _ ↦ abs_of_nonneg (hx j)
@@ -161,7 +162,7 @@ theorem norm_two_eq_nonuniformity_mul_norm_one {x : ι → ℝ} (hx : ∀ i, 0 �
 
 end Nonuniformity
 
-/-! ### Strategy I: Gap-wise sampling and Theorem 3.7 (`theorem_gapwise`) -/
+/-! ### Strategy I: Gap-wise sampling and Theorem 3.7 -/
 
 section GapwiseSampling
 
@@ -298,23 +299,24 @@ theorem residualNormSqVec_apply (P : PrimalDualSetup ι H) (α : ι → ℝ) (i 
     residualNormSqVec P α i = ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2 := by
   unfold residualNormSqVec; rfl
 
-/-- **Equation `(13)` (Theorem 3.7)**: the gap-wise sampling rate coefficient
+/-- **Equation `(13)` (Theorem 3.7, `adaptive-CD-aistats.tex:686-690`)**:
+the gap-wise sampling rate coefficient
 $F^{(t)}_g := \frac{\chi(\vec{F})}{n \beta (\chi(\vec{G}))^3} \sum_i \|a_i\|^2 |\kappa_i^{(t)}|^2$.
 -/
-noncomputable def F_gap (P : PrimalDualSetup ι H) (α : ι → ℝ) : ℝ :=
+noncomputable def fGap (P : PrimalDualSetup ι H) (α : ι → ℝ) : ℝ :=
   (nonuniformity (residualNormSqVec P α) /
     ((Fintype.card ι : ℝ) * P.β * (nonuniformity (gapVec P α)) ^ 3)) *
     ∑ i, ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2
 
 theorem F_gap_def (P : PrimalDualSetup ι H) (α : ι → ℝ) :
-    F_gap P α =
+    fGap P α =
       (nonuniformity (residualNormSqVec P α) /
         ((Fintype.card ι : ℝ) * P.β * (nonuniformity (gapVec P α)) ^ 3)) *
         ∑ i, ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2 := by
-  unfold F_gap; rfl
+  unfold fGap; rfl
 
 /-- Nonnegativity $F^{(t)}_g \ge 0$. -/
-theorem F_gap_nonneg (P : PrimalDualSetup ι H) (α : ι → ℝ) : 0 ≤ F_gap P α := by
+theorem F_gap_nonneg (P : PrimalDualSetup ι H) (α : ι → ℝ) : 0 ≤ fGap P α := by
   rw [F_gap_def]
   have hχF : 0 < nonuniformity (residualNormSqVec P α) := nonuniformity_pos _
   have hχG : 0 < nonuniformity (gapVec P α) := nonuniformity_pos _
@@ -477,8 +479,8 @@ theorem gapwise_oneStep_subopt_bound [DecidableEq ι] [Nonempty ι] (P : PrimalD
     rw [hexp_sub]
     linarith
 
-/-- **Appendix A, eq. `(33)` (proof of Theorem 3.7)**: specializing
-$s := \frac{2n}{(t + 2n) \chi(\vec{G})^2} \in [0, 1]$ gives
+/-- **Appendix A, eq. `(33)` (proof of Theorem 3.7, `adaptive-CD-aistats.tex:1532-1538`)**:
+specializing $s := \frac{2n}{(t + 2n) \chi(\vec{G})^2} \in [0, 1]$ gives
 $\mathbb{E}[\varepsilon_A(\alpha') \mid \alpha] \le
 \bigl(1 - \frac{2}{t + 2n}\bigr) \varepsilon_A(\alpha) + \frac{2 n^2}{(t + 2n)^2} F^{(t)}_g$. -/
 theorem gapwise_oneStep_bound [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H)
@@ -489,7 +491,7 @@ theorem gapwise_oneStep_bound [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetu
       (1 - 2 / ((t : ℝ) + 2 * (Fintype.card ι : ℝ))) *
         ((primalObj P α).toReal - (primalObj P αStar).toReal) +
       (2 * (Fintype.card ι : ℝ) ^ 2 / ((t : ℝ) + 2 * (Fintype.card ι : ℝ)) ^ 2) *
-        F_gap P α := by
+        fGap P α := by
   set n : ℝ := (Fintype.card ι : ℝ)
   set χG : ℝ := nonuniformity (gapVec P α)
   set χF : ℝ := nonuniformity (residualNormSqVec P α)
@@ -515,7 +517,8 @@ theorem gapwise_oneStep_bound [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetu
 
 private lemma iterate_g_ne_top [DecidableEq ι] (P : PrimalDualSetup ι H) (pol : CDPolicy P)
     (α₀ : ι → ℝ) (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤)
-    (hstep : ∀ α i, IsExactCoordStep P α (pol.step α i) i) :
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i) :
     ∀ (t : ℕ) (ω : Fin t → ι) (i : ι), P.g i (pol.iterate α₀ ω i) ≠ ⊤
   | 0, _, i => by rw [CDPolicy.iterate_zero]; exact hα₀ i
   | t + 1, ω, i => by
@@ -527,8 +530,9 @@ private lemma iterate_g_ne_top [DecidableEq ι] (P : PrimalDualSetup ι H) (pol 
     have hobj_next : primalObj P (pol.iterate α₀ ω) ≠ ⊤ := by
       rw [CDPolicy.iterate_succ]
       exact (oneCoord_descent_bound P (pol.iterate α₀ (Fin.init ω))
-        (pol.step (pol.iterate α₀ (Fin.init ω)) (ω (Fin.last t))) (ω (Fin.last t))
-        hobj_prev (hstep _ _) (s := 0) ⟨le_rfl, zero_le_one⟩).1
+        (pol.step (Fin.init ω) (pol.iterate α₀ (Fin.init ω)) (ω (Fin.last t)))
+        (ω (Fin.last t)) hobj_prev (hstep (Fin.init ω) hprev _)
+        (s := 0) ⟨le_rfl, zero_le_one⟩).1
     intro htop
     apply hobj_next
     rw [primalObj_apply, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i), htop,
@@ -536,52 +540,21 @@ private lemma iterate_g_ne_top [DecidableEq ι] (P : PrimalDualSetup ι H) (pol 
         ((isProperFun_iff (P.g k)).mp (P.hg_proper k)).1 _),
       EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)]
 
-private lemma expectation_mono_of_iterate (P : PrimalDualSetup ι H) (pol : CDPolicy P)
-    (α₀ : ι → ℝ) :
-    ∀ (t : ℕ) {Φ Ψ : (ι → ℝ) → ℝ},
-      (∀ ω : Fin t → ι, Φ (pol.iterate α₀ ω) ≤ Ψ (pol.iterate α₀ ω)) →
-      pol.expectation α₀ t Φ ≤ pol.expectation α₀ t Ψ
-  | 0, _, _, h => by
-    rw [CDPolicy.expectation_zero, CDPolicy.expectation_zero]
-    simpa only [CDPolicy.iterate_zero] using h ![]
-  | t + 1, Φ, Ψ, h => by
-    rw [CDPolicy.expectation_succ, CDPolicy.expectation_succ]
-    refine expectation_mono_of_iterate P pol α₀ t fun ω ↦ ?_
-    simp only [oneStepExpectation_apply]
-    refine Finset.sum_le_sum fun i _ ↦
-      mul_le_mul_of_nonneg_left ?_ (((isProbVec_iff _).mp (pol.hprob _)).1 i)
-    have hiter := h (Fin.snoc ω i)
-    simpa only [CDPolicy.iterate_succ, Fin.init_snoc, Fin.snoc_last] using hiter
-
-private lemma expectation_linear (P : PrimalDualSetup ι H) (pol : CDPolicy P)
-    (α₀ : ι → ℝ) (a b : ℝ) (Φ Ψ : (ι → ℝ) → ℝ) :
-    ∀ t : ℕ,
-      pol.expectation α₀ t (fun α ↦ a * Φ α + b * Ψ α) =
-        a * pol.expectation α₀ t Φ + b * pol.expectation α₀ t Ψ
-  | 0 => by simp only [CDPolicy.expectation_zero]
-  | t + 1 => by
-    simp only [CDPolicy.expectation_succ, oneStepExpectation_apply]
-    have hrew : (fun α ↦ ∑ i, pol.prob α i * (a * Φ (pol.step α i) + b * Ψ (pol.step α i))) =
-        fun α ↦ a * (∑ i, pol.prob α i * Φ (pol.step α i)) +
-          b * (∑ i, pol.prob α i * Ψ (pol.step α i)) := by
-      ext α
-      simp only [mul_add, Finset.sum_add_distrib]
-      congr 1 <;>
-        · rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun i _ ↦ by ring
-    rw [hrew, expectation_linear P pol α₀ a b _ _ t]
-
-/-- **Theorem 3.7 (`theorem_gapwise`, eq. `(12)`)**: for any $1/\beta$-smooth $f$ and convex
-regularizers $g_i$ with $\mu_i \ge 0$, if coordinates are sampled according to `gapwiseProb` and
-$\mathbb{E}[F^{(k)}_g] \le F^\circ_g$ for all $k < t$ ($F^\circ_g \ge 0$), then
+/-- **Theorem 3.7 (eq. `(12)`, `adaptive-CD-aistats.tex:676-691`)**:
+for any $1/\beta$-smooth $f$ and convex regularizers $g_i$ with $\mu_i \ge 0$, if coordinates are
+sampled according to `gapwiseProb` and $\mathbb{E}[F^{(k)}_g] \le F^\circ_g$ for all $k < t$
+($F^\circ_g \ge 0$), then
 $\mathbb{E}[\varepsilon_A^{(t)}] \le \frac{2 F^\circ_g n^2 + 2 n \varepsilon_A^{(0)}}{t + 2 n}$. -/
 theorem theorem_gapwise [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H)
-    (pol : CDPolicy P) (hprob : ∀ α, pol.prob α = gapwiseProb P α)
-    (hstep : ∀ α i, IsExactCoordStep P α (pol.step α i) i)
-    (α₀ αStar : ι → ℝ) (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hStar : primalObj P αStar ≠ ⊤)
+    (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
+    (hprob : ∀ {k : ℕ} (ω : Fin k → ι),
+      pol.prob ω (pol.iterate α₀ ω) = gapwiseProb P (pol.iterate α₀ ω))
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
+    (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hStar : primalObj P αStar ≠ ⊤)
     (hε₀ : 0 ≤ (primalObj P α₀).toReal - (primalObj P αStar).toReal)
     {F_g0 : ℝ} (hF_g0_nonneg : 0 ≤ F_g0) {t : ℕ}
-    (hF_g0 : ∀ k < t, pol.expectation α₀ k (F_gap P) ≤ F_g0) :
+    (hF_g0 : ∀ k < t, pol.expectation α₀ k (fGap P) ≤ F_g0) :
     pol.expectation α₀ t (fun x ↦ (primalObj P x).toReal - (primalObj P αStar).toReal) ≤
       (2 * F_g0 * (Fintype.card ι : ℝ) ^ 2 +
         2 * (Fintype.card ι : ℝ) *
@@ -603,15 +576,17 @@ theorem theorem_gapwise [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H
   | succ k ih =>
     have hih := ih fun j hj ↦ hF_g0 j (Nat.lt_succ_of_lt hj)
     rw [CDPolicy.expectation_succ]
-    have hmono := expectation_mono_of_iterate P pol α₀ k
-      (Φ := fun α ↦ oneStepExpectation (pol.prob α) (pol.step α) ε)
-      (Ψ := fun α ↦ (1 - 2 / ((k : ℝ) + 2 * n)) * ε α +
-        (2 * n ^ 2 / ((k : ℝ) + 2 * n) ^ 2) * F_gap P α) fun ω ↦ by
-      rw [hprob]
-      exact gapwise_oneStep_bound P αStar hStar (pol.iterate α₀ ω)
-        (iterate_g_ne_top P pol α₀ hα₀ hstep k ω) (pol.step (pol.iterate α₀ ω))
-        (hstep (pol.iterate α₀ ω)) k
-    rw [expectation_linear] at hmono
+    have hmono := pol.trajExpectation_mono α₀ (t := k)
+      (Ψ₁ := fun ω ↦ oneStepExpectation (pol.prob ω (pol.iterate α₀ ω))
+        (pol.step ω (pol.iterate α₀ ω)) ε)
+      (Ψ₂ := fun ω ↦ (1 - 2 / ((k : ℝ) + 2 * n)) * ε (pol.iterate α₀ ω) +
+        (2 * n ^ 2 / ((k : ℝ) + 2 * n) ^ 2) * fGap P (pol.iterate α₀ ω)) fun ω ↦ by
+      rw [hprob ω]
+      have hdom := iterate_g_ne_top P pol α₀ hα₀ hstep k ω
+      exact gapwise_oneStep_bound P αStar hStar (pol.iterate α₀ ω) hdom
+        (pol.step ω (pol.iterate α₀ ω)) (hstep ω hdom) k
+    rw [pol.trajExpectation_add, pol.trajExpectation_const_mul, pol.trajExpectation_const_mul,
+      ← CDPolicy.expectation_apply, ← CDPolicy.expectation_apply] at hmono
     set x : ℝ := (k : ℝ) + 2 * n
     have hx_ge_two : 2 ≤ x := by
       dsimp only [x]; have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k; linarith
@@ -620,10 +595,10 @@ theorem theorem_gapwise [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H
     have hx1_pos : 0 < x + 1 := by linarith
     have hcoeff1_nonneg : 0 ≤ 1 - 2 / x := sub_nonneg.mpr ((div_le_one hx_pos).mpr hx_ge_two)
     have hcoeff2_nonneg : 0 ≤ 2 * n ^ 2 / x ^ 2 := by positivity
-    have hFk : pol.expectation α₀ k (F_gap P) ≤ F_g0 := hF_g0 k (Nat.lt_succ_self k)
+    have hFk : pol.expectation α₀ k (fGap P) ≤ F_g0 := hF_g0 k (Nat.lt_succ_self k)
     have hstep_comb :
         (1 - 2 / x) * pol.expectation α₀ k ε +
-            (2 * n ^ 2 / x ^ 2) * pol.expectation α₀ k (F_gap P) ≤
+            (2 * n ^ 2 / x ^ 2) * pol.expectation α₀ k (fGap P) ≤
           (1 - 2 / x) * ((2 * F_g0 * n ^ 2 + 2 * n * ε α₀) / x) +
             (2 * n ^ 2 / x ^ 2) * F_g0 :=
       add_le_add (mul_le_mul_of_nonneg_left hih hcoeff1_nonneg)
@@ -652,38 +627,413 @@ theorem theorem_gapwise [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H
     exact hmono.trans (hstep_comb.trans (halg1.trans
       ((mul_le_mul_of_nonneg_left hfrac (by positivity)).trans_eq halg2)))
 
-/-- **Best-case rate comparison (Section 3.2.1, L789–790)**: when $\chi(\vec{F}) = 1$ and
-$\chi(\vec{G}) = \sqrt{n}$, $F^{(t)}_g = \frac{1}{n^{5/2} \beta} \sum_i \|a_i\|^2 \kappa_i^2$, so
-the convergence bound simplifies to
-$\frac{\frac{2}{\beta \sqrt{n}} \sum_i \kappa_i^2 \|a_i\|^2 + 2 n \varepsilon_A^{(0)}}{2 n + t}$. -/
-theorem gapwise_best_case_bound [Nonempty ι] (P : PrimalDualSetup ι H) (α : ι → ℝ)
-    (hF : nonuniformity (residualNormSqVec P α) = 1)
-    (hG : nonuniformity (gapVec P α) = Real.sqrt (Fintype.card ι)) (ε₀ : ℝ) (t : ℕ) :
-    (2 * F_gap P α * (Fintype.card ι : ℝ) ^ 2 + 2 * (Fintype.card ι : ℝ) * ε₀) /
-        ((t : ℝ) + 2 * (Fintype.card ι : ℝ)) =
-      ((2 / (P.β * Real.sqrt (Fintype.card ι))) *
-          ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2 +
-        2 * (Fintype.card ι : ℝ) * ε₀) /
-        (2 * (Fintype.card ι : ℝ) + (t : ℝ)) := by
+/-- **Best-case coefficient bound (Section 3.2.1, L789–790)**: when
+$\chi(\vec{F}) \le c_F$ ($1 \le c_F$) and $\chi(\vec{G}) \ge c_G \sqrt{n}$ ($0 < c_G$),
+the gap-wise coefficient satisfies
+$F^{(t)}_g \le \frac{c_F}{c_G^3 n^{5/2} \beta} \sum_i \kappa_i(\alpha)^2 \|a_i\|^2$
+(recovering the idealized factor $\frac{1}{n^{5/2} \beta}$ as $c_F \to 1^+$ and
+$c_G \to 1^-$). -/
+theorem gapwise_best_case_fGap_le [Nonempty ι] (P : PrimalDualSetup ι H) (α : ι → ℝ)
+    {cF cG : ℝ} (hcF : 1 ≤ cF) (hcG : 0 < cG)
+    (hF : nonuniformity (residualNormSqVec P α) ≤ cF)
+    (hG : cG * Real.sqrt (Fintype.card ι) ≤ nonuniformity (gapVec P α)) :
+    fGap P α ≤
+      (cF / (cG ^ 3 * (Fintype.card ι : ℝ) ^ 2 *
+        Real.sqrt (Fintype.card ι) * P.β)) *
+        ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2 := by
+  set n : ℝ := (Fintype.card ι : ℝ)
+  have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr Fintype.card_pos
+  have hsqrt_pos : 0 < Real.sqrt n := Real.sqrt_pos.mpr hn_pos
+  have hβ_pos : 0 < P.β := P.hβ
+  have hcF_pos : 0 < cF := lt_of_lt_of_le zero_lt_one hcF
+  have hχF_nonneg : 0 ≤ nonuniformity (residualNormSqVec P α) :=
+    (nonuniformity_pos _).le
+  have hlow_pos : 0 < cG * Real.sqrt n := mul_pos hcG hsqrt_pos
+  have hcube_le : (cG * Real.sqrt n) ^ 3 ≤ (nonuniformity (gapVec P α)) ^ 3 :=
+    pow_le_pow_left₀ hlow_pos.le hG 3
+  have hsqrt_cube : (Real.sqrt n) ^ 3 = n * Real.sqrt n := by
+    calc (Real.sqrt n) ^ 3 = (Real.sqrt n) ^ 2 * Real.sqrt n := by ring
+      _ = n * Real.sqrt n := by rw [Real.sq_sqrt hn_pos.le]
+  have hden_le :
+      cG ^ 3 * n ^ 2 * Real.sqrt n * P.β ≤
+        n * P.β * (nonuniformity (gapVec P α)) ^ 3 := by
+    have hrew : cG ^ 3 * n ^ 2 * Real.sqrt n * P.β =
+        n * P.β * (cG * Real.sqrt n) ^ 3 := by
+      rw [mul_pow, hsqrt_cube]; ring
+    rw [hrew]
+    exact mul_le_mul_of_nonneg_left hcube_le (mul_nonneg hn_pos.le hβ_pos.le)
+  have hden_pos : 0 < cG ^ 3 * n ^ 2 * Real.sqrt n * P.β := by positivity
+  have hfac :
+      nonuniformity (residualNormSqVec P α) /
+          (n * P.β * (nonuniformity (gapVec P α)) ^ 3) ≤
+        cF / (cG ^ 3 * n ^ 2 * Real.sqrt n * P.β) :=
+    div_le_div₀ hcF_pos.le hF hden_pos hden_le
+  have hsum_nonneg : 0 ≤ ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2 :=
+    Finset.sum_nonneg fun i _ ↦ by positivity
+  have hsum_comm : ∑ i, ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2 =
+      ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2 :=
+    Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
+  rw [F_gap_def]
+  dsimp only [n] at hfac ⊢
+  rw [hsum_comm]
+  exact mul_le_mul_of_nonneg_right hfac hsum_nonneg
+
+/-- **Best-case rate comparison (Section 3.2.1, L789–790)**: quantitative form of the
+approximate regime $\chi(\vec{F}) \approx 1$, $\chi(\vec{G}) \approx \sqrt{n}$. Whenever
+$\chi(\vec{F}^{(k)}) \le c_F$ ($1 \le c_F$), $\chi(\vec{G}^{(k)}) \ge c_G \sqrt{n}$
+($0 < c_G$), and $\mathbb{E}\bigl[\sum_i |\kappa_i^{(k)}|^2 \|a_i\|^2\bigr] \le
+F_{\mathrm{res}}^\circ$ for all $k < t$, gap-wise sampling satisfies
+$\mathbb{E}[\varepsilon_A^{(t)}] \le
+\frac{\frac{2 c_F}{c_G^3 \beta \sqrt{n}} F_{\mathrm{res}}^\circ +
+2 n \varepsilon_A^{(0)}}{2 n + t}$. -/
+theorem gapwise_best_case_bound [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H)
+    (pol : CDPolicy P) (α₀ αStar : ι → ℝ)
+    (hprob : ∀ {k : ℕ} (ω : Fin k → ι),
+      pol.prob ω (pol.iterate α₀ ω) = gapwiseProb P (pol.iterate α₀ ω))
+    (hstep : ∀ {k : ℕ} (ω : Fin k → ι), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i)
+    (hα₀ : ∀ i, P.g i (α₀ i) ≠ ⊤) (hStar : primalObj P αStar ≠ ⊤)
+    (hε₀ : 0 ≤ (primalObj P α₀).toReal - (primalObj P αStar).toReal)
+    {cF cG F_res0 : ℝ} (hcF : 1 ≤ cF) (hcG : 0 < cG) (hF_res0_nonneg : 0 ≤ F_res0)
+    {t : ℕ}
+    (hF : ∀ k < t, ∀ ω : Fin k → ι,
+      nonuniformity (residualNormSqVec P (pol.iterate α₀ ω)) ≤ cF)
+    (hG : ∀ k < t, ∀ ω : Fin k → ι,
+      cG * Real.sqrt (Fintype.card ι) ≤ nonuniformity (gapVec P (pol.iterate α₀ ω)))
+    (hF_res0 : ∀ k < t,
+      pol.expectation α₀ k (fun α ↦ ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2) ≤ F_res0) :
+    pol.expectation α₀ t (fun x ↦ (primalObj P x).toReal - (primalObj P αStar).toReal) ≤
+      ((2 * cF / (cG ^ 3 * P.β * Real.sqrt (Fintype.card ι))) * F_res0 +
+        2 * (Fintype.card ι : ℝ) *
+          ((primalObj P α₀).toReal - (primalObj P αStar).toReal)) /
+        ((t : ℝ) + 2 * (Fintype.card ι : ℝ)) := by
   set n : ℝ := (Fintype.card ι : ℝ)
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr Fintype.card_pos
   have hn_ne : n ≠ 0 := hn_pos.ne'
   have hsqrt_ne : Real.sqrt n ≠ 0 := (Real.sqrt_pos.mpr hn_pos).ne'
   have hβ_ne : P.β ≠ 0 := P.hβ.ne'
-  rw [F_gap_def, hF, hG]
-  have hsqrt_cube : (Real.sqrt n) ^ 3 = n * Real.sqrt n := by
-    calc (Real.sqrt n) ^ 3 = (Real.sqrt n) ^ 2 * Real.sqrt n := by ring
-      _ = n * Real.sqrt n := by rw [Real.sq_sqrt hn_pos.le]
-  have hsum_comm : ∑ i, ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2 =
-      ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2 :=
-    Finset.sum_congr rfl fun i _ ↦ mul_comm _ _
-  dsimp only [n]
-  rw [hsqrt_cube, hsum_comm]
-  have hden : (t : ℝ) + 2 * (Fintype.card ι : ℝ) = 2 * (Fintype.card ι : ℝ) + (t : ℝ) := by ring
-  rw [hden]
-  have hden_ne : 2 * (Fintype.card ι : ℝ) + (t : ℝ) ≠ 0 := by positivity
-  field_simp [hn_ne, hsqrt_ne, hβ_ne, hden_ne]
-  ring
+  set C : ℝ := cF / (cG ^ 3 * n ^ 2 * Real.sqrt n * P.β)
+  have hC_nonneg : 0 ≤ C := by
+    have hβ := P.hβ.le
+    have hcF0 := zero_le_one.trans hcF
+    positivity
+  set F_g0 : ℝ := C * F_res0
+  have hF_g0_nonneg : 0 ≤ F_g0 := mul_nonneg hC_nonneg hF_res0_nonneg
+  have hF_g0 : ∀ k < t, pol.expectation α₀ k (fGap P) ≤ F_g0 := by
+    intro k hk
+    have hmono :
+        pol.expectation α₀ k (fGap P) ≤
+          C * pol.expectation α₀ k (fun α ↦ ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2) := by
+      rw [CDPolicy.expectation_apply, CDPolicy.expectation_apply, ← pol.trajExpectation_const_mul]
+      exact pol.trajExpectation_mono α₀ fun ω ↦
+        gapwise_best_case_fGap_le P (pol.iterate α₀ ω) hcF hcG (hF k hk ω) (hG k hk ω)
+    exact hmono.trans (mul_le_mul_of_nonneg_left (hF_res0 k hk) hC_nonneg)
+  have hthm := theorem_gapwise P pol α₀ αStar hprob hstep hα₀ hStar hε₀ hF_g0_nonneg hF_g0
+  refine hthm.trans_eq ?_
+  have hcoeff : 2 * F_g0 * n ^ 2 = (2 * cF / (cG ^ 3 * P.β * Real.sqrt n)) * F_res0 := by
+    dsimp only [F_g0, C]
+    field_simp [hcG.ne', hn_ne, hsqrt_ne, hβ_ne]
+  dsimp only [n] at hcoeff
+  rw [hcoeff]
+
+private lemma gapwiseProb_isProbVec_uncond [Nonempty ι] (P : PrimalDualSetup ι H) (α : ι → ℝ) :
+    IsProbVec (gapwiseProb P α) := by
+  classical
+  by_cases h0 : (primalDualityGap P α).toReal = 0
+  · rw [isProbVec_iff, gapwiseProb_of_primalDualityGap_toReal_eq_zero P α h0]
+    have hn_ne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    exact ⟨fun _ ↦ by positivity, by simp [hn_ne]⟩
+  · have hgap_top : primalDualityGap P α ≠ ⊤ := fun htop ↦
+      h0 (by rw [htop, EReal.toReal_top])
+    refine gapwiseProb_isProbVec P α fun i hgi_top ↦ absurd ?_ hgap_top
+    rw [primalDualityGap_apply, dualityGap_apply, primalObj_apply, dualObj_apply]
+    have hsum_g_top : (∑ j : ι, P.g j (α j)) = ⊤ := by
+      rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i), hgi_top]
+      exact EReal.top_add_of_ne_bot (sum_ereal_ne_bot _ fun j _ ↦
+        ((isProperFun_iff (P.g j)).mp (P.hg_proper j)).1 (α j))
+    have hdual_bot :
+        (TauCeti.fenchelConjugate (innerₗ H) (fun z ↦ (P.f z : EReal)) (dualMap P α) +
+          ∑ j : ι, TauCeti.fenchelConjugate (innerₗ ℝ) (P.g j)
+            (-⟪P.a j, dualMap P α⟫_ℝ)) ≠ ⊥ := by
+      refine EReal.add_ne_bot_iff.2 ⟨TauCeti.fenchelConjugate_ne_bot (innerₗ H)
+          (EReal.coe_ne_top (P.f 0)) (dualMap P α),
+        sum_ereal_ne_bot Finset.univ fun j _ ↦ ?_⟩
+      obtain ⟨_, x₀, hx₀⟩ := (isProperFun_iff (P.g j)).mp (P.hg_proper j)
+      exact TauCeti.fenchelConjugate_ne_bot (innerₗ ℝ) hx₀ _
+    rw [hsum_g_top, EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)]
+    exact EReal.top_add_of_ne_bot hdual_bot
+
+/-- **Non-vacuity concrete witness for `gapwise_best_case_bound` and `gapwise_best_case_fGap_le`**:
+for any approximation factors $c_F \ge 1$ and $c_G \in (0, 1)$, there exists a non-degenerate
+2-coordinate closed Lasso setup `(P, pol, α₀, αStar)` with $a_0 \ne 0$, $a_1 \ne 0$,
+`LowerSemicontinuous (P.g i)`, positive residual energy
+`0 < ∑ i, (dualResidual P α₀ i) ^ 2 * ‖P.a i‖ ^ 2`,
+`nonuniformity (residualNormSqVec P α₀) = 1 ≤ cF`,
+`cG * √2 ≤ nonuniformity (gapVec P α₀)`, and `t = 1` hypotheses of `gapwise_best_case_bound`
+jointly inhabited. -/
+theorem exists_nonvacuous_gapwise_best_case {cF cG : ℝ} (hcF : 1 ≤ cF)
+    (hcG : cG ∈ Set.Ioo (0 : ℝ) 1) :
+    ∃ (P : PrimalDualSetup (Fin 2) (EuclideanSpace ℝ (Fin 2)))
+      (pol : CDPolicy P) (α₀ αStar : Fin 2 → ℝ) (F_res0 : ℝ),
+      P.a 0 ≠ 0 ∧ P.a 1 ≠ 0 ∧
+      (∀ i, LowerSemicontinuous (P.g i)) ∧
+      (∀ i, P.g i (α₀ i) ≠ ⊤) ∧
+      primalObj P αStar ≠ ⊤ ∧
+      0 < (primalObj P α₀).toReal - (primalObj P αStar).toReal ∧
+      0 < F_res0 ∧
+      0 < fGap P α₀ ∧
+      nonuniformity (residualNormSqVec P α₀) ≤ cF ∧
+      cG * Real.sqrt (Fintype.card (Fin 2)) ≤ nonuniformity (gapVec P α₀) ∧
+      (∀ {k : ℕ} (ω : Fin k → Fin 2),
+        pol.prob ω (pol.iterate α₀ ω) = gapwiseProb P (pol.iterate α₀ ω)) ∧
+      (∀ {k : ℕ} (ω : Fin k → Fin 2), (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+        ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i) ∧
+      (∀ k < 1, ∀ ω : Fin k → Fin 2,
+        nonuniformity (residualNormSqVec P (pol.iterate α₀ ω)) ≤ cF) ∧
+      (∀ k < 1, ∀ ω : Fin k → Fin 2,
+        cG * Real.sqrt (Fintype.card (Fin 2)) ≤
+          nonuniformity (gapVec P (pol.iterate α₀ ω))) ∧
+      (∀ k < 1,
+        pol.expectation α₀ k
+          (fun α ↦ ∑ i, (dualResidual P α i) ^ 2 * ‖P.a i‖ ^ 2) ≤ F_res0) := by
+  classical
+  let H := EuclideanSpace ℝ (Fin 2)
+  let M : ℝ := 1 / (1 - cG)
+  have h1cG_pos : 0 < 1 - cG := sub_pos.mpr hcG.2
+  have hM_gt_one : 1 < M := (one_lt_div h1cG_pos).mpr (by linarith [hcG.1])
+  let a0 : H := WithLp.toLp 2 ![1, 0]
+  let a1 : H := WithLp.toLp 2 ![0, 1]
+  let y : H := WithLp.toLp 2 ![-(M + 2) / 2, -1]
+  let a : Fin 2 → H := ![a0, a1]
+  let f : H → ℝ := fun z ↦ ‖z - y‖ ^ 2
+  let gradf : H → H := fun z ↦ (2 : ℝ) • (z - y)
+  have hf_eq : f = fun z ↦ ((2 : ℝ) / 2) * ‖z - y‖ ^ 2 := by ext z; dsimp [f]; ring
+  have hf_conv : ConvexOn ℝ Set.univ f := by
+    rw [hf_eq]
+    refine ⟨convex_univ, fun u _ v _ c d hc hd hcd ↦ ?_⟩
+    have hbase := (TauCeti.convexOn_half_mul_norm_sq (H := H) (by norm_num : (0 : ℝ) ≤ 2)).2
+      (Set.mem_univ (u - y)) (Set.mem_univ (v - y)) hc hd hcd
+    have hlin : c • u + d • v - y = c • (u - y) + d • (v - y) := by
+      calc c • u + d • v - y = c • u + d • v - (c + d) • y := by rw [hcd, one_smul]
+        _ = c • (u - y) + d • (v - y) := by rw [add_smul, smul_sub, smul_sub]; abel
+    simpa only [hlin] using hbase
+  have hf_smooth : TauCeti.HasLipschitzGrad (1 / (1 / 2 : ℝ)) f gradf := by
+    rw [TauCeti.hasLipschitzGrad_iff]
+    have hbase := TauCeti.hasLipschitzGrad_half_mul_norm_sq (H := H) (by norm_num : (0 : ℝ) ≤ 2)
+    refine ⟨by norm_num, fun z ↦ ?_, fun u v ↦ ?_⟩
+    · have hd0 : HasFDerivAt (fun w : H ↦ ((2 : ℝ) / 2) * ‖w‖ ^ 2)
+          (innerSL ℝ ((2 : ℝ) • (z - y))) (z - y) := hbase.hasFDerivAt (z - y)
+      have htrans : HasFDerivAt (fun w : H ↦ w - y) (ContinuousLinearMap.id ℝ H) z :=
+        (hasFDerivAt_id z).sub_const y
+      have hcomp := hd0.comp z htrans
+      simpa only [Function.comp_def, hf_eq, ContinuousLinearMap.comp_id] using hcomp
+    · have hsub : (2 : ℝ) • (u - y) - (2 : ℝ) • (v - y) = (2 : ℝ) • (u - v) := by
+        rw [← smul_sub]; congr 1; abel
+      dsimp only [gradf]
+      rw [hsub, norm_smul, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2)]; norm_num
+  let P : PrimalDualSetup (Fin 2) H := {
+    a := a, f := f, gradf := gradf, β := 1 / 2, hβ := by norm_num,
+    hf_conv := hf_conv, hf_smooth := hf_smooth, g := fun _ ↦ lipschitzingReg 1 2,
+    μ := fun _ ↦ 0, hμ := fun _ ↦ le_rfl,
+    hg_proper := fun _ ↦ lipschitzingReg_isProperFun (by norm_num),
+    hg_sconv := fun _ ↦ lipschitzingReg_isStronglyConvexWith_zero (by norm_num),
+    B := fun _ ↦ 2, hB_nonneg := fun _ ↦ by norm_num,
+    hg_supp := fun _ _ ↦ lipschitzingReg_hasBoundedSupport (by norm_num) }
+  have hex_min : ∀ (α : Fin 2 → ℝ) (i : Fin 2),
+      ∃ u ∈ Set.Icc (-2 : ℝ) 2,
+        IsMinOn (fun v : ℝ ↦ ‖dataVec P α + (v - α i) • P.a i - y‖ ^ 2 + |v|)
+          (Set.Icc (-2 : ℝ) 2) u := fun α i ↦
+    isCompact_Icc.exists_isMinOn
+      (⟨(0 : ℝ), by norm_num, by norm_num⟩ : (Set.Icc (-2 : ℝ) 2).Nonempty)
+      (by
+        change ContinuousOn (fun u : ℝ ↦
+          ‖dataVec P α + (u - α i) • P.a i - y‖ ^ 2 + |u|) (Set.Icc (-2 : ℝ) 2)
+        fun_prop)
+  let optU : (Fin 2 → ℝ) → Fin 2 → ℝ := fun α i ↦ (hex_min α i).choose
+  let pol : CDPolicy P :=
+    { prob := fun _ α ↦ gapwiseProb P α
+      step := fun _ α i ↦ coordUpdate α i (optU α i - α i)
+      hprob := fun _ α ↦ gapwiseProb_isProbVec_uncond P α }
+  let α₀ : Fin 2 → ℝ := ![0, 0]
+  let αStar : Fin 2 → ℝ := ![-1, 0]
+  have ha0_ne : P.a 0 ≠ 0 := fun h ↦ by
+    have h0 := congrFun (congrArg WithLp.ofLp h) 0; simp [P, a, a0] at h0
+  have ha1_ne : P.a 1 ≠ 0 := fun h ↦ by
+    have h1 := congrFun (congrArg WithLp.ofLp h) 1; simp [P, a, a1] at h1
+  have ha0_norm : ‖P.a 0‖ = 1 := by
+    change ‖a0‖ = 1; rw [EuclideanSpace.norm_eq]; simp [a0, Fin.sum_univ_two]
+  have ha1_norm : ‖P.a 1‖ = 1 := by
+    change ‖a1‖ = 1; rw [EuclideanSpace.norm_eq]; simp [a1, Fin.sum_univ_two]
+  have hα₀_dom : ∀ i : Fin 2, P.g i (α₀ i) ≠ ⊤ := fun i ↦ by
+    change lipschitzingReg 1 2 (α₀ i) ≠ ⊤
+    rw [lipschitzingReg_ne_top_iff]; fin_cases i <;> simp [α₀]
+  have hαStar_dom : ∀ i : Fin 2, P.g i (αStar i) ≠ ⊤ := fun i ↦ by
+    change lipschitzingReg 1 2 (αStar i) ≠ ⊤
+    rw [lipschitzingReg_ne_top_iff]; fin_cases i <;> (dsimp only [αStar]; norm_num)
+  have hStar_obj : primalObj P αStar ≠ ⊤ := by
+    rw [primalObj_apply]
+    exact EReal.add_ne_top (EReal.coe_ne_top _)
+      (sum_ereal_ne_top Finset.univ fun i _ ↦ hαStar_dom i)
+  have hw_eq : dualMap P α₀ = WithLp.toLp 2 ![M + 2, 2] := by
+    rw [dualMap_apply, dataVec_apply]; ext i
+    change (WithLp.ofLp ((2 : ℝ) • ((∑ j : Fin 2, α₀ j • a j) - y))) i =
+      (WithLp.ofLp (WithLp.toLp 2 ![M + 2, 2])) i
+    rw [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, WithLp.ofLp_sub, Pi.sub_apply]
+    fin_cases i <;> simp [Fin.sum_univ_two, α₀, a, a0, a1, y]; ring
+  have hinner0 : ⟪P.a 0, dualMap P α₀⟫_ℝ = M + 2 := by
+    rw [hw_eq]
+    change ∑ i : Fin 2,
+      (WithLp.ofLp (WithLp.toLp 2 ![M + 2, 2]) i) * (WithLp.ofLp a0 i) = M + 2
+    simp [a0, Fin.sum_univ_two]
+  have hinner1 : ⟪P.a 1, dualMap P α₀⟫_ℝ = 2 := by
+    rw [hw_eq]
+    change ∑ i : Fin 2, (WithLp.ofLp (WithLp.toLp 2 ![M + 2, 2]) i) * (WithLp.ofLp a1 i) = 2
+    simp [a1, Fin.sum_univ_two]
+  have hκ0 : dualResidual P α₀ 0 = 2 := by
+    have h0 := lasso_dualResidual_eq P (lam := 1) (B := 2) zero_lt_one (by norm_num)
+      (i := 0) rfl (α := α₀) (by simp [α₀])
+    dsimp only at h0; rw [hinner0] at h0
+    simp only [show (1 : ℝ) < M + 2 by linarith, ↓reduceIte] at h0; simpa [α₀] using h0
+  have hκ1 : dualResidual P α₀ 1 = 2 := by
+    have h1 := lasso_dualResidual_eq P (lam := 1) (B := 2) zero_lt_one (by norm_num)
+      (i := 1) rfl (α := α₀) (by simp [α₀])
+    dsimp only at h1; rw [hinner1] at h1
+    simp only [show (1 : ℝ) < 2 by norm_num, ↓reduceIte] at h1; simpa [α₀] using h1
+  have hgap0 : (coordDualityGap P α₀ 0).toReal = 2 * (M + 1) := by
+    have h0 := lasso_coordDualityGap_eq P (lam := 1) (B := 2) (by norm_num)
+      (i := 0) rfl (α := α₀) (by simp [α₀])
+    rw [hinner0, show α₀ 0 = 0 by rfl, abs_of_pos (by linarith), max_eq_right (by linarith),
+      abs_zero] at h0; linarith
+  have hgap1 : (coordDualityGap P α₀ 1).toReal = 2 := by
+    have h1 := lasso_coordDualityGap_eq P (lam := 1) (B := 2) (by norm_num)
+      (i := 1) rfl (α := α₀) (by simp [α₀])
+    rw [hinner1, show α₀ 1 = 0 by rfl] at h1
+    linarith [h1, show (2 : ℝ) * max 0 (|(2 : ℝ)| - 1) + 1 * |(0 : ℝ)| + 0 * 2 = 2 by norm_num]
+  have hres_sum : ∑ i, (dualResidual P α₀ i) ^ 2 * ‖P.a i‖ ^ 2 = 8 := by
+    rw [Fin.sum_univ_two, hκ0, hκ1, ha0_norm, ha1_norm]; norm_num
+  have hχF : nonuniformity (residualNormSqVec P α₀) = 1 := by
+    have hs1 : ∑ i : Fin 2, |residualNormSqVec P α₀ i| = 8 := by
+      rw [Fin.sum_univ_two, residualNormSqVec_apply, residualNormSqVec_apply,
+        ha0_norm, ha1_norm, hκ0, hκ1]; norm_num
+    rw [nonuniformity_eq_sqrt_ratio (by rw [hs1]; norm_num), hs1,
+      Fin.sum_univ_two, residualNormSqVec_apply, residualNormSqVec_apply,
+      ha0_norm, ha1_norm, hκ0, hκ1]; norm_num
+  have hχG : cG * Real.sqrt (Fintype.card (Fin 2)) ≤ nonuniformity (gapVec P α₀) := by
+    have hs1 : ∑ i : Fin 2, |gapVec P α₀ i| = 2 * (M + 2) := by
+      rw [Fin.sum_univ_two, gapVec_apply, gapVec_apply, hgap0, hgap1,
+        abs_of_pos (by linarith), abs_of_pos (by norm_num)]; ring
+    have hs2 : ∑ i : Fin 2, (gapVec P α₀ i) ^ 2 = 4 * ((M + 1) ^ 2 + 1) := by
+      rw [Fin.sum_univ_two, gapVec_apply, gapVec_apply, hgap0, hgap1]; ring
+    rw [nonuniformity_eq_sqrt_ratio (by rw [hs1]; positivity), hs1, hs2,
+      Fintype.card_fin, Nat.cast_ofNat,
+      show cG * Real.sqrt 2 = Real.sqrt (cG ^ 2 * 2) by
+        rw [Real.sqrt_mul (sq_nonneg cG), Real.sqrt_sq hcG.1.le]]
+    refine Real.sqrt_le_sqrt ?_
+    rw [le_div_iff₀ (sq_pos_of_pos (by positivity))]
+    have hMcG : (1 - cG) * M = 1 := by dsimp only [M]; exact mul_div_cancel₀ 1 h1cG_pos.ne'
+    have hsq_lin : (cG * (M + 2)) ^ 2 ≤ (M + 1) ^ 2 :=
+      pow_le_pow_left₀ (mul_nonneg hcG.1.le (by linarith)) (by linarith [hcG.2]) 2
+    nlinarith
+  have hfGap_pos : 0 < fGap P α₀ := by
+    rw [F_gap_def]
+    refine mul_pos (div_pos (nonuniformity_pos _) (mul_pos (mul_pos
+      (Nat.cast_pos.mpr Fintype.card_pos) P.hβ) (pow_pos (nonuniformity_pos _) 3))) ?_
+    rw [Fin.sum_univ_two, ha0_norm, ha1_norm, hκ0, hκ1]; norm_num
+  have hobj_diff : 0 < (primalObj P α₀).toReal - (primalObj P αStar).toReal := by
+    have h0_eq : (primalObj P α₀).toReal = (M + 2) ^ 2 / 4 + 1 := by
+      rw [primalObj_apply, show dataVec P α₀ = 0 by simp [dataVec_apply, α₀],
+        show P.f 0 = (M + 2) ^ 2 / 4 + 1 by
+          change ‖(0 : H) - y‖ ^ 2 = _; rw [norm_sub_rev, sub_zero, EuclideanSpace.norm_sq_eq]
+          simp [y, Fin.sum_univ_two]; ring,
+        show (∑ i : Fin 2, P.g i (α₀ i)) = ((0 : ℝ) : EReal) by
+          rw [Fin.sum_univ_two]
+          change lipschitzingReg 1 2 (α₀ 0) + lipschitzingReg 1 2 (α₀ 1) = _
+          rw [lipschitzingReg_of_abs_le (by simp [α₀]),
+            lipschitzingReg_of_abs_le (by simp [α₀])]; simp [α₀],
+        ← EReal.coe_add, EReal.toReal_coe, add_zero]
+    have hStar_eq : (primalObj P αStar).toReal = M ^ 2 / 4 + 2 := by
+      have hdataStar : dataVec P αStar - y = WithLp.toLp 2 ![M / 2, 1] := by
+        rw [dataVec_apply, Fin.sum_univ_two]; ext i
+        change (WithLp.ofLp ((αStar 0 • a0 + αStar 1 • a1) - y)) i =
+          (WithLp.ofLp (WithLp.toLp 2 ![M / 2, 1])) i
+        rw [WithLp.ofLp_sub, Pi.sub_apply, WithLp.ofLp_add, Pi.add_apply,
+          WithLp.ofLp_smul, WithLp.ofLp_smul, Pi.smul_apply, Pi.smul_apply,
+          smul_eq_mul, smul_eq_mul]
+        fin_cases i <;> simp [αStar, a0, a1, y]; ring
+      rw [primalObj_apply, show P.f (dataVec P αStar) = M ^ 2 / 4 + 1 by
+          change ‖dataVec P αStar - y‖ ^ 2 = _; rw [hdataStar, EuclideanSpace.norm_sq_eq]
+          simp [Fin.sum_univ_two]; ring,
+        show (∑ i : Fin 2, P.g i (αStar i)) = ((1 : ℝ) : EReal) by
+          rw [Fin.sum_univ_two]
+          change lipschitzingReg 1 2 (αStar 0) + lipschitzingReg 1 2 (αStar 1) = _
+          rw [lipschitzingReg_of_abs_le (by dsimp only [αStar]; norm_num),
+            lipschitzingReg_of_abs_le (by dsimp only [αStar]; norm_num)]
+          dsimp only [αStar]; norm_num,
+        ← EReal.coe_add, EReal.toReal_coe]; ring
+    linarith
+  have hstep_exact : ∀ {k : ℕ} (ω : Fin k → Fin 2),
+      (∀ j, P.g j (pol.iterate α₀ ω j) ≠ ⊤) →
+      ∀ i, IsExactCoordStep P (pol.iterate α₀ ω) (pol.step ω (pol.iterate α₀ ω) i) i := by
+    intro k ω hdom i
+    set α := pol.iterate α₀ ω
+    refine (isExactCoordStep_iff P α (pol.step ω α i) i).mpr ⟨optU α i - α i, rfl, fun Δ' ↦ ?_⟩
+    by_cases hfeas : |α i + Δ'| ≤ 2
+    · have hval : ∀ δ : ℝ, |α i + δ| ≤ 2 →
+          primalObj P (coordUpdate α i δ) =
+            ((‖dataVec P α + δ • P.a i - y‖ ^ 2 + |α i + δ| +
+              ∑ j ∈ Finset.univ.erase i, |α j| : ℝ) : EReal) := fun δ hδ ↦ by
+        rw [primalObj_apply, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
+        have hdata : dataVec P (coordUpdate α i δ) = dataVec P α + δ • P.a i := by
+          rw [dataVec_apply, dataVec_apply, ← Finset.add_sum_erase _ _ (Finset.mem_univ i),
+            ← Finset.add_sum_erase _ _ (Finset.mem_univ i), coordUpdate_self, add_smul,
+            Finset.sum_congr rfl fun j hj ↦ by rw [coordUpdate_of_ne α (Finset.ne_of_mem_erase hj)]]
+          abel
+        have hgi : P.g i (coordUpdate α i δ i) = ((|α i + δ| : ℝ) : EReal) := by
+          rw [coordUpdate_self]; change lipschitzingReg 1 2 (α i + δ) = _
+          rw [lipschitzingReg_of_abs_le hδ, one_mul]
+        have herase : ∑ j ∈ Finset.univ.erase i, P.g j (coordUpdate α i δ j) =
+            ((∑ j ∈ Finset.univ.erase i, |α j| : ℝ) : EReal) := by
+          have hcongr : ∑ j ∈ Finset.univ.erase i, P.g j (coordUpdate α i δ j) =
+              ∑ j ∈ Finset.univ.erase i, ((|α j| : ℝ) : EReal) :=
+            Finset.sum_congr rfl fun j hj ↦ by
+              rw [coordUpdate_of_ne α (Finset.ne_of_mem_erase hj)]
+              have hle2 : |α j| ≤ 2 := (lipschitzingReg_ne_top_iff 1 2 _).mp (hdom j)
+              change lipschitzingReg 1 2 (α j) = _
+              rw [lipschitzingReg_of_abs_le hle2, one_mul]
+          rw [hcongr]
+          induction Finset.univ.erase i using Finset.induction_on with
+          | empty => simp
+          | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, ih, ← EReal.coe_add]
+        have hf_eq' : P.f (dataVec P (coordUpdate α i δ)) =
+            ‖dataVec P α + δ • P.a i - y‖ ^ 2 := by rw [hdata]
+        rw [hf_eq', hgi, herase, ← EReal.coe_add, ← EReal.coe_add]; congr 1; ring
+      have hu_spec := (hex_min α i).choose_spec
+      have hmin : ‖dataVec P α + (optU α i - α i) • P.a i - y‖ ^ 2 + |optU α i| ≤
+          ‖dataVec P α + Δ' • P.a i - y‖ ^ 2 + |α i + Δ'| := by
+        have hle : ‖dataVec P α + (optU α i - α i) • P.a i - y‖ ^ 2 + |optU α i| ≤
+            ‖dataVec P α + ((α i + Δ') - α i) • P.a i - y‖ ^ 2 + |α i + Δ'| :=
+          hu_spec.2 (abs_le.mp hfeas : α i + Δ' ∈ Set.Icc (-2 : ℝ) 2)
+        rwa [add_sub_cancel_left] at hle
+      have hval_opt := hval (optU α i - α i) (by rw [add_sub_cancel]; exact abs_le.mpr hu_spec.1)
+      rw [add_sub_cancel] at hval_opt
+      rw [hval_opt, hval Δ' hfeas, EReal.coe_le_coe_iff]; linarith
+    · have htop : primalObj P (coordUpdate α i Δ') = ⊤ := by
+        rw [primalObj_apply, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i),
+          coordUpdate_self, show P.g i (α i + Δ') = ⊤ from
+            lipschitzingReg_of_lt_abs (not_le.mp hfeas),
+          EReal.top_add_of_ne_bot (sum_ereal_ne_bot _ fun j _ ↦
+            ((isProperFun_iff (P.g j)).mp (P.hg_proper j)).1 _),
+          EReal.add_top_of_ne_bot (EReal.coe_ne_bot _)]
+      rw [htop]; exact le_top
+  refine ⟨P, pol, α₀, αStar, 8, ha0_ne, ha1_ne, fun _ ↦ lipschitzingReg_lowerSemicontinuous,
+    hα₀_dom, hStar_obj, hobj_diff, by norm_num, hfGap_pos, hχF.le.trans hcF, hχG, fun _ ↦ rfl,
+    @hstep_exact, ?_, ?_, ?_⟩
+  · intro k hk ω; obtain rfl : k = 0 := by omega
+    rw [CDPolicy.iterate_zero]; exact hχF.le.trans hcF
+  · intro k hk ω; obtain rfl : k = 0 := by omega
+    rw [CDPolicy.iterate_zero]; exact hχG
+  · intro k hk; obtain rfl : k = 0 := by omega
+    rw [CDPolicy.expectation_zero]; exact hres_sum.le
 
 /-- **Worst-case threshold vs. uniform sampling (Section 3.2.1, L791)**: since
 $\chi(\vec{F}) \le \sqrt{n}$, whenever $\chi(\vec{G}) \ge n^{1/6}$ we have
@@ -693,7 +1043,7 @@ sampling. -/
 theorem gapwise_vs_uniform_threshold [Nonempty ι] (P : PrimalDualSetup ι H)
     (α : ι → ℝ)
     (hG : ((Fintype.card ι : ℝ) ^ ((1 : ℝ) / 6)) ≤ nonuniformity (gapVec P α)) :
-    F_gap P α ≤ F_genconv P α (fun _ ↦ 1 / (Fintype.card ι : ℝ)) := by
+    fGap P α ≤ fGenconv P α (fun _ ↦ 1 / (Fintype.card ι : ℝ)) := by
   set n : ℝ := (Fintype.card ι : ℝ)
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr Fintype.card_pos
   have hn_ne : n ≠ 0 := hn_pos.ne'
@@ -708,7 +1058,7 @@ theorem gapwise_vs_uniform_threshold [Nonempty ι] (P : PrimalDualSetup ι H)
   have hratio : nonuniformity (residualNormSqVec P α) / (nonuniformity (gapVec P α)) ^ 3 ≤ 1 :=
     (div_le_one (pow_pos (nonuniformity_pos _) 3)).mpr (hχF_le.trans hsqrt_le_cube)
   have hunif_eq :
-      F_genconv P α (fun _ ↦ 1 / n) =
+      fGenconv P α (fun _ ↦ 1 / n) =
         (1 / (n * P.β)) * ∑ i, ‖P.a i‖ ^ 2 * (dualResidual P α i) ^ 2 := by
     rw [F_genconv_def]
     have hsub :
@@ -747,9 +1097,9 @@ section AdaptiveUniformMixture
 
 variable {ι : Type*} {H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- **Equation `(16)` (Section 3.3)**: support-set uniform sampling distribution
-$p_i^{(t)} = 1 / m_t$ for $i \in I_t$ ($\kappa_i^{(t)} \ne 0$) and $0$ otherwise
-(with uniform $1/n$ fallback when $I_t = \emptyset$). -/
+/-- **Equation `(16)` (Section 3.3, `adaptive-CD-aistats.tex:807-814`)**:
+support-set uniform sampling distribution $p_i^{(t)} = 1 / m_t$ for $i \in I_t$
+($\kappa_i^{(t)} \ne 0$) and $0$ otherwise (with uniform $1/n$ fallback when $I_t = \emptyset$). -/
 noncomputable def supportSetUniformProb (P : PrimalDualSetup ι H) (α : ι → ℝ)
     [DecidableEq ι] : ι → ℝ :=
   if supportSet P α = ∅ then
@@ -782,7 +1132,8 @@ theorem supportSetUniformProb_isProbVec [DecidableEq ι] [Nonempty ι] (P : Prim
       ext x; simp [mem_supportSet_iff]
     rw [hsum, Finset.sum_const, nsmul_eq_mul, mul_one_div_cancel hcard_pos.ne']
 
-/-- **Equation `(17)` (Section 3.3)**: adaptive residual-norm sampling distribution
+/-- **Equation `(17)` (Section 3.3, `adaptive-CD-aistats.tex:817-820`)**:
+adaptive residual-norm sampling distribution
 $p_i^{(t)} := \frac{|\kappa_i^{(t)}| \|a_i\|}{\sum_j |\kappa_j^{(t)}| \|a_j\|}$
 (with support-set uniform fallback when the denominator vanishes). -/
 noncomputable def adaptiveResidualProb (P : PrimalDualSetup ι H) (α : ι → ℝ)
@@ -815,7 +1166,7 @@ theorem adaptiveResidualProb_isProbVec [DecidableEq ι] [Nonempty ι] (P : Prima
 each active column $a_i$ ($i \in I_t$) is nonzero. -/
 theorem adaptiveResidual_F_genconv [DecidableEq ι] (P : PrimalDualSetup ι H) (α : ι → ℝ)
     (ha : ∀ i ∈ supportSet P α, P.a i ≠ 0) :
-    F_genconv P α (adaptiveResidualProb P α) =
+    fGenconv P α (adaptiveResidualProb P α) =
       (1 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) *
         (∑ j, dualResidual P α j * ‖P.a j‖) ^ 2 := by
   rw [F_genconv_def, adaptiveResidualProb_def]
@@ -847,8 +1198,9 @@ theorem adaptiveResidual_F_genconv [DecidableEq ι] (P : PrimalDualSetup ι H) (
     refine Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ ?_
     rw [mem_supportSet_iff, not_ne_iff] at hi; simp [hi]
 
-/-- **Equation `(18)` (Section 3.3)**: the mixed adaptive & support-set uniform
-distribution $p_i^{(t)} = \frac{\sigma}{m_t} + (1 - \sigma) \frac{|\kappa_i^{(t)}| \|a_i\|}{
+/-- **Equation `(18)` (Section 3.3, `adaptive-CD-aistats.tex:823-830`)**:
+the mixed adaptive & support-set uniform distribution
+$p_i^{(t)} = \frac{\sigma}{m_t} + (1 - \sigma) \frac{|\kappa_i^{(t)}| \|a_i\|}{
 \sum_j |\kappa_j^{(t)}| \|a_j\|}$ on $I_t$ and $0$ outside $I_t$. -/
 noncomputable def mixedAdaptiveUniformProb (P : PrimalDualSetup ι H) (α : ι → ℝ) (σ : ℝ)
     [DecidableEq ι] : ι → ℝ :=
@@ -939,8 +1291,8 @@ theorem mixed_isCoherent [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι 
 $F^{(t)}_{\mathrm{mix}} \le \frac{F^{(t)}_{\mathrm{ada}}}{1 - \sigma}$. -/
 theorem mixed_F_genconv_le [DecidableEq ι] [Nonempty ι] (P : PrimalDualSetup ι H) (α : ι → ℝ)
     {σ : ℝ} (hσ : σ ∈ Set.Ico (0 : ℝ) 1) :
-    F_genconv P α (mixedAdaptiveUniformProb P α σ) ≤
-      F_genconv P α (adaptiveResidualProb P α) / (1 - σ) := by
+    fGenconv P α (mixedAdaptiveUniformProb P α σ) ≤
+      fGenconv P α (adaptiveResidualProb P α) / (1 - σ) := by
   have h1σ_pos : 0 < 1 - σ := sub_pos.mpr hσ.2
   have hβ_pos : 0 < P.β := P.hβ
   have hn_nonneg : (0 : ℝ) ≤ Fintype.card ι := Nat.cast_nonneg _
@@ -1003,9 +1355,9 @@ theorem mixed_inv_pMin_le [DecidableEq ι] (P : PrimalDualSetup ι H) (α : ι �
   have hmul : σ ≤ pMin * (m : ℝ) := (div_le_iff₀ hm_pos).mp hpMin_ge
   linarith
 
-/-- **Equation `(19)` (Section 3.3)**: substituting $F^\circ_{\mathrm{mix}} \le
-\frac{F^\circ_{\mathrm{ada}}}{1 - \sigma}$ and $\frac{1}{p_{\min}} \le \frac{m}{\sigma}$ into the
-iteration-complexity bound `(15)` gives
+/-- **Equation `(19)` (Section 3.3, `adaptive-CD-aistats.tex:839-843`)**:
+substituting $F^\circ_{\mathrm{mix}} \le \frac{F^\circ_{\mathrm{ada}}}{1 - \sigma}$ and
+$\frac{1}{p_{\min}} \le \frac{m}{\sigma}$ into the iteration-complexity bound `(15)` gives
 $T \ge \frac{5 F^\circ_{\mathrm{ada}} n^2}{\varepsilon (1 - \sigma)} +
 \frac{5 \varepsilon_A^{(0)} m}{\varepsilon \sigma} \implies
 T \ge \frac{5 F^\circ_{\mathrm{mix}} n^2}{\varepsilon} +
@@ -1079,7 +1431,7 @@ $F^{(t)}_{\mathrm{imp}} \le \frac{4}{n^2 \beta} \bigl(\sum_j L_j \|a_j\|\bigr)^2
 theorem importanceSampling_F_genconv_le (P : PrimalDualSetup ι H) {L : ι → ℝ}
     (hsupp : ∀ i, HasBoundedSupport (L i) (P.g i)) (α : ι → ℝ) (hα : ∀ i, P.g i (α i) ≠ ⊤)
     (hpos : ∀ i ∈ supportSet P α, 0 < L i * ‖P.a i‖) :
-    F_genconv P α (importanceSamplingProb P L) ≤
+    fGenconv P α (importanceSamplingProb P L) ≤
       (4 / ((Fintype.card ι : ℝ) ^ 2 * P.β)) * (∑ j, L j * ‖P.a j‖) ^ 2 := by
   have hL : ∀ i, 0 ≤ L i := fun i ↦ ((hasBoundedSupport_iff (L i) (P.g i)).mp (hsupp i)).1
   have hβ_pos : 0 < P.β := P.hβ

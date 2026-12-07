@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke Shang, Felix T. S. Chan, Stephen Karungaru,
    Kenji Terada, Zuren Feng, and Liangjun Ke, "Two-stage robust optimization for orienteering
-   problem with stochastic weights", arXiv:1701.00090 (v1), https://arxiv.org/abs/1701.00090.
+   problem with stochastic weights", arXiv:1701.00090 (v3), https://arxiv.org/abs/1701.00090.
    Original paper copyright (c) 2016–2017 the authors, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ public import Papers.arxiv_1701_00090.ConcurrentRecourse
 
 Formalization of Section 4.2 of Ke Shang, Felix T. S. Chan, Stephen Karungaru, Kenji Terada, Zuren
 Feng, and Liangjun Ke, *Two-stage robust optimization for orienteering problem with stochastic
-weights* (`2ro.tex`, `arXiv:1701.00090v1`): the two-stage robust
+weights* (`2ro.tex`, `arXiv:1701.00090v3`): the two-stage robust
 concurrent-recourse model (`Two-stage-Concurrent`, `\label{2roc:1}`), the static robust
 concurrent-recourse model (`Static-Concurrent`, `\label{sro:2}`, `\label{sroc:2}`), their exact
 equivalence under box uncertainty (Theorem 2, `\label{thm:3}`), and a concrete 2D Euclidean

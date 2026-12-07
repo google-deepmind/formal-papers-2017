@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -20,7 +20,7 @@ public import Mathlib.Order.CompleteLattice.Basic
 # Weighted Transition Systems, Image Sets, and Generalized Weighted Bisimulation
 
 This module formalizes Section 2 of *Reasoning About Bounds in Weighted Transition Systems*
-(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`). It defines weighted transition
+(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`). It defines weighted transition
 systems (`WeightedTransitionSystem`), image-finiteness (`WeightedTransitionSystem.IsImageFinite`),
 image sets `theta`, lower/upper transition bounds `thetaLower` and `thetaUpper` valued in
 `EReal`, classical weighted bisimulation (`IsWeightedBisimulation`, `WeightedBisimilar`),
@@ -56,7 +56,7 @@ and formalizes the robot vacuum cleaner and strict-coarseness benchmark examples
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 2):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 2):
   - Definition 2.1 (WTS & image-finite): `WeightedTransitionSystem`,
     `WeightedTransitionSystem.IsImageFinite`.
   - Definition 2.2: `WeightedTransitionSystem.theta`, `thetaLower`, `thetaUpper`.

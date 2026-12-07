@@ -60,25 +60,28 @@ classes `Quotient (termSetoid X) ≃ QQMorphismStructure X`.
 
 Corresponds to `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 3.2 (lines 616–714):
 
-- Problem 3.12 and Construction 3.13 (`compatible_qq_from_term`):
+- Problem 3.12 (`problem:term-to-compatible-qmor`) and Construction 3.13
+  (`compatible_qq_from_term`):
   `compatibleQQFromTerm`, `compatible_compatibleQQFromTerm`,
   `eq_compatibleQQFromTerm_of_compatible`.
-- Problem 3.14 and Construction 3.15 (`compatible_term_from_qq`):
+- Problem 3.14 (`problem:qmor-to-compatible-term`) and Construction 3.15
+  (`compatible_term_from_qq`):
   `compatibleTermFromQQ`, `compatible_compatibleTermFromQQ`,
   `compatibleQQFromTerm_compatibleTermFromQQ`.
-- Problem 3.16 and Construction 3.17 (`weq_cwf'_sty'`):
+- Problem 3.16 (`problem:weq-term-qmor`) and Construction 3.17 (`construction:weq-term-qmor`,
+  `weq_cwf'_sty'`):
   `TermStructureIso`, `compatibleTermFromQQCompatibleQQFromTermIso`,
   `compatibleQQFromTerm_eq_iff_nonempty_iso`, `termGroupoidEquivQQMorphism`,
   `termQuotientEquivQQMorphism`, `termSigmaQuotientEquivQQMorphism`,
   `objExtTermGroupoidEquivObjExtQQ`, `objExtTermQuotientEquivObjExtQQ`.
-- Example 3.20 (lines 688–714):
+- Example 3.20 (`ex:no-bijec-in-zf`, lines 688–714):
   `terminalTy`, `terminalObjExt`, `terminalObjExt_eq_of_ty_eq`, `instUniqueObjExtTerminalTy`,
   `instUniqueQQMorphismTerminalObjExt`, `termStructureTerminalObjExtEquiv`,
   `nonempty_termEquivQQMorphism_terminalObjExt_iff`,
   `isEmpty_termEquivQQMorphism_terminalObjExt_of_distinct_singletons`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -131,7 +134,7 @@ lemma q_congr_arg {X : ObjExtStructure C} (Z : QQMorphismStructure X)
     {Γ' Γ : C} {f₁ f₂ : Γ' ⟶ Γ} (h : f₁ = f₂) (A : X.ty.obj (op Γ)) :
     (compextcompare X.ext (by rw [h])).hom ≫ Z.q f₂ A = Z.q f₁ A := by
   subst h
-  simp
+  exact Category.id_comp (Z.q f₁ A)
 
 /-- Two natural transformations out of `Y.tm` are equal whenever they agree on every generic
 variable term `Y.te A`. -/
@@ -168,10 +171,10 @@ private lemma compatibleQQFromTerm_sq_comm (Y : TermStructure X) {Γ' Γ : C} (f
   rw [yonedaEquiv_symm_naturality_right, Y.p_te, yonedaEquiv_symm_naturality_left]
   simp
 
-/-- Given a term-structure `Y` over `X`, constructs the canonical split `q`-morphism structure over
-`X` (`compatible_qq_from_term`) using the universal property of `Y.isPullback` and full
-faithfulness of the Yoneda embedding. -/
-noncomputable def compatibleQQFromTerm (Y : TermStructure X) : QQMorphismStructure X where
+/-- Problem 3.12 / Construction 3.13 (`problem:term-to-compatible-qmor`): given a
+term-structure `Y` over `X`, constructs the canonical split `q`-morphism structure over `X`
+(`compatible_qq_from_term`) using `Y.isPullback` and full faithfulness of `yoneda`. -/
+@[expose] noncomputable def compatibleQQFromTerm (Y : TermStructure X) : QQMorphismStructure X where
   q {Γ' Γ} f A := Yoneda.fullyFaithful.preimage
     ((Y.isPullback A).lift
       (yonedaEquiv.symm (Y.te (X.ty.map f.op A)))
@@ -321,10 +324,11 @@ private lemma compatibleTermFromQQ_map_sq {Γ₁ Γ₂ : Cᵒᵖ} (f : Γ₁ ⟶
     (f.unop ≫ s) ≫ X.π A = 𝟙 Γ₂.unop ≫ f.unop := by
   rw [Category.assoc, hs, Category.comp_id, Category.id_comp]
 
-/-- Given a `q`-morphism structure `Z` over `X`, constructs a term-structure over `X`
+/-- Problem 3.14 / Construction 3.15 (`problem:qmor-to-compatible-term`): given a
+`q`-morphism structure `Z` over `X`, constructs a term-structure over `X`
 (`compatible_term_from_qq`) whose terms over `Γ` are pairs `(A, s)` of a type `A` and a section
 `s` of `X.π A`, reindexed by pulling back along `Z.isPullback`. -/
-noncomputable def compatibleTermFromQQ (Z : QQMorphismStructure X) : TermStructure X where
+@[expose] noncomputable def compatibleTermFromQQ (Z : QQMorphismStructure X) : TermStructure X where
   tm :=
     { obj := fun Γ ↦
         Σ A : X.ty.obj Γ, { s : Γ.unop ⟶ X.ext Γ.unop A // s ≫ X.π A = 𝟙 Γ.unop }
@@ -594,14 +598,14 @@ lemma TermStructureIso.ext_hom {Y₁ Y₂ : TermStructure X} {e₁ e₂ : TermSt
   TermStructureIso.ext (Iso.ext h)
 
 /-- Identity isomorphism on a term-structure `Y`. -/
-@[simps]
+@[expose, simps]
 def TermStructureIso.refl (Y : TermStructure X) : TermStructureIso Y Y where
   iso := Iso.refl Y.tm
   p_comm := by simp
   te_comm _ := rfl
 
 /-- Inverse of a term-structure isomorphism. -/
-@[simps]
+@[expose, simps]
 def TermStructureIso.symm {Y₁ Y₂ : TermStructure X} (e : TermStructureIso Y₁ Y₂) :
     TermStructureIso Y₂ Y₁ where
   iso := e.iso.symm
@@ -611,7 +615,7 @@ def TermStructureIso.symm {Y₁ Y₂ : TermStructure X} (e : TermStructureIso Y�
     simpa [← NatTrans.comp_app] using h
 
 /-- Composition of term-structure isomorphisms. -/
-@[simps]
+@[expose, simps]
 def TermStructureIso.trans {Y₁ Y₂ Y₃ : TermStructure X}
     (e₁ : TermStructureIso Y₁ Y₂) (e₂ : TermStructureIso Y₂ Y₃) :
     TermStructureIso Y₁ Y₃ where
@@ -683,7 +687,7 @@ instance instSubsingletonTermObjHom (X : ObjExtStructure C) (Y₁ Y₂ : TermObj
   TermStructureIso.subsingleton Y₁.toTerm Y₂.toTerm
 
 /-- Equivalence relation on `TermStructure X` identifying canonically isomorphic term-structures. -/
-def termSetoid {C : Type u} [Category.{v} C] (X : ObjExtStructure C) :
+@[expose] def termSetoid {C : Type u} [Category.{v} C] (X : ObjExtStructure C) :
     Setoid (TermStructure X) where
   r Y₁ Y₂ := Nonempty (TermStructureIso Y₁ Y₂)
   iseqv :=
@@ -698,6 +702,7 @@ lemma termSetoid_iff {Y₁ Y₂ : TermStructure X} :
 
 /-- Canonical isomorphism `compatibleTermFromQQ (compatibleQQFromTerm Y) ≅ Y` of term-structures
 over `X`. -/
+@[expose]
 noncomputable def compatibleTermFromQQCompatibleQQFromTermIso (Y : TermStructure X) :
     TermStructureIso (compatibleTermFromQQ (compatibleQQFromTerm Y)) Y where
   iso := NatIso.ofComponents
@@ -809,8 +814,10 @@ theorem compatibleQQFromTerm_eq_iff_nonempty_iso {Y₁ Y₂ : TermStructure X} :
       (e.compatible_iff (compatibleQQFromTerm Y₁)).mp (compatible_compatibleQQFromTerm Y₁)
     exact eq_compatibleQQFromTerm_of_compatible hcompat
 
-/-- Groupoid equivalence (`weq_cwf'_sty'`) between the groupoid of term-structures over `X` and
-the discrete groupoid of `q`-morphism structures over `X`. -/
+/-- Problem 3.16 (`problem:weq-term-qmor`) / Construction 3.17
+(`construction:weq-term-qmor`, `weq_cwf'_sty'`): groupoid equivalence between the
+groupoid of term-structures over `X` and `Discrete (QQMorphismStructure X)`. -/
+@[expose]
 noncomputable def termGroupoidEquivQQMorphism (X : ObjExtStructure C) :
     TermObj X ≌ Discrete (QQMorphismStructure X) where
   functor :=
@@ -833,9 +840,10 @@ noncomputable def termGroupoidEquivQQMorphism (X : ObjExtStructure C) :
     (fun _ ↦ Subsingleton.elim _ _)
   functor_unitIso_comp := fun _ ↦ Subsingleton.elim _ _
 
-/-- Quotient bijection (`weq_cwf'_sty'`) between isomorphism classes of term-structures over `X`
-and `q`-morphism structures over `X`. -/
-noncomputable def termQuotientEquivQQMorphism (X : ObjExtStructure C) :
+/-- Problem 3.16 (`problem:weq-term-qmor`) / Construction 3.17
+(`construction:weq-term-qmor`, `weq_cwf'_sty'`): quotient bijection between isomorphism
+classes of term-structures over `X` and `q`-morphism structures over `X`. -/
+@[expose] noncomputable def termQuotientEquivQQMorphism (X : ObjExtStructure C) :
     Quotient (termSetoid X) ≃ QQMorphismStructure X where
   toFun := Quotient.lift compatibleQQFromTerm fun _ _ h ↦
     compatibleQQFromTerm_eq_iff_nonempty_iso.mpr h
@@ -854,9 +862,10 @@ lemma termQuotientEquivQQMorphism_symm_apply (X : ObjExtStructure C)
     (termQuotientEquivQQMorphism X).symm Z = ⟦compatibleTermFromQQ Z⟧ :=
   rfl
 
-/-- Total-space quotient equivalence (`weq_cwf'_sty'`): equivalence on total
-spaces over `ObjExtStructure C`, acting as the identity on the first component. -/
-noncomputable def termSigmaQuotientEquivQQMorphism (C : Type u) [Category.{v} C] :
+/-- Problem 3.16 (`problem:weq-term-qmor`) / Construction 3.17
+(`construction:weq-term-qmor`, `weq_cwf'_sty'`): total-space quotient equivalence over
+`ObjExtStructure C`, acting as the identity on the first component. -/
+@[expose] noncomputable def termSigmaQuotientEquivQQMorphism (C : Type u) [Category.{v} C] :
     (Σ X : ObjExtStructure C, Quotient (termSetoid X)) ≃
       Σ X : ObjExtStructure C, QQMorphismStructure X :=
   Equiv.sigmaCongrRight fun X ↦ termQuotientEquivQQMorphism X
@@ -904,7 +913,7 @@ instance instSubsingletonObjExtTermIso (P₁ P₂ : ObjExtTermObj C) :
     exact congrArg (ObjExtTermIso.mk h₁) (Subsingleton.elim t₁ t₂)⟩
 
 /-- Inverse of an `ObjExtTermIso`. -/
-def ObjExtTermIso.symm {P₁ P₂ : ObjExtTermObj C} (e : ObjExtTermIso P₁ P₂) :
+@[expose] def ObjExtTermIso.symm {P₁ P₂ : ObjExtTermObj C} (e : ObjExtTermIso P₁ P₂) :
     ObjExtTermIso P₂ P₁ :=
   ⟨e.objExtEq.symm, by
     obtain ⟨X₁, Y₁⟩ := P₁
@@ -915,7 +924,7 @@ def ObjExtTermIso.symm {P₁ P₂ : ObjExtTermObj C} (e : ObjExtTermIso P₁ P�
     exact t.symm⟩
 
 /-- Composition of `ObjExtTermIso`s. -/
-def ObjExtTermIso.trans {P₁ P₂ P₃ : ObjExtTermObj C}
+@[expose] def ObjExtTermIso.trans {P₁ P₂ P₃ : ObjExtTermObj C}
     (e₁ : ObjExtTermIso P₁ P₂) (e₂ : ObjExtTermIso P₂ P₃) : ObjExtTermIso P₁ P₃ :=
   ⟨e₁.objExtEq.trans e₂.objExtEq, by
     obtain ⟨X₁, Y₁⟩ := P₁
@@ -946,7 +955,7 @@ instance instSubsingletonObjExtTermObjHom (P₁ P₂ : ObjExtTermObj C) :
 
 /-- Equivalence relation on `(Σ X : ObjExtStructure C, TermStructure X)` identifying pairs with
 equal object extension structure and isomorphic term-structures. -/
-def objExtTermSetoid (C : Type u) [Category.{v} C] :
+@[expose] def objExtTermSetoid (C : Type u) [Category.{v} C] :
     Setoid (Σ X : ObjExtStructure C, TermStructure X) where
   r P₁ P₂ := Nonempty (ObjExtTermIso ⟨P₁.1, P₁.2⟩ ⟨P₂.1, P₂.2⟩)
   iseqv :=
@@ -972,10 +981,11 @@ lemma compatibleQQFromTerm_sigma_eq_of_iso {P₁ P₂ : ObjExtTermObj C}
   subst h
   rw [compatibleQQFromTerm_eq_iff_nonempty_iso.mpr ⟨t⟩]
 
-/-- Total-space groupoid equivalence (`weq_cwf'_sty'`): equivalence between
+/-- Problem 3.16 (`problem:weq-term-qmor`) / Construction 3.17
+(`construction:weq-term-qmor`, `weq_cwf'_sty'`): total-space groupoid equivalence between
 `ObjExtTermObj C` and `Discrete (Σ X : ObjExtStructure C, QQMorphismStructure X)`, preserving the
 first component `ObjExtStructure C` on the nose. -/
-noncomputable def objExtTermGroupoidEquivObjExtQQ (C : Type u) [Category.{v} C] :
+@[expose] noncomputable def objExtTermGroupoidEquivObjExtQQ (C : Type u) [Category.{v} C] :
     ObjExtTermObj C ≌ Discrete (Σ X : ObjExtStructure C, QQMorphismStructure X) where
   functor :=
     { obj := fun P ↦ Discrete.mk ⟨P.toObjExt, compatibleQQFromTerm P.toTerm⟩
@@ -1001,9 +1011,10 @@ noncomputable def objExtTermGroupoidEquivObjExtQQ (C : Type u) [Category.{v} C] 
     (fun _ ↦ Subsingleton.elim _ _)
   functor_unitIso_comp := fun _ ↦ Subsingleton.elim _ _
 
-/-- Total-space quotient bijection (`weq_cwf'_sty'`): bijection between
+/-- Problem 3.16 (`problem:weq-term-qmor`) / Construction 3.17
+(`construction:weq-term-qmor`, `weq_cwf'_sty'`): total-space quotient bijection between
 isomorphism classes of pairs `(X, Y)` and pairs `(X, Z)`, acting as the identity on `X`. -/
-noncomputable def objExtTermQuotientEquivObjExtQQ (C : Type u) [Category.{v} C] :
+@[expose] noncomputable def objExtTermQuotientEquivObjExtQQ (C : Type u) [Category.{v} C] :
     Quotient (objExtTermSetoid C) ≃ Σ X : ObjExtStructure C, QQMorphismStructure X where
   toFun := Quotient.lift (fun P ↦ ⟨P.1, compatibleQQFromTerm P.2⟩)
     fun _ _ ⟨e⟩ ↦ compatibleQQFromTerm_sigma_eq_of_iso e
@@ -1031,19 +1042,20 @@ section TerminalCategoryExample
 
 open CategoryTheory.Limits
 
-/-- The terminal type presheaf on the terminal category `Discrete PUnit.{v + 1}` (Example 3.20). -/
-def terminalTy : (Discrete PUnit.{v + 1})ᵒᵖ ⥤ Type v :=
+/-- Example 3.20 (`ex:no-bijec-in-zf`): the terminal type presheaf on the terminal category
+`Discrete PUnit.{v + 1}`. -/
+@[expose] def terminalTy : (Discrete PUnit.{v + 1})ᵒᵖ ⥤ Type v :=
   (Functor.const _).obj PUnit.{v + 1}
 
-/-- The canonical object extension structure on the terminal category `Discrete PUnit.{v + 1}`
-with terminal type presheaf `terminalTy` (Example 3.20). -/
-def terminalObjExt : ObjExtStructure (Discrete PUnit.{v + 1}) where
+/-- Example 3.20 (`ex:no-bijec-in-zf`): the canonical object extension structure on
+`Discrete PUnit.{v + 1}` with terminal type presheaf `terminalTy`. -/
+@[expose] def terminalObjExt : ObjExtStructure (Discrete PUnit.{v + 1}) where
   ty := terminalTy.{v}
   ext _ _ := Discrete.mk PUnit.unit
   π _ := 𝟙 _
 
-/-- There is a unique object extension structure on `Discrete PUnit.{v + 1}` extending `terminalTy`
-(Example 3.20). -/
+/-- Example 3.20 (`ex:no-bijec-in-zf`): there is a unique object extension structure on
+`Discrete PUnit.{v + 1}` extending `terminalTy`. -/
 theorem terminalObjExt_eq_of_ty_eq (X : ObjExtStructure (Discrete PUnit.{v + 1}))
     (hty : X.ty = terminalTy.{v}) : X = terminalObjExt.{v} := by
   obtain ⟨ty, ext, π⟩ := X
@@ -1059,14 +1071,15 @@ theorem terminalObjExt_eq_of_ty_eq (X : ObjExtStructure (Discrete PUnit.{v + 1})
   subst hπ
   rfl
 
-/-- Bundled uniqueness of the object extension structure on `(Discrete PUnit.{v + 1}, terminalTy)`
-(Example 3.20). -/
+/-- Example 3.20 (`ex:no-bijec-in-zf`): bundled uniqueness of the object extension
+structure on `(Discrete PUnit.{v + 1}, terminalTy)`. -/
 instance instUniqueObjExtTerminalTy :
     Unique { X : ObjExtStructure (Discrete PUnit.{v + 1}) // X.ty = terminalTy.{v} } where
   default := ⟨terminalObjExt.{v}, rfl⟩
   uniq X := Subtype.ext (terminalObjExt_eq_of_ty_eq X.1 X.2)
 
-/-- There is a unique `q`-morphism structure on `terminalObjExt` (Example 3.20). -/
+/-- Example 3.20 (`ex:no-bijec-in-zf`): there is a unique `q`-morphism structure on
+`terminalObjExt`. -/
 instance instUniqueQQMorphismTerminalObjExt :
     Unique (QQMorphismStructure terminalObjExt.{v}) where
   default :=
@@ -1097,9 +1110,9 @@ lemma terminalObjExt_term_eq (Y : TermStructure terminalObjExt.{v})
   rw [hl, Category.id_comp] at hfst
   exact (yonedaEquiv.symm.injective hfst).symm
 
-/-- Term-structures on `terminalObjExt` correspond precisely to singleton types in `Type v`
-(Example 3.20). -/
-def termStructureTerminalObjExtEquiv :
+/-- Example 3.20 (`ex:no-bijec-in-zf`): term-structures on `terminalObjExt` correspond
+precisely to singleton types in `Type v`. -/
+@[expose] def termStructureTerminalObjExtEquiv :
     TermStructure terminalObjExt.{v} ≃ Σ T : Type v, Unique T where
   toFun Y :=
     ⟨Y.tm.obj (op (Discrete.mk PUnit.unit)),
@@ -1153,8 +1166,9 @@ def termStructureTerminalObjExtEquiv :
     rcases P with ⟨T, hT⟩
     exact Sigma.ext rfl (heq_of_eq (Subsingleton.elim _ _))
 
-/-- Exact criterion for Example 3.20: on `terminalObjExt`, a bijection between term-structures and
-`q`-morphism structures exists if and only if all singleton types in `Type v` are equal. -/
+/-- Example 3.20 (`ex:no-bijec-in-zf`, exact criterion): on `terminalObjExt`, a bijection
+between term-structures and `q`-morphism structures exists iff all singleton types in `Type v`
+are equal. -/
 theorem nonempty_termEquivQQMorphism_terminalObjExt_iff :
     Nonempty (TermStructure terminalObjExt.{v} ≃ QQMorphismStructure terminalObjExt.{v}) ↔
       ∀ (T₁ T₂ : Type v), Unique T₁ → Unique T₂ → T₁ = T₂ := by
@@ -1179,9 +1193,9 @@ theorem nonempty_termEquivQQMorphism_terminalObjExt_iff :
              left_inv := fun Y ↦ (hU.uniq Y).symm
              right_inv := fun _ ↦ Subsingleton.elim _ _ }⟩
 
-/-- Example 3.20 separation consequence: whenever two distinct singleton types exist in `Type v`
-(as in set-theoretic / Grothendieck-universe semantics), there is no bijection between
-term-structures and `q`-morphism structures on `terminalObjExt`. -/
+/-- Example 3.20 (`ex:no-bijec-in-zf`, separation consequence): whenever two distinct
+singleton types exist in `Type v` (as in Grothendieck-universe semantics), there is no bijection
+between term-structures and `q`-morphism structures on `terminalObjExt`. -/
 theorem isEmpty_termEquivQQMorphism_terminalObjExt_of_distinct_singletons
     (h : ∃ T₁ T₂ : Type v, Nonempty (Unique T₁) ∧ Nonempty (Unique T₂) ∧ T₁ ≠ T₂) :
     IsEmpty (TermStructure terminalObjExt.{v} ≃ QQMorphismStructure terminalObjExt.{v}) := by

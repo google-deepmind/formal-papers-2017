@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import TauCeti.Analysis.ODE.Gronwall.Interior
 # Stability and Instability by First-Order Linearization
 
 This module formalizes (under standard Lean axioms) Theorem 4.2 of Araujo, Lemos, Alves, and
-Pedroso (`arXiv:1705.02373v1`) on uniform asymptotic stability and Floquet instability of
+Pedroso (`arXiv:1705.02373v3`) on uniform asymptotic stability and Floquet instability of
 nonlinearly perturbed systems `X' = A(t)X + F(t, X)` with `‖F(t, X)‖ = o(‖X‖)`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ nonlinearly perturbed systems `X' = A(t)X + F(t, X)` with `‖F(t, X)‖ = o(‖
 
 ## Source correspondence
 
-- Source file: `arXiv:1705.02373v1` (`main.tex`, Section 4, lines 604–622).
+- Source file: `arXiv:1705.02373v3` (`main.tex`, Section 4, lines 604–622).
 - Theorem 4.2: `thm4_2_uniform_asymptotic_stability`, `thm4_2_instability_counterexample`,
   `thm4_2_instability_repaired`.
 

@@ -59,7 +59,7 @@ point symmetry generators and `X_{14}(f)`, and supplies the non-constant polynom
   condition is `f_t - f_{xx} - f_{yy} - f_{zz} = 0` (`IsHeatSolAt`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -70,12 +70,14 @@ open scoped ContDiff
 /-! ### Analytic Prolongation Coefficients and Diffusion Residual -/
 
 /-- First prolongation coefficient `ζ_i[X, u](x) = D_i(η) - ∑ j, u_j D_i(ξ^j)` along `u`. -/
+@[expose]
 def pr1Coeff (X : PointVectorField) (u : (Fin 4 → ℝ) → ℝ) (i : Fin 4) (x : Fin 4 → ℝ) : ℝ :=
   partialDir i (fun y ↦ X.η y (u y)) x -
     ∑ j : Fin 4, partialDir j u x * partialDir i (fun y ↦ X.ξ j y (u y)) x
 
 /-- Second prolongation coefficient
 `ζ_{i₁ i₂}[X, u](x) = D_{i₂}(ζ_{i₁}) - ∑ j, u_{j i₁} D_{i₂}(ξ^j)` along `u`. -/
+@[expose]
 def pr2Coeff (X : PointVectorField) (u : (Fin 4 → ℝ) → ℝ) (i₁ i₂ : Fin 4)
     (x : Fin 4 → ℝ) : ℝ :=
   partialDir i₂ (pr1Coeff X u i₁) x -
@@ -83,6 +85,7 @@ def pr2Coeff (X : PointVectorField) (u : (Fin 4 → ℝ) → ℝ) (i₁ i₂ : F
       partialDir i₂ (fun y ↦ X.ξ j y (u y)) x
 
 /-- Heat operator residual `u_t - (u_{xx} + u_{yy} + u_{zz})` evaluated at `x`. -/
+@[expose]
 def heatResidual (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
   partialDir 0 u x -
     (partialDir 1 (partialDir 1 u) x +
@@ -90,9 +93,11 @@ def heatResidual (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
      partialDir 3 (partialDir 3 u) x)
 
 /-- Pointwise diffusion equation predicate `u_t = u_{xx} + u_{yy} + u_{zz}` at `x`. -/
+@[expose]
 def IsHeatSolAt (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : Prop := heatResidual u x = 0
 
 /-- Global diffusion equation predicate `IsHeatSolAt u x` for all `x : Fin 4 → ℝ`. -/
+@[expose]
 def IsHeatSol (u : (Fin 4 → ℝ) → ℝ) : Prop := ∀ x, IsHeatSolAt u x
 
 /-- Equivalence between `WeylCalculus.IsHeatSolution u` and `ContDiff ℝ ∞ u ∧ IsHeatSol u`. -/
@@ -103,6 +108,7 @@ theorem isHeatSolution_iff_isHeatSol (u : (Fin 4 → ℝ) → ℝ) :
   rw [IsHeatSolAt, heatResidual, sub_eq_zero]
 
 /-- Action of `pr^{(2)} X` on `u_t - (u_{xx} + u_{yy} + u_{zz})` along `u` at `x`. -/
+@[expose]
 def pr2HeatResidual (X : PointVectorField) (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) : ℝ :=
   pr1Coeff X u 0 x - (pr2Coeff X u 1 1 x + pr2Coeff X u 2 2 x + pr2Coeff X u 3 3 x)
 
@@ -168,21 +174,26 @@ inductive FullJetVar : Type
   deriving DecidableEq
 
 /-- Embed a base polynomial in `t, x, y, z` into `MvPolynomial FullJetVar ℝ`. -/
+@[expose]
 def fullLiftBase (p : MvPolynomial (Fin 4) ℝ) : MvPolynomial FullJetVar ℝ :=
   MvPolynomial.rename FullJetVar.base p
 
 /-- Formal jet variable `u`. -/
+@[expose]
 def fullJetU0 : MvPolynomial FullJetVar ℝ := MvPolynomial.X (FullJetVar.uDeriv 0)
 
 /-- Formal first-derivative jet variable `u_i`. -/
+@[expose]
 def fullJetU1 (i : Fin 4) : MvPolynomial FullJetVar ℝ :=
   MvPolynomial.X (FullJetVar.uDeriv (Pi.single i 1))
 
 /-- Formal second-derivative jet variable `u_{i₁ i₂}`. -/
+@[expose]
 def fullJetU2 (i₁ i₂ : Fin 4) : MvPolynomial FullJetVar ℝ :=
   MvPolynomial.X (FullJetVar.uDeriv (Pi.single i₁ 1 + Pi.single i₂ 1))
 
 /-- Formal total derivative operator `D_i` on `MvPolynomial FullJetVar ℝ`. -/
+@[expose]
 def fullTotalDeriv (i : Fin 4) :
     Derivation ℝ (MvPolynomial FullJetVar ℝ) (MvPolynomial FullJetVar ℝ) :=
   MvPolynomial.mkDerivation ℝ fun v ↦
@@ -234,18 +245,21 @@ theorem fullTotalDeriv_comm (i j : Fin 4) (P : MvPolynomial FullJetVar ℝ) :
       rw [add_right_comm α (Pi.single j 1) (Pi.single i 1)]; ring
 
 /-- First formal prolongation coefficient `ζ_i = D_i(f u) - ∑ j, u_j D_i(ξ^j)`. -/
+@[expose]
 def pr1PolyCoeff (X : AffinePointVF) (i : Fin 4) : MvPolynomial FullJetVar ℝ :=
   fullTotalDeriv i (fullLiftBase X.f * fullJetU0) -
     ∑ j : Fin 4, fullJetU1 j * fullTotalDeriv i (fullLiftBase (X.ξ j))
 
 /-- Second formal prolongation coefficient
 `ζ_{i₁ i₂} = D_{i₂}(ζ_{i₁}) - ∑ j, u_{j i₁} D_{i₂}(ξ^j)`. -/
+@[expose]
 def pr2PolyCoeff (X : AffinePointVF) (i₁ i₂ : Fin 4) : MvPolynomial FullJetVar ℝ :=
   fullTotalDeriv i₂ (pr1PolyCoeff X i₁) -
     ∑ j : Fin 4, fullJetU2 j i₁ * fullTotalDeriv i₂ (fullLiftBase (X.ξ j))
 
 /-- Recursive prolongation step `ζ_{α, i_s} = D_{i_s}(ζ_α) - ∑ j, u_{α + e_j} D_{i_s}(ξ^j)`
 matching the arbitrary-order recursion formula. -/
+@[expose]
 def prPolyCoeffStep (X : AffinePointVF) (α : Fin 4 → ℕ)
     (ζα : MvPolynomial FullJetVar ℝ) (is : Fin 4) : MvPolynomial FullJetVar ℝ :=
   fullTotalDeriv is ζα -
@@ -289,11 +303,13 @@ theorem pr2PolyCoeff_eq (X : AffinePointVF) (i₁ i₂ : Fin 4) :
   dsimp only [fullJetU2] at hflip; rw [hflip]; ring
 
 /-- Heat operator polynomial `u_t - (u_{xx} + u_{yy} + u_{zz})` in `MvPolynomial FullJetVar ℝ`. -/
+@[expose]
 def heatJetPoly : MvPolynomial FullJetVar ℝ :=
   fullJetU1 0 - (fullJetU2 1 1 + fullJetU2 2 2 + fullJetU2 3 3)
 
 /-- Second-order prolongation operator `pr^{(2)} X` acting on a jet polynomial `F`. Ordered pairs
 `p.1 ≤ p.2` avoid double-counting mixed partials. -/
+@[expose]
 def pr2PolyApply (X : AffinePointVF) (F : MvPolynomial FullJetVar ℝ) :
     MvPolynomial FullJetVar ℝ :=
   ∑ i : Fin 4, fullLiftBase (X.ξ i) * MvPolynomial.pderiv (FullJetVar.base i) F +
@@ -371,6 +387,7 @@ theorem pr2PolyApply_heatJetPoly (X : AffinePointVF) :
 
 /-- Polynomial invariance factor `c_k ∈ ℝ[t, x, y, z]` such that
 `pr^{(2)} X_k (u_t - Δu) = c_k (u_t - Δu)`. -/
+@[expose]
 def heatInvFactor (k : Fin 13) : MvPolynomial (Fin 4) ℝ :=
   let t : MvPolynomial (Fin 4) ℝ := MvPolynomial.X 0
   let x : MvPolynomial (Fin 4) ℝ := MvPolynomial.X 1
@@ -383,6 +400,7 @@ def heatInvFactor (k : Fin 13) : MvPolynomial (Fin 4) ℝ :=
 /-! ### Analytic Jet Evaluation and Smooth Invariance Theorems -/
 
 /-- Convert a multi-index function `Fin 4 → ℕ` to `Fin 4 →₀ ℕ`. -/
+@[expose]
 def toMultiIdx (α : Fin 4 → ℕ) : Fin 4 →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm α
 
@@ -398,6 +416,7 @@ private theorem toMultiIdx_add_single (α : Fin 4 → ℕ) (i : Fin 4) :
   ext j; by_cases h : j = i <;> simp [toMultiIdx, h]
 
 /-- Evaluate a jet polynomial `P : MvPolynomial FullJetVar ℝ` along a function `u` at `x`. -/
+@[expose]
 def fullEvalJet (u : (Fin 4 → ℝ) → ℝ) (x : Fin 4 → ℝ) (P : MvPolynomial FullJetVar ℝ) : ℝ :=
   MvPolynomial.eval
     (fun v ↦ match v with
@@ -482,7 +501,7 @@ theorem fullEvalJet_fullTotalDeriv {u : (Fin 4 → ℝ) → ℝ} (hu : ContDiff 
       have hj : DifferentiableAt ℝ (fun y : Fin 4 → ℝ ↦ y j) x := differentiableAt_apply j x
       have hPj : partialDir i (fun y : Fin 4 → ℝ ↦ y j) x = if j = i then 1 else 0 := by
         have hproj : (fun y : Fin 4 → ℝ ↦ y j) =
-            (ContinuousLinearMap.proj (R := ℝ) (ι := Fin 4) (φ := fun _ ↦ ℝ) j) := rfl
+            (ContinuousLinearMap.proj (R := ℝ) (ι := Fin 4) (φ := fun _ ↦ ℝ) j) := by rfl
         rw [partialDir_def, hproj, ContinuousLinearMap.fderiv]; simp [Pi.single_apply, eq_comm]
       simp only [Derivation.leibniz, fullTotalDeriv_base, smul_eq_mul, fullEvalJet_add,
         fullEvalJet_mul, hP]
@@ -680,11 +699,11 @@ private theorem eval_fullLiftBase_eq (f : FullJetVar → ℝ) (p : MvPolynomial 
 private theorem fullJetU2_symm (a b : Fin 4) : fullJetU2 a b = fullJetU2 b a := by
   simp only [fullJetU2, add_comm]
 
-private theorem fin4_val_0 : (0 : Fin 4).val = 0 := rfl
-private theorem fin4_val_1 : (1 : Fin 4).val = 1 := rfl
-private theorem fin4_val_2 : (2 : Fin 4).val = 2 := rfl
-private theorem fin4_val_3 : (3 : Fin 4).val = 3 := rfl
-private theorem fin13_val_12 : (12 : Fin 13).val = 12 := rfl
+private theorem fin4_val_0 : (0 : Fin 4).val = 0 := by rfl
+private theorem fin4_val_1 : (1 : Fin 4).val = 1 := by rfl
+private theorem fin4_val_2 : (2 : Fin 4).val = 2 := by rfl
+private theorem fin4_val_3 : (3 : Fin 4).val = 3 := by rfl
+private theorem fin13_val_12 : (12 : Fin 13).val = 12 := by rfl
 
 private theorem pr2PolyApply_ptGen_lt6 (k : Fin 13) (hk : k.val < 6) (f : FullJetVar → ℝ) :
     MvPolynomial.eval f (pr1PolyCoeff (ptGen k) 0 -
@@ -783,6 +802,7 @@ theorem ptGenInf_invariance {f : (Fin 4 → ℝ) → ℝ} (hf : ContDiff ℝ ∞
 
 /-- Benchmark non-constant polynomial solution `u(t, x, y, z) = x^2 + 2t` of the (3+1)-D diffusion
 equation, witnessing joint satisfiability of `ContDiff ℝ ∞` and `IsHeatSol`. -/
+@[expose]
 def quadHeatSol (x : Fin 4 → ℝ) : ℝ := x 1 ^ 2 + 2 * x 0
 
 /-- Smoothness of `quadHeatSol`. -/

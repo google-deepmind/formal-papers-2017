@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_1701_00519.Defs
-public import Mathlib.Analysis.SpecificLimits.Basic
 
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
 
 /-!
@@ -20,9 +20,9 @@ import Mathlib.Tactic
 
 This module formalizes the harmonic-sum partition construction, the space
 $X = \{\mu, \nu\} \cup \mathbb{N}_+$, the quasimetric $d$, the shift self-map $\varphi$, the
-$H$-distance property, and Properties 1–2 of Example 3.3 (`\label{E3.3}`, lines 565–727) from
-Mitrofan M. Choban and Vasile Berinde, *Two open problems in the fixed point theory of
-contractive type mappings on first-countable quasimetric spaces* (`arXiv:1701.00519v1`),
+$H$-distance property, and Properties 1–2 of Example 3.3 (`main.tex`, lines 565–727) from
+Mitrofan M. Choban and Vasile Berinde, *Two open problems in the fixed point theory of contractive
+type mappings on first-countable quasimetric spaces* (`arXiv:1701.00519v1`),
 verified under standard Lean axioms.
 
 ## Main declarations
@@ -39,10 +39,10 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Example 3.3 (`\label{E3.3}`, lines 565–727).
+- `main.tex`, Example 3.3 (lines 565–727).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function PaperLib Set TopologicalSpace Topology
 
@@ -53,6 +53,7 @@ namespace Papers.arxiv_1701_00519
 section HarmonicPartition
 
 /-- Partial harmonic sum $\sum_{m = a}^{b} m^{-1}$. -/
+@[expose]
 noncomputable def harmonicPartial (a b : ℕ) : ℝ :=
   ∑ m ∈ Finset.Icc a b, ((m : ℕ) : ℝ)⁻¹
 
@@ -139,6 +140,7 @@ theorem exists_harmonicPartial_ge_one (a : ℕ) (ha : 1 ≤ a) :
   exact ⟨2 ^ K, haK, by linarith⟩
 
 /-- Least integer $b \ge a$ such that $\sum_{m = a}^b m^{-1} \ge 1$. -/
+@[expose]
 noncomputable def nextHarmonicCut (a : ℕ) (ha : 1 ≤ a) : ℕ :=
   Nat.find (exists_harmonicPartial_ge_one a ha)
 
@@ -163,8 +165,9 @@ private lemma lt_nextHarmonicCut_of_two_le {a : ℕ} (ha : 2 ≤ a) :
     rw [one_div]; exact inv_anti₀ (by norm_num) (by exact_mod_cast ha)
   linarith
 
-/-- Inductive construction of $(i_n, k_n)_{n \ge 0}$ in Example 3.3 (`\label{E3.3}`,
-lines 566–572), with $i_0 = 1$. -/
+/-- Inductive construction of $(i_n, k_n)_{n \ge 0}$ in Example 3.3 (`main.tex`, lines 566–572),
+with $i_0 = 1$. -/
+@[expose]
 noncomputable def ex33Seq : ℕ → {p : ℕ × ℕ // 1 ≤ p.1 ∧ p.1 < p.2}
   | 0 => ⟨(1, nextHarmonicCut 1 le_rfl + 1), le_rfl,
       Nat.lt_succ_of_le (le_nextHarmonicCut 1 le_rfl)⟩
@@ -179,9 +182,11 @@ noncomputable def ex33Seq : ℕ → {p : ℕ × ℕ // 1 ≤ p.1 ∧ p.1 < p.2}
       Nat.lt_succ_of_le (le_nextHarmonicCut iNext (by omega))⟩
 
 /-- Sequence $(i_n)_{n \ge 0}$ partitioning $\mathbb{N}_+$ in Example 3.3. -/
+@[expose]
 noncomputable def ex33I (n : ℕ) : ℕ := (ex33Seq n).1.1
 
 /-- Midpoint sequence $(k_n)_{n \ge 0}$ in Example 3.3. -/
+@[expose]
 noncomputable def ex33K (n : ℕ) : ℕ := (ex33Seq n).1.2
 
 lemma ex33I_zero : ex33I 0 = 1 := rfl
@@ -262,6 +267,7 @@ lemma exists_ex33Block (m : ℕ+) : ∃ n : ℕ, (m : ℕ) < ex33I (n + 1) := by
   exact h1.trans (ex33I_strictMono (Nat.lt_add_one (m : ℕ)))
 
 /-- Unique block index $n \in \mathbb{N}$ such that $i_n \le m < i_{n+1}$. -/
+@[expose]
 noncomputable def ex33Block (m : ℕ+) : ℕ :=
   Nat.find (exists_ex33Block m)
 
@@ -298,19 +304,22 @@ $m \in \mathbb{N}_+$. -/
 abbrev Ex33Space := Bool ⊕ ℕ+
 
 /-- Unclamped harmonic distance formula from $\mu$ to $m \in \mathbb{N}_+$ in `(C3)`–`(C5)`. -/
+@[expose]
 noncomputable def ex33RawMu (m : ℕ+) : ℝ :=
   let n := ex33Block m; let k := ex33K n
   if (m : ℕ) < k then harmonicPartial (ex33I n) m
   else if (m : ℕ) = k then 1 else harmonicPartial (m + 1) (ex33I (n + 1))
 
 /-- Unclamped harmonic distance formula from $\nu$ to $m \in \mathbb{N}_+$ in `(C3)`–`(C5)`. -/
+@[expose]
 noncomputable def ex33RawNu (m : ℕ+) : ℝ :=
   let n := ex33Block m; let k := ex33K n
   if (m : ℕ) < k then harmonicPartial (m + 1) k
   else if (m : ℕ) = k then ((k : ℕ) : ℝ)⁻¹ else harmonicPartial k m
 
-/-- The quasimetric $d : X \times X \to \mathbb{R}_+$ of Example 3.3 (`\label{E3.3}`,
+/-- The quasimetric $d : X \times X \to \mathbb{R}_+$ of Example 3.3 (`main.tex`, lines 583–598,
 conditions `(C1)`–`(C5)`). -/
+@[expose]
 noncomputable def ex33Dist : Ex33Space → Ex33Space → ℝ
   | .inl b₁, .inl b₂ => if b₁ = b₂ then 0 else 1
   | .inl true, .inr m => min 1 (ex33RawMu m)
@@ -394,8 +403,9 @@ lemma ex33Dist_nu_of_gt {m : ℕ+} (h : ex33K (ex33Block m) < (m : ℕ)) :
     ex33Dist (Sum.inl false) (Sum.inr m) = min 1 (harmonicPartial (ex33K (ex33Block m)) m) := by
   rw [ex33Dist_def]; dsimp only; rw [ex33RawNu_of_gt h]
 
-/-- The self-map $\varphi : X \to X$ of Example 3.3 (`\label{E3.3}`, line 602):
+/-- The self-map $\varphi : X \to X$ of Example 3.3 (`main.tex`, line 602):
 $\varphi(\mu) = \mu$, $\varphi(\nu) = \nu$, and $\varphi(m) = m + 1$. -/
+@[expose]
 def ex33Map : Ex33Space → Ex33Space
   | .inl b => .inl b
   | .inr m => .inr (m + 1)
@@ -408,6 +418,7 @@ lemma ex33Map_def :
 @[simp, grind =] lemma ex33Map_inr (m : ℕ+) : ex33Map (Sum.inr m) = Sum.inr (m + 1) := rfl
 
 /-- Shift of a positive natural number $m \in \mathbb{N}_+$ by $n \in \mathbb{N}$. -/
+@[expose]
 def ex33AddNat (m : ℕ+) (n : ℕ) : ℕ+ :=
   ⟨(m : ℕ) + n, Nat.add_pos_left m.2 n⟩
 
@@ -427,7 +438,7 @@ lemma ex33Map_iterate_inr (m : ℕ+) (n : ℕ) :
     rw [Function.iterate_succ_apply', ih, ex33Map_inr]
     exact congrArg Sum.inr (Subtype.ext (Nat.add_assoc (m : ℕ) n 1))
 
-/-- The fixed point set of $\varphi$ is $\{\mu, \nu\}$ (`\label{E3.3}`, line 603). -/
+/-- The fixed point set of $\varphi$ is $\{\mu, \nu\}$ (`main.tex`, line 603). -/
 theorem ex33Map_fixedPt_iff (x : Ex33Space) :
     Function.IsFixedPt ex33Map x ↔ x = Sum.inl true ∨ x = Sum.inl false := by
   cases x with
@@ -626,7 +637,7 @@ end BoundsAndHDistance
 
 section PropertiesOneTwo
 
-/-- **Property 1** of Example 3.3 (`\label{E3.3}`, lines 605–608): every Cauchy sequence in
+/-- **Property 1** of Example 3.3 (`main.tex`, lines 605–608): every Cauchy sequence in
 $(X, d)$ is eventually constant, hence $(X, d)$ is complete (`IsComplete ex33Dist`). -/
 theorem ex33_property_1 : IsComplete ex33Dist := by
   have hd : IsDistance ex33Dist := ex33Dist_isHDistance.isDistance
@@ -881,7 +892,7 @@ private lemma ex33Dist_nu_triangle (a c : ℕ+) (hac : a ≠ c) :
               ((harmonicPartial_anti_left (by omega)).trans (harmonicPartial_mono_right (by omega)))
           linarith [harmonicPartial_nonneg (ex33K (ex33Block a)) a]
 
-/-- **Property 2** of Example 3.3 (`\label{E3.3}`, lines 610–727): $(X, d)$ is a
+/-- **Property 2** of Example 3.3 (`main.tex` lines 610–727): $(X, d)$ is a
 $T_0$-quasimetric space (`Metric.IsT0QuasiMetric ex33Dist`). -/
 theorem ex33_property_2 : Metric.IsT0QuasiMetric ex33Dist := by
   rw [Metric.isT0QuasiMetric_iff]

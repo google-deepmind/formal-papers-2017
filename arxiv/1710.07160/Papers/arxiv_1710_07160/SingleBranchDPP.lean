@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module proves the dynamic programming principles and continuity of single-branch
 state-constraint and exit-time value functions on half-lines `[a, ∞)` and `(-∞, b]` for
-Bagagiolo and Maggistro (`arXiv:1710.07160v1`) under standard Lean axioms.
+Bagagiolo and Maggistro (`arXiv:1710.07160v3`) under standard Lean axioms.
 
 ## Main declarations
 

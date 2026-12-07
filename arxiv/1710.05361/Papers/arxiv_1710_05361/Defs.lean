@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    Akhlad Iqbal, "A note on $p^\lambda$-convex set in a complete Riemannian manifold",
-   arXiv:1710.05361v1, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
+   arXiv:1710.05361v2, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import TauCeti.Geometry.Manifold.Riemannian.PathELength
 This file develops the foundational definitions and basic properties for radial contractions,
 direction functions, geodesic convexity, $p^\lambda$-convexity, and total $p$-convexity on smooth
 boundaryless Riemannian manifolds and finite-dimensional real inner-product spaces, in Lean with
-standard axioms, following `arXiv:1710.05361v1`.
+standard axioms, following `arXiv:1710.05361v2`.
 
 ## Main declarations
 

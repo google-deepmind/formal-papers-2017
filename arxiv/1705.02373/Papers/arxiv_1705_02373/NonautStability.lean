@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ This module defines Lyapunov stability, uniform stability, uniform asymptotic st
 instability for nonautonomous differential systems `X' = f t X` on `EuclideanSpace ℝ (Fin n)`,
 together with radial ball clamping for local-to-global forward continuation, the continuous linear
 propagator `propCLM`, Duhamel's variation-of-constants formula, and periodic propagator
-decomposition used in Sections 4 and 5 of Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v1`).
+decomposition used in Sections 4 and 5 of Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v3`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ decomposition used in Sections 4 and 5 of Araujo, Lemos, Alves, and Pedroso (`ar
 
 ## Source correspondence
 
-- Source file: `arXiv:1705.02373v1` (`main.tex`, Section 4, lines 591–622).
+- Source file: `arXiv:1705.02373v3` (`main.tex`, Section 4, lines 591–622).
 
 ## Formalization notes
 

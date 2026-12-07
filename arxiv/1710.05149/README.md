@@ -1,5 +1,7 @@
 # Resource Allocation for D2D Communications Underlaying a NOMA-Based Cellular Network (`arXiv:1710.05149v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Yijin Pan, Cunhua Pan, Zhaohui Yang, and Ming Chen's paper *Resource Allocation for D2D Communications Underlaying a NOMA-Based Cellular Network*, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_1710_05149`.
 
 ## Formalization Notes

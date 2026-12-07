@@ -48,8 +48,8 @@ contractive type mappings on first-countable quasimetric spaces* (`arXiv:1701.00
 
 ## Source correspondence
 
-- `main.tex`, Section 1 (`\label{eq-1}`, lines 163–271), Section 2
-  (lines 277–291), and Section 4 (lines 900–919).
+- `main.tex`, Section 1 (Equation `(1)`, lines 163–271), Section 2 (Equation `(2)`, lines 277–291),
+  and Section 4 (lines 900–919).
 
 ## Formalization notes
 
@@ -58,7 +58,7 @@ general distance functions without ball regularity (Section 1, line 199, disprov
 `not_t0Space_weakMetricTopology_of_isDistance`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function PaperLib Set TopologicalSpace Topology
 open scoped NNReal
@@ -74,6 +74,7 @@ variable {X : Type*}
 /-- A nonnegative binary function $d : X \times X \to \mathbb{R}$ is a *distance* on $X$ if
 $d(x, y) + d(y, x) = 0 \iff x = y$, equivalently `QuasiUniformity.IsPremetric d` together with
 mutual zero-distance separation. -/
+@[expose]
 def IsDistance (d : X → X → ℝ) : Prop :=
   QuasiUniformity.IsPremetric d ∧ ∀ ⦃x y : X⦄, d x y = 0 → d y x = 0 → x = y
 
@@ -125,6 +126,7 @@ theorem isDistance_of_isWeakMetric {d : X → X → ℝ} (hd : Metric.IsWeakMetr
   ⟨hd.isQuasiPseudometric.isPremetric, fun _ _ h _ ↦ hd.eq_of_eq_zero h⟩
 
 /-- Sum along a finite intermediate chain $x \to z_1 \to \dots \to z_n \to y$. -/
+@[expose]
 def chainSum (ρ : X → X → ℝ) (x y : X) : List X → ℝ
   | [] => ρ x y
   | z :: zs => ρ x z + chainSum ρ z y zs
@@ -147,7 +149,8 @@ private lemma le_chainSum_of_triangle {ρ : X → X → ℝ}
     linarith
 
 /-- The associate functional $\bar\rho(x, y) = \inf \{\rho(x, z_1) + \dots + \rho(z_n, y)\}$ of
-Equation `(1)`. -/
+Equation `(1)` (`main.tex`, Section 1, lines 166–172). -/
+@[expose]
 noncomputable def associateFunctional (ρ : X → X → ℝ) (x y : X) : ℝ :=
   sInf (Set.range (chainSum ρ x y))
 
@@ -196,6 +199,7 @@ variable {X : Type*}
 
 /-- A sequence $u : \mathbb{N} \to X$ *converges* to $x \in X$ with respect to $d$ if
 $\lim_{n \to \infty} d(x, u_n) = 0$. -/
+@[expose]
 def ConvergesTo (d : X → X → ℝ) (u : ℕ → X) (x : X) : Prop :=
   Filter.Tendsto (fun n ↦ d x (u n)) Filter.atTop (nhds 0)
 
@@ -363,6 +367,7 @@ theorem not_t0Space_weakMetricTopology_of_isDistance :
 
 /-- A sequence $u : \mathbb{N} \to X$ is *Cauchy* (fundamental) in $(X, d)$ if
 $\lim_{n, m \to \infty} d(u_n, u_m) = 0$. -/
+@[expose]
 def IsCauchySeq (d : X → X → ℝ) (u : ℕ → X) : Prop :=
   ∀ ε > 0, ∃ N : ℕ, ∀ m n : ℕ, N ≤ m → N ≤ n → d (u m) (u n) < ε
 
@@ -401,6 +406,7 @@ lemma isCauchySeq_const {d : X → X → ℝ} (hd : IsDistance d) (x : X) :
 
 /-- A distance space $(X, d)$ is *complete* if every Cauchy sequence converges to some point in
 $X$. -/
+@[expose]
 def IsComplete (d : X → X → ℝ) : Prop :=
   ∀ u : ℕ → X, IsCauchySeq d u → ∃ x : X, ConvergesTo d u x
 
@@ -422,6 +428,7 @@ section DistanceClasses
 variable {X : Type*}
 
 /-- A distance $d$ is *symmetric* if $d(x, y) = d(y, x)$ for all $x, y \in X$. -/
+@[expose]
 def IsSymmetricDistance (d : X → X → ℝ) : Prop :=
   IsDistance d ∧ ∀ x y : X, d x y = d y x
 
@@ -443,6 +450,7 @@ lemma IsSymmetricDistance.symm {d : X → X → ℝ} (hd : IsSymmetricDistance d
 /-- A distance $d$ on $X$ is an *$N$-distance* (condition `(N)`) if for each $x \in X$ and
 $\varepsilon > 0$ there exists $\delta > 0$ such that $d(x, y) \le \delta$ and $d(y, z) \le \delta$
 imply $d(x, z) \le \varepsilon$. -/
+@[expose]
 def IsNDistance (d : X → X → ℝ) : Prop :=
   IsDistance d ∧ ∀ x : X, ∀ ε > 0, ∃ δ > 0, ∀ y z : X, d x y ≤ δ → d y z ≤ δ → d x z ≤ ε
 
@@ -468,6 +476,7 @@ lemma IsNDistance.exists_delta {d : X → X → ℝ} (hd : IsNDistance d) (x : X
 /-- A distance $d$ on $X$ is an *$F$-distance* or *Fréchet distance* (condition `(F)`) if for
 each $\varepsilon > 0$ there exists $\delta > 0$ such that $d(x, y) \le \delta$ and
 $d(y, z) \le \delta$ imply $d(x, z) \le \varepsilon$. -/
+@[expose]
 def IsFDistance (d : X → X → ℝ) : Prop :=
   IsDistance d ∧ ∀ ε > 0, ∃ δ > 0, ∀ x y z : X, d x y ≤ δ → d y z ≤ δ → d x z ≤ ε
 
@@ -504,6 +513,7 @@ theorem isNDistance_of_isT0QuasiMetric {d : X → X → ℝ} [Metric.IsT0QuasiMe
 /-- A distance space $(X, d)$ is an *$H$-distance space* if for any two distinct points
 $x, y \in X$ there exists $\delta > 0$ such that $d(x, z) + d(y, z) \ge \delta$ for all $z \in X$.
 -/
+@[expose]
 def IsHDistance (d : X → X → ℝ) : Prop :=
   IsDistance d ∧ ∀ ⦃x y : X⦄, x ≠ y → ∃ δ > 0, ∀ z : X, δ ≤ d x z + d y z
 
@@ -569,7 +579,7 @@ theorem IsHDistance.eq_of_convergesTo {d : X → X → ℝ} (hd : IsHDistance d)
   have h2 := hN₂ N (le_max_right N₁ N₂)
   linarith [hsum (u N)]
 
-/-- Nedev's theorem (`\cite{SN}`, Theorem 3): a distance space $(X, d)$ is an $H$-distance space if
+/-- Nedev's theorem (Nedev [SN], Theorem 3): a distance space $(X, d)$ is an $H$-distance space if
 and only if every convergent sequence has a unique limit point. -/
 theorem isHDistance_iff_unique_limit {d : X → X → ℝ} (hd : IsDistance d) :
     IsHDistance d ↔ ∀ (u : ℕ → X) (x y : X), ConvergesTo d u x → ConvergesTo d u y → x = y := by
@@ -619,7 +629,7 @@ theorem IsNDistance.forwardOpenBall_mem_nhds {d : X → X → ℝ} (hN : IsNDist
   exact Filter.mem_of_superset (hU_open.mem_nhds hxU) fun y ⟨s, hs, hsub⟩ ↦
     hsub (by simpa [QuasiUniformity.mem_forwardOpenBall, hN.isDistance.self y] using hs)
 
-/-- Every $N$-distance space $(X, \mathcal{T}(d))$ is first-countable (`\cite{SN}`, Theorem 4). -/
+/-- Every $N$-distance space $(X, \mathcal{T}(d))$ is first-countable (Nedev [SN], Theorem 4). -/
 theorem IsNDistance.firstCountableTopology {d : X → X → ℝ} (hN : IsNDistance d) :
     @FirstCountableTopology X (Metric.weakMetricTopology d) := by
   let _ : TopologicalSpace X := Metric.weakMetricTopology d
@@ -679,7 +689,9 @@ section Mappings
 variable {X : Type*}
 
 /-- A self-map $\varphi : X \to X$ is *$\lambda$-Lipschitzian* ($\lambda \ge 0$) with respect to
-$d$ if $d(\varphi(x), \varphi(y)) \le \lambda \cdot d(x, y)$ for all $x, y \in X$. -/
+$d$ if $d(\varphi(x), \varphi(y)) \le \lambda \cdot d(x, y)$ for all $x, y \in X$ (Equation `(2)`,
+`main.tex`, Section 2, line 284). -/
+@[expose]
 def IsLipschitzWith (d : X → X → ℝ) (lam : ℝ) (φ : X → X) : Prop :=
   0 ≤ lam ∧ ∀ x y : X, d (φ x) (φ y) ≤ lam * d x y
 
@@ -694,6 +706,7 @@ lemma isLipschitzWith_iff {d : X → X → ℝ} {lam : ℝ} {φ : X → X} :
 
 /-- A self-map $\varphi : X \to X$ is a *$\lambda$-contraction* if it is $\lambda$-Lipschitzian
 with $0 \le \lambda < 1$. -/
+@[expose]
 def IsContractionWith (d : X → X → ℝ) (lam : ℝ) (φ : X → X) : Prop :=
   0 ≤ lam ∧ lam < 1 ∧ ∀ x y : X, d (φ x) (φ y) ≤ lam * d x y
 
@@ -717,6 +730,7 @@ lemma IsContractionWith.isQuasiContractionWith {d : X → X → ℝ} {lam : ℝ}
   hφ.2.2
 
 /-- A self-map $\varphi : X \to X$ is *nonexpansive* if it is $1$-Lipschitzian. -/
+@[expose]
 def IsNonexpansive (d : X → X → ℝ) (φ : X → X) : Prop :=
   IsLipschitzWith d 1 φ
 
@@ -760,6 +774,7 @@ variable {X : Type*}
 /-- The local quasi-triangle condition of Theorem 2.6: there exist $\delta > 0$
 and $a \ge 1$ such that $d(x, y) \le \delta$ and $d(y, z) \le \delta$ imply
 $d(x, z) \le a [d(x, y) + d(y, z)]$. -/
+@[expose]
 def IsLocalBMetric (d : X → X → ℝ) (δ a : ℝ) : Prop :=
   IsDistance d ∧ 0 < δ ∧ 1 ≤ a ∧
     ∀ x y z : X, d x y ≤ δ → d y z ≤ δ → d x z ≤ a * (d x y + d y z)
@@ -798,6 +813,7 @@ theorem IsLocalBMetric.isNDistance {d : X → X → ℝ} {δ a : ℝ} (hb : IsLo
 
 /-- A sequence $u : \mathbb{N} \to X$ is *dislocated convergent* ($s$-convergent) to $x \in X$ if
 $\lim_{n \to \infty} (d(u_n, x) + d(x, u_n)) = 0$. -/
+@[expose]
 def DislocatedConvergesTo (d : X → X → ℝ) (u : ℕ → X) (x : X) : Prop :=
   Filter.Tendsto (fun n ↦ Metric.sumSymmetrizeDist d (u n) x) Filter.atTop (nhds 0)
 
@@ -815,6 +831,7 @@ lemma dislocatedConvergesTo_iff {d : X → X → ℝ} {u : ℕ → X} {x : X} :
 
 /-- A distance space $(X, d)$ is *dislocated complete* if every Cauchy sequence in $(X, d)$ is
 dislocated convergent to some point in $X$. -/
+@[expose]
 def IsDislocatedComplete (d : X → X → ℝ) : Prop :=
   ∀ u : ℕ → X, IsCauchySeq d u → ∃ x : X, DislocatedConvergesTo d u x
 

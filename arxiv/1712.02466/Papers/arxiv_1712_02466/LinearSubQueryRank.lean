@@ -30,7 +30,7 @@ Eq. (24)), and sub-query matrix rank identities for linear capacity-achieving co
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 3.2: `vecRow_mul_mul` (`Proposition 1`),
   `vecRow_add_smul` (`Proposition 1`),
   `condEntropyBaseQ_A_subset_eq_rank` (`Lemma 6`, Eq. (24)),
@@ -40,7 +40,7 @@ In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
 
 ## Formalization notes
 
-In `SCIS_coded_Scheme.tex:321-334` (`arXiv:1712.02466v1`), `Proposition 2` (Eq. (26)) derives
+In `SCIS_coded_Scheme.tex:321-334` (`arXiv:1712.02466v3`), `Proposition 2` (Eq. (26)) derives
 $\mathrm{rank}(\tilde{Q}_{\theta,\theta}^{\Gamma}) = \frac{KL}{N}$ by applying `Lemma 5` (Eq. (21))
 to $\Lambda = \bar{\theta}$, which requires $M \ge 2$ so that $\bar{\theta}$ is nonempty (see
 `README.md` `## Formalization Notes`); `subQueryMatrix_rank_theta_subset_expected` and

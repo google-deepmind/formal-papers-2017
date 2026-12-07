@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ery Arias-Castro, Jue Wang, "RANSAC
-   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v5,
+   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v1,
    https://arxiv.org/abs/1711.11220. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Finrank
 # Counterexamples and Non-Vacuity Witnesses
 
 Machine-checked counterexamples for the compiled-statement discrepancies in Arias-Castro and Wang,
-*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v5`), together
+*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v1`), together
 with joint non-vacuity witnesses showing that the standing assumptions and repaired theorems are
 non-trivially inhabited on genuine Euclidean point configurations.
 

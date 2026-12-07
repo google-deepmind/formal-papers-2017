@@ -1,8 +1,10 @@
 module
 
+public import PaperLib.Topology.LocallyCompactGroupLie.HilbertSchmidt
 public import Papers.arxiv_1711_05418.Defs
-public import Papers.arxiv_1711_05418.SchattenCriteria
+public import TauCeti.Analysis.OperatorIdeal.Family.Schatten
 
+import Papers.arxiv_1711_05418.SchattenCriteria
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 
 /-!
@@ -16,16 +18,8 @@ for Fourier-like integral transforms, proved under standard Lean axioms.
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 1, 3.1, and 5.2.2 (`\label{th:HeisenbergTint}`,
-`\label{eqheisenbergTint}`, `\label{DS1int}`, `\label{esssupdiseq2bisint}`,
-`\label{esssupdist2eq2int}`, `\label{heisnew2int}`, `\label{thdsold}`, `\label{eqdsold}`,
-`\label{localT1}`, `\label{localT1eq1}`, `\label{localT1eq2}`, `\label{eq:classineq}`,
-`\label{localT1eq3}`, `\label{cor1}`, `\label{localT1eq4}`, `\label{cor2}`,
-`\label{esssupdisteq1}`, `\label{esssupdist2eq2}`, `\label{esssupdisteq3}`, `\label{localT2}`,
-`\label{localT2eq1}`, `\label{esssupdiseq1bis}`, `\label{localT2eq2}`, `\label{esssupdiseq2bis}`,
-`\label{localT2eq3}`, `\label{esssupdiseq3bis}`, `\label{localT2eq4}`, `\label{thheisenbergnew}`,
-`\label{heisnew1}`, `\label{heisnew2}`, `\label{heisnew3}`, `\label{dsnew}`,
-`\label{eqconstantf}`, `\label{varn0}`, `\label{varn0biss}`).
+(`arXiv:1711.05418v1`), Section 3.1 (`main.tex:684-718`, Theorem 3.1, Theorem 3.2, and Equations
+`(3.1)`–`(3.5)`).
 -/
 
 public section
@@ -115,44 +109,55 @@ private lemma integrable_timeLimitingOp {S : Set (EuclideanSpace ℝ (Fin d))}
     (coeFn_timeLimitingOp T.hcm.measure S hS g).symm
 
 private lemma integral_norm_kernel_sq_le {S : Set (EuclideanSpace ℝ (Fin d))}
-    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hS_fin : T.hcm.measure S ≠ ∞) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∈ T.hcm.cone) :
     ∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure ≤ T.cK ^ 2 * T.hcm.measure.real S := by
   have : Fact (T.hcm.measure S < ∞) := ⟨hS_fin.lt_top⟩
   refine (integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ sq_nonneg _) (integrable_const _)
-    (Eventually.of_forall fun x ↦ pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x ξ)
-      2)).trans_eq (by rw [setIntegral_const, smul_eq_mul, mul_comm])
+    (ae_restrict_of_ae (T.hcm.ae_mem_cone.mono fun x hx ↦
+      pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x hx ξ hξ) 2))).trans_eq
+    (by rw [setIntegral_const, smul_eq_mul, mul_comm])
 
 private lemma memLp_kernelSliceLp {S : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
-    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) :
-    MemLp (S.indicator fun x ↦ star (T.kernel x ξ)) 2 T.hcm.measure :=
+    (hS_fin : T.hcm.measure S ≠ ∞) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∈ T.hcm.cone) :
+    MemLp (S.indicator fun x ↦ star (T.kernel x ξ)) 2 T.hcm.measure := by
   have : Fact (T.hcm.measure S < ∞) := ⟨hS_fin.lt_top⟩
-  (memLp_indicator_iff_restrict hS.nullMeasurableSet).mpr (MemLp.of_bound
-    (continuous_star.comp (T.kernel_continuous.comp
-      (continuous_id.prodMk (continuous_const (y := ξ))))).aestronglyMeasurable T.cK
-    (Eventually.of_forall fun x ↦ by
-      change ‖star (T.kernel x ξ)‖ ≤ T.cK; rw [norm_star]; exact T.kernel_bound x ξ))
+  refine (memLp_indicator_iff_restrict hS.nullMeasurableSet).mpr (MemLp.of_bound ?_ T.cK ?_)
+  · have hres : T.hcm.measure.restrict S = (T.hcm.measure.restrict T.hcm.cone).restrict S := by
+      rw [T.hcm.measure_restrict_cone]
+    have hker : ContinuousOn (fun x ↦ star (T.kernel x ξ)) T.hcm.cone :=
+      continuous_star.comp_continuousOn
+        (T.kernel_continuous.comp (continuous_id.prodMk continuous_const).continuousOn
+          fun _ hx ↦ ⟨hx, hξ⟩)
+    rw [hres]
+    exact (hker.aestronglyMeasurable T.hcm.cone_measurableSet).restrict
+  · exact ae_restrict_of_ae (T.hcm.ae_mem_cone.mono fun x hx ↦ by
+      change ‖star (T.kernel x ξ)‖ ≤ T.cK; rw [norm_star]; exact T.kernel_bound x hx ξ hξ)
 
 private def kernelSliceLp {S : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
-    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) : Lp ℂ 2 T.hcm.measure :=
-  (T.memLp_kernelSliceLp hS hS_fin ξ).toLp (S.indicator fun x ↦ star (T.kernel x ξ))
+    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) : Lp ℂ 2 T.hcm.measure := by
+  classical
+  exact if hξ : ξ ∈ T.hcm.cone then
+    (T.memLp_kernelSliceLp hS hS_fin hξ).toLp (S.indicator fun x ↦ star (T.kernel x ξ))
+  else 0
 
 private lemma coeFn_kernelSliceLp {S : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
-    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hS_fin : T.hcm.measure S ≠ ∞) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∈ T.hcm.cone) :
     (T.kernelSliceLp hS hS_fin ξ : EuclideanSpace ℝ (Fin d) → ℂ) =ᵐ[T.hcm.measure]
-      S.indicator fun x ↦ star (T.kernel x ξ) :=
-  (T.memLp_kernelSliceLp hS hS_fin ξ).coeFn_toLp
+      S.indicator fun x ↦ star (T.kernel x ξ) := by
+  classical
+  simpa only [kernelSliceLp, hξ, ↓reduceDIte] using (T.memLp_kernelSliceLp hS hS_fin hξ).coeFn_toLp
 
 private lemma inner_kernelSliceLp_eq_integralOp {S : Set (EuclideanSpace ℝ (Fin d))}
-    (hS : MeasurableSet S) (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d))
-    (g : Lp ℂ 2 T.hcm.measure) :
+    (hS : MeasurableSet S) (hS_fin : T.hcm.measure S ≠ ∞) {ξ : EuclideanSpace ℝ (Fin d)}
+    (hξ : ξ ∈ T.hcm.cone) (g : Lp ℂ 2 T.hcm.measure) :
     inner ℂ (T.kernelSliceLp hS hS_fin ξ) g =
       T.integralOp (S.indicator (g : EuclideanSpace ℝ (Fin d) → ℂ)) ξ := by
   rw [L2.inner_def, T.integralOp_def]
-  refine integral_congr_ae ((T.coeFn_kernelSliceLp hS hS_fin ξ).mono fun x hx ↦ ?_)
+  refine integral_congr_ae ((T.coeFn_kernelSliceLp hS hS_fin hξ).mono fun x hx ↦ ?_)
   dsimp only; rw [hx]; by_cases hxS : x ∈ S <;> simp [hxS, mul_comm]
 
 private lemma norm_sq_kernelSliceLp {S : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
-    (hS_fin : T.hcm.measure S ≠ ∞) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hS_fin : T.hcm.measure S ≠ ∞) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∈ T.hcm.cone) :
     ‖T.kernelSliceLp hS hS_fin ξ‖ ^ 2 = ∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure := by
   have h1 := congrArg (RCLike.reCLM (K := ℂ))
     (L2.inner_def (𝕜 := ℂ) (T.kernelSliceLp hS hS_fin ξ) (T.kernelSliceLp hS hS_fin ξ))
@@ -160,7 +165,7 @@ private lemma norm_sq_kernelSliceLp {S : Set (EuclideanSpace ℝ (Fin d))} (hS :
   rw [inner_self_eq_norm_sq (𝕜 := ℂ),
     ← (RCLike.reCLM (K := ℂ)).integral_comp_comm (L2.integrable_inner _ _)] at h1
   rw [h1, ← integral_indicator hS]
-  refine integral_congr_ae ((T.coeFn_kernelSliceLp hS hS_fin ξ).mono fun x hx ↦ ?_)
+  refine integral_congr_ae ((T.coeFn_kernelSliceLp hS hS_fin hξ).mono fun x hx ↦ ?_)
   change RCLike.re (inner ℂ _ _) = _; rw [inner_self_eq_norm_sq (𝕜 := ℂ)]
   rw [hx]; by_cases hxS : x ∈ S <;> simp [hxS]
 
@@ -190,10 +195,11 @@ private lemma hilbertSchmidtEnergy_freqLimitingOp_comp_timeLimitingOp
     rw [← ENNReal.rpow_two, hnorm, enorm_Lp_sq_eq_lintegral, ← lintegral_indicator hF]
     refine lintegral_congr_ae ?_
     filter_upwards [coeFn_timeLimitingOp T.hcm.measure F hF (T.transform h),
-      T.transform_eq_integral h (T.integrable_timeLimitingOp hS hS_fin g)] with ξ h1 h2
+      T.transform_eq_integral h (T.integrable_timeLimitingOp hS hS_fin g),
+      T.hcm.ae_mem_cone] with ξ h1 h2 hξ_cone
     have h3 : ∫ x, h x * T.kernel x ξ ∂T.hcm.measure =
         inner ℂ (T.kernelSliceLp hS hS_fin ξ) g := by
-      rw [T.inner_kernelSliceLp_eq_integralOp hS hS_fin ξ g, T.integralOp_def]
+      rw [T.inner_kernelSliceLp_eq_integralOp hS hS_fin hξ_cone g, T.integralOp_def]
       exact integral_congr_ae ((coeFn_timeLimitingOp T.hcm.measure S hS g).mono fun x hx ↦ by
         dsimp only [h]; rw [hx])
     rw [h1]; by_cases hξ : ξ ∈ F <;> simp [hξ, h2, h3]
@@ -203,13 +209,18 @@ private lemma hilbertSchmidtEnergy_freqLimitingOp_comp_timeLimitingOp
       (T.hcm.measure.restrict F) := by
     have hint := (T.integrable_timeLimitingOp hS hS_fin (b i)).congr
       (coeFn_timeLimitingOp T.hcm.measure S hS (b i))
-    have hcont : Continuous
-        (fun ξ ↦ ‖inner ℂ (T.kernelSliceLp hS hS_fin ξ) (b i)‖ₑ ^ (2 : ℝ)) := by
-      simp_rw [T.inner_kernelSliceLp_eq_integralOp hS hS_fin _ (b i)]
-      exact ENNReal.continuous_rpow_const.comp (T.continuous_integralOp hint).eNorm
-    exact hcont.measurable.aemeasurable
+    have hcont : ContinuousOn
+        (fun ξ ↦ ‖inner ℂ (T.kernelSliceLp hS hS_fin ξ) (b i)‖ₑ ^ (2 : ℝ)) T.hcm.cone := by
+      refine ENNReal.continuous_rpow_const.comp_continuousOn
+        ((T.continuous_integralOp hint).eNorm.congr ?_)
+      intro ξ hξ
+      simp [T.inner_kernelSliceLp_eq_integralOp hS hS_fin hξ (b i)]
+    have hres : T.hcm.measure.restrict F = (T.hcm.measure.restrict T.hcm.cone).restrict F := by
+      rw [T.hcm.measure_restrict_cone]
+    rw [hres]
+    exact (hcont.aestronglyMeasurable T.hcm.cone_measurableSet).aemeasurable.restrict
   rw [← lintegral_tsum hmeas]
-  refine lintegral_congr fun ξ ↦ ?_
+  refine lintegral_congr_ae (ae_restrict_of_ae (T.hcm.ae_mem_cone.mono fun ξ hξ_cone ↦ ?_))
   have hparseval := lp.hasSum_norm (p := 2) (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
     (b.repr (T.kernelSliceLp hS hS_fin ξ))
   simp only [ENNReal.toReal_ofNat, b.repr_apply_apply, b.repr.norm_map, Real.rpow_two] at hparseval
@@ -218,7 +229,7 @@ private lemma hilbertSchmidtEnergy_freqLimitingOp_comp_timeLimitingOp
     rw [← ofReal_norm, norm_inner_symm, ofReal_sq_eq (norm_nonneg _)]
   simp_rw [hpt]
   rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ sq_nonneg _) hparseval.summable, hparseval.tsum_eq,
-    T.norm_sq_kernelSliceLp hS hS_fin ξ]
+    T.norm_sq_kernelSliceLp hS hS_fin hξ_cone]
 
 /-- When $S$ and $F$ have finite $\mu$-measure, $F_F \circ E_S$ is Hilbert–Schmidt. -/
 theorem isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp
@@ -230,8 +241,9 @@ theorem isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp
     T.hilbertSchmidtEnergy_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin b]
   have hle : ∫⁻ ξ in F, ENNReal.ofReal (∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure)
         ∂T.hcm.measure ≤ ENNReal.ofReal (T.cK ^ 2 * T.hcm.measure.real S) * T.hcm.measure F :=
-    (lintegral_mono fun ξ ↦ ENNReal.ofReal_le_ofReal
-      (T.integral_norm_kernel_sq_le hS_fin ξ)).trans_eq (setLIntegral_const _ _)
+    (lintegral_mono_ae (ae_restrict_of_ae (T.hcm.ae_mem_cone.mono fun ξ hξ ↦
+      ENNReal.ofReal_le_ofReal (T.integral_norm_kernel_sq_le hS_fin hξ)))).trans_eq
+      (setLIntegral_const _ _)
   exact ne_top_of_le_ne_top (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hF_fin) hle
 
 /-- Squared Schatten-$2$ norm identity $\|F_F \circ E_S\|_{S_2}^2 =
@@ -248,19 +260,34 @@ theorem sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp
     ContinuousLinearMap.sq_hilbertSchmidtNorm _ b,
     T.hilbertSchmidtEnergy_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin b]
   have : Fact (T.hcm.measure S < ∞) := ⟨hS_fin.lt_top⟩
-  have hφ_cont : Continuous (fun ξ ↦ ∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure) :=
-    continuous_of_dominated (bound := fun _ ↦ T.cK ^ 2)
-      (fun ξ ↦ ((T.kernel_continuous.comp
-        (continuous_id.prodMk continuous_const)).norm.pow 2).aestronglyMeasurable)
-      (fun ξ ↦ Eventually.of_forall fun x ↦ by
-        rw [Real.norm_of_nonneg (sq_nonneg _)]
-        exact pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x ξ) 2)
-      (integrable_const _)
-      (Eventually.of_forall fun x ↦
-        (T.kernel_continuous.comp (continuous_const.prodMk continuous_id)).norm.pow 2)
+  have hresS : T.hcm.measure.restrict S = (T.hcm.measure.restrict T.hcm.cone).restrict S := by
+    rw [T.hcm.measure_restrict_cone]
+  have hφ_cont : ContinuousOn (fun ξ ↦ ∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure)
+      T.hcm.cone := by
+    rw [continuousOn_iff_continuous_domRestrict]
+    refine continuous_of_dominated (bound := fun _ ↦ T.cK ^ 2) ?_ ?_ (integrable_const _) ?_
+    · intro ξ
+      have hker : ContinuousOn (fun x ↦ ‖T.kernel x ξ.1‖ ^ 2) T.hcm.cone :=
+        (T.kernel_continuous.comp (continuous_id.prodMk continuous_const).continuousOn
+          fun _ hx ↦ ⟨hx, ξ.2⟩).norm.pow 2
+      rw [hresS]
+      exact (hker.aestronglyMeasurable T.hcm.cone_measurableSet).restrict
+    · intro ξ
+      filter_upwards [ae_restrict_of_ae T.hcm.ae_mem_cone] with x hx
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) (T.kernel_bound x hx ξ.1 ξ.2) 2
+    · filter_upwards [ae_restrict_of_ae T.hcm.ae_mem_cone] with x hx
+      exact continuousOn_iff_continuous_domRestrict.mp
+        ((T.kernel_continuous.comp (continuous_const.prodMk continuous_id).continuousOn
+          fun _ hξ ↦ ⟨hx, hξ⟩).norm.pow 2)
+  have hresF : T.hcm.measure.restrict F = (T.hcm.measure.restrict T.hcm.cone).restrict F := by
+    rw [T.hcm.measure_restrict_cone]
+  have hφ_meas : AEStronglyMeasurable (fun ξ ↦ ∫ x in S, ‖T.kernel x ξ‖ ^ 2 ∂T.hcm.measure)
+      (T.hcm.measure.restrict F) := by
+    rw [hresF]
+    exact (hφ_cont.aestronglyMeasurable T.hcm.cone_measurableSet).restrict
   exact (integral_eq_lintegral_of_nonneg_ae
-    (Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
-    hφ_cont.aestronglyMeasurable).symm
+    (Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _) hφ_meas).symm
 
 /-- Upper bound $\|F_F \circ E_S\|_{S_2}^2 \le c_{\mathcal{K}}^2 \mu(S) \mu(F)$. -/
 theorem sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp_le
@@ -272,7 +299,8 @@ theorem sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp_le
   have : Fact (T.hcm.measure F < ∞) := ⟨hF_fin.lt_top⟩
   rw [T.sq_toReal_gauge_schatten_two_freqLimitingOp_comp_timeLimitingOp hS hF hS_fin hF_fin]
   exact (integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
-    (integrable_const _) (Eventually.of_forall (T.integral_norm_kernel_sq_le hS_fin))).trans_eq
+    (integrable_const _) (ae_restrict_of_ae (T.hcm.ae_mem_cone.mono fun _ hξ ↦
+      T.integral_norm_kernel_sq_le hS_fin hξ))).trans_eq
     (by rw [setIntegral_const, smul_eq_mul, mul_comm, mul_assoc])
 
 /-- Operator norm bound $\|F_F \circ E_S\|^2 \le c_{\mathcal{K}}^2 \mu(S) \mu(F)$. -/
@@ -418,9 +446,11 @@ theorem measure_pos_of_isEpsBandlimited {ε : ℝ} (hε : ε < 1)
   measure_pos_of_isEpsConcentrated hε hF
     ((T.isEpsBandlimited_iff_transform_isEpsConcentrated ε F hF f).mp hf)
 
-/-- Donoho–Stark uncertainty inequality on $L^2(\varepsilon_1, \varepsilon_2, S, F)$ in
-$\mathbb{R}_{\ge 0}^\infty$: $c_{\mathcal{K}}^{-2} (1 - \sqrt{\varepsilon_1^2 + \varepsilon_2^2})^2
-\le \mu(S)\,\mu(F)$ whenever $\varepsilon_1^2 + \varepsilon_2^2 < 1$. -/
+/-- Theorem 3.1 (Eq. `(3.1)`, Eq. `(1.13)`, `main.tex:381-385`, `main.tex:687-692`):
+Donoho–Stark uncertainty inequality on $L^2(\varepsilon_1, \varepsilon_2, S, F)$ in
+$\mathbb{R}_{\ge 0}^\infty$:
+$c_{\mathcal{K}}^{-2} (1 - \sqrt{\varepsilon_1^2 + \varepsilon_2^2})^2 \le \mu(S)\,\mu(F)$ whenever
+$\varepsilon_1^2 + \varepsilon_2^2 < 1$. -/
 theorem donoho_stark_measure_mul_ge {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (hε₂ : 0 ≤ ε₂)
     (hε : ε₁ ^ 2 + ε₂ ^ 2 < 1) {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F) {f : Lp ℂ 2 T.hcm.measure}
@@ -463,8 +493,8 @@ theorem donoho_stark_measure_mul_ge {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (
   rw [Measure.real, Measure.real, ENNReal.ofReal_mul ENNReal.toReal_nonneg,
     ENNReal.ofReal_toReal hS_top, ENNReal.ofReal_toReal hF_top]
 
-/-- Real-valued Donoho–Stark uncertainty inequality on $L^2(\varepsilon_1, \varepsilon_2, S, F)$
-for finite-measure sets $S$ and $F$. -/
+/-- Theorem 3.1 (Eq. `(3.1)`, `main.tex:687-692`), real-measure form: Donoho–Stark uncertainty
+inequality on $L^2(\varepsilon_1, \varepsilon_2, S, F)$ for finite-measure sets $S$ and $F$. -/
 theorem donoho_stark_measureReal_mul_ge {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (hε₂ : 0 ≤ ε₂)
     (hε : ε₁ ^ 2 + ε₂ ^ 2 < 1) {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F)
@@ -512,7 +542,8 @@ private lemma weightedL2ENorm_sq_eq_lintegral {d : ℕ} (hcm : HomogeneousConeMe
     Real.norm_of_nonneg (Real.rpow_nonneg hxp.le s),
     ENNReal.ofReal_rpow_of_pos (Real.rpow_pos_of_pos hxp s), ← Real.rpow_mul hxp.le, mul_comm s 2]
 
-/-- Multiplicative $L^2$ interpolation bound $\||x|^{a - a\varepsilon} f\|_{2,\mu} \le
+/-- Eq. `(3.4)` (`main.tex:710-713`): multiplicative $L^2$ interpolation bound
+$\||x|^{a - a\varepsilon} f\|_{2,\mu} \le
 \|f\|_{2,\mu}^{\varepsilon}\,\||x|^a f\|_{2,\mu}^{1 - \varepsilon}$ for $\varepsilon \in (0, 1)$. -/
 theorem weightedL2ENorm_sub_mul_le {d : ℕ} (hcm : HomogeneousConeMeasure d) {ε : ℝ}
     (hε₀ : 0 < ε) (hε₁ : ε < 1) (f : Lp ℂ 2 hcm.measure) :
@@ -622,12 +653,12 @@ private lemma norm_freqLimitingOp_le_integral {F : Set (EuclideanSpace ℝ (Fin 
           EuclideanSpace ℝ (Fin d) → ℂ) ξ‖ₑ ^ (2 : ℝ) ≤
           F.indicator (fun _ ↦ ENNReal.ofReal (K ^ 2)) ξ := by
       filter_upwards [coeFn_timeLimitingOp T.hcm.measure F hF (T.transform g),
-        T.transform_eq_integral g hg] with ξ h1 h2
+        T.transform_eq_integral g hg, T.hcm.ae_mem_cone] with ξ h1 h2 hξ_cone
       rw [h1]; by_cases hξ : ξ ∈ F
       · simp only [Set.indicator_of_mem hξ, ← ofReal_sq_eq hK]
         exact ENNReal.rpow_le_rpow (by
           rw [h2, ← T.integralOp_def, ← ofReal_norm]
-          exact ENNReal.ofReal_le_ofReal (T.norm_integralOp_le hg ξ)) zero_le_two
+          exact ENNReal.ofReal_le_ofReal (T.norm_integralOp_le hg ξ hξ_cone)) zero_le_two
       · simp [hξ]
     refine (lintegral_mono_ae hae).trans_eq ?_
     rw [lintegral_indicator hF, setLIntegral_const, ← ENNReal.ofReal_toReal hF_fin,
@@ -701,7 +732,7 @@ theorem enorm_timeLimitingOp_compl_closedBall_sq_le {s r : ℝ} (hr : 0 < r) (hs
           rw [ENNReal.ofReal_mul (Real.rpow_nonneg hr.le _), mul_assoc]
   · simp [hxB]
 
-/-- Subcritical local frequency-limiting dispersion bound ($0 < s < a$):
+/-- Theorem 3.2(1) (Eq. `(3.2)`, `main.tex:694-702`), subcritical ($0 < s < a$):
 $\|F_F f\|_{2,\mu}^2 \le C\,\mu(F)^{s/a}\,\||x|^s f\|_{2,\mu}^2$. -/
 theorem enorm_freqLimitingOp_sq_le_of_lt {s : ℝ} (hs₀ : 0 < s) (hs : s < T.hcm.a) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure) (F : Set (EuclideanSpace ℝ (Fin d)))
@@ -788,7 +819,7 @@ theorem enorm_freqLimitingOp_sq_le_of_lt {s : ℝ} (hs₀ : 0 < s) (hs : s < T.h
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal hsq_real
 
-/-- Supercritical local frequency-limiting dispersion bound ($s > a$):
+/-- Theorem 3.2(2) (Eq. `(3.3)`, `main.tex:703-706`), supercritical ($s > a$):
 $\|F_F f\|_{2,\mu}^2 \le C\,\mu(F)\,\|f\|_{2,\mu}^{2 - 2a/s}\,\||x|^s f\|_{2,\mu}^{2a/s}$. -/
 theorem enorm_freqLimitingOp_sq_le_of_gt {s : ℝ} (hs : T.hcm.a < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure) (F : Set (EuclideanSpace ℝ (Fin d)))
@@ -872,9 +903,9 @@ theorem enorm_freqLimitingOp_sq_le_of_gt {s : ℝ} (hs : T.hcm.a < s) :
     ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal hsq_real
 
-/-- Critical-exponent local frequency-limiting dispersion bound ($s = a$): for $\varepsilon \in
-(0, 1)$, $\|F_F f\|_{2,\mu}^2 \le C\,\mu(F)^{1 - \varepsilon}\,\|f\|_{2,\mu}^{2\varepsilon}\,
-\||x|^a f\|_{2,\mu}^{2 - 2\varepsilon}$. -/
+/-- Theorem 3.2(3) (Eq. `(3.5)`, `main.tex:711-718`), critical ($s = a$): for
+$\varepsilon \in (0, 1)$, $\|F_F f\|_{2,\mu}^2 \le C\,\mu(F)^{1 - \varepsilon}\,
+\|f\|_{2,\mu}^{2\varepsilon}\,\||x|^a f\|_{2,\mu}^{2 - 2\varepsilon}$. -/
 theorem enorm_freqLimitingOp_sq_le_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure) (F : Set (EuclideanSpace ℝ (Fin d)))
       (hF : MeasurableSet F), 0 < T.hcm.measure F → T.hcm.measure F < ∞ →

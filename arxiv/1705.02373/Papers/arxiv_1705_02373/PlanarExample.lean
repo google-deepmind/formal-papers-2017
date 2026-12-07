@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373v1. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373v3. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo
 # Planar Periodic Linear System Example (Example 1)
 
 This module formalizes Example 1 (system Eq. (24)) of Araujo, Lemos, Alves, and Pedroso
-(`arXiv:1705.02373v1`), proved under standard Lean axioms.
+(`arXiv:1705.02373v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ This module formalizes Example 1 (system Eq. (24)) of Araujo, Lemos, Alves, and 
 
 ## Source correspondence
 
-- Specification file: `arXiv:1705.02373v1` (`main.tex`, Section 4, Example 1, Eq. (24),
+- Specification file: `arXiv:1705.02373v3` (`main.tex`, Section 4, Example 1, Eq. (24),
   lines 626–660).
 
 ## Formalization notes

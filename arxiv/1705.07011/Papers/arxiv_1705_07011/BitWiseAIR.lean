@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Achievable Information Rates with Bit-Wise Decoding
 
 This module formalizes Section IV (lines 320–354) and realizable bit-wise vs. symbol-wise HDD
-rate comparisons from `arXiv:1705.07011v1`:
+rate comparisons from `arXiv:1705.07011v7`:
 
 1. **$m$-Bit Constellation Labelings and Induced Bit-Level Error Probabilities
    (`inducedBitErrorProb`, `avgBitErrorProb`)**: marginal bit error probabilities
@@ -92,7 +92,7 @@ rate comparisons from `arXiv:1705.07011v1`:
 ## Source correspondence
 
 Corresponds to Section IV (lines 320–354; all displays unnumbered under
-`\mathtoolsset{showonlyrefs}`) of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v1`):
+`\mathtoolsset{showonlyrefs}`) of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v7`):
 * Section IV, lines 322–323: `inducedBitErrorProb`.
 * Section IV, unnumbered HdChaD-BW GMI display (lines 325–327): `gmiHdChaDBW`,
   `gmiHdChaDBW_eq_sum_channelMutualInfo`, `gmiHdChaDBW_eq_channelMutualInfo_parallelBSCChannel`.

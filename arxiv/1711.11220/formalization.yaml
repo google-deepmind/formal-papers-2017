@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1711.11220"
-  description: "Lean 4 formalization of \"RANSAC Algorithms for Subspace Recovery and Subspace Clustering\" (arXiv:1711.11220v5)."
+  description: "Lean 4 formalization of \"RANSAC Algorithms for Subspace Recovery and Subspace Clustering\" (arXiv:1711.11220v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1711.11220"
     source_category: "arxiv"
     arxiv: "1711.11220"
-    arxiv_version: "v5"
+    arxiv_version: "v1"
     submitted_date: "2017-11-29"
 
 classification:

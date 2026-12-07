@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mangal Prakash, Saurav Talukdar, Sandeep
    Attree, Vikas Yadav, Murti V. Salapaka, "Distributed Finite-Time Termination of Consensus in the
-   Presence of Delays", arXiv:1701.00021 (v1), https://arxiv.org/abs/1701.00021. Original paper
+   Presence of Delays", arXiv:1701.00021 (v3), https://arxiv.org/abs/1701.00021. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_1701_00021.MaxMinProtocol
 # Benchmark Network Instances for Delayed Finite-Time Consensus
 
 This module formalizes the two numerical network examples from Section 5.A of Prakash, Talukdar,
-Attree, Yadav, and Salapaka (`arXiv:1701.00021v1`), verifying strong connectivity, graph diameter,
+Attree, Yadav, and Salapaka (`arXiv:1701.00021v3`), verifying strong connectivity, graph diameter,
 horizon reset period $T^* = D(1 + \bar{\tau}) + \bar{\tau}$, double stochasticity and graph
 compatibility of the weight matrices, the standing average-consensus assumptions, asymptotic
 consensus, exact ratio-consensus limits, finite-time Algorithm 2 termination, and the exact
@@ -46,7 +46,7 @@ conserved average-consensus limits and mass denominators.
   convergence, finite-time termination, and exact average value $400$ for the 5-node network.
 
 ## Source correspondence
-- Section 5.A, Figure 1(a) and Figure 1(b) (`arXiv:1701.00021v1`, pp. 7–8).
+- Section 5.A, Figure 1(a) and Figure 1(b) (`arXiv:1701.00021v3`, pp. 7–8).
 
 ## Formalization notes
 - `ring4_negative_init_counterexample` exhibits the exact 4-node ring parameters with negated

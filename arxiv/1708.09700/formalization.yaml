@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1708.09700"
-  description: "Lean 4 formalization of \"Walk entropy and walk-regularity\" (arXiv:1708.09700v1)."
+  description: "Lean 4 formalization of \"Walk entropy and walk-regularity\" (arXiv:1708.09700v4)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1708.09700"
     source_category: "arxiv"
     arxiv: "1708.09700"
-    arxiv_version: "v1"
+    arxiv_version: "v4"
     submitted_date: "2017-08-31"
     updated_date: "2018-02-07"
 

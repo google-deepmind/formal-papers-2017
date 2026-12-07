@@ -72,7 +72,7 @@ submodule spanning (`recOpWordSpan 1`, `recOpWordSpan 2`, `sec22BasisOp`) of dim
   `(2 : ℝ) • (recOp 2 * recOp 8) - recOp 3 * recOp 3 + recOp 6 * recOp 6 + recOp 4 * recOp 4`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -89,6 +89,7 @@ private theorem preserves_heatSolution_of_heatCommutator_eq_zero {R : spatialOp}
 
 /-- Canonical integer-coefficient `WForm` normal forms for the ten first-order generalized symmetry
 operators (`0..8` are the nine recursion operators and `9` is the identity `1`). -/
+@[expose]
 def wformFirstSymm : Fin 10 → WForm
   | 0 => [(⟨0, 1, 0, 0, 0, 0, 0⟩, 1), (⟨1, 0, 0, 0, 1, 0, 0⟩, 2)]
   | 1 => [(⟨0, 0, 1, 0, 0, 0, 0⟩, 1), (⟨1, 0, 0, 0, 0, 1, 0⟩, 2)]
@@ -101,17 +102,18 @@ def wformFirstSymm : Fin 10 → WForm
 
 private theorem wformFirstSymm_castSucc :
     ∀ i : Fin 9, wformFirstSymm i.castSucc = wformRec i := by decide
-private theorem wformFirstSymm_nine : wformFirstSymm 9 = wformOne := rfl
+private theorem wformFirstSymm_nine : wformFirstSymm 9 = wformOne := by rfl
 
 /-- The ten first-order generalized symmetry operators in `spatialOp`: `recOp 0` through `recOp 8`
 followed by the identity operator `1`. -/
+@[expose]
 noncomputable def firstSymmOp : Fin 10 → spatialOp
   | 0 => recOp 0 | 1 => recOp 1 | 2 => recOp 2 | 3 => recOp 3 | 4 => recOp 4
   | 5 => recOp 5 | 6 => recOp 6 | 7 => recOp 7 | 8 => recOp 8 | 9 => 1
 
 @[simp] theorem firstSymmOp_castSucc (i : Fin 9) : firstSymmOp i.castSucc = recOp i := by
   fin_cases i <;> rfl
-@[simp] theorem firstSymmOp_nine : firstSymmOp 9 = 1 := rfl
+@[simp] theorem firstSymmOp_nine : firstSymmOp 9 = 1 := by rfl
 @[simp] theorem evalWForm_wformFirstSymm (k : Fin 10) :
     evalWForm (wformFirstSymm k) = firstSymmOp k := by
   by_cases hk : k.val < 9
@@ -121,6 +123,7 @@ noncomputable def firstSymmOp : Fin 10 → spatialOp
     rw [hk9, wformFirstSymm_nine, evalWForm_one, firstSymmOp_nine]
 
 /-- Spatial jet characteristics in `JetPoly` for the ten first-order generalized symmetries. -/
+@[expose]
 noncomputable def firstSymmChar (k : Fin 10) : JetPoly := opToJetChar (firstSymmOp k)
 
 @[simp] theorem firstSymmChar_eq_evalJetForm (k : Fin 10) :
@@ -252,6 +255,7 @@ theorem finrank_span_firstSymmChar :
 
 /-- Canonical integer-coefficient `WForm` normal forms for the fifty second-order generalized
 symmetry operators. -/
+@[expose]
 def wformSecondSymm (k : Fin 50) : WForm :=
   match k.val with
   | 0 => [(⟨0,2,0,0,0,0,0⟩, 1), (⟨1,0,0,0,0,0,0⟩, 2), (⟨1,1,0,0,1,0,0⟩, 4), (⟨2,0,0,0,2,0,0⟩, 4)]
@@ -327,13 +331,16 @@ def wformSecondSymm (k : Fin 50) : WForm :=
 
 /-- Spatial differential operators in `spatialOp` for the fifty second-order generalized
 symmetries. -/
+@[expose]
 noncomputable def secondSymmOp (k : Fin 50) : spatialOp := evalWForm (wformSecondSymm k)
-theorem secondSymmOp_def (k : Fin 50) : secondSymmOp k = evalWForm (wformSecondSymm k) := rfl
+theorem secondSymmOp_def (k : Fin 50) : secondSymmOp k = evalWForm (wformSecondSymm k) := by rfl
 
 /-- Explicit spatial jet characteristics in `JetPoly` for the fifty second-order generalized
 symmetries. -/
+@[expose]
 noncomputable def secondSymmChar (k : Fin 50) : JetPoly := evalJetForm (wformSecondSymm k)
-theorem secondSymmChar_def (k : Fin 50) : secondSymmChar k = evalJetForm (wformSecondSymm k) := rfl
+theorem secondSymmChar_def (k : Fin 50) : secondSymmChar k = evalJetForm (wformSecondSymm k) := by
+  rfl
 
 /-- The operator-to-jet map `opToJetChar` sends `secondSymmOp k` to `secondSymmChar k`. -/
 @[simp] theorem opToJetChar_secondSymmOp (k : Fin 50) :
@@ -342,6 +349,7 @@ theorem secondSymmChar_def (k : Fin 50) : secondSymmChar k = evalJetForm (wformS
 
 /-- Explicit recursion-operator polynomial in `spatialOp` (built from `recOp 0 .. recOp 8` and `1`)
 for each of the fifty second-order generalized symmetries. -/
+@[expose]
 noncomputable def secondSymmRecOp (k : Fin 50) : spatialOp :=
   match k.val with
   | 0 => recOp 0 * recOp 0 | 1 => -recOp 0 * recOp 0 + recOp 1 * recOp 1

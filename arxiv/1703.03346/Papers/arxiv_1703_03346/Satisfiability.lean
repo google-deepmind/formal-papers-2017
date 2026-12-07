@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,7 +16,7 @@ public import Papers.arxiv_1703_03346.TableauModel
 # Tableau Equivalence (Lemma 5.6) and Tableau Soundness/Completeness (Lemma 5.7)
 
 This module completes the core tableau metatheory of Section 5 of *Reasoning About Bounds in
-Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`). It
+Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`). It
 proves:
 
 - `WeightedModalFormula.isSuccessful_iff_isNodeSatisfiable`: a valid tableau `T` is successful if
@@ -47,7 +47,7 @@ proves:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 5):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 5):
   - Lemma 5.6: `tableau_isSuccessful_iff_of_isTableauFor`.
   - Lemma 5.7 (repaired): `isSatisfiable_iff_exists_successful_tableau`.
 

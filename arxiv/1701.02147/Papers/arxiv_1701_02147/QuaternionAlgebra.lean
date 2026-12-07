@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: S. Breiter and K. Langner,
 "Kustaanheimo-Stiefel transformation with an arbitrary defining vector",
-arXiv:1701.02147v1 (2017-01-09), https://arxiv.org/abs/1701.02147,
+arXiv:1701.02147v2 (2017-01-09), https://arxiv.org/abs/1701.02147,
 DOI 10.1007/s10569-017-9754-z. Original paper copyright (c) 2017 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # KS1 Transformation, Spinor Regularization, and Quaternion Algebra
 
 Formalization of Section 2 (Section 2, lines 134–420) of S. Breiter and K. Langner,
-*"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"* (`arXiv:1701.02147v1`,
+*"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"* (`arXiv:1701.02147v2`,
 `main.tex`):
 
 1. **Spinor regularization and KS1 $L$-matrix (§2.1)**:

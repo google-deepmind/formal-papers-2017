@@ -16,7 +16,7 @@ public import Papers.arxiv_1710_07160.Defs
 # Delayed Thermostatic Switching Trajectories and Value Functions
 
 This module formalizes the two-branch (`Bool`) and three-branch cyclic (`Fin 3`) delayed
-thermostatic approximations of Bagagiolo and Maggistro (`arXiv:1710.07160v1`) on top of
+thermostatic approximations of Bagagiolo and Maggistro (`arXiv:1710.07160v3`) on top of
 `Papers.«arxiv-1710.07160».Defs`:
 
 1. **Two-branch delayed thermostat (`Bool`)**: switching step and recursive epoch schedule

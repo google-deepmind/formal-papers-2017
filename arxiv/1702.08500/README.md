@@ -1,5 +1,7 @@
 # Formalization of `arXiv:1702.08500v1`: *On the Diophantine equations $X^3+Y^3+Z^3+aU^k = \sum_{i=0}^n a_i U_i^{t_i}$ ; $k=3,4$*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the Diophantine equations $X^3+Y^3+Z^3+aU^k = \sum_{i=0}^n a_i U_i^{t_i}$ ; $k=3,4$*

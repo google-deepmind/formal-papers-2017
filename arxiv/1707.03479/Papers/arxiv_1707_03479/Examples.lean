@@ -9,8 +9,10 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.AlgebraicGeometry.Analytification.ProjectiveSpace
 public import Papers.arxiv_1707_03479.SymmetricPowerZeta
 
+import PaperLib.AlgebraicGeometry.PerverseSheaves.WeilConjectures
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Ring
 
@@ -57,7 +59,7 @@ Jonathan A. Huang, *A MacDonald Formula for Zeta Functions of Varieties Over Fin
      $\sum_{n \ge 0} Z_W(\mathrm{Sym}^n(E_1 \times E_2)) u^n \in W(W(\mathbb{C}))$.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Limits AlgebraicGeometry PaperLib
 open scoped Polynomial PowerSeries
@@ -279,7 +281,7 @@ $C / F$ of genus $g$ with Frobenius reciprocal roots $\alpha_i, \beta_i \in \mat
 ($i \in \mathrm{Fin}\,g$):
 $Z(C, t) (1 - t)(1 - q t) = \prod_{i = 0}^{g - 1} (1 - \alpha_i t)(1 - \beta_i t)$
 (`examples.tex`, lines 36, 46). -/
-def HasCurveZetaRoots {X : Scheme.{u}} (a : X ⟶ Spec (.of F))
+@[expose] def HasCurveZetaRoots {X : Scheme.{u}} (a : X ⟶ Spec (.of F))
     (g : ℕ) (α β : Fin g → ℂ) : Prop :=
   a.hasseWeilZeta.map (Rat.castHom ℂ) *
       ((1 - PowerSeries.X) * (1 - PowerSeries.C (Nat.card F : ℂ) * PowerSeries.X)) =

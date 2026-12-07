@@ -1,14 +1,16 @@
-# Criteria for the Application of Double Exponential Transformation (`arXiv:1704.05752v1`)
+# Criteria for the Application of Double Exponential Transformation (`arXiv:1704.05752v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization (under standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) of
 Arezoo Khatibi and Omid Khatibi, *Criteria for the Application of Double Exponential Transformation*
-(`arXiv:1704.05752v1`).
+(`arXiv:1704.05752v2`).
 
 ## Formalization Notes
 
 The notes below record six mathematical discrepancies identified in the compiled LaTeX source of
 Arezoo Khatibi and Omid Khatibi, *Criteria for the Application of Double Exponential Transformation*
-(`arXiv:1704.05752v1`, `main.tex`, lines 1–842), together with
+(`arXiv:1704.05752v2`, `main.tex`, lines 1–842), together with
 compiling Lean 4 counterexamples on genuine mathematical carriers and sharp amended statements.
 
 ---
@@ -163,7 +165,7 @@ compiling Lean 4 counterexamples on genuine mathematical carriers and sharp amen
 - **Title**: *Criteria for the Application of Double Exponential Transformation*
 - **Author(s)**: Arezoo Khatibi, Omid Khatibi
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1704.05752 (`arXiv:1704.05752v1`); arXiv math.GM (2017)
+- **Source**: https://arxiv.org/abs/1704.05752 (`arXiv:1704.05752v2`); arXiv math.GM (2017)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -171,7 +173,7 @@ compiling Lean 4 counterexamples on genuine mathematical carriers and sharp amen
 ## Mathematical Scope
 
 This formalization establishes all analytical, asymptotic, differential-equation, oscillatory-quadrature,
-and operator-theoretic results across Sections 1–5 and Appendix A of `arXiv:1704.05752v1` (compiled
+and operator-theoretic results across Sections 1–5 and Appendix A of `arXiv:1704.05752v2` (compiled
 LaTeX source `main.tex`, lines 1–842 ending at `\end{document}`),
 with zero `sorry`s and under standard Lean axioms:
 

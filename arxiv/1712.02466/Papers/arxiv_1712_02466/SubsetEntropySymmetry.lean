@@ -22,12 +22,12 @@ entropy symmetry identity (`Lemma 5`, Eq. (21)) for capacity-achieving coded PIR
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 3.1: `capacityAchieving_condEntropyBaseQ_A_subset` (`Lemma 5`, Eq. (21)).
 
 ## Formalization notes
 
-In `SCIS_coded_Scheme.tex:263-268` (`arXiv:1712.02466v1`), `Lemma 5` (Eq. (21)) omits the
+In `SCIS_coded_Scheme.tex:263-268` (`arXiv:1712.02466v3`), `Lemma 5` (Eq. (21)) omits the
 nonemptiness hypothesis `Λ.Nonempty` (used on line `:279` when choosing $\theta' \in \Lambda$),
 which fails for $\Lambda = \emptyset$ on `Example 1`; `capacityAchieving_condEntropyBaseQ_A_subset`
 adds the sharp hypothesis `hΛne : Λ.Nonempty` (see `README.md` `## Formalization Notes`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mangal Prakash, Saurav Talukdar, Sandeep
    Attree, Vikas Yadav, Murti V. Salapaka, "Distributed Finite-Time Termination of Consensus in the
-   Presence of Delays", arXiv:1701.00021 (v1), https://arxiv.org/abs/1701.00021. Original paper
+   Presence of Delays", arXiv:1701.00021 (v3), https://arxiv.org/abs/1701.00021. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ public import Mathlib.Topology.Order.Basic
 This module defines the graph, stochastic weight matrix, bounded communication delay,
 delayed consensus iteration, ratio-consensus sequence, finite-horizon extrema, Maximum/Minimum
 Consensus Protocols (`MXP` / `MNP`), and finite-time termination predicates from Sections 2–4 and
-Appendix B of Prakash, Talukdar, Attree, Yadav, and Salapaka (`arXiv:1701.00021v1`).
+Appendix B of Prakash, Talukdar, Attree, Yadav, and Salapaka (`arXiv:1701.00021v3`).
 
 ## Main declarations
 - `Papers.arxiv_1701_00021.HasSelfLoops`, `IsCompatibleWeight`, `IsBoundedDelay`,
@@ -32,28 +32,35 @@ Appendix B of Prakash, Talukdar, Attree, Yadav, and Salapaka (`arXiv:1701.00021v
   `ratioConsensusSeq`: delayed linear consensus update rules (1), (13)–(14), and (26), and ratio
   consensus iterates.
 - `Papers.arxiv_1701_00021.AchievesConsensus`, `AchievesAverageConsensus`: Definitions 1 and 2.
-- `Papers.arxiv_1701_00021.localHorizonMax`, `localHorizonMin`, `horizonMax`, `horizonMin`,
-  `netMax`, `netMin`, `horizonPeriod`: finite-horizon extrema (2)–(5) and $T^*$.
-- `Papers.arxiv_1701_00021.mxpSeq`, `mnpSeq`: Maximum and Minimum Consensus Protocols (9)–(12).
+- `Papers.arxiv_1701_00021.localHorizonMax`, `localHorizonMin`, `selfHorizonMax`,
+  `selfHorizonMin`, `horizonMax`, `horizonMin`, `netMax`, `netMin`, `horizonPeriod`:
+  finite-horizon extrema (2)–(5), purely local self-horizon extrema, and $T^*$.
+- `Papers.arxiv_1701_00021.mxpSeq`, `mnpSeq`, `mxpDelayedSeq`, `mnpDelayedSeq`:
+  Maximum and Minimum Consensus Protocols (9)–(12) in epoch-canonical and explicit-delay forms.
 - `Papers.arxiv_1701_00021.algo1EpochMax`, `algo1EpochMin`, `algo1EpochSpread`,
-  `Algo1TerminatesBy`, `Algo2TerminatesBy`: horizon-initialized Algorithm 1 and Algorithm 2
+  `Algo1TerminatesBy`, `Algo2TerminatesBy`: self-horizon-initialized Algorithm 1 and Algorithm 2
   termination criteria (and their literal instantaneous-reset counterparts
   `algo1InstantEpochMax`, `algo1InstantEpochMin`, `algo1InstantEpochSpread`,
   `Algo1InstantTerminatesBy`, `Algo2InstantTerminatesBy`).
 
 ## Source correspondence
-- Section 2, Assumptions A1–A5, Equation (1), Definition 1 (`arXiv:1701.00021v1`, pp. 2–3).
-- Section 3, Equations (2)–(5), (9)–(12), Algorithm 1 (`arXiv:1701.00021v1`, pp. 3–5).
+- Section 2, Assumptions A1–A5, Equation (1), Definition 1 (`arXiv:1701.00021v3`, pp. 2–3).
+- Section 3, Equations (2)–(5), (9)–(12), Algorithm 1 (`arXiv:1701.00021v3`, pp. 3–5).
 - Section 4, Definition 2, Assumptions B1–B4, Equations (13)–(14), Algorithm 2 (`pp. 6–7`).
-- Appendix B, Equation (26) (`arXiv:1701.00021v1`, p. 12).
+- Appendix B, Equation (26) (`arXiv:1701.00021v3`, p. 12).
 
 ## Formalization notes
 - Algorithm 1 (p. 5) resets `MXP`/`MNP` using instantaneous states $x_i(j T^*)$, which allows
   premature termination before delayed in-transit states settle; `algo1EpochMax`/`algo1EpochMin`
-  initialize `MXP`/`MNP` from the local $\bar{\tau}$-horizon extrema `localHorizonMax` and
-  `localHorizonMin` (Eqs. (2)–(3)) so termination certifies post-termination accuracy, while the
-  `algo1Instant*` definitions record the literal instantaneous reset for counterexample proofs.
-  See `Papers/arxiv-1701.00021/README.md` (`## Formalization Notes`).
+  initialize `MXP`/`MNP` from each node's own $\bar{\tau}$-horizon extrema `selfHorizonMax` and
+  `selfHorizonMin` (requiring zero instantaneous $r=0$ neighbor communication, while yielding the
+  same global extrema as `localHorizonMax`/`localHorizonMin` from Eqs. (2)–(3)) so termination
+  certifies post-termination accuracy, while `algo1Instant*` record the literal instantaneous reset
+  for counterexample proofs. See `README.md` (`## Formalization Notes`).
+- `mxpDelayedSeq` and `mnpDelayedSeq` incorporate explicit link delays $\tau_{mj}(t) \le \bar{\tau}$
+  as in Eqs. (9)–(12) (with the `z_m`/`y_m` typographical slip read as neighbor state `z_j`/`y_j`
+  and the indicator selecting the active lag rather than zeroing negative states); `MaxMinProtocol`
+  proves they agree identically with `mxpSeq` and `mnpSeq`.
 -/
 
 public section
@@ -564,6 +571,79 @@ theorem inf'_localHorizonMin_eq_horizonMin [Fintype V] [DecidableEq V] [Nonempty
     intro j _ r hr
     exact horizonMin_le τbar x k j hr
 
+/-- Self-horizon maximum $\max_{r \in \{0, \dots, \bar{\tau}\}} x_i(k - r)$ over node $i$'s own
+$\bar{\tau}$-history starting from step $k$ (requiring zero instantaneous neighbor access). -/
+def selfHorizonMax (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) : ℝ :=
+  (Finset.Iic τbar).sup' Finset.nonempty_Iic (fun r ↦ x ((k : ℤ) - (r : ℤ)) i)
+
+lemma selfHorizonMax_def (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) :
+    selfHorizonMax τbar x k i =
+      (Finset.Iic τbar).sup' Finset.nonempty_Iic (fun r ↦ x ((k : ℤ) - (r : ℤ)) i) := by
+  rfl
+
+theorem le_selfHorizonMax (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) {r : ℕ} (hr : r ≤ τbar) :
+    x ((k : ℤ) - (r : ℤ)) i ≤ selfHorizonMax τbar x k i := by
+  unfold selfHorizonMax
+  exact Finset.le_sup' (fun s : ℕ ↦ x ((k : ℤ) - (s : ℤ)) i) (Finset.mem_Iic.mpr hr)
+
+theorem selfHorizonMax_le_iff {τbar : ℕ} {x : ℤ → V → ℝ} {k : ℕ} {i : V} {b : ℝ} :
+    selfHorizonMax τbar x k i ≤ b ↔ ∀ r ≤ τbar, x ((k : ℤ) - (r : ℤ)) i ≤ b := by
+  simp only [selfHorizonMax, Finset.sup'_le_iff, Finset.mem_Iic]
+
+@[simp]
+theorem sup'_selfHorizonMax_eq_horizonMax [Fintype V] [Nonempty V]
+    (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) :
+    Finset.univ.sup' Finset.univ_nonempty (selfHorizonMax τbar x k) = horizonMax τbar x k := by
+  apply le_antisymm
+  · rw [Finset.sup'_le_iff]
+    intro i _
+    rw [selfHorizonMax_le_iff]
+    intro r hr
+    exact le_horizonMax τbar x k i hr
+  · rw [horizonMax_le_iff]
+    intro j r hr
+    calc
+      x ((k : ℤ) - (r : ℤ)) j ≤ selfHorizonMax τbar x k j := le_selfHorizonMax τbar x k j hr
+      _ ≤ Finset.univ.sup' Finset.univ_nonempty (selfHorizonMax τbar x k) :=
+        Finset.le_sup' (selfHorizonMax τbar x k) (Finset.mem_univ j)
+
+/-- Self-horizon minimum $\min_{r \in \{0, \dots, \bar{\tau}\}} x_i(k - r)$ over node $i$'s own
+$\bar{\tau}$-history starting from step $k$ (requiring zero instantaneous neighbor access). -/
+def selfHorizonMin (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) : ℝ :=
+  (Finset.Iic τbar).inf' Finset.nonempty_Iic (fun r ↦ x ((k : ℤ) - (r : ℤ)) i)
+
+lemma selfHorizonMin_def (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) :
+    selfHorizonMin τbar x k i =
+      (Finset.Iic τbar).inf' Finset.nonempty_Iic (fun r ↦ x ((k : ℤ) - (r : ℤ)) i) := by
+  rfl
+
+theorem selfHorizonMin_le (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) (i : V) {r : ℕ} (hr : r ≤ τbar) :
+    selfHorizonMin τbar x k i ≤ x ((k : ℤ) - (r : ℤ)) i := by
+  unfold selfHorizonMin
+  exact Finset.inf'_le (fun s : ℕ ↦ x ((k : ℤ) - (s : ℤ)) i) (Finset.mem_Iic.mpr hr)
+
+theorem le_selfHorizonMin_iff {τbar : ℕ} {x : ℤ → V → ℝ} {k : ℕ} {i : V} {b : ℝ} :
+    b ≤ selfHorizonMin τbar x k i ↔ ∀ r ≤ τbar, b ≤ x ((k : ℤ) - (r : ℤ)) i := by
+  simp only [selfHorizonMin, Finset.le_inf'_iff, Finset.mem_Iic]
+
+@[simp]
+theorem inf'_selfHorizonMin_eq_horizonMin [Fintype V] [Nonempty V]
+    (τbar : ℕ) (x : ℤ → V → ℝ) (k : ℕ) :
+    Finset.univ.inf' Finset.univ_nonempty (selfHorizonMin τbar x k) = horizonMin τbar x k := by
+  apply le_antisymm
+  · rw [le_horizonMin_iff]
+    intro j r hr
+    calc
+      Finset.univ.inf' Finset.univ_nonempty (selfHorizonMin τbar x k) ≤
+          selfHorizonMin τbar x k j :=
+        Finset.inf'_le (selfHorizonMin τbar x k) (Finset.mem_univ j)
+      _ ≤ x ((k : ℤ) - (r : ℤ)) j := selfHorizonMin_le τbar x k j hr
+  · rw [Finset.le_inf'_iff]
+    intro i _
+    rw [le_selfHorizonMin_iff]
+    intro r hr
+    exact horizonMin_le τbar x k i hr
+
 /-- Instantaneous maximum network value $\max x(k) := \max_{i \in V} x_i(k)$. -/
 def netMax [Fintype V] [Nonempty V] (x : ℤ → V → ℝ) (k : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun i ↦ x (k : ℤ) i)
@@ -684,6 +764,72 @@ theorem mnpSeq_succ [Fintype V] [DecidableEq V]
       else
         mnpSeq G τbar y0 t m := by rfl
 
+/-- Explicit-delay Maximum Consensus Protocol (Eqs. (9)–(10), Appendix B.A) with bounded
+link delays $\tau_{mj}(t) \le \bar{\tau}$: holds node values constant within each
+$(\bar{\tau} + 1)$-step epoch and updates at multiples of $\tilde{T} = \bar{\tau} + 1$ using the
+delayed neighbor iterates $z_j(t - \tau_{mj}(t))$. (In Eq. (10), the printed $z_m$ on the right
+hand side is a typographical slip for $z_j$, and the indicator selects the active lag rather than
+zeroing negative states.) -/
+def mxpDelayedSeq [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (z0 : V → ℝ) : ℕ → V → ℝ
+  | 0 => z0
+  | t + 1 => fun m ↦
+      if (τbar + 1) ∣ (t + 1) then
+        (closedInNeighbors G m).sup' (closedInNeighbors_nonempty G m)
+          (fun j ↦ mxpDelayedSeq G τ τbar z0 (t - τ t m j) j)
+      else
+        mxpDelayedSeq G τ τbar z0 t m
+termination_by t => t
+decreasing_by all_goals omega
+
+@[simp]
+theorem mxpDelayedSeq_zero [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (z0 : V → ℝ) (m : V) :
+    mxpDelayedSeq G τ τbar z0 0 m = z0 m := by
+  simp [mxpDelayedSeq]
+
+theorem mxpDelayedSeq_succ [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (z0 : V → ℝ) (t : ℕ) (m : V) :
+    mxpDelayedSeq G τ τbar z0 (t + 1) m =
+      if (τbar + 1) ∣ (t + 1) then
+        (closedInNeighbors G m).sup' (closedInNeighbors_nonempty G m)
+          (fun j ↦ mxpDelayedSeq G τ τbar z0 (t - τ t m j) j)
+      else
+        mxpDelayedSeq G τ τbar z0 t m := by
+  rw [mxpDelayedSeq]
+
+/-- Explicit-delay Minimum Consensus Protocol (Eqs. (11)–(12), Appendix B.A) with bounded
+link delays $\tau_{mj}(t) \le \bar{\tau}$: holds node values constant within each
+$(\bar{\tau} + 1)$-step epoch and updates at multiples of $\tilde{T} = \bar{\tau} + 1$ using the
+delayed neighbor iterates $y_j(t - \tau_{mj}(t))$. -/
+def mnpDelayedSeq [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (y0 : V → ℝ) : ℕ → V → ℝ
+  | 0 => y0
+  | t + 1 => fun m ↦
+      if (τbar + 1) ∣ (t + 1) then
+        (closedInNeighbors G m).inf' (closedInNeighbors_nonempty G m)
+          (fun j ↦ mnpDelayedSeq G τ τbar y0 (t - τ t m j) j)
+      else
+        mnpDelayedSeq G τ τbar y0 t m
+termination_by t => t
+decreasing_by all_goals omega
+
+@[simp]
+theorem mnpDelayedSeq_zero [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (y0 : V → ℝ) (m : V) :
+    mnpDelayedSeq G τ τbar y0 0 m = y0 m := by
+  simp [mnpDelayedSeq]
+
+theorem mnpDelayedSeq_succ [Fintype V] [DecidableEq V]
+    (G : Digraph V) (τ : ℕ → V → V → ℕ) (τbar : ℕ) (y0 : V → ℝ) (t : ℕ) (m : V) :
+    mnpDelayedSeq G τ τbar y0 (t + 1) m =
+      if (τbar + 1) ∣ (t + 1) then
+        (closedInNeighbors G m).inf' (closedInNeighbors_nonempty G m)
+          (fun j ↦ mnpDelayedSeq G τ τbar y0 (t - τ t m j) j)
+      else
+        mnpDelayedSeq G τ τbar y0 t m := by
+  rw [mnpDelayedSeq]
+
 /-- Initial network maximum $\max_{i \in V} z_0(i)$ of a vector $z_0 : V \to \mathbb{R}$. -/
 def mxpInitMax [Fintype V] [Nonempty V] (z0 : V → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty z0
@@ -724,36 +870,36 @@ theorem exists_eq_mnpInitMin [Fintype V] [Nonempty V] (y0 : V → ℝ) :
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' Finset.univ_nonempty y0
   exact ⟨i, hi.symm⟩
 
-/-- Horizon-initialized upper max-consensus estimate $\bar{\alpha}(j)$ obtained after one reset
-window of length $T^*$ starting from epoch $j$, with each node initializing `MXP` from its local
-$\bar{\tau}$-horizon maximum `localHorizonMax` (Eq. (2)). -/
+/-- Self-horizon-initialized upper max-consensus estimate $\bar{\alpha}(j)$ obtained after one
+reset window of length $T^*$ starting from epoch $j$, with each node initializing `MXP` from its
+own $\bar{\tau}$-horizon maximum `selfHorizonMax` (zero instantaneous neighbor access). -/
 def algo1EpochMax [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
-    (fun i ↦ mxpSeq G τbar (localHorizonMax G τbar x (j * horizonPeriod G τbar))
+    (fun i ↦ mxpSeq G τbar (selfHorizonMax τbar x (j * horizonPeriod G τbar))
       (horizonPeriod G τbar) i)
 
 lemma algo1EpochMax_def [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) :
     algo1EpochMax G τbar x j =
       Finset.univ.sup' Finset.univ_nonempty
-        (fun i ↦ mxpSeq G τbar (localHorizonMax G τbar x (j * horizonPeriod G τbar))
+        (fun i ↦ mxpSeq G τbar (selfHorizonMax τbar x (j * horizonPeriod G τbar))
           (horizonPeriod G τbar) i) := by rfl
 
-/-- Horizon-initialized lower min-consensus estimate $\underline{\alpha}(j)$ obtained after one
-reset window of length $T^*$ starting from epoch $j$, with each node initializing `MNP` from its
-local $\bar{\tau}$-horizon minimum `localHorizonMin` (Eq. (3)). -/
+/-- Self-horizon-initialized lower min-consensus estimate $\underline{\alpha}(j)$ obtained after
+one reset window of length $T^*$ starting from epoch $j$, with each node initializing `MNP` from
+its own $\bar{\tau}$-horizon minimum `selfHorizonMin` (zero instantaneous neighbor access). -/
 def algo1EpochMin [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty
-    (fun i ↦ mnpSeq G τbar (localHorizonMin G τbar x (j * horizonPeriod G τbar))
+    (fun i ↦ mnpSeq G τbar (selfHorizonMin τbar x (j * horizonPeriod G τbar))
       (horizonPeriod G τbar) i)
 
 lemma algo1EpochMin_def [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) :
     algo1EpochMin G τbar x j =
       Finset.univ.inf' Finset.univ_nonempty
-        (fun i ↦ mnpSeq G τbar (localHorizonMin G τbar x (j * horizonPeriod G τbar))
+        (fun i ↦ mnpSeq G τbar (selfHorizonMin τbar x (j * horizonPeriod G τbar))
           (horizonPeriod G τbar) i) := by rfl
 
 /-- Horizon-initialized epoch spread $\beta(j) := \bar{\alpha}(j) - \underline{\alpha}(j)$ between
@@ -793,8 +939,8 @@ lemma algo2TerminatesBy_def [Fintype V] [DecidableEq V] [Nonempty V]
         algo1EpochSpread G τbar x j < ρ ∧ algo1EpochSpread G τbar w j < ρ) := by rfl
 
 /-- Literal instantaneous-reset upper max-consensus estimate (Algorithm 1, lines 6–7 & 22–23):
-initializes `MXP` from the instantaneous state $x_v(j T^*)$ rather than the $\bar{\tau}$-horizon
-maximum `localHorizonMax`. -/
+initializes `MXP` from the instantaneous state $x_v(j T^*)$ rather than `selfHorizonMax` (or
+`localHorizonMax`). -/
 def algo1InstantEpochMax [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty
@@ -809,7 +955,8 @@ lemma algo1InstantEpochMax_def [Fintype V] [DecidableEq V] [Nonempty V]
           (horizonPeriod G τbar) i) := by rfl
 
 /-- Literal instantaneous-reset lower min-consensus estimate (Algorithm 1, lines 6–7 & 22–23):
-initializes `MNP` from the instantaneous state $x_v(j T^*)$ rather than `localHorizonMin`. -/
+initializes `MNP` from the instantaneous state $x_v(j T^*)$ rather than `selfHorizonMin` (or
+`localHorizonMin`). -/
 def algo1InstantEpochMin [Fintype V] [DecidableEq V] [Nonempty V]
     (G : Digraph V) (τbar : ℕ) (x : ℤ → V → ℝ) (j : ℕ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty

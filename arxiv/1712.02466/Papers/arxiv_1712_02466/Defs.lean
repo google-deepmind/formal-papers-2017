@@ -33,7 +33,7 @@ linear coded PIR schemes, sub-packetization, access number, and row-wise matrix 
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 2.1: `entropyBaseQ`, `condEntropyBaseQ`, `IsMDSGeneratorMatrix`,
   `CodedPIRScheme`, `CodedPIRScheme.storedData`, `CodedPIRScheme.Q_rv`, `CodedPIRScheme.Q_all`,
   `CodedPIRScheme.A_rv` (Eqs. (1)–(6)).

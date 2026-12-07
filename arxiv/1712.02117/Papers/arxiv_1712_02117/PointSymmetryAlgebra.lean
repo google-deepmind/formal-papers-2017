@@ -54,7 +54,7 @@ and constructs the closed 13-, 10-, and 7-dimensional Lie subalgebras (`ptLieAlg
   spatial rotation generator `X_5 = -x ∂_z + z ∂_x` (`ptGen 4`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -67,6 +67,7 @@ open scoped ContDiff
 /-- The 13 point symmetry generators `X_1, ..., X_{13}` of the (3+1)-D diffusion equation, indexed
 by `k : Fin 13` (`k = 0` for `X_1`, ..., `k = 12` for `X_{13}`). Generator `X_5` (`k = 4`) is
 the rotation `-x ∂_z + z ∂_x` in the `(x, z)`-plane. -/
+@[expose]
 def ptGen (k : Fin 13) : AffinePointVF :=
   let t : MvPolynomial (Fin 4) ℝ := MvPolynomial.X 0
   let x : MvPolynomial (Fin 4) ℝ := MvPolynomial.X 1
@@ -111,7 +112,7 @@ theorem ptGen_def (k : Fin 13) :
       | 11 => ⟨![MvPolynomial.C 2 * t, x, y, z], 0⟩
       | 12 => ⟨![MvPolynomial.C 4 * t ^ 2, MvPolynomial.C 4 * t * x,
           MvPolynomial.C 4 * t * y, MvPolynomial.C 4 * t * z],
-          -(MvPolynomial.C 6 * t + x ^ 2 + y ^ 2 + z ^ 2)⟩ := rfl
+          -(MvPolynomial.C 6 * t + x ^ 2 + y ^ 2 + z ^ 2)⟩ := by rfl
 
 /-- The infinite-dimensional symmetry generator `X_{14}(f) = f(t, x, y, z) ∂_u`. -/
 def ptGenInf (f : (Fin 4 → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f) : PointVectorField where
@@ -122,11 +123,11 @@ def ptGenInf (f : (Fin 4 → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f) : PointVect
 
 @[simp]
 theorem ptGenInf_ξ (f : (Fin 4 → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f)
-    (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) : (ptGenInf f hf).ξ i x u = 0 := rfl
+    (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) : (ptGenInf f hf).ξ i x u = 0 := by rfl
 
 @[simp]
 theorem ptGenInf_η (f : (Fin 4 → ℝ) → ℝ) (hf : ContDiff ℝ ∞ f)
-    (x : Fin 4 → ℝ) (u : ℝ) : (ptGenInf f hf).η x u = f x := rfl
+    (x : Fin 4 → ℝ) (u : ℝ) : (ptGenInf f hf).η x u = f x := by rfl
 
 private def ptGenEvalξ (k i : ℕ) (x : Fin 4 → ℝ) : ℝ :=
   match k, i with
@@ -344,6 +345,7 @@ private theorem eval_pderiv_ptGen_f (k : Fin 13) (j : Fin 4) (x : Fin 4 → ℝ)
       (fin_cases j <;> dsimp [zpDf] <;> simp [ptGen, evalZP, evalZMon])
 
 /-- Structure constants `(c₁, k₁), (c₂, k₂)` for `[X_i, X_j]` with `i < j`. -/
+@[expose]
 def ptGenTerm (i j : ℕ) : (ℤ × Fin 13) × (ℤ × Fin 13) :=
   match i, j with
   | 0, 3 => ((-1, 1), (0, 0)) | 0, 4 => ((-1, 2), (0, 0)) | 0, 5 => ((1, 9), (0, 0))
@@ -377,7 +379,7 @@ theorem ptGenBracket_def (i j : Fin 13) :
         (let t := ptGenTerm i.val j.val; (t.1.1 : ℝ) • ptGen t.1.2 + (t.2.1 : ℝ) • ptGen t.2.2)
       else if j.val < i.val then
         (let t := ptGenTerm j.val i.val; -((t.1.1 : ℝ) • ptGen t.1.2 + (t.2.1 : ℝ) • ptGen t.2.2))
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp]
 theorem ptGenBracket_self (i : Fin 13) : ptGenBracket i i = 0 := by simp [ptGenBracket]
@@ -613,6 +615,7 @@ theorem linearIndependent_ptGen_pointVF :
     (LinearMap.ker_eq_bot.mpr AffinePointVF.toLieHom_injective)
 
 /-- Build a closed `LieSubalgebra ℝ L` from a generator family closed under pairwise brackets. -/
+@[expose]
 def mkSubalgebraFromSpan {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     {ι : Type*} (b : ι → L)
     (hclosed : ∀ i j, ⁅b i, b j⁆ ∈ Submodule.span ℝ (Set.range b)) :
@@ -631,6 +634,7 @@ def mkSubalgebraFromSpan {L : Type*} [LieRing L] [LieAlgebra ℝ L]
     · intro c a _ ha; simpa [smul_lie] using Submodule.smul_mem _ c ha
 
 /-- The 13-dimensional Lie subalgebra of `AffinePointVF` spanned by `X_1, ..., X_{13}`. -/
+@[expose]
 def ptLieAlgebra : LieSubalgebra ℝ AffinePointVF :=
   mkSubalgebraFromSpan ptGen fun i j ↦ by
     rw [lie_ptGen_eq, ptGenBracket_def]; split_ifs
@@ -651,6 +655,7 @@ theorem finrank_ptLieAlgebra : Module.finrank ℝ ptLieAlgebra = 13 := by
   rw [finrank_span_eq_card linearIndependent_ptGen, Fintype.card_fin]
 
 /-- Indexing of the 10-dimensional subalgebra `{X_1, ..., X_{10}}` inside `Fin 13`. -/
+@[expose]
 def sub10Idx (k : Fin 10) : Fin 13 := ⟨k.val, by omega⟩
 
 private theorem ptGenTerm_sub10 :
@@ -670,6 +675,7 @@ theorem ptGenTerm_sub10_mem {a b : Fin 10} :
   exact Submodule.add_mem _ (mem_term _ _ h.1) (mem_term _ _ h.2)
 
 /-- The 10-dimensional Lie subalgebra spanned by `X_1, ..., X_{10}`. -/
+@[expose]
 def ptSubalgebra10 : LieSubalgebra ℝ AffinePointVF :=
   mkSubalgebraFromSpan (fun k : Fin 10 ↦ ptGen (sub10Idx k)) fun i j ↦ by
     rw [lie_ptGen_eq, ptGenBracket_def]; split_ifs
@@ -696,6 +702,7 @@ theorem finrank_ptSubalgebra10 : Module.finrank ℝ ptSubalgebra10 = 10 := by
   rw [finrank_span_eq_card hli, Fintype.card_fin]
 
 /-- Indexing of the 7-dimensional subalgebra `{X_4, X_5, X_6, X_7, X_8, X_9, X_{11}}`. -/
+@[expose]
 def sub7Idx (k : Fin 7) : Fin 13 :=
   match k with | 0 => 3 | 1 => 4 | 2 => 5 | 3 => 6 | 4 => 7 | 5 => 8 | 6 => 10
 
@@ -721,6 +728,7 @@ theorem ptGenTerm_sub7_mem {a b : Fin 7} :
   exact Submodule.add_mem _ (mem_term _ _ h.1) (mem_term _ _ h.2)
 
 /-- The 7-dimensional Lie subalgebra spanned by `{X_4, X_5, X_6, X_7, X_8, X_9, X_{11}}`. -/
+@[expose]
 def ptSubalgebra7 : LieSubalgebra ℝ AffinePointVF :=
   mkSubalgebraFromSpan (fun k : Fin 7 ↦ ptGen (sub7Idx k)) fun i j ↦ by
     rw [lie_ptGen_eq, ptGenBracket_def]; split_ifs

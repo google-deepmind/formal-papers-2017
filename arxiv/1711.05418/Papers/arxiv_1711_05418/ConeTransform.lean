@@ -31,9 +31,8 @@ under standard Lean axioms:
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 1 and 2.1 (`\label{eqmesure}`, `\label{defop}`,
-`\label{inftynormT}`, `\label{dt}`, `\label{inversionT}`, `\label{parsevalT}`,
-`\label{plancherelT}`).
+(`arXiv:1711.05418v1`), Section 1 (`main.tex:199-275`, Equations `(1.1)`–`(1.8)`) and Section 2.1
+(`main.tex:529-541`).
 -/
 
 public section
@@ -358,28 +357,39 @@ theorem integral_comp_inv_smul {t : ℝ} (ht : 0 < t) (f : EuclideanSpace ℝ (F
     Real.rpow_neg ht.le, inv_inv, ENNReal.toReal_ofReal (Real.rpow_nonneg ht.le _)] at h
   exact h.symm
 
+/-- Almost-everywhere membership in the cone $\Omega$. -/
+theorem ae_mem_cone : ∀ᵐ x ∂hcm.measure, x ∈ hcm.cone :=
+  ae_iff.mpr hcm.measure_compl_cone
+
+/-- Restricting $\mu$ to $\Omega$ leaves $\mu$ unchanged. -/
+theorem measure_restrict_cone : hcm.measure.restrict hcm.cone = hcm.measure :=
+  Measure.restrict_eq_self_of_ae_mem hcm.ae_mem_cone
+
 end HomogeneousConeMeasure
 
 /-! ### 2. Fourier-Like Integral Transforms and Dilation Operators -/
 
-/-- A Fourier-like integral transform $\mathcal{T}$ on $(\Omega, \mu)$: a unitary $L^2$ transform
-associated with a continuous, uniformly bounded, homogeneous kernel $\mathcal{K}$ agreeing with
-the integral operator against $\mathcal{K}$ and $\overline{\mathcal{K}}$ on $L^1 \cap L^2$. -/
+/-- A Fourier-like integral transform $\mathcal{T}$ on $(\Omega, \mu)$ (`main.tex:217-273`): a
+unitary $L^2$ transform associated with a continuous, uniformly bounded, homogeneous kernel
+$\mathcal{K} : \Omega \times \Omega \to \mathbb{C}$ agreeing with the integral operator against
+$\mathcal{K}$ and $\overline{\mathcal{K}}$ on $L^1 \cap L^2$. -/
 structure FourierLikeTransform (d : ℕ) where
   /-- The underlying polar-homogeneous cone measure space $(\Omega, \mu)$. -/
   hcm : HomogeneousConeMeasure d
   /-- The integral kernel $\mathcal{K}(x, \xi)$. -/
   kernel : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℂ
-  /-- Joint continuity of $\mathcal{K}$. -/
-  kernel_continuous : Continuous (Function.uncurry kernel)
+  /-- Joint continuity of $\mathcal{K}$ on $\Omega \times \Omega$. -/
+  kernel_continuous : ContinuousOn (Function.uncurry kernel) (hcm.cone ×ˢ hcm.cone)
   /-- Uniform bound constant $c_{\mathcal{K}} > 0$. -/
   cK : ℝ
   /-- Strict positivity of $c_{\mathcal{K}}$. -/
   hcK : 0 < cK
-  /-- Uniform bound $|\mathcal{K}(x, \xi)| \le c_{\mathcal{K}}$. -/
-  kernel_bound : ∀ x ξ, ‖kernel x ξ‖ ≤ cK
-  /-- Homogeneity $\mathcal{K}(t x, \xi) = \mathcal{K}(x, t \xi)$ for $t > 0$. -/
-  kernel_homog : ∀ {t : ℝ}, 0 < t → ∀ x ξ, kernel (t • x) ξ = kernel x (t • ξ)
+  /-- Uniform bound $|\mathcal{K}(x, \xi)| \le c_{\mathcal{K}}$ on $\Omega \times \Omega$. -/
+  kernel_bound : ∀ x ∈ hcm.cone, ∀ ξ ∈ hcm.cone, ‖kernel x ξ‖ ≤ cK
+  /-- Homogeneity $\mathcal{K}(t x, \xi) = \mathcal{K}(x, t \xi)$ for $t > 0$ on
+  $\Omega \times \Omega$. -/
+  kernel_homog : ∀ {t : ℝ}, 0 < t → ∀ x ∈ hcm.cone, ∀ ξ ∈ hcm.cone,
+    kernel (t • x) ξ = kernel x (t • ξ)
   /-- The unitary $L^2(\Omega, \mu)$ transform $\mathcal{T}$. -/
   transform : Lp ℂ 2 hcm.measure ≃ₗᵢ[ℂ] Lp ℂ 2 hcm.measure
   /-- Agreement of $\mathcal{T}$ with the integral operator on $L^1 \cap L^2$. -/
@@ -398,42 +408,55 @@ namespace FourierLikeTransform
 variable {d : ℕ} (T : FourierLikeTransform d)
 
 /-- The pointwise integral operator $\mathcal{T} f(\xi) = \int_\Omega f(x) \mathcal{K}(x,\xi)\,
-\mathrm{d}\mu(x)$. -/
+\mathrm{d}\mu(x)$ (Eq. `(1.2)`, `main.tex:219-221`). -/
 def integralOp (f : EuclideanSpace ℝ (Fin d) → ℂ) (ξ : EuclideanSpace ℝ (Fin d)) : ℂ :=
   ∫ x, f x * T.kernel x ξ ∂T.hcm.measure
 
 theorem integralOp_def (f : EuclideanSpace ℝ (Fin d) → ℂ) (ξ : EuclideanSpace ℝ (Fin d)) :
     T.integralOp f ξ = ∫ x, f x * T.kernel x ξ ∂T.hcm.measure := by rw [integralOp]
 
-/-- Pointwise $L^1 \to L^\infty$ bound $\|\mathcal{T} f(\xi)\| \le c_{\mathcal{K}} \|f\|_{1,\mu}$.
--/
+/-- Pointwise $L^1 \to L^\infty$ bound $\|\mathcal{T} f(\xi)\| \le c_{\mathcal{K}} \|f\|_{1,\mu}$
+for $\xi \in \Omega$ (Eq. `(1.3)`, `main.tex:229-231`). -/
 theorem norm_integralOp_le {f : EuclideanSpace ℝ (Fin d) → ℂ}
-    (hf : Integrable f T.hcm.measure) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hf : Integrable f T.hcm.measure) (ξ : EuclideanSpace ℝ (Fin d)) (hξ : ξ ∈ T.hcm.cone) :
     ‖T.integralOp f ξ‖ ≤ T.cK * ∫ x, ‖f x‖ ∂T.hcm.measure := by
   calc ‖T.integralOp f ξ‖
       ≤ ∫ x, ‖f x * T.kernel x ξ‖ ∂T.hcm.measure := norm_integral_le_integral_norm _
     _ ≤ ∫ x, T.cK * ‖f x‖ ∂T.hcm.measure := by
         refine integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ norm_nonneg _)
-          (hf.norm.const_mul T.cK) (Eventually.of_forall fun x ↦ ?_)
-        dsimp only; rw [norm_mul, mul_comm]
-        exact mul_le_mul_of_nonneg_right (T.kernel_bound x ξ) (norm_nonneg _)
+          (hf.norm.const_mul T.cK) ?_
+        filter_upwards [T.hcm.ae_mem_cone] with x hx
+        rw [norm_mul, mul_comm]
+        exact mul_le_mul_of_nonneg_right (T.kernel_bound x hx ξ hξ) (norm_nonneg _)
     _ = T.cK * ∫ x, ‖f x‖ ∂T.hcm.measure := integral_const_mul _ _
 
-/-- Continuity of the integral operator $\mathcal{T} f$ for $f \in L^1(\Omega, \mu)$. -/
+/-- Continuity of the integral operator $\mathcal{T} f$ on $\Omega$ for $f \in L^1(\Omega, \mu)$
+(`main.tex:228`). -/
 theorem continuous_integralOp {f : EuclideanSpace ℝ (Fin d) → ℂ}
-    (hf : Integrable f T.hcm.measure) : Continuous (T.integralOp f) :=
-  continuous_of_dominated (bound := fun x ↦ T.cK * ‖f x‖)
-    (fun ξ ↦ hf.aestronglyMeasurable.mul
-      (T.kernel_continuous.comp (continuous_id.prodMk continuous_const)).aestronglyMeasurable)
-    (fun ξ ↦ Eventually.of_forall fun x ↦ by
-      rw [norm_mul, mul_comm]
-      exact mul_le_mul_of_nonneg_right (T.kernel_bound x ξ) (norm_nonneg _))
-    (hf.norm.const_mul T.cK)
-    (Eventually.of_forall fun x ↦
-      continuous_const.mul (T.kernel_continuous.comp (continuous_const.prodMk continuous_id)))
+    (hf : Integrable f T.hcm.measure) : ContinuousOn (T.integralOp f) T.hcm.cone := by
+  rw [continuousOn_iff_continuous_domRestrict]
+  refine continuous_of_dominated (bound := fun x ↦ T.cK * ‖f x‖) ?_ ?_ (hf.norm.const_mul T.cK) ?_
+  · intro ξ
+    rw [← T.hcm.measure_restrict_cone]
+    have hker : ContinuousOn (fun x ↦ T.kernel x ξ.1) T.hcm.cone :=
+      T.kernel_continuous.comp (continuous_id.prodMk continuous_const).continuousOn
+        fun _ hx ↦ ⟨hx, ξ.2⟩
+    exact (hf.aestronglyMeasurable.restrict).mul
+      (hker.aestronglyMeasurable T.hcm.cone_measurableSet)
+  · intro ξ
+    filter_upwards [T.hcm.ae_mem_cone] with x hx
+    rw [norm_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_right (T.kernel_bound x hx ξ.1 ξ.2) (norm_nonneg _)
+  · filter_upwards [T.hcm.ae_mem_cone] with x hx
+    have hker : Continuous fun ξ : T.hcm.cone ↦ T.kernel x ξ.1 :=
+      continuousOn_iff_continuous_domRestrict.mp
+        (T.kernel_continuous.comp (continuous_const.prodMk continuous_id).continuousOn
+          fun _ hξ ↦ ⟨hx, hξ⟩)
+    exact continuous_const.mul hker
 
 /-- Essential supremum estimate on $L^1 \cap L^2$:
-$\|\mathcal{T} f\|_\infty \le c_{\mathcal{K}} \|f\|_{1,\mu}$. -/
+$\|\mathcal{T} f\|_\infty \le c_{\mathcal{K}} \|f\|_{1,\mu}$
+(Eq. `(1.3)`, `main.tex:229-231`). -/
 theorem eLpNorm_top_transform_le (f : Lp ℂ 2 T.hcm.measure)
     (hf : Integrable (f : EuclideanSpace ℝ (Fin d) → ℂ) T.hcm.measure) :
     eLpNorm (T.transform f : EuclideanSpace ℝ (Fin d) → ℂ) ∞ T.hcm.measure ≤
@@ -441,11 +464,11 @@ theorem eLpNorm_top_transform_le (f : Lp ℂ 2 T.hcm.measure)
   rw [eLpNorm_exponent_top (Lp.aestronglyMeasurable _),
     eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable]
   refine eLpNormEssSup_le_of_ae_eNorm_bound ?_
-  filter_upwards [T.transform_eq_integral f hf] with ξ hξ
+  filter_upwards [T.transform_eq_integral f hf, T.hcm.ae_mem_cone] with ξ hξ hξ_cone
   rw [hξ, ← T.integralOp_def]
   calc ‖T.integralOp f ξ‖ₑ = ENNReal.ofReal ‖T.integralOp f ξ‖ := (ofReal_norm _).symm
     _ ≤ ENNReal.ofReal (T.cK * ∫ x, ‖f x‖ ∂T.hcm.measure) :=
-        ENNReal.ofReal_le_ofReal (T.norm_integralOp_le hf ξ)
+        ENNReal.ofReal_le_ofReal (T.norm_integralOp_le hf ξ hξ_cone)
     _ = ENNReal.ofReal T.cK * ∫⁻ x, ‖f x‖ₑ ∂T.hcm.measure := by
         rw [ENNReal.ofReal_mul T.hcK.le, ofReal_integral_norm_eq_lintegral_eNorm hf]
 
@@ -562,22 +585,26 @@ private theorem transform_dilationOp_of_integrable {t : ℝ} (ht : 0 < t) (f : L
   apply Lp.ext
   filter_upwards [T.transform_eq_integral (T.dilationOp ht f) hdf_int,
     T.coeFn_dilationOp (inv_pos.mpr ht) (T.transform f),
-    (T.quasiMeasurePreserving_smul ht).ae (T.transform_eq_integral f hf)] with ξ h1 h2 h3
+    (T.quasiMeasurePreserving_smul ht).ae (T.transform_eq_integral f hf),
+    T.hcm.ae_mem_cone] with ξ h1 h2 h3 hξ_cone
   rw [h1, h2, inv_inv, h3]
   have hcongr : ∫ x, (T.dilationOp ht f : EuclideanSpace ℝ (Fin d) → ℂ) x *
         T.kernel x ξ ∂T.hcm.measure =
       ∫ x, ((t ^ (-T.hcm.a) : ℝ) : ℂ) * (f (t⁻¹ • x) * T.kernel x ξ) ∂T.hcm.measure :=
     integral_congr_ae ((T.coeFn_dilationOp ht f).mono fun x hx ↦ by dsimp only; rw [hx, mul_assoc])
-  have hker : (fun x : EuclideanSpace ℝ (Fin d) ↦ f (t⁻¹ • x) * T.kernel x ξ) =
+  have hker : (fun x : EuclideanSpace ℝ (Fin d) ↦ f (t⁻¹ • x) * T.kernel x ξ) =ᵐ[T.hcm.measure]
       fun x ↦ f (t⁻¹ • x) * T.kernel (t⁻¹ • x) (t • ξ) := by
-    ext x; congr 1; rw [← T.kernel_homog ht, smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
-  rw [hcongr, integral_const_mul, hker,
+    filter_upwards [T.hcm.ae_mem_cone] with x hx_cone
+    congr 1
+    rw [← T.kernel_homog ht (t⁻¹ • x) (T.hcm.cone_smul (inv_pos.mpr ht) x hx_cone) ξ hξ_cone,
+      smul_smul, mul_inv_cancel₀ ht.ne', one_smul]
+  rw [hcongr, integral_const_mul, integral_congr_ae hker,
     T.hcm.integral_comp_inv_smul ht (fun x ↦ f x * T.kernel x (t • ξ)),
     Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul, ← Real.rpow_add ht]
   congr 2; rw [Real.inv_rpow ht.le, Real.rpow_neg ht.le, inv_inv]; congr 1; ring
 
 /-- Intertwining relation $\mathcal{T} D_t = D_{t^{-1}} \mathcal{T}$ on all of $L^2(\Omega, \mu)$
-for $t > 0$. -/
+for $t > 0$ (Eq. `(1.4)`, `main.tex:237-239`). -/
 theorem transform_dilationOp {t : ℝ} (ht : 0 < t) (f : Lp ℂ 2 T.hcm.measure) :
     T.transform (T.dilationOp ht f) = T.dilationOp (inv_pos.mpr ht) (T.transform f) := by
   have hclosed : IsClosed {g : Lp ℂ 2 T.hcm.measure |
@@ -595,11 +622,12 @@ $(y, z) \mapsto \overline{\mathcal{K}(z, y)}$, enabling direct time-frequency du
 @[expose] def dual : FourierLikeTransform d where
   hcm := T.hcm
   kernel y z := star (T.kernel z y)
-  kernel_continuous := continuous_star.comp (T.kernel_continuous.comp continuous_swap)
+  kernel_continuous := continuous_star.comp_continuousOn
+    (T.kernel_continuous.comp continuous_swap.continuousOn fun _ hp ↦ ⟨hp.2, hp.1⟩)
   cK := T.cK
   hcK := T.hcK
-  kernel_bound y z := by rw [norm_star]; exact T.kernel_bound z y
-  kernel_homog {t} ht y z := by rw [← T.kernel_homog ht z y]
+  kernel_bound y hy z hz := by rw [norm_star]; exact T.kernel_bound z hz y hy
+  kernel_homog {t} ht y hy z hz := by rw [← T.kernel_homog ht z hz y hy]
   transform := T.transform.symm
   transform_eq_integral g hg := T.symm_eq_integral g hg
   symm_eq_integral f hf := by
@@ -685,13 +713,14 @@ $\Omega = \mathbb{R}^d$, exponent $a = d/2$, and angular weight $Q \equiv 1$. -/
   hcm := euclideanConeMeasure d
   kernel := fun x ξ ↦ (Real.fourierChar (-inner ℝ x ξ) : ℂ)
   kernel_continuous := by
+    refine Continuous.continuousOn ?_
     change Continuous (fun p : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
       ((Real.fourierChar (-inner ℝ p.1 p.2) : Circle) : ℂ))
     fun_prop
   cK := 1
   hcK := zero_lt_one
-  kernel_bound _ _ := by simp
-  kernel_homog _ _ _ := by simp [inner_smul_left, inner_smul_right]
+  kernel_bound _ _ _ _ := by simp
+  kernel_homog _ _ _ _ _ := by simp [inner_smul_left, inner_smul_right]
   transform := MeasureTheory.Lp.fourierTransformₗᵢ (EuclideanSpace ℝ (Fin d)) ℂ
   transform_eq_integral f hf := by
     let fv : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin d))) := f

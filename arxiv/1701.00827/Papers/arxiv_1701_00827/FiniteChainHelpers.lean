@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Gil, Anton Petrunin, "Walks on
-   chains", arXiv:1701.00827 (v1), https://arxiv.org/abs/1701.00827v1. Public domain dedication
+   chains", arXiv:1701.00827 (v4), https://arxiv.org/abs/1701.00827v4. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -20,7 +20,7 @@ import TauCeti.Probability.MarkovChain.FiniteEntrance
 
 This module provides the foundational discrete probability calculations and finite-state Markov
 chain uniqueness theorems supporting the formalization of Gil and Petrunin's *Walks on chains*
-(`arXiv:1701.00827v1`).
+(`arXiv:1701.00827v4`).
 
 First, we formalize the two introductory expectation examples from the opening discussion: the
 expected face value `7 / 2` of a uniform six-sided die and the divergence of the St. Petersburg

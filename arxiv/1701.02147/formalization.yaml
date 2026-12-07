@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1701.02147"
-  description: "Lean 4 formalization of \"Kustaanheimo-Stiefel transformation with an arbitrary defining vector\" (arXiv:1701.02147v1)."
+  description: "Lean 4 formalization of \"Kustaanheimo-Stiefel transformation with an arbitrary defining vector\" (arXiv:1701.02147v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/1701.02147"
     source_category: "arxiv"
     arxiv: "1701.02147"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2017-01-09"
     updated_date: "2017-01-20"
     doi: "10.1007/s10569-017-9754-z"

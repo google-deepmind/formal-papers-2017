@@ -42,11 +42,11 @@ spaces* (`arXiv:1701.00519v1`), verified under standard Lean axioms.
 
 ## Source correspondence
 
-- Example 3.1 (`\label{E3.1}`, lines 485–501) and Section 4 (line 915).
-- Example 3.2 (`\label{E3.2}`, lines 503–563) and Section 4 (line 915).
+- `main.tex`, Example 3.1 (lines 485–501) and Section 4 (line 915).
+- `main.tex`, Example 3.2 (lines 503–563) and Section 4 (line 915).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function PaperLib Set TopologicalSpace Topology
 
@@ -87,6 +87,7 @@ abbrev Ex31Space := Bool ⊕ ℕ
 /-- The quasimetric $d : X \times X \to \mathbb{R}_+$ of Example 3.1:
 $d(x, x) = 0$, $d(m, n) = |2^{-n} - 2^{-m}|$, $d(a, n) = d(b, n) = 2^{-n}$, and
 $d(n, a) = d(n, b) = d(a, b) = d(b, a) = 1$. -/
+@[expose]
 noncomputable def ex31Dist : Ex31Space → Ex31Space → ℝ
   | .inl b₁, .inl b₂ => if b₁ = b₂ then 0 else 1
   | .inl _, .inr n => (1 / 2 : ℝ) ^ n
@@ -124,6 +125,7 @@ lemma ex31Dist_inr_inr (m n : ℕ) :
 
 /-- The fixed-point-free self-map $\varphi : X \to X$ of Example 3.1, defined by
 $\varphi(a) = b$, $\varphi(b) = a$, and $\varphi(n) = n + 1$. -/
+@[expose]
 def ex31Map : Ex31Space → Ex31Space
   | .inl b => .inl (!b)
   | .inr n => .inr (n + 1)
@@ -148,7 +150,7 @@ lemma ex31Map_iterate_inr (n k : ℕ) : ex31Map^[k] (Sum.inr n) = Sum.inr (n + k
   | succ k ih =>
     rw [Function.iterate_succ_apply', ih, ex31Map_inr, Nat.add_assoc]
 
-/-- The distance `ex31Dist` of Example 3.1 is a $T_0$-quasi-metric. -/
+/-- The distance `ex31Dist` of Example 3.1 (`main.tex`, lines 485–501) is a $T_0$-quasi-metric. -/
 theorem ex31Dist_isT0QuasiMetric : Metric.IsT0QuasiMetric ex31Dist := by
   rw [Metric.isT0QuasiMetric_iff]
   refine ⟨⟨⟨fun x y ↦ ?_, ex31Dist_self⟩, fun x y z ↦ ?_⟩, fun x y hxy hyx ↦ ?_⟩
@@ -433,6 +435,7 @@ section Example32
 
 /-- The quasimetric $d : \mathbb{N} \times \mathbb{N} \to \mathbb{R}_+$ of Example 3.2, given by
 $d(n, n) = 0$ and $d(n, m) = 2^{-m}$ for $n \ne m$. -/
+@[expose]
 noncomputable def ex32Dist (n m : ℕ) : ℝ :=
   if n = m then 0 else (1 / 2 : ℝ) ^ m
 
@@ -449,6 +452,7 @@ lemma ex32Dist_self (n : ℕ) : ex32Dist n n = 0 := by simp
 lemma ex32Dist_of_ne {n m : ℕ} (hnm : n ≠ m) : ex32Dist n m = (1 / 2 : ℝ) ^ m := by simp [hnm]
 
 /-- The successor map $g : \mathbb{N} \to \mathbb{N}$, $g(n) = n + 1$, of Example 3.2. -/
+@[expose]
 def ex32Map (n : ℕ) : ℕ := n + 1
 
 /-- Definitional unfolding of `ex32Map`. -/
@@ -468,8 +472,9 @@ lemma ex32Map_iterate (n k : ℕ) : ex32Map^[k] n = n + k := by
 theorem ex32Map_no_fixedPt (n : ℕ) : ¬ Function.IsFixedPt ex32Map n := by
   simp [Function.IsFixedPt]
 
-/-- **Property 1** of Example 3.2: for each $n \in \mathbb{N}$, the Picard orbit
-$(g^k(n))_{k \ge 0}$ is a Cauchy sequence and converges to every $m \in \mathbb{N}$. -/
+/-- **Property 1** of Example 3.2 (`main.tex`, lines 517–518): for each $n \in \mathbb{N}$,
+the Picard orbit $(g^k(n))_{k \ge 0}$ is a Cauchy sequence and converges to every
+$m \in \mathbb{N}$. -/
 theorem ex32_property_1 (n m : ℕ) :
     IsCauchySeq ex32Dist (fun k ↦ ex32Map^[k] n) ∧
       ConvergesTo ex32Dist (fun k ↦ ex32Map^[k] n) m := by
@@ -494,8 +499,8 @@ theorem ex32_property_1 (n m : ℕ) :
       · positivity
       · exact le_rfl
 
-/-- **Property 2** of Example 3.2: $(\mathbb{N}, d)$ is a $T_0$-quasimetric
-space. -/
+/-- **Property 2** of Example 3.2 (`main.tex`, lines 523–526):
+$(\mathbb{N}, d)$ is a $T_0$-quasimetric space. -/
 theorem ex32_property_2 : Metric.IsT0QuasiMetric ex32Dist := by
   rw [Metric.isT0QuasiMetric_iff]
   refine ⟨⟨⟨fun n m ↦ ?_, ex32Dist_self⟩, fun n m k ↦ ?_⟩, fun n m hnm _ ↦ ?_⟩
@@ -573,9 +578,8 @@ private lemma ex32_case4 {x : ℕ → ℕ} (h4 : ∀ m : ℕ, {n : ℕ | x n = m
     ∃ y : ℕ, ConvergesTo ex32Dist x y :=
   ⟨0, ex32_convergesTo_of_finite_fibers 0 fun w _ ↦ h4 w⟩
 
-/-- **Property 3** of Example 3.2: $(\mathbb{N}, d)$ is a complete quasimetric
-space (`IsComplete ex32Dist`), proved via the four-case fiber dichotomy of `main.tex`
-(lines 530–556). -/
+/-- **Property 3** of Example 3.2 (`main.tex`, lines 528–556): $(\mathbb{N}, d)$ is a complete
+quasimetric space (`IsComplete ex32Dist`), proved via the four-case fiber dichotomy. -/
 theorem ex32_property_3 : IsComplete ex32Dist := by
   rw [isComplete_iff]
   intro x hx
@@ -617,8 +621,8 @@ theorem ex32_property_3 : IsComplete ex32Dist := by
           obtain ⟨k', hk'n, hxk'⟩ := hw_freq n
           exact ⟨m', hm'n, k', hk'n, hxm'.trans hxm.symm, hxk'.trans hxk.symm⟩
 
-/-- **Property 4** of Example 3.2: $d(g(x), g(y)) = 2^{-1} \cdot d(x, y)$ for
-all $x, y \in \mathbb{N}$. -/
+/-- **Property 4** of Example 3.2 (`main.tex` line 560):
+$d(g(x), g(y)) = 2^{-1} \cdot d(x, y)$ for all $x, y \in \mathbb{N}$. -/
 theorem ex32_property_4 (x y : ℕ) :
     ex32Dist (ex32Map x) (ex32Map y) = (1 / 2 : ℝ) * ex32Dist x y := by
   by_cases hxy : x = y
@@ -626,8 +630,9 @@ theorem ex32_property_4 (x y : ℕ) :
   · simp only [ex32Map_apply, ex32Dist_apply, Nat.add_right_cancel_iff,
       ite_eq_right_iff.mpr fun h ↦ absurd h hxy, pow_succ']
 
-/-- **Property 5** of Example 3.2: $(\mathbb{N}, \mathcal{T}(d))$ is a compact
-$T_1$-space whose open sets are precisely $\emptyset$ and the cofinite subsets of $\mathbb{N}$. -/
+/-- **Property 5** of Example 3.2 (`main.tex` line 562):
+$(\mathbb{N}, \mathcal{T}(d))$ is a compact $T_1$-space whose open sets are precisely $\emptyset$
+and the cofinite subsets of $\mathbb{N}$. -/
 theorem ex32_property_5 :
     @CompactSpace ℕ (Metric.weakMetricTopology ex32Dist) ∧
       @T1Space ℕ (Metric.weakMetricTopology ex32Dist) ∧

@@ -39,9 +39,8 @@ localization operators, proved under standard Lean axioms:
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Section 2.2 (`\label{wongcompacts1}`, `\label{compfini}`,
-`\label{eq:traceS1}`, `\label{eqtrpositive}`, `\label{wongHS}`, `\label{compfiniHS}`,
-`\label{eq:S2HS}`, `\label{eq:traceS2}`).
+(`arXiv:1711.05418v1`), Section 2.2 (Propositions 2.1 and 2.2 at `main.tex:553-595`,
+Equations `(2.1)`–`(2.6)`).
 -/
 
 public section
@@ -177,10 +176,10 @@ private theorem mem_traceClass_of_isSelfAdjoint_of_forall_hilbertBasis
     (mem_traceClass_of_isPositive_of_summable_re_inner hBpos_pos b hBpos_summ).1
     (mem_traceClass_of_isPositive_of_summable_re_inner hBneg_pos b hBneg_summ).1
 
-/-- **Trace-class criterion via orthonormal bases.** If a bounded linear operator `A : H →L[ℂ] H`
-on a complex Hilbert space satisfies `Summable (fun i ↦ ‖⟪b i, A (b i)⟫_ℂ‖)` for every Hilbert
-basis `b : HilbertBasis ι ℂ H` (with `ι` in the universe of `H`), then `A` belongs to the
-trace-class ideal `S₁`. -/
+/-- **Proposition 2.1 (`main.tex:553-568`, trace-class criterion via orthonormal bases).**
+If a bounded linear operator `A : H →L[ℂ] H` on a complex Hilbert space satisfies
+`Summable (fun i ↦ ‖⟪b i, A (b i)⟫_ℂ‖)` for every Hilbert basis `b : HilbertBasis ι ℂ H`
+(with `ι` in the universe of `H`), then `A` belongs to the trace-class ideal `S₁`. -/
 theorem mem_traceClass_of_forall_hilbertBasis_summable_inner {A : H →L[ℂ] H}
     (hsum : ∀ {ι : Type u} (b : HilbertBasis ι ℂ H), Summable fun i ↦ ‖⟪b i, A (b i)⟫_ℂ‖) :
     A ∈ ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
@@ -223,9 +222,10 @@ theorem mem_traceClass_of_forall_hilbertBasis_summable_inner {A : H →L[ℂ] H}
           simpa [C, sub_eq_add_neg] using h_le (2 * Complex.I : ℂ)⁻¹ (-1) hn (by simp) (b i))
           (hsum b)))
 
-/-- **Trace-class criterion on separable infinite-dimensional Hilbert spaces.** On a separable
-infinite-dimensional complex Hilbert space `H`, if `Summable (fun n ↦ ‖⟪b n, A (b n)⟫_ℂ‖)` for
-every `ℕ`-indexed orthonormal basis `b : HilbertBasis ℕ ℂ H`, then `A` belongs to `S₁`. -/
+/-- **Proposition 2.1 (`main.tex:553-568`, separable infinite-dimensional trace-class criterion).**
+On a separable infinite-dimensional complex Hilbert space `H`, if
+`Summable (fun n ↦ ‖⟪b n, A (b n)⟫_ℂ‖)` for every `ℕ`-indexed orthonormal basis
+`b : HilbertBasis ℕ ℂ H`, then `A` belongs to `S₁`. -/
 theorem mem_traceClass_of_forall_hilbertBasis_nat_summable_inner [TopologicalSpace.SeparableSpace H]
     (hinf : ¬ FiniteDimensional ℂ H) {A : H →L[ℂ] H}
     (hsum : ∀ b : HilbertBasis ℕ ℂ H, Summable fun n ↦ ‖⟪b n, A (b n)⟫_ℂ‖) :
@@ -259,7 +259,7 @@ theorem mem_traceClass_of_forall_hilbertBasis_nat_summable_inner [TopologicalSpa
   refine ((e.summable_iff (f := fun n ↦ ‖⟪bN n, A (bN n)⟫_ℂ‖)).mpr (hsum bN)).congr fun i ↦ by
     simp [hbN]
 
-/-- **Trace evaluation from the orthonormal-basis criterion.** Under the hypothesis of
+/-- **Proposition 2.1 (Eq. `(2.2)`, `main.tex:558-561`, trace evaluation).** Under the hypothesis of
 `mem_traceClass_of_forall_hilbertBasis_summable_inner`, the canonical operator trace equals the
 diagonal sum `∑' i, ⟪b i, A (b i)⟫_ℂ` in every Hilbert basis `b` of `H`. -/
 theorem operatorTrace_eq_tsum_of_forall_hilbertBasis_summable_inner {A : H →L[ℂ] H}
@@ -269,8 +269,8 @@ theorem operatorTrace_eq_tsum_of_forall_hilbertBasis_summable_inner {A : H →L[
   (tsum_inner_apply_eq_operatorTrace_of_mem_traceClass
     (mem_traceClass_of_forall_hilbertBasis_summable_inner hsum) b).symm
 
-/-- For a positive trace-class endomorphism `A : H →L[ℂ] H`, the real trace-class norm equals
-`Re A.operatorTrace`. -/
+/-- **Proposition 2.1 (Eq. `(2.3)`, `main.tex:562-568`).** For a positive trace-class endomorphism
+`A : H →L[ℂ] H`, the real trace-class norm equals `Re A.operatorTrace`. -/
 theorem toReal_nuclearENorm_eq_re_operatorTrace_of_isPositive {A : H →L[ℂ] H}
     (hpos : A.IsPositive)
     (hA : A ∈ ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule) :
@@ -377,9 +377,9 @@ section HilbertSchmidtAndMonotonicity
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Hilbert–Schmidt criterion in an orthonormal basis.** If `A : H →L[ℂ] H` satisfies
-`Summable (fun i ↦ ‖A (b i)‖ ^ 2)` for a Hilbert basis `b` of `H`, then `A` belongs to the
-Schatten `2`-class `S₂` and is Hilbert–Schmidt. -/
+/-- **Proposition 2.2 (Eq. `(2.4)`, `main.tex:571-595`, Hilbert–Schmidt criterion).** If
+`A : H →L[ℂ] H` satisfies `Summable (fun i ↦ ‖A (b i)‖ ^ 2)` for a Hilbert basis `b` of `H`,
+then `A` belongs to the Schatten `2`-class `S₂` and is Hilbert–Schmidt. -/
 theorem mem_schatten_two_of_summable_norm_sq {ι : Type*} {A : H →L[ℂ] H}
     (b : HilbertBasis ι ℂ H) (hsum : Summable fun i ↦ ‖A (b i)‖ ^ 2) :
     A ∈ ((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).operatorGauge H H).finiteSubmodule ∧
@@ -389,8 +389,8 @@ theorem mem_schatten_two_of_summable_norm_sq {ι : Type*} {A : H →L[ℂ] H}
   rw [TauCeti.OperatorIdealFamily.schatten_two,
     TauCeti.OperatorIdealFamily.mem_finiteSubmodule_hilbertSchmidt_iff A b]; exact hE
 
-/-- For any Hilbert–Schmidt operator `A : H →L[ℂ] H` and Hilbert basis `b` of `H`, the squared
-Schatten `2`-norm equals `∑' i, ‖A (b i)‖ ^ 2`. -/
+/-- **Proposition 2.2 (Eq. `(2.5)`, `main.tex:585-591`).** For any Hilbert–Schmidt operator
+`A : H →L[ℂ] H` and Hilbert basis `b` of `H`, `‖A‖_{S₂}² = ∑' i, ‖A (b i)‖ ^ 2`. -/
 theorem sq_toReal_gauge_schatten_two_eq_tsum {ι : Type*} {A : H →L[ℂ] H}
     (hA : A.IsHilbertSchmidt) (b : HilbertBasis ι ℂ H) :
     ((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge A).toReal ^ 2 =
@@ -406,9 +406,10 @@ theorem adjoint_comp_mem_traceClass_of_isHilbertSchmidt {A : H →L[ℂ] H}
         ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
   ⟨isPositive_adjoint_comp_self A, hA.adjoint.comp_mem_traceClass hA⟩
 
-/-- Complex trace identity `tr(A† ∘L A) = (‖A‖_{S₂}² : ℂ)` for every bounded operator
-`A : H →L[ℂ] H` (both sides being `0` if `A` is not Hilbert–Schmidt). -/
-theorem operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two (A : H →L[ℂ] H) :
+/-- Eq. `(2.6)` (`main.tex:592-595`): complex trace identity `tr(A† ∘L A) = (‖A‖_{S₂}² : ℂ)`
+for a Hilbert–Schmidt operator `A : H →L[ℂ] H`. -/
+theorem operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two {A : H →L[ℂ] H}
+    (_hA : A.IsHilbertSchmidt) :
     (adjoint A ∘L A).operatorTrace =
       (((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge A).toReal ^ 2 : ℂ) := by
   rw [TauCeti.OperatorIdealFamily.schatten_two,
@@ -416,11 +417,13 @@ theorem operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two (A : H →L[�
     operatorTrace_adjoint_comp, hilbertSchmidtInner_self_eq_sq_hilbertSchmidtNorm]
   norm_cast
 
-/-- For any bounded operator `A : H →L[ℂ] H`, `‖A‖_{S₂}² = Re tr(A† ∘L A)`. -/
-theorem sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp (A : H →L[ℂ] H) :
+/-- Eq. `(2.6)` (`main.tex:592-595`): for a Hilbert–Schmidt operator `A : H →L[ℂ] H`,
+`‖A‖_{S₂}² = Re tr(A† ∘L A)`. -/
+theorem sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp {A : H →L[ℂ] H}
+    (hA : A.IsHilbertSchmidt) :
     ((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge A).toReal ^ 2 =
       RCLike.re (adjoint A ∘L A).operatorTrace := by
-  rw [operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two A, ← Complex.ofReal_pow,
+  rw [operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two hA, ← Complex.ofReal_pow,
     RCLike.re_eq_complex_re, Complex.ofReal_re]
 
 /-- For a Hilbert–Schmidt operator `A : H →L[ℂ] H`, `‖A‖_{S₂}² = ‖A† ∘L A‖_{S₁}`. -/
@@ -430,7 +433,7 @@ theorem sq_toReal_gauge_schatten_two_eq_nuclearENorm_adjoint_comp {A : H →L[�
       (adjoint A ∘L A).nuclearENorm.toReal := by
   obtain ⟨hpos, htc⟩ := adjoint_comp_mem_traceClass_of_isHilbertSchmidt hA
   rw [toReal_nuclearENorm_eq_re_operatorTrace_of_isPositive hpos htc,
-    sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp A]
+    sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp hA]
 
 /-- The Schatten `p`-gauge dominates the operator extended norm `‖A‖ₑ` for every `1 ≤ p`. -/
 theorem enorm_le_gauge_schatten {p : ℝ} (hp : 1 ≤ p) (A : H →L[ℂ] H) :

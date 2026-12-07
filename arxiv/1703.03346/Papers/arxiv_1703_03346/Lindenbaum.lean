@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -25,7 +25,7 @@ public import Mathlib.Order.BooleanAlgebra.Basic
 
 This module formalizes the syntactic and algebraic foundations of Section 4.2 of *Reasoning About
 Bounds in Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen,
-`arXiv:1703.03346v2`). For any formula `ρ`, it defines:
+`arXiv:1703.03346v6`). For any formula `ρ`, it defines:
 
 - the finite set of modal weight indices `modalWeights ρ : Finset NNRat` (`Q_ρ`), the finite set
   of atomic propositions `atomSet ρ : Finset AP` (`Σ_ρ`), the granularity `granularity ρ : ℕ`
@@ -62,7 +62,7 @@ Bounds in Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen,
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 4.2):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 4.2):
   - Definitions ($Q_\rho$, $\Sigma_\rho$, $gr(\rho)$, $R_\rho$, $md(\rho)$, $\mathcal{L}[\rho]$,
     $\mathcal{L}_{\leftrightarrow}[\rho]$): `modalWeights`, `atomSet`, `granularity`, `rangeSet`,
     `inLanguage`, `BoundLindenbaum`, `LindenbaumAlgebra`.

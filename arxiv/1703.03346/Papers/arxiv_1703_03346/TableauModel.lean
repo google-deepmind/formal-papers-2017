@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -18,7 +18,7 @@ import Mathlib.Basic.Finite.Sigma
 
 This module formalizes Algorithm 1 and model soundness (repaired Lemma 5.5) from
 Section 5 of *Reasoning About Bounds in Weighted Transition Systems* (Hansen, Larsen, Mardare, and
-Pedersen, `arXiv:1703.03346v2`). From any tableau witness subtree `W : TableauWitness T`, it
+Pedersen, `arXiv:1703.03346v6`). From any tableau witness subtree `W : TableauWitness T`, it
 constructs the
 finite weighted transition system `tableauWTS W` over `WitnessState W` and proves that every
 formula at the root of `T` is satisfied at `WitnessState.rootState W`.
@@ -38,7 +38,7 @@ formula at the root of `T` is satisfied at `WitnessState.rootState W`.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 5):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 5):
   - Algorithm 1: `WitnessState`, `WitnessState.rootState`, `WitnessState.label`,
     `WitnessState.trans`, `tableauWTS`.
   - Lemma 5.5 (repaired): `satisfies_tableauWTS`, `satisfies_tableauWTS_root`.

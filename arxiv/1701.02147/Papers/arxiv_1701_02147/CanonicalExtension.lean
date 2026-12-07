@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: S. Breiter and K. Langner,
 "Kustaanheimo-Stiefel transformation with an arbitrary defining vector",
-arXiv:1701.02147v1 (2017-01-09), https://arxiv.org/abs/1701.02147,
+arXiv:1701.02147v2 (2017-01-09), https://arxiv.org/abs/1701.02147,
 DOI 10.1007/s10569-017-9754-z. Original paper copyright (c) 2017 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Canonical Extension and Generalized Kustaanheimo–Stiefel Momenta
 
 Formalization of Section 3.2 (*Canonical extension / KS momenta*) of S. Breiter and K. Langner,
-*"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"* (`arXiv:1701.02147v1`,
+*"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"* (`arXiv:1701.02147v2`,
 `main.tex`, lines 563–665).
 
 Working on `ℍ` (`Quaternion ℝ`) and `EuclideanSpace ℝ (Fin 3)` together with
@@ -123,14 +123,14 @@ Working on `ℍ` (`Quaternion ℝ`) and `EuclideanSpace ℝ (Fin 3)` together wi
 
 ## Implementation notes
 
-* **Section 3.2, Eq. (51) and line 595 (`arXiv:1701.02147v1`)**: While the inner
+* **Section 3.2, Eq. (51) and line 595 (`arXiv:1701.02147v2`)**: While the inner
   product `(star v ∧ star V) · c_q` is independent of the scalar component `c₀` of a general
   defining quaternion `c_q = (c₀, c)` (`ksBilinear_eq_inner_quatWedge_mkVec`), the scalar part
   `X₀` of `(V * c_q * star v) / (2 r)` acquires an extra term `c₀ * (v · V) / (2 r)` when `c₀ ≠ 0`
   (`re_inv_two_ksRadius_smul_mul_mkVec_mul_star`, witnessed on a unit defining quaternion by
   `re_momentum_mkVec_ne_ksBilinear_counterexample`). Thus `X₀ = ((star v ∧ star V) · c_q) / (2 r)`
   requires `c₀ = 0` (the paper's standing choice made on line 441).
-* **Section 3.2, line 639 (`arXiv:1701.02147v1`)**: At the antipodal direction `x̂ = -c`, where the
+* **Section 3.2, line 639 (`arXiv:1701.02147v2`)**: At the antipodal direction `x̂ = -c`, where the
   SKS prescription selects the antipodal representative `v = √(α r) (0, n)` with unit `n ⊥ x`
   (`ksInvAntipodal`), the scalar momentum component `V₀ₛ` is `2 √(‖x‖ / α) ((n × c) · X)`
   (`re_ksMomentumInv_ksInvAntipodal`), rather than identically `0`. Since `n ⊥ c` implies
@@ -1274,7 +1274,7 @@ theorem vecPart_ksMomentumInv_ofVec_sksVec {α : ℝ} (hα : 0 < α)
     mul_one, inner_add_left, real_inner_smul_left, real_inner_comm x c, real_inner_comm X c]
   module
 
-/-- Repaired antipodal scalar momentum formula (correcting line 639 of `arXiv:1701.02147v1`): at
+/-- Repaired antipodal scalar momentum formula (correcting line 639 of `arXiv:1701.02147v2`): at
 `ksInvAntipodal α ‖x‖ n`, for `0 < α`, `(ksMomentumInv α c (ksInvAntipodal α ‖x‖ n) X).re =
 2 * √(‖x‖ / α) * ⟪n × c, X⟫`. -/
 theorem re_ksMomentumInv_ksInvAntipodal {α : ℝ} (hα : 0 < α)

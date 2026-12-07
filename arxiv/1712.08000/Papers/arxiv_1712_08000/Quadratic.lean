@@ -27,9 +27,12 @@ arbitrary commutative ring `R` on canonical `Mathlib` `LinearMap.BilinForm R A` 
   (`IsQuadraticBiHomNovikov`), quadratic Novikov algebras (`IsQuadraticNovikov`), and the
   twisted bilinear form `twistedBilinForm B α (x, y) = B(α(x), y)`.
 - **Proposition 3.3**: symmetry (`twistedBilinForm_isSymm`) and nondegeneracy
-  (`twistedBilinForm_nondegenerate`) of `B_α` for general self-adjoint automorphisms `α`, and
-  quadratic BiHom-Lie structure on the sub-adjacent algebra when `α = β = id`
-  (`IsQuadraticNovikov.subAdjacent_isQuadraticBiHomLie`).
+  (`twistedBilinForm_nondegenerate`) of `B_α` for general self-adjoint automorphisms `α`,
+  untwisted `αβ`-invariance (`IsQuadraticBiHomNovikov.subAdjacent_isBiHomLieInvariant`), and
+  quadratic BiHom-Lie structure on the sub-adjacent algebra with untwisted form `B` for arbitrary
+  regular `(α, β)` satisfying `(3.3)` (`IsQuadraticBiHomNovikov.subAdjacent_isQuadraticBiHomLie`),
+  as well as the `α = id` specialization (`subAdjacent_isQuadraticBiHomLie_of_id_left`) and the
+  `α = β = id` specialization (`IsQuadraticNovikov.subAdjacent_isQuadraticBiHomLie`).
 - **Corollary 3.4**: for an involutive quadratic Hom-Novikov algebra (`α = β`, `α² = id`) with
   self-adjoint `α`, the twisted bracket `[x, y]'' = [α(x), α(y)]` yields a quadratic Hom-Lie
   algebra `(A, [·, ·]'', id, B_α)`
@@ -53,7 +56,9 @@ arbitrary commutative ring `R` on canonical `Mathlib` `LinearMap.BilinForm R A` 
 
 - Proposition 3.3 (`main.tex:477-504`) states that `B_α` is `αβ`-invariant for `[·, ·]` for
   arbitrary `(α, β)` via `B(β(x)α(y), α²(z)) = B(α²(x), β(y)α(z))`, which fails in general when
-  `α ≠ id` (even for involutive `α = β`, see `Papers/arxiv_1712_08000/Errata.lean`); Corollary 3.4
+  `α ≠ id` (even for involutive `α = β`, see `Papers/arxiv_1712_08000/Errata.lean`), whereas the
+  untwisted form `B` (equal to `B_α` when `α = id`) yields a quadratic BiHom-Lie algebra
+  `(A, [·, ·], α, β, B)` for arbitrary regular `(α, β)` satisfying `(3.3)`. Corollary 3.4
   (`main.tex:506-523`) similarly fails for `[u, v]' = [α(u), β(v)]` in general (e.g., when
   `α = id` and `β` is a nontrivial self-adjoint involution), and holds for
   `[u, v]'' = [α(u), α(v)]` with structure map `id` when `α = β` is a self-adjoint involution.
@@ -65,9 +70,31 @@ arbitrary commutative ring `R` on canonical `Mathlib` `LinearMap.BilinForm R A` 
   2-step nilpotency of `HLie(A)` holds for arbitrary commuting automorphisms `α, β`, whereas
   `[β(x), α(y)] ∈ Z(A)` can fail when `β² ≠ id` and `β` is not self-adjoint (even with `α = β`,
   see `Papers/arxiv_1712_08000/Errata.lean`).
+
+## Source correspondence
+
+- `main.tex` (`arXiv:1712.08000v1`):
+  - Definition 3.1 (`main.tex:445-460`) — `IsBiHomLieInvariant`
+  - Definition 3.2 (BiHom-Lie, `main.tex:462-467`) — `IsQuadraticBiHomLie`, `IsQuadraticHomLie`
+  - Definition 3.2 (BiHom-Novikov, `main.tex:471-475`) — `IsQuadraticBiHomNovikov`,
+    `IsQuadraticNovikov`
+  - Proposition 3.3 (`main.tex:477-504`) — `twistedBilinForm`, `twistedBilinForm_isSymm`,
+    `twistedBilinForm_nondegenerate`, `IsQuadraticBiHomNovikov.subAdjacent_isBiHomLieInvariant`,
+    `IsQuadraticBiHomNovikov.subAdjacent_isQuadraticBiHomLie`,
+    `IsQuadraticBiHomNovikov.subAdjacent_isQuadraticBiHomLie_of_id_left`,
+    `IsQuadraticNovikov.subAdjacent_isQuadraticBiHomLie`
+  - Corollary 3.4 (`main.tex:506-523`) —
+    `IsQuadraticBiHomNovikov.involutiveTwistedBracket_isQuadraticHomLie`
+  - Proposition 3.5 (`main.tex:525-535`) — `IsQuadraticBiHomNovikov.twistedMul_novikov_and_inv`,
+    `IsQuadraticBiHomNovikov.twistedMul_isQuadraticNovikov_twistedBilinForm`,
+    `IsQuadraticBiHomNovikov.twistedMul_isQuadraticNovikov_of_id`
+  - Theorem 3.6 (`main.tex:549-565`) — `IsQuadraticBiHomNovikov.subAdjacent_twoStepNilpotent`,
+    `IsQuadraticBiHomNovikov.commutator_mem_center_and_twoStepNilpotent_of_invol_right`,
+    `IsQuadraticBiHomNovikov.commutator_mem_center_and_twoStepNilpotent_of_selfAdj_right`,
+    `IsQuadraticNovikov.commutator_mem_center_and_twoStepNilpotent`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_08000
 
@@ -80,8 +107,8 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 /-- A bilinear form `B : LinearMap.BilinForm R A` is `αβ`-invariant with respect to a bilinear
 bracket `[·, ·]` and linear maps `α, β` if `B([β(x), α(y)], α(z)) = B(α(x), [β(y), α(z)])`
 (Definition 3.1(3)). -/
-def IsBiHomLieInvariant (bracket : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
-    (B : LinearMap.BilinForm R A) : Prop :=
+@[expose] def IsBiHomLieInvariant
+    (bracket : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) (B : LinearMap.BilinForm R A) : Prop :=
   ∀ x y z : A,
     B (bracket (β x) (α y)) (α z) = B (α x) (bracket (β y) (α z))
 
@@ -131,7 +158,8 @@ structure IsQuadraticNovikov (μ : A →ₗ[R] A →ₗ[R] A) (B : LinearMap.Bil
   inv_mul : ∀ x y z : A, B x (μ y z) = B (μ x y) z
 
 /-- Twisted bilinear form `B_α(x, y) = B(α(x), y)` (Proposition 3.3). -/
-def twistedBilinForm (B : LinearMap.BilinForm R A) (α : A →ₗ[R] A) : LinearMap.BilinForm R A :=
+@[expose] def twistedBilinForm (B : LinearMap.BilinForm R A)
+    (α : A →ₗ[R] A) : LinearMap.BilinForm R A :=
   B.comp α LinearMap.id
 
 /-- Evaluation formula for `twistedBilinForm`. -/
@@ -168,6 +196,63 @@ theorem twistedBilinForm_nondegenerate {B : LinearMap.BilinForm R A} (hB : B.Non
    fun y hy ↦ hB.2 y (fun w ↦ by
     simpa only [twistedBilinForm_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply] using
       hy (α.symm w))⟩
+
+/-- **Proposition 3.3 (untwisted `αβ`-invariance)**: for any regular quadratic BiHom-Novikov
+algebra `(A, μ, α, β, B)`, the untwisted bilinear form `B` is `αβ`-invariant with respect to
+the sub-adjacent BiHom-Lie bracket `[·, ·]`. -/
+theorem IsQuadraticBiHomNovikov.subAdjacent_isBiHomLieInvariant
+    {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A} {B : LinearMap.BilinForm R A}
+    (h : IsQuadraticBiHomNovikov μ α.toLinearMap β.toLinearMap B) :
+    IsBiHomLieInvariant (subAdjacentBracket μ α β) α.toLinearMap β.toLinearMap B := by
+  intro x y z
+  simp only [LinearEquiv.coe_coe, subAdjacentBracket_twisted h.toIsBiHomAlg, map_sub,
+    LinearMap.sub_apply]
+  have h1 := h.inv_mul x y z
+  have h2 := h.inv_mul y x z
+  have h3 := h.inv_mul x z y
+  simp only [LinearEquiv.coe_coe] at h1 h2 h3
+  rw [← h1, ← h2, h.symm.eq (α y) (μ (β x) (α z)), h3]
+
+/-- **Proposition 3.3 (sharp repair with untwisted form `B`)**: for any regular quadratic
+BiHom-Novikov algebra `(A, μ, α, β, B)` with commuting automorphisms `α, β` satisfying `(3.3)`
+(`B(α(x), y) = B(x, α(y))` and `B(β(x), y) = B(x, β(y))`), `(A, [·, ·], α, β, B)` is a
+quadratic BiHom-Lie algebra. -/
+theorem IsQuadraticBiHomNovikov.subAdjacent_isQuadraticBiHomLie
+    {μ : A →ₗ[R] A →ₗ[R] A} {α β : A ≃ₗ[R] A} {B : LinearMap.BilinForm R A}
+    (h : IsQuadraticBiHomNovikov μ α.toLinearMap β.toLinearMap B)
+    (hα : ∀ x y : A, B (α x) y = B x (α y))
+    (hβ : ∀ x y : A, B (β x) y = B x (β y)) :
+    IsQuadraticBiHomLie (subAdjacentBracket μ α β) α.toLinearMap β.toLinearMap B where
+  toIsBiHomLie :=
+    ({ toIsBiHomNovikov := h.toIsBiHomNovikov } :
+      IsRegularBiHomNovikov μ α β).subAdjacent_isBiHomLie
+  symm := h.symm
+  nondeg := h.nondeg
+  inv_bracket := h.subAdjacent_isBiHomLieInvariant
+  self_adj_left := hα
+  self_adj_right := hβ
+
+/-- **Proposition 3.3 (`α = id` case with `B_α = B_id = B`)**: when `α = id` and `β` is a
+self-adjoint automorphism, `(A, [·, ·], id, β, B_id)` is a quadratic BiHom-Lie algebra. -/
+theorem IsQuadraticBiHomNovikov.subAdjacent_isQuadraticBiHomLie_of_id_left
+    {μ : A →ₗ[R] A →ₗ[R] A} {β : A ≃ₗ[R] A} {B : LinearMap.BilinForm R A}
+    (h : IsQuadraticBiHomNovikov μ LinearMap.id β.toLinearMap B)
+    (hβ : ∀ x y : A, B (β x) y = B x (β y)) :
+    IsQuadraticBiHomLie (subAdjacentBracket μ (LinearEquiv.refl R A) β)
+      LinearMap.id β.toLinearMap (twistedBilinForm B LinearMap.id) where
+  toIsBiHomLie :=
+    ({ toIsBiHomNovikov := h.toIsBiHomNovikov } :
+      IsRegularBiHomNovikov μ (LinearEquiv.refl R A) β).subAdjacent_isBiHomLie
+  symm := twistedBilinForm_isSymm h.symm (fun _ _ ↦ rfl)
+  nondeg := twistedBilinForm_nondegenerate (α := LinearEquiv.refl R A) h.nondeg
+  inv_bracket x y z := by
+    simpa only [twistedBilinForm_apply, LinearMap.id_coe, id_eq, LinearEquiv.coe_coe,
+      LinearEquiv.refl_apply] using
+      h.subAdjacent_isBiHomLieInvariant (α := LinearEquiv.refl R A) x y z
+  self_adj_left := fun _ _ ↦ rfl
+  self_adj_right x y := by
+    simpa only [twistedBilinForm_apply, LinearMap.id_coe, id_eq, LinearEquiv.coe_coe] using
+      hβ x y
 
 /-- **Proposition 3.3 (untwisted case `α = β = id`)**: for a quadratic Novikov algebra `(A, μ, B)`,
 the sub-adjacent Lie bracket `(A, [·, ·], id, id, B)` is a quadratic BiHom-Lie algebra. -/
@@ -348,12 +433,14 @@ theorem IsQuadraticNovikov.commutator_mem_center_and_twoStepNilpotent
   have hmemC : ∀ y z : A,
       subAdjacentBracket μ (LinearEquiv.refl R A) (LinearEquiv.refl R A) y z ∈
         lieCenter (subAdjacentBracket μ (LinearEquiv.refl R A) (LinearEquiv.refl R A)) := by
-    intro y z u
+    intro y z
+    rw [mem_lieCenter_iff]
+    intro u
     have hc := mem_algCenter_iff.mp (hmemZ y z) u
     rw [subAdjacentBracket_apply]
     simp only [LinearEquiv.refl_symm, LinearEquiv.refl_apply]
     rw [hc.1, hc.2, sub_self]
-  refine ⟨hmemZ, hmemC, fun x y z ↦ ⟨hmemC x y z, ?_⟩⟩
+  refine ⟨hmemZ, hmemC, fun x y z ↦ ⟨mem_lieCenter_iff.mp (hmemC x y) z, ?_⟩⟩
   have hc := mem_algCenter_iff.mp (hmemZ y z) x
   rw [subAdjacentBracket_apply]
   simp only [LinearEquiv.refl_symm, LinearEquiv.refl_apply]
@@ -502,7 +589,9 @@ theorem IsQuadraticBiHomNovikov.subAdjacent_twoStepNilpotent
     rw [hx, hy, sub_self]
   have hmemC : ∀ y z : A,
       subAdjacentBracket μ α β (β y) (α z) ∈ lieCenter (subAdjacentBracket μ α β) := by
-    intro y z w
+    intro y z
+    rw [mem_lieCenter_iff]
+    intro w
     exact hbr_nilp y z w
   refine ⟨hmemC, fun x y z ↦ ⟨?_, ?_⟩⟩
   · obtain ⟨x₀, rfl⟩ := β.surjective x

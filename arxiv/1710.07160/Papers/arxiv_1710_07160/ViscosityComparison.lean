@@ -28,7 +28,7 @@ This module builds on `Papers.«arxiv-1710.07160».ViscosityHJB` to prove Dirich
 Soner's state-constraint comparison, single-branch exit-time boundary value comparison, and
 coupled two-branch and three-branch cyclic exit-time comparison and uniqueness on one-dimensional
 half-lines, corresponding to the thermostatic approximation analysis of Bagagiolo and Maggistro
-(`arXiv:1710.07160v1`).
+(`arXiv:1710.07160v3`).
 
 ## Main declarations
 

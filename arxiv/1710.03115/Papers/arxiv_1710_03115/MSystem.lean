@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Hadrian Andradi and Weng Kin Ho, "A Topological Scott Convergence Theorem", arXiv:1710.03115 (v2)
+Hadrian Andradi and Weng Kin Ho, "A Topological Scott Convergence Theorem", arXiv:1710.03115 (v4)
 (LMCS Vol. 15, Issue 1, 2019, DOI: 10.23638/LMCS-15(1:29)2019),
 https://arxiv.org/abs/1710.03115. Original paper copyright (c) 2017-2019 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -81,7 +81,7 @@ posets and for directed-complete posets.
 
 ## Source correspondence
 
-- `arXiv:1710.03115v2` (`submission.tex`):
+- `arXiv:1710.03115v4` (`submission.tex`):
   - Section 1 (lines 157–186): `directedSets`, `scottConvergence`, `dcpoScottConvergence`,
     `scottConvergence_dcpo_iff`, `scottConvergence_completeLattice_iff_liminf`,
     `isTopologicalConvergence_scottConvergence_iff_isContinuousPreorder`,

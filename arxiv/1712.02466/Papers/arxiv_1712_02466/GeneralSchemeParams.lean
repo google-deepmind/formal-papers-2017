@@ -25,7 +25,7 @@ sub-packetization, access number, and download size (`Sections 5.2–5.4`).
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 5.2: `serverGroupMult` (Table 1), `dvd_total_subsums` (Eq. (30)),
   `schemeAlpha_succ_add` (Eq. (31)), `schemeBeta_succ_add` (Eq. (31)).
 - Section 5.3: `schemeAlpha` (Eqs. (35)–(36)),

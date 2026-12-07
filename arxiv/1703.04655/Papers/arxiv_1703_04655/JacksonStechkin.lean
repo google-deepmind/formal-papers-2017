@@ -76,9 +76,9 @@ private theorem inv_sqrt_GFunc_le_inv_sqrt_psiMean
   have hpos : 0 < psiMean ψ := hψ.psiMean_pos
   exact one_div_le_one_div_of_le (Real.sqrt_pos.mpr hpos) (Real.sqrt_le_sqrt hmean)
 
-/-- **Theorem 4** (`arXiv:1703.04655v1`, Section 6): for every continuous `φ : ℂ → ℂ` with
-`ψ = AssociatedPsi φ ∈ Φ`, there exist a normalized weight `V` on `[0, 1]` and `γ > 0` such
-that for every `x ∈ H`, `σ > 0`, and `2 ≤ p < ∞`,
+/-- **Theorem 4** (`Теорема 4`, `arXiv:1703.04655v1`, Section 6, `main.tex:521-523`,
+Eqs. (18)–(19)): for every continuous `φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Φ`, there exist a
+normalized weight `V` on `[0, 1]` and `γ > 0` such that for every `x ∈ H`, `σ > 0`, and `2 ≤ p < ∞`,
 `E_σ(x) ≤ (1 / √(ℐ(ψ))) * ω_φ(x; L_{p,V}([0, γ / σ]))`, and likewise for `p = ∞` with
 `ω_φ(x; γ / σ)`. -/
 theorem theorem_4 (P : TauCeti.ProjValMeasure ℝ H)
@@ -103,7 +103,8 @@ theorem theorem_4 (P : TauCeti.ProjValMeasure ℝ H)
     exact (corollary_2_sup P hφ hψ hV hδ hσ x).trans
       (mul_le_mul_of_nonneg_right hconst (genModulus_nonneg P φ hφ x hδ.le))
 
-/-- Uniform-modulus (`p = ∞`) form of **Theorem 4** (`arXiv:1703.04655v1`, Section 6). -/
+/-- Uniform-modulus (`p = ∞`) form of **Theorem 4** (`Теорема 4`, `arXiv:1703.04655v1`,
+Section 6, `main.tex:521-523`, Eq. (19)). -/
 theorem theorem_4_sup (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPhiClass (AssociatedPsi φ)) :
     ∃ γ : ℝ, 0 < γ ∧ ∀ (x : H) {σ : ℝ}, 0 < σ →
@@ -112,9 +113,9 @@ theorem theorem_4_sup (P : TauCeti.ProjValMeasure ℝ H)
   obtain ⟨_, γ, _, hγ, _, hsup⟩ := theorem_4 P hφ hψ
   exact ⟨γ, hγ, hsup⟩
 
-/-- **Theorem 5** (`2 ≤ p < ∞`, `arXiv:1703.04655v1`, Section 6): for every continuous
-`φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `γ ≥ 7π / 5`, `σ > 0`, `2 ≤ p`, and `x ∈ H`,
-`E_σ(x) ≤ (1 / √(ℐ(ψ))) * ω_φ(x; L_{p,V*}([0, γ / σ]))`. -/
+/-- **Theorem 5** (`Теорема 5`, `2 ≤ p < ∞`, `arXiv:1703.04655v1`, Section 6, `main.tex:543-545`,
+Eq. (18)): for every continuous `φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `γ ≥ 7π / 5`,
+`σ > 0`, `2 ≤ p`, and `x ∈ H`, `E_σ(x) ≤ (1 / √(ℐ(ψ))) * ω_φ(x; L_{p,V*}([0, γ / σ]))`. -/
 theorem theorem_5_lp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPsiClass (AssociatedPsi φ))
     {γ σ p : ℝ} (hγ : 7 * Real.pi / 5 ≤ γ) (hσ : 0 < σ) (hp : 2 ≤ p) (x : H) :
@@ -130,9 +131,9 @@ theorem theorem_5_lp (P : TauCeti.ProjValMeasure ℝ H)
     (mul_le_mul_of_nonneg_right hconst
       (weightedGenModulus_nonneg P φ hφ p hV.isWeight x hδ.le))
 
-/-- **Theorem 5** (`p = ∞`, `arXiv:1703.04655v1`, Section 6): for every continuous `φ : ℂ → ℂ`
-with `ψ = AssociatedPsi φ ∈ Ψ`, every `γ ≥ 7π / 5`, `σ > 0`, and `x ∈ H`,
-`E_σ(x) ≤ (1 / √(ℐ(ψ))) * ω_φ(x; γ / σ)`. -/
+/-- **Theorem 5** (`Теорема 5`, `p = ∞`, `arXiv:1703.04655v1`, Section 6, `main.tex:543-545`,
+Eq. (19)): for every continuous `φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `γ ≥ 7π / 5`,
+`σ > 0`, and `x ∈ H`, `E_σ(x) ≤ (1 / √(ℐ(ψ))) * ω_φ(x; γ / σ)`. -/
 theorem theorem_5_sup (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPsiClass (AssociatedPsi φ))
     {γ σ : ℝ} (hγ : 7 * Real.pi / 5 ≤ γ) (hσ : 0 < σ) (x : H) :
@@ -166,9 +167,9 @@ private theorem inv_sqrt_GFunc_vasilievVHat_le
     field_simp [h3, h4, hp]
   exact h1.trans_eq h2
 
-/-- **Theorem 6** (`2 ≤ p < ∞`, `arXiv:1703.04655v1`, Section 6): for every continuous
-`φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `σ > 0`, `2 ≤ p`, and `x ∈ H`,
-`E_σ(x) ≤ (4 / 3)^{1/2} (1 / √(ℐ(ψ))) * ω_φ(x; L_{p,V̂}([0, π / σ]))`. -/
+/-- **Theorem 6** (`Теорема 6`, `2 ≤ p < ∞`, `arXiv:1703.04655v1`, Section 6, `main.tex:560-566`,
+Eq. (20)): for every continuous `φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `σ > 0`, `2 ≤ p`,
+and `x ∈ H`, `E_σ(x) ≤ (4 / 3)^{1/2} (1 / √(ℐ(ψ))) * ω_φ(x; L_{p,V̂}([0, π / σ]))`. -/
 theorem theorem_6_lp (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPsiClass (AssociatedPsi φ))
     {σ p : ℝ} (hσ : 0 < σ) (hp : 2 ≤ p) (x : H) :
@@ -181,9 +182,9 @@ theorem theorem_6_lp (P : TauCeti.ProjValMeasure ℝ H)
     (mul_le_mul_of_nonneg_right (inv_sqrt_GFunc_vasilievVHat_le hψ hσ)
       (weightedGenModulus_nonneg P φ hφ p hV.isWeight x hδ.le))
 
-/-- **Theorem 6** (`p = ∞`, `arXiv:1703.04655v1`, Section 6): for every continuous `φ : ℂ → ℂ`
-with `ψ = AssociatedPsi φ ∈ Ψ`, every `σ > 0`, and `x ∈ H`,
-`E_σ(x) ≤ (4 / 3)^{1/2} (1 / √(ℐ(ψ))) * ω_φ(x; π / σ)`. -/
+/-- **Theorem 6** (`Теорема 6`, `p = ∞`, `arXiv:1703.04655v1`, Section 6, `main.tex:560-566`,
+Eq. (20)): for every continuous `φ : ℂ → ℂ` with `ψ = AssociatedPsi φ ∈ Ψ`, every `σ > 0`, and
+`x ∈ H`, `E_σ(x) ≤ (4 / 3)^{1/2} (1 / √(ℐ(ψ))) * ω_φ(x; π / σ)`. -/
 theorem theorem_6_sup (P : TauCeti.ProjValMeasure ℝ H)
     {φ : ℂ → ℂ} (hφ : Continuous φ) (hψ : InPsiClass (AssociatedPsi φ))
     {σ : ℝ} (hσ : 0 < σ) (x : H) :

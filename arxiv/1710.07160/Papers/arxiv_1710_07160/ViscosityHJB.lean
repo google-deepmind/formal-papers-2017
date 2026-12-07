@@ -30,7 +30,7 @@ import Mathlib.Topology.UniformSpace.Compact
 
 This module develops the foundational one-dimensional stationary Hamilton–Jacobi–Bellman (HJB)
 viscosity solution theory underlying the thermostatic junction approximations of Bagagiolo and
-Maggistro (`arXiv:1710.07160v1`), proved under standard Lean axioms. All definitions and
+Maggistro (`arXiv:1710.07160v3`), proved under standard Lean axioms. All definitions and
 comparison lemmas are formulated for general regular one-dimensional Hamiltonians `H : ℝ → ℝ → ℝ`
 with positive discount factor `lam > 0`. Half-line Dirichlet, state-constraint, exit-time, and
 coupled multi-branch comparison principles are built on top of this module in

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meysam Masoudi, Cicek Cavdar, "Device vs
    Edge Computing for Mobile Services: Delay-aware Decision Making to Minimize Power
-   Consumption", arXiv:1711.03771 (v1), https://arxiv.org/abs/1711.03771. Original paper
+   Consumption", arXiv:1711.03771 (v2), https://arxiv.org/abs/1711.03771. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Constructs a concrete strictly positive 2-cell, 1-user/cell, 2-subchannel OFDMA MEC network
 (`prop2CounterexampleNet` and its scaled family `prop2ScaledNet`) refuting Proposition 2 of
-Masoudi and Cavdar (`arXiv:1711.03771v1`), which claims that for sufficiently large `λ`, the
+Masoudi and Cavdar (`arXiv:1711.03771v2`), which claims that for sufficiently large `λ`, the
 penalized problem `\eqref{penalized}` is equivalent to the binary-constrained reformulation
 `\eqref{main_format_2}`.
 

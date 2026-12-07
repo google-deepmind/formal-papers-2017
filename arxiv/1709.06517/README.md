@@ -1,5 +1,7 @@
 # Numerical Analysis for a Unified Two-Factor Model of Structural and Reduced-Form Types for Corporate Bonds with Fixed Discrete Coupon (`arXiv:1709.06517v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, closed-form last-period pricing formulas, explicit finite-difference stability theorems, and credit-spread and duration identities from Hyong-chol O, Jong-Chol Kim, and Il-Gwang Jon, *"Numerical analysis for a unified 2 factor model of structural and reduced form types for corporate bonds with fixed discrete coupon"* (`arXiv:1709.06517v2`). All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

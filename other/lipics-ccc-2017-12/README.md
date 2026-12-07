@@ -1,5 +1,7 @@
 # Query-to-Communication Lifting for $\mathrm{P}^{\mathrm{NP}}$
 
+> This formalization is of the published version of the paper (DOI `10.4230/LIPIcs.CCC.2017.12`) — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then, e.g. in a subsequent revision or extended publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Query-to-Communication Lifting for $\mathrm{P}^{\mathrm{NP}}$* by Mika Göös, Pritish Kamath, Toniann Pitassi, and Thomas Watson (32nd Computational Complexity Conference, CCC 2017, LIPIcs vol. 79, pp. 12:1–12:16, DOI: https://doi.org/10.4230/LIPIcs.CCC.2017.12).
 
 ## Overview

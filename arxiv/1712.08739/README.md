@@ -1,5 +1,7 @@
 # Topological Spaces with No Infinite Discrete Subspace (`arXiv:1712.08739v6`)
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A Few Characterizations of Topological Spaces with No Infinite Discrete Subspace*

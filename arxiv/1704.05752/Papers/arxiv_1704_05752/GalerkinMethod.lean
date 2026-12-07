@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arezoo Khatibi, Omid Khatibi, "Criteria for
-   the Application of Double Exponential Transformation", arXiv:1704.05752 (v1),
+   the Application of Double Exponential Transformation", arXiv:1704.05752 (v2),
    https://arxiv.org/abs/1704.05752. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import Mathlib.Tactic.NormNum
 # Galerkin Projection Method on Complex Banach Spaces
 
 This module formalizes Appendix A of Arezoo Khatibi and Omid Khatibi, *Criteria for the Application
-of Double Exponential Transformation* (`arXiv:1704.05752v1`), under standard Lean axioms,
+of Double Exponential Transformation* (`arXiv:1704.05752v2`), under standard Lean axioms,
 together with infinite-dimensional complex Hilbert space instantiations on $\ell^2(\mathbb{N})$
 (`lp (fun _ : ℕ ↦ ℂ) 2`) and counterexamples to the coefficient-omission typo in the source text.
 
@@ -63,11 +63,11 @@ together with infinite-dimensional complex Hilbert space instantiations on $\ell
 
 ## Source correspondence
 
-- `arXiv:1704.05752v1`, Appendix A (`GALERKIN METHOD`).
+- `arXiv:1704.05752v2`, Appendix A (`GALERKIN METHOD`).
 
 ## Implementation notes
 
-- In Appendix A of `arXiv:1704.05752v1`, when substituting $f_n = \sum_{k=1}^n c_k \psi_k$ into
+- In Appendix A of `arXiv:1704.05752v2`, when substituting $f_n = \sum_{k=1}^n c_k \psi_k$ into
   $(1 - \lambda p_n k) f_n = p_n g$ and expanding $p_n k \psi_k = \sum_{j=1}^n c_{kj} \psi_j$, the
   factor $c_k$ is omitted in the second sum, yielding $c_i - \lambda \sum_{k=1}^n c_{ki} = d_i$
   instead of the Galerkin system $c_i - \lambda \sum_{k=1}^n c_{ki} c_k = d_i$. Theorem

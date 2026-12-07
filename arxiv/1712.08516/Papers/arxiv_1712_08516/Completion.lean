@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ complete-lattice-ordered monoid structure and distributivity laws on the collect
 closed upper sets of $\Lambda^{\ast}$, and concrete worked examples over the two-letter sign
 alphabet $\{+,-\}$ for Hans-Jürgen Bandelt and Maurice Pouzet, *A syntactic approach to the
 MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$*
-(`arXiv:1712.08516v1`).
+(`arXiv:1712.08516v2`).
 
 ## Main declarations
 
@@ -51,20 +51,20 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Section 1 (lines 309–318):
+- `arXiv:1712.08516v2`, Section 1 (lines 309–318):
   `FreeOrderedMonoid.eq_univ_of_isCancellationStable_of_triple_mem`,
   `FreeOrderedMonoid.eq_univ_of_isMacNeilleClosedUpper_of_triple_mem`.
-- `arXiv:1712.08516v1`, Section 2 (lines 412–421):
+- `arXiv:1712.08516v2`, Section 2 (lines 412–421):
   `FreeOrderedMonoid.lowerBounds_signAlphabet_triple_eq_lowerClosure`,
   `FreeOrderedMonoid.upperBounds_signAlphabet_pair_eq_upperClosure`,
   `FreeOrderedMonoid.isMacNeilleClosedUpper_upperClosure_signAlphabet_triple`,
   `FreeOrderedMonoid.not_isMacNeilleClosedUpper_upperClosure_plus_minus`.
-- `arXiv:1712.08516v1`, Section 2, Lemma 2.1 (lines 428–469):
+- `arXiv:1712.08516v2`, Section 2, Lemma 2.1 (lines 428–469):
   `FreeOrderedMonoid.lowerBounds_mul`, `FreeOrderedMonoid.upperBounds_mul`,
   `FreeOrderedMonoid.macNeilleUpperClosure_mul`, `FreeOrderedMonoid.dmClosure_mul`,
   `FreeOrderedMonoid.dmClosure_empty_mul_singleton_ne`,
   `FreeOrderedMonoid.IsMacNeilleClosedUpper.mul`, `FreeOrderedMonoid.isNormalCut_mul`.
-- `arXiv:1712.08516v1`, Section 2, Proposition 2.2 (lines 474–496):
+- `arXiv:1712.08516v2`, Section 2, Proposition 2.2 (lines 474–496):
   `FreeOrderedMonoid.instMonoidSubtypeIsMacNeilleClosedUpper`,
   `FreeOrderedMonoid.instCompleteLatticeSubtypeIsMacNeilleClosedUpper`,
   `FreeOrderedMonoid.mul_iInter_of_isMacNeilleClosedUpper`,
@@ -79,7 +79,7 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
 
 ## Formalization Notes
 
-- In `arXiv:1712.08516v1`, Section 2, Proposition 2.2 (lines 478–482), the
+- In `arXiv:1712.08516v2`, Section 2, Proposition 2.2 (lines 478–482), the
   intersection distributivity identities $Y(\bigcap_{i \in I} Z_i) = \bigcap_{i \in I} Y Z_i$ and
   $(\bigcap_{i \in I} Z_i) Y = \bigcap_{i \in I} Z_i Y$ are stated "for any index set $I$". When
   $I = \emptyset$, the empty intersection in $\mathcal{P}(\Lambda^{\ast})$ is $\Lambda^{\ast}$, so

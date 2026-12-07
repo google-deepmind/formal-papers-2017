@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_1706_07009.PrimeFactorPartition
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+public import Mathlib.NumberTheory.Divisors
 
+import Papers.arxiv_1706_07009.PrimeFactorPartition
 import PaperLib.NumberTheory.ExplicitPrimeAbundancy.NielsenOddPerfect
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -55,12 +57,12 @@ Nielsen's bound $\omega(N) \ge 10$
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1706.07009v3`), Section 1, Theorem 1 (`\label{firstineq}`, Equation (3))
+- `main.tex` (`arXiv:1706.07009v3`), Section 1, Theorem 1 (Equation (3))
   and Section 2:
   `eight_mul_cardDistinctFactors_le_three_mul_cardFactors_add_seven`,
   `cardFactors_ge_of_odd_perfect_not_three_dvd`, and
   `cast_cardFactors_ge_of_odd_perfect_not_three_dvd_real`.
-- `main.tex` (`arXiv:1706.07009v3`), Section 1, Theorem 1 (`\label{secondineq}`, Equation (4))
+- `main.tex` (`arXiv:1706.07009v3`), Section 1, Theorem 1 (Equation (4))
   and Section 2:
   `twentyOne_mul_cardDistinctFactors_le_eight_mul_cardFactors_add_thirtyNine`,
   `cardFactors_ge_of_odd_perfect_three_dvd`, and
@@ -69,7 +71,7 @@ Nielsen's bound $\omega(N) \ge 10$
   `zelinsky_odd_perfect_omega_inequalities`,
   `zelinsky_odd_perfect_omega_inequalities_real`, and
   `cardFactors_ge_twentyOne_eighths_of_odd_perfect`.
-- `main.tex` (`arXiv:1706.07009v3`), Section 1 (`\label{OR1}`, Equation (1)):
+- `main.tex` (`arXiv:1706.07009v3`), Section 1 (Equation (1)):
   `ochemRao_lt_zelinsky_not_three_dvd`,
   `ochemRao_lt_zelinsky_three_dvd_of_nine_le`,
   `ochemRao_strictly_improved_of_odd_perfect_of_nine_le`,
@@ -78,7 +80,7 @@ Nielsen's bound $\omega(N) \ge 10$
   `not_forall_ochemRao_lt_zelinsky_three_dvd`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1706_07009
 

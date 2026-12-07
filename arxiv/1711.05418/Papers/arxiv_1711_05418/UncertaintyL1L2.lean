@@ -34,9 +34,9 @@ for Fourier-like integral transforms on $(\Omega, \mu)$, proved under standard L
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 1 and 3.2 (`\label{upl0012bisint}`, `\label{DS2int}`,
-`\label{eqdisnorml1int}`, `\label{eqdisnorml1bisint}`, `\label{thdsoldl12}` to
-`\label{eqdisnorml12ds}`).
+(`arXiv:1711.05418v1`), Section 1 (Theorem 1.1(2) `main.tex:297-302`, Theorem B(2)
+`main.tex:413-424`, Equations `(1.13)`–`(1.18)` `main.tex:381-420`) and Section 3.2 (Theorems
+3.8–3.9, Corollaries 3.10 and 3.12, Remarks 3.11 and 3.13, `main.tex:869-1015`).
 -/
 
 public section
@@ -316,7 +316,8 @@ private lemma sq_bandlimited_le {ε : ℝ} (hε₀ : 0 ≤ ε) (hε : ε < 1)
 
 /-! ### 2. Donoho–Stark Measure Bounds on $L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$ -/
 
-/-- Lower bound on $\mu(S)$ for $f \in L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$. -/
+/-- Theorem 3.8 (Eq. `(3.22)`, `main.tex:869-878`): lower bound on $\mu(S)$ for
+$f \in L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$. -/
 theorem le_measure_left_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε₁ < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     {f : Lp ℂ 2 T.hcm.measure} (hf : f ∈ T.L1L2LocalizedSet ε₁ ε₂ S F hF) :
@@ -332,7 +333,8 @@ theorem le_measure_left_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε
     ofReal_sq_eq_rpow (norm_nonneg _), ofReal_norm]
   exact (sq_timelimited_le hε₁ hS hf.1).trans (sq_eLpNorm_one_indicator_le T.hcm.measure hS f)
 
-/-- Lower bound on $\mu(F)$ for $f \in L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$. -/
+/-- Theorem 3.8 (Eq. `(3.22)`, `main.tex:869-878`): lower bound on $\mu(F)$ for
+$f \in L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$. -/
 theorem le_measure_right_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₂₀ : 0 ≤ ε₂) (hε₂ : ε₂ < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hF : MeasurableSet F) {f : Lp ℂ 2 T.hcm.measure}
     (hf : f ∈ T.L1L2LocalizedSet ε₁ ε₂ S F hF) :
@@ -352,7 +354,8 @@ theorem le_measure_right_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₂₀ 
     ← ofReal_sq_eq_rpow (integral_nonneg fun _ ↦ norm_nonneg _),
     ENNReal.ofReal_mul (by positivity)]; ring
 
-/-- Product Donoho–Stark lower bound on $\mu(S)\,\mu(F)$ on $L^1 \cap L^2$. -/
+/-- Theorem 3.8 (Eq. `(3.23)`, Eq. `(1.14)`, `main.tex:386-391`, `main.tex:869-878`): product
+Donoho–Stark lower bound on $\mu(S)\,\mu(F)$ on $L^1 \cap L^2$. -/
 theorem le_measure_mul_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε₁ < 1) (hε₂₀ : 0 ≤ ε₂)
     (hε₂ : ε₂ < 1) {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
     (hF : MeasurableSet F) {f : Lp ℂ 2 T.hcm.measure} (hf : f ∈ T.L1L2LocalizedSet ε₁ ε₂ S F hF) :
@@ -365,7 +368,8 @@ theorem le_measure_mul_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε�
   refine (le_of_eq ?_).trans (mul_le_mul' h1 h2)
   rw [← ENNReal.ofReal_mul (by positivity)]; congr 1; field_simp
 
-/-- Real-measure time-domain lower bound on $\mu.\mathrm{real}(S)$ when $\mu(S) < \infty$. -/
+/-- Theorem 3.8 (`main.tex:869-878`): real-measure lower bound on $\mu.\mathrm{real}(S)$
+when $\mu(S) < \infty$. -/
 theorem le_measureReal_left_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε₁ < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     (hS_fin : T.hcm.measure S ≠ ∞) {f : Lp ℂ 2 T.hcm.measure}
@@ -374,7 +378,8 @@ theorem le_measureReal_left_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ 
   (ENNReal.ofReal_le_iff_le_toReal hS_fin).mp
     (T.le_measure_left_of_mem_L1L2LocalizedSet hε₁ hS hF hf)
 
-/-- Real-measure frequency-domain lower bound on $\mu.\mathrm{real}(F)$ when $\mu(F) < \infty$. -/
+/-- Theorem 3.8 (`main.tex:869-878`): real-measure lower bound on $\mu.\mathrm{real}(F)$
+when $\mu(F) < \infty$. -/
 theorem le_measureReal_right_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₂₀ : 0 ≤ ε₂) (hε₂ : ε₂ < 1)
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hF : MeasurableSet F) (hF_fin : T.hcm.measure F ≠ ∞)
     {f : Lp ℂ 2 T.hcm.measure} (hf : f ∈ T.L1L2LocalizedSet ε₁ ε₂ S F hF) :
@@ -383,7 +388,8 @@ theorem le_measureReal_right_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₂
   (ENNReal.ofReal_le_iff_le_toReal hF_fin).mp
     (T.le_measure_right_of_mem_L1L2LocalizedSet hε₂₀ hε₂ hF hf)
 
-/-- Real-measure product Donoho–Stark lower bound when $\mu(S), \mu(F) < \infty$. -/
+/-- Theorem 3.8 (`main.tex:869-878`): real-measure product Donoho–Stark lower bound when
+$\mu(S), \mu(F) < \infty$. -/
 theorem le_measureReal_mul_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ : ε₁ < 1) (hε₂₀ : 0 ≤ ε₂)
     (hε₂ : ε₂ < 1) {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S)
     (hF : MeasurableSet F) (hS_fin : T.hcm.measure S ≠ ∞) (hF_fin : T.hcm.measure F ≠ ∞)
@@ -395,7 +401,8 @@ theorem le_measureReal_mul_of_mem_L1L2LocalizedSet {ε₁ ε₂ : ℝ} (hε₁ :
 
 /-! ### 3. Carlson-Type and Nash-Type Inequalities -/
 
-/-- Carlson-type inequality on $L^1(\Omega, \mu) \cap L^2(\Omega, \mu)$ for $s > 0$. -/
+/-- Theorem 3.9(1) (Eq. `(3.24)`, `main.tex:883-891`): Carlson-type inequality on
+$L^1(\Omega, \mu) \cap L^2(\Omega, \mu)$ for $s > 0$. -/
 theorem exists_carlson_inequality {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       eLpNorm f 1 T.hcm.measure ^ (1 + s / T.hcm.a) ≤
@@ -430,7 +437,8 @@ theorem exists_carlson_inequality {s : ℝ} (hs : 0 < s) :
   rw [eLpNorm_one_eq_lintegral_eNorm hf.aestronglyMeasurable,
     ← lintegral_add_compl _ measurableSet_closedBall]; exact add_le_add hball htail
 
-/-- Nash-type inequality on $L^1(\Omega, \mu) \cap L^2(\Omega, \mu)$ for $\beta > 0$. -/
+/-- Theorem 3.9(2) (Eq. `(3.25)`, `main.tex:892-898`): Nash-type inequality on
+$L^1(\Omega, \mu) \cap L^2(\Omega, \mu)$ for $\beta > 0$. -/
 theorem exists_nash_inequality {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ‖f‖ₑ ^ (1 + β / T.hcm.a) ≤ ENNReal.ofReal C *
@@ -470,7 +478,8 @@ theorem exists_nash_inequality {β : ℝ} (hβ : 0 < β) :
       ← ENNReal.ofReal_add (sq_nonneg _) (sq_nonneg _),
       T.norm_sq_eq_freqLimitingOp_add_compl _ hBr f]]; exact add_le_add hball htail
 
-/-- Signal-dependent lower bound on $\||x|^s f\|_{1,\mu}$ for $s > 0$. -/
+/-- Theorem 3.9 (Eq. `(3.26)`, `main.tex:899-903`): signal-dependent lower bound on
+$\||x|^s f\|_{1,\mu}$ for $s > 0$. -/
 theorem exists_le_weightedL1ENorm {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * (eLpNorm f 1 T.hcm.measure / ‖f‖ₑ) ^ (s / T.hcm.a) *
@@ -481,7 +490,8 @@ theorem exists_le_weightedL1ENorm {s : ℝ} (hs : 0 < s) :
   intro h0; refine (eNorm_pos.mpr ?_).ne'
   rintro rfl; exact h0 ((eLpNorm_eq_zero_iff one_ne_zero).mpr (Lp.coeFn_zero ℂ 2 T.hcm.measure))
 
-/-- Signal-dependent lower bound on $\||\xi|^\beta \mathcal{T} f\|_{2,\mu}$ for $\beta > 0$. -/
+/-- Theorem 3.9 (Eq. `(3.26)`, `main.tex:899-903`): signal-dependent lower bound on
+$\||\xi|^\beta \mathcal{T} f\|_{2,\mu}$ for $\beta > 0$. -/
 theorem exists_le_weightedL2ENorm_transform {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * (‖f‖ₑ / eLpNorm f 1 T.hcm.measure) ^ (β / T.hcm.a) * ‖f‖ₑ ≤
@@ -538,14 +548,16 @@ private lemma exists_heisenberg_L1L2_gen {s β p q p₁ q₁ : ℝ} (hs : 0 < s)
             ‖f‖ₑ ^ (p * (s / T.hcm.a)) * N₁ ^ (q * (β / T.hcm.a))) := by ring
     _ = _ := by rw [hcancel, one_mul]; ring
 
-/-- Heisenberg-type uncertainty inequality on $L^1 \cap L^2$ with exponents $(\beta, s)$. -/
+/-- Corollary 3.10(1) (Eq. `(3.27)`, `main.tex:904-910`): Heisenberg-type uncertainty
+inequality on $L^1 \cap L^2$ with exponents $(\beta, s)$. -/
 theorem exists_heisenberg_L1L2_rpow {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * eLpNorm f 1 T.hcm.measure ^ β * ‖f‖ₑ ^ s ≤
         weightedL1ENorm T.hcm.measure s f ^ β *
           weightedL2ENorm T.hcm.measure β (T.transform f) ^ s :=
   T.exists_heisenberg_L1L2_gen hs hβ hβ hs hβ (by ring) (by ring)
-/-- Frequency-local uncertainty inequality on $L^1 \cap L^2$ for $s > 0$. -/
+/-- Corollary 3.10(2) (Eq. `(3.28)`, `main.tex:911-917`): frequency-local uncertainty
+inequality on $L^1 \cap L^2$ for $s > 0$. -/
 theorem exists_sq_enorm_freqLimitingOp_le {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ∀ (F : Set (EuclideanSpace ℝ (Fin d))) (hF : MeasurableSet F),
@@ -558,7 +570,8 @@ theorem exists_sq_enorm_freqLimitingOp_le {s : ℝ} (hs : 0 < s) :
   refine (T.sq_enorm_freqLimitingOp_le hF f hf).trans ((mul_le_mul_of_nonneg_left
     (sq_le_of_rpow_one_add_div T.hcm.ha hs hC₁ (hcarl f hf)) zero_le).trans_eq ?_)
   rw [ENNReal.ofReal_mul (pow_nonneg T.hcK.le 2)]; ring
-/-- Time-local uncertainty inequality on $L^1 \cap L^2$ for $\beta > 0$. -/
+/-- Corollary 3.10(2) (Eq. `(3.29)`, `main.tex:918-924`): time-local uncertainty
+inequality on $L^1 \cap L^2$ for $\beta > 0$. -/
 theorem exists_sq_eLpNorm_one_indicator_le {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ∀ (S : Set (EuclideanSpace ℝ (Fin d))), MeasurableSet S →
@@ -569,7 +582,8 @@ theorem exists_sq_eLpNorm_one_indicator_le {β : ℝ} (hβ : 0 < β) :
   refine ⟨C₂ ^ (2 * T.hcm.a / (T.hcm.a + β)), Real.rpow_pos_of_pos hC₂ _, fun f hf S hS ↦ ?_⟩
   exact (sq_eLpNorm_one_indicator_le T.hcm.measure hS f).trans ((mul_le_mul_of_nonneg_left
     (sq_le_of_rpow_one_add_div T.hcm.ha hβ hC₂ (hnash f hf)) zero_le).trans_eq (by ring))
-/-- Frequency-support dispersion bound when $F_F f = f$ ($s > 0$). -/
+/-- Corollary 3.10(3) (Eq. `(3.30)`, `main.tex:925-933`): frequency-support dispersion
+bound when $F_F f = f$ ($s > 0$). -/
 theorem exists_le_measure_mul_weightedL1ENorm_of_freqLimitingOp_eq {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ∀ (F : Set (EuclideanSpace ℝ (Fin d))) (hF : MeasurableSet F), T.freqLimitingOp F hF f = f →
@@ -579,7 +593,8 @@ theorem exists_le_measure_mul_weightedL1ENorm_of_freqLimitingOp_eq {s : ℝ} (hs
   refine ⟨C₂⁻¹, inv_pos.mpr hC₂, fun f hf F hF hFf ↦ ?_⟩
   simpa only [mul_one] using cancel_local_rpow T.hcm.ha hs hC₂ (e := 1) eNorm_lt_top.ne
     (by simpa only [one_mul, hFf] using hloc f hf F hF)
-/-- Frequency-support dispersion bound on $\mathrm{supp}\,\mathcal{T} f$ ($s > 0$). -/
+/-- Corollary 3.10(3) (Eq. `(3.30)`, `main.tex:925-933`): frequency-support dispersion
+bound on $\mathrm{supp}\,\mathcal{T} f$ ($s > 0$). -/
 theorem exists_le_measure_support_transform_mul_weightedL1ENorm {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * ‖f‖ₑ ^ (2 * T.hcm.a / (T.hcm.a + s)) ≤
@@ -591,7 +606,8 @@ theorem exists_le_measure_support_transform_mul_weightedL1ENorm {s : ℝ} (hs : 
   refine hF f hf F hFm (T.transform.injective ?_); rw [T.transform_freqLimitingOp]; apply Lp.ext
   filter_upwards [coeFn_timeLimitingOp T.hcm.measure F hFm (T.transform f)] with ξ hξ
   rw [hξ]; exact congrFun Set.indicator_support ξ
-/-- Time-support dispersion bound when $E_S f = f$ ($\beta > 0$). -/
+/-- Corollary 3.10(3) (Eq. `(3.31)`, `main.tex:934-948`): time-support dispersion bound
+when $E_S f = f$ ($\beta > 0$). -/
 theorem exists_le_measure_mul_weightedL2ENorm_of_timeLimitingOp_eq {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ∀ (S : Set (EuclideanSpace ℝ (Fin d))) (hS : MeasurableSet S),
@@ -604,7 +620,8 @@ theorem exists_le_measure_mul_weightedL2ENorm_of_timeLimitingOp_eq {β : ℝ} (h
   rw [← eLpNorm_congr_ae (coeFn_timeLimitingOp T.hcm.measure S hS f), hEf] at h1
   simpa only [mul_one] using cancel_local_rpow T.hcm.ha hβ hC₃ (e := 1)
     (memLp_one_iff_integrable.mpr hf).eLpNorm_lt_top.ne (by simpa only [one_mul] using h1)
-/-- Time-support dispersion bound on $\mathrm{supp}\,f$ ($\beta > 0$). -/
+/-- Corollary 3.10(3) (Eq. `(3.31)`, `main.tex:934-948`): time-support dispersion bound
+on $\mathrm{supp}\,f$ ($\beta > 0$). -/
 theorem exists_le_measure_support_mul_weightedL2ENorm {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * eLpNorm f 1 T.hcm.measure ^ (2 * T.hcm.a / (T.hcm.a + β)) ≤
@@ -616,7 +633,8 @@ theorem exists_le_measure_support_mul_weightedL2ENorm {β : ℝ} (hβ : 0 < β) 
   refine hS f hf S hSm (Lp.ext ?_)
   filter_upwards [coeFn_timeLimitingOp T.hcm.measure S hSm f] with x hx
   rw [hx]; exact congrFun Set.indicator_support x
-/-- Heisenberg-type uncertainty inequality on $L^1 \cap L^2$ with exponents $(a+\beta, a+s)$. -/
+/-- Remark 3.11 / Theorem 1.1(2) (Eq. `(3.32)`, Eq. `(1.10)`, `main.tex:297-303`,
+`main.tex:949-955`): $L^1 \cap L^2$ Heisenberg inequality with exponents $(a+\beta, a+s)$. -/
 theorem exists_heisenberg_L1L2_add {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure), Integrable f T.hcm.measure →
       ENNReal.ofReal C * eLpNorm f 1 T.hcm.measure ^ (T.hcm.a + s) * ‖f‖ₑ ^ (T.hcm.a + β) ≤
@@ -628,7 +646,8 @@ theorem exists_heisenberg_L1L2_add {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :
 
 /-! ### 5. Quantitative $\varepsilon$-Localized Dispersion and Measure Bounds -/
 
-/-- Frequency dispersion bound for $\varepsilon_1$-timelimited functions. -/
+/-- Corollary 3.12(1) / Theorem B(2) (Eq. `(3.33)`, Eq. `(1.17)`, `main.tex:413-424`,
+`main.tex:956-965`): frequency dispersion bound for $\varepsilon_1$-timelimited functions. -/
 theorem exists_le_measure_rpow_mul_weightedL2ENorm_of_isEpsTimelimited {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ {ε₁ : ℝ}, 0 ≤ ε₁ → ε₁ < 1 → ∀ {S : Set (EuclideanSpace ℝ (Fin d))},
       MeasurableSet S → ∀ (f : Lp ℂ 2 T.hcm.measure), IsEpsTimelimited T.hcm.measure ε₁ S f →
@@ -644,7 +663,8 @@ theorem exists_le_measure_rpow_mul_weightedL2ENorm_of_isEpsTimelimited {β : ℝ
     ((sq_timelimited_le hε₁ hS htl).trans (hloc f hf_int S hS))
   rwa [← Real.rpow_two (1 - ε₁), ← Real.rpow_mul (by linarith : 0 ≤ 1 - ε₁),
     show 2 * ((T.hcm.a + β) / (2 * T.hcm.a)) = (T.hcm.a + β) / T.hcm.a by field_simp] at h1
-/-- Time dispersion bound for $\varepsilon_2$-bandlimited functions. -/
+/-- Corollary 3.12(2) / Theorem B(2) (Eq. `(3.34)`, Eq. `(1.18)`, `main.tex:413-424`,
+`main.tex:966-975`): time dispersion bound for $\varepsilon_2$-bandlimited functions. -/
 theorem exists_le_measure_rpow_mul_weightedL1ENorm_of_isEpsBandlimited {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ < 1 →
       ∀ {F : Set (EuclideanSpace ℝ (Fin d))} (hF : MeasurableSet F) (f : Lp ℂ 2 T.hcm.measure),
@@ -658,8 +678,8 @@ theorem exists_le_measure_rpow_mul_weightedL1ENorm_of_isEpsBandlimited {s : ℝ}
   exact le_rpow_mul_of_sq_le T.hcm.ha hs hC₂ (by nlinarith) eNorm_lt_top.ne
     ((T.sq_bandlimited_le hε₂₀ hε₂ hF hbl).trans (hloc f hf_int F hF))
 
-/-- Quantitative Heisenberg-type uncertainty inequality on $L^1 \cap L^2(\varepsilon_1,
-\varepsilon_2, S, F)$ ($0 \le \varepsilon_1, \varepsilon_2 < 1$, $s, \beta > 0$). -/
+/-- Corollary 3.12(3) (Eq. `(3.35)`, Eq. `(1.20)`, `main.tex:432-435`, `main.tex:976-986`):
+$L^1 \cap L^2(\varepsilon_1, \varepsilon_2, S, F)$ Heisenberg inequality ($s, \beta > 0$). -/
 theorem exists_heisenberg_L1L2LocalizedSet {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :
     ∃ C > 0, ∀ {ε₁ ε₂ : ℝ}, 0 ≤ ε₁ → ε₁ < 1 → 0 ≤ ε₂ → ε₂ < 1 →
       ∀ {S F : Set (EuclideanSpace ℝ (Fin d))}, MeasurableSet S →
@@ -714,7 +734,8 @@ theorem exists_heisenberg_L1L2LocalizedSet {s β : ℝ} (hs : 0 < s) (hβ : 0 < 
             ENNReal.ofReal_mul (sq_nonneg (1 - ε₁)), ENNReal.mul_rpow_of_nonneg _ _ hq.le]; ring
   · rw [ENNReal.mul_rpow_of_nonneg (T.hcm.measure S) (T.hcm.measure F) hq.le]; ring
 
-/-- Signal-dependent lower bound on $\mu(S)$ for $\varepsilon_1$-timelimited functions. -/
+/-- Remark 3.13(1) (Eq. `(3.36)`, `main.tex:987-995`): signal-dependent lower bound on
+$\mu(S)$ for $\varepsilon_1$-timelimited functions. -/
 theorem exists_le_measure_of_isEpsTimelimited {β : ℝ} (hβ : 0 < β) :
     ∃ C > 0, ∀ {ε₁ : ℝ}, 0 ≤ ε₁ → ε₁ < 1 → ∀ {S : Set (EuclideanSpace ℝ (Fin d))},
       MeasurableSet S → ∀ (f : Lp ℂ 2 T.hcm.measure), IsEpsTimelimited T.hcm.measure ε₁ S f →
@@ -735,7 +756,8 @@ theorem exists_le_measure_of_isEpsTimelimited {β : ℝ} (hβ : 0 < β) :
     (by positivity) (by field_simp) hC₁ (T.weightedL2ENorm_transform_pos β hf_ne).ne'
     (by rw [he]; exact htl hε₁₀ hε₁ hS f hf)
 
-/-- Signal-dependent lower bound on $\mu(F)$ for $\varepsilon_2$-bandlimited functions. -/
+/-- Remark 3.13(2) (Eq. `(3.37)`, `main.tex:996-1005`): signal-dependent lower bound on
+$\mu(F)$ for $\varepsilon_2$-bandlimited functions. -/
 theorem exists_le_measure_of_isEpsBandlimited {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ < 1 →
       ∀ {F : Set (EuclideanSpace ℝ (Fin d))} (hF : MeasurableSet F) (f : Lp ℂ 2 T.hcm.measure),
@@ -750,7 +772,8 @@ theorem exists_le_measure_of_isEpsBandlimited {s : ℝ} (hs : 0 < s) :
     (T.hcm.weightedL1ENorm_pos s ((T.isEpsBandlimited_iff ε₂ F hF f).mp hf).1).ne'
     (by rw [ENNReal.ofReal_rpow_of_pos (by nlinarith)]; exact hbl hε₂₀ hε₂ hF f hf_int hf)
 
-/-- Signal-dependent product lower bound on $\mu(S)\,\mu(F)$ on $L^1 \cap L^2$. -/
+/-- Remark 3.13(3) (Eq. `(3.38)`, `main.tex:1006-1015`): signal-dependent product lower
+bound on $\mu(S)\,\mu(F)$ on $L^1 \cap L^2$. -/
 theorem exists_le_measure_mul_of_mem_L1L2LocalizedSet {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :
     ∃ C > 0, ∀ {ε₁ ε₂ : ℝ}, 0 ≤ ε₁ → ε₁ < 1 → 0 ≤ ε₂ → ε₂ < 1 →
       ∀ {S F : Set (EuclideanSpace ℝ (Fin d))}, MeasurableSet S →

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Lan, Wei Liu, "A Fully
-   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v1),
+   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v2),
    https://arxiv.org/abs/1707.08207. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,56 +11,63 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.Calculus.FDeriv.Linear
-public import Mathlib.Analysis.Calculus.FDeriv.Add
-public import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+import Mathlib.Analysis.Calculus.FDeriv.Linear
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Bilinear
 public import PaperLib.LinearAlgebra.NoncommMatrix.Basic
 public import Papers.arxiv_1707_08207.ArrayModel
 
 /-!
 # Quaternion Conjugate Gradient Operator and Capon Lagrangian Derivation
 
-Formalizes the Appendix (Eqs. (23)–(41)) and Eqs. (14)–(16) of Section III.A from Xiang Lan and
-Wei Liu, *A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays*
-(`arXiv:1707.08207v1`).
+Formalizes the Appendix (Eqs. (23)–(41),
+`A_Fully_Quaternion-Valued_Capon_Beamformer_Based_on_Crossed-Dipole_Arrays.tex:398-551`) and
+Eqs. (14)–(16) of Section III.A (`sub:MA`, `eq:gradientw`, `eq:w`, lines 221–246) from Xiang Lan
+and Wei Liu, *A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays*
+(`arXiv:1707.08207v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_1707_08207.quatConjGrad`: Generalized quaternion gradient operator
-  `∇_{w*} g(w)` defined coordinatewise via the real Fréchet derivative (Appendix Eqs. (23)–(24)).
+  `∇_{w*} g(w)` defined coordinatewise via the real Fréchet derivative (Appendix `eq:gra`,
+  Eqs. (23)–(24), lines 403–412).
 * `Papers.arxiv_1707_08207.quatConjGrad_leftStarInner`: Gradient identity
-  `∇_{w*} (wᴴ C λᴴ) = Re(C λᴴ)` (Appendix Eq. (28)).
+  `∇_{w*} (wᴴ C λᴴ) = Re(C λᴴ)` (Appendix `eq:w1`, Eq. (28), lines 444–447).
 * `Papers.arxiv_1707_08207.quatConjGrad_rightInner`: Gradient identity
-  `∇_{w*} (λ Cᴴ w) = -(1/2) (C λᴴ)*` (Appendix Eq. (32)).
+  `∇_{w*} (λ Cᴴ w) = -(1/2) (C λᴴ)*` (Appendix `eq:w2`, Eq. (32), lines 475–478).
 * `Papers.arxiv_1707_08207.quatConjGrad_hermitianQuad`: Gradient identity
-  `∇_{w*} (wᴴ R w) = (1/2) R w` for Hermitian `R` (Appendix Eq. (37)).
+  `∇_{w*} (wᴴ R w) = (1/2) R w` for Hermitian `R` (Appendix `eq:w3`, Eq. (37), lines 521–524).
 * `Papers.arxiv_1707_08207.caponLagrangian`,
   `Papers.arxiv_1707_08207.quatConjGrad_caponLagrangian`: Capon Lagrangian and its gradient
-  `∇_{w*} l(w, λ) = (1/2) (R w + C λᴴ)` (Eqs. (14)–(15) and Appendix Eq. (38)).
+  `∇_{w*} l(w, λ) = (1/2) (R w + C λᴴ)` (`sub:MA`, `eq:gradientw`, Eqs. (14)–(15), lines 222–237;
+  Appendix Eq. (38), lines 527–532).
 * `Papers.arxiv_1707_08207.fullQCaponOptWeight`,
   `Papers.arxiv_1707_08207.capon_stationary_iff`: Optimal full Q-Capon weight vector
   `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ` and characterization of Lagrangian stationarity
-  (Eq. (16) and Appendix Eqs. (38)–(41)).
+  (`sub:MA`, `eq:w`, Eq. (16), lines 240–244; Appendix `eq:35`, Eqs. (38)–(41), lines 527–549).
 
 ## Source correspondence
 
-* Appendix Eqs. (23)–(24) (lines 403–412): `quatConjGrad`, `quatConjGrad_apply`.
-* Appendix Eqs. (26)–(28) (lines 420–447): `quatConjGrad_leftStarInner`.
-* Appendix Eqs. (29)–(32) (lines 450–478): `quatConjGrad_rightInner`.
-* Appendix Eqs. (33)–(37) (lines 480–524): `quatConjGrad_hermitianQuad`.
-* Section III.A Eqs. (14)–(16) and Appendix Eqs. (38)–(41) (lines 221–245, 526–549):
-  `caponLagrangian`, `quatConjGrad_caponLagrangian`, `fullQCaponOptWeight`, `capon_stationary_iff`.
+* Appendix `eq:gra`, Eqs. (23)–(24) (lines 403–412): `quatConjGrad`, `quatConjGrad_apply`.
+* Appendix `eq:w1`, Eqs. (26)–(28) (lines 420–447): `quatConjGrad_leftStarInner`.
+* Appendix `eq:w2`, Eqs. (29)–(32) (lines 450–478): `quatConjGrad_rightInner`.
+* Appendix `eq:w3`, Eqs. (33)–(37) (lines 480–524): `quatConjGrad_hermitianQuad`.
+* Section III.A (`sub:MA`, `eq:gradientw`, `eq:w`, Eqs. (14)–(16), lines 221–245) and Appendix
+  (`eq:35`, Eqs. (38)–(41), lines 526–549): `caponLagrangian`, `quatConjGrad_caponLagrangian`,
+  `fullQCaponOptWeight`, `capon_stationary_iff`.
 
 ## Formalization notes
 
-* In the Appendix, Eqs. (39)–(40) (lines 536 and 541), cancelling `1/2` in
+* In the Appendix, `eq:gra` (Eq. (23), line 406) prints `w_n^*` for the last entry `w_N^*` and
+  omits the subscript on the second gradient symbol; `quatConjGrad` indexes uniformly over `Fin N`.
+* In the Appendix, `eq:35`, Eqs. (39)–(40) (lines 536 and 541), cancelling `1/2` in
   `(1/2)(R w + C λᴴ) = 0` (Eq. (38), line 529) gives `w = -R⁻¹ C λᴴ` and
   `λ = -f (Cᴴ R⁻¹ C)⁻¹` (rather than `w = -2 R⁻¹ C λᴴ` and `λ = -(1/2) f (Cᴴ R⁻¹ C)⁻¹`); the two
   reciprocal scalar factors cancel so the final expression for `w_opt` in Eq. (41) (line 547,
-  matching Eq. (16); `fullQCaponOptWeight`) is unchanged.
+  matching `eq:w`, Eq. (16); `fullQCaponOptWeight`) is unchanged.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1707_08207
 
@@ -75,7 +82,7 @@ private lemma rcInv_mul_of_isRcNonsingular {n : Type*} [Fintype n] [DecidableEq 
   (Matrix.rcMul_eq_mul A.rcInv A).symm.trans hA.rcInv_rcMul
 
 /-- Quaternion conjugation `q ↦ star q` as a continuous `ℝ`-linear map `ℍ →L[ℝ] ℍ`. -/
-noncomputable def quatStarCLM : ℍ →L[ℝ] ℍ :=
+@[expose] noncomputable def quatStarCLM : ℍ →L[ℝ] ℍ :=
   LinearMap.mkContinuous
     { toFun := star
       map_add' := star_add
@@ -84,21 +91,22 @@ noncomputable def quatStarCLM : ℍ →L[ℝ] ℍ :=
 
 @[simp] theorem quatStarCLM_apply (q : ℍ) : quatStarCLM q = star q := rfl
 
-/-- Fundamental quaternion real-part projection identity used in Appendix Eq. (28):
-`(1/4) (q - i q i - j q j - k q k) = Re(q)`. -/
+/-- Fundamental quaternion real-part projection identity used in Appendix `eq:w1` (Eq. (28),
+line 439): `(1/4) (q - i q i - j q j - k q k) = Re(q)`. -/
 theorem quat_re_proj_identity (q : ℍ) :
     (1 / 4 : ℝ) • (q + (-unitI * q * unitI) + (-unitJ * q * unitJ) + (-unitK * q * unitK)) =
       (q.re : ℍ) := by
   ext <;> simp; ring
 
-/-- Fundamental quaternion conjugate-scaling identity used in Appendix Eq. (32):
-`(1/4) (α + α i^2 + α j^2 + α k^2) = -(1/2) α`. -/
+/-- Fundamental quaternion conjugate-scaling identity used in Appendix `eq:w2` (Eq. (32),
+line 472): `(1/4) (α + α i^2 + α j^2 + α k^2) = -(1/2) α`. -/
 theorem quat_conj_proj_identity (α : ℍ) :
     (1 / 4 : ℝ) • (α + α * unitI * unitI + α * unitJ * unitJ + α * unitK * unitK) =
       -(1 / 2 : ℝ) • α := by
   ext <;> simp <;> ring
 
-/-- Combination identity `Re(z) - (1/2) z* = (1/2) z` used in Appendix Eq. (37). -/
+/-- Combination identity `Re(z) - (1/2) z* = (1/2) z` used in Appendix `eq:w3` (Eq. (37),
+line 518). -/
 theorem quat_re_sub_half_star (z : ℍ) :
     (z.re : ℍ) + -(1 / 2 : ℝ) • star z = (1 / 2 : ℝ) • z := by
   ext <;> simp; ring
@@ -106,8 +114,9 @@ theorem quat_re_sub_half_star (z : ℍ) :
 /-- Generalized quaternion conjugate gradient `∇_{w*} g(w)` of a real-differentiable scalar
 quaternion function `g : (Fin N → ℍ) → ℍ`, defined coordinatewise by
 `∇_{w_n*} g(w) = (1/4) (Dg(w)(e_n) + Dg(w)(i e_n) i + Dg(w)(j e_n) j + Dg(w)(k e_n) k)`
-(Appendix Eqs. (23)–(24)). -/
-noncomputable def quatConjGrad {N : ℕ} (g : (Fin N → ℍ) → ℍ) (w : Fin N → ℍ) : Fin N → ℍ :=
+(Appendix `eq:gra`, Eqs. (23)–(24), lines 403–412). -/
+@[expose] noncomputable def quatConjGrad {N : ℕ} (g : (Fin N → ℍ) → ℍ) (w : Fin N → ℍ) :
+    Fin N → ℍ :=
   fun n ↦ (1 / 4 : ℝ) •
     (fderiv ℝ g w (Pi.single n 1) +
      fderiv ℝ g w (Pi.single n unitI) * unitI +
@@ -141,7 +150,7 @@ theorem quatConjGrad_add {N : ℕ} {g₁ g₂ : (Fin N → ℍ) → ℍ} {w : Fi
   simp [quatConjGrad_apply]
 
 /-- Continuous `ℝ`-linear functional `w ↦ ∑ n, star (w n) * a n = (wᴴ * a)_{0,0}`. -/
-noncomputable def leftStarInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → ℍ) →L[ℝ] ℍ :=
+@[expose] noncomputable def leftStarInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → ℍ) →L[ℝ] ℍ :=
   ∑ n : Fin N,
     ((ContinuousLinearMap.mul ℝ ℍ).flip (a n)).comp
       (quatStarCLM.comp (ContinuousLinearMap.proj n))
@@ -151,7 +160,7 @@ noncomputable def leftStarInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → �
   simp [leftStarInnerCLM]
 
 /-- Continuous `ℝ`-linear functional `w ↦ ∑ n, star (a n) * w n = (aᴴ * w)_{0,0}`. -/
-noncomputable def rightInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → ℍ) →L[ℝ] ℍ :=
+@[expose] noncomputable def rightInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → ℍ) →L[ℝ] ℍ :=
   ∑ n : Fin N,
     (ContinuousLinearMap.mul ℝ ℍ (star (a n))).comp (ContinuousLinearMap.proj n)
 
@@ -161,7 +170,7 @@ noncomputable def rightInnerCLM {N : ℕ} (a : Fin N → ℍ) : (Fin N → ℍ) 
 
 /-- Continuous `ℝ`-bilinear Hermitian/general quadratic form
 `B_R(u, v) = ∑ m, ∑ l, star (u m) * R m l * v l`. -/
-noncomputable def quadBilinearCLM {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) :
+@[expose] noncomputable def quadBilinearCLM {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) :
     (Fin N → ℍ) →L[ℝ] (Fin N → ℍ) →L[ℝ] ℍ :=
   ∑ m : Fin N, ∑ l : Fin N,
     (((ContinuousLinearMap.mul ℝ ℍ).comp
@@ -174,7 +183,7 @@ noncomputable def quadBilinearCLM {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ) :
     quadBilinearCLM R u v = ∑ m : Fin N, ∑ l : Fin N, star (u m) * R m l * v l := by
   simp [quadBilinearCLM]
 
-/-- **Appendix Eq. (28)**: `∇_{w*} (wᴴ C λᴴ) = Re(C λᴴ)`. -/
+/-- **Appendix `eq:w1`, Eq. (28) (lines 444–447)**: `∇_{w*} (wᴴ C λᴴ) = Re(C λᴴ)`. -/
 theorem quatConjGrad_leftStarInner {N : ℕ} (a w : Fin N → ℍ) :
     quatConjGrad (fun x ↦ leftStarInnerCLM a x) w = fun n ↦ ((a n).re : ℍ) := by
   funext n
@@ -189,7 +198,7 @@ theorem quatConjGrad_leftStarInner {N : ℕ} (a w : Fin N → ℍ) :
   simp only [quatConjGrad_apply, hf, heval, star_one, one_mul, hsi, hsj, hsk]
   exact quat_re_proj_identity (a n)
 
-/-- **Appendix Eq. (32)**: `∇_{w*} (λ Cᴴ w) = -(1/2) (C λᴴ)*`. -/
+/-- **Appendix `eq:w2`, Eq. (32) (lines 475–478)**: `∇_{w*} (λ Cᴴ w) = -(1/2) (C λᴴ)*`. -/
 theorem quatConjGrad_rightInner {N : ℕ} (a w : Fin N → ℍ) :
     quatConjGrad (fun x ↦ rightInnerCLM a x) w = fun n ↦ -(1 / 2 : ℝ) • star (a n) := by
   funext n
@@ -245,7 +254,7 @@ theorem fderiv_quadForm_of_hermitian {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     rw [hRml, star_mul]
   rw [h1, h2, add_comm]
 
-/-- **Appendix Eq. (37)**: for Hermitian `R = Rᴴ`,
+/-- **Appendix `eq:w3`, Eq. (37) (lines 521–524)**: for Hermitian `R = Rᴴ`,
 `∇_{w*} (wᴴ R w) = (1/2) R w`. -/
 theorem quatConjGrad_hermitianQuad {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     (hR : Rᴴ = R) (w : Fin N → ℍ) :
@@ -287,14 +296,15 @@ theorem quatConjGrad_hermitianQuad {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
           quat_re_sub_half_star ((R *ᵥ w) n)
 
 /-- Convert a vector `w : Fin N → ℍ` to an `N × 1` column matrix. -/
-def vecToCol {N : ℕ} (w : Fin N → ℍ) : Matrix (Fin N) (Fin 1) ℍ :=
+@[expose] def vecToCol {N : ℕ} (w : Fin N → ℍ) : Matrix (Fin N) (Fin 1) ℍ :=
   Matrix.of fun n _ ↦ w n
 
 @[simp] theorem vecToCol_apply {N : ℕ} (w : Fin N → ℍ) (n : Fin N) (j : Fin 1) :
     vecToCol w n j = w n := rfl
 
-/-- Lagrangian function `l(w, λ) = wᴴ R w + (wᴴ C - f) λᴴ + λ (Cᴴ w - fᴴ)` (Eq. (14)). -/
-noncomputable def caponLagrangian {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ)
+/-- Lagrangian function `l(w, λ) = wᴴ R w + (wᴴ C - f) λᴴ + λ (Cᴴ w - fᴴ)`
+(`sub:MA`, `eq:gradientw`, Eq. (14), lines 222–227). -/
+@[expose] noncomputable def caponLagrangian {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ)
     (C : Matrix (Fin N) (Fin 2) ℍ) (f : Matrix (Fin 1) (Fin 2) ℍ)
     (w : Fin N → ℍ) (lam : Matrix (Fin 1) (Fin 2) ℍ) : ℍ :=
   ((vecToCol w)ᴴ * R * vecToCol w +
@@ -315,8 +325,8 @@ theorem caponLagrangian_eq_clm {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ)
     Finset.sum_add_distrib, mul_assoc, star_add, star_mul, star_star]
   rw [Finset.sum_comm (f := fun j x ↦ star (w x) * (R x j * w j))]
 
-/-- **Eq. (15) and Appendix Eq. (38)**: for Hermitian `R = Rᴴ`,
-`∇_{w*} l(w, λ) = (1/2) (R w + C λᴴ)`. -/
+/-- **Eq. (15) (lines 232–237) and Appendix Eq. (38) (lines 527–532)** (`sub:MA`, `eq:gradientw`):
+for Hermitian `R = Rᴴ`, `∇_{w*} l(w, λ) = (1/2) (R w + C λᴴ)`. -/
 theorem quatConjGrad_caponLagrangian {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     (hR : Rᴴ = R) (C : Matrix (Fin N) (Fin 2) ℍ) (f : Matrix (Fin 1) (Fin 2) ℍ)
     (w : Fin N → ℍ) (lam : Matrix (Fin 1) (Fin 2) ℍ) :
@@ -358,10 +368,10 @@ theorem quatConjGrad_caponLagrangian {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     _ = (1 / 2 : ℝ) • ((R *ᵥ w) n + (C * lamᴴ) n 0) :=
           (smul_add _ _ _).symm
 
-/-- **Optimal Full Q-Capon Weight Vector** (Eq. (16) and Appendix Eq. (41)):
-`w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ`, defined using the two-sided non-commutative matrix inverse
-`Matrix.rcInv` over `ℍ`. -/
-noncomputable def fullQCaponOptWeight {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ)
+/-- **Optimal Full Q-Capon Weight Vector** (`sub:MA`, `eq:w`, Eq. (16), lines 240–244; Appendix
+Eq. (41), lines 545–549): `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ`, defined using the two-sided
+non-commutative matrix inverse `Matrix.rcInv` over `ℍ`. -/
+@[expose] noncomputable def fullQCaponOptWeight {N : ℕ} (R : Matrix (Fin N) (Fin N) ℍ)
     (C : Matrix (Fin N) (Fin 2) ℍ) (f : Matrix (Fin 1) (Fin 2) ℍ) :
     Matrix (Fin N) (Fin 1) ℍ :=
   R.rcInv * C * (Cᴴ * R.rcInv * C).rcInv * fᴴ
@@ -383,10 +393,11 @@ theorem conjTranspose_rcInv_of_hermitian {N : ℕ} {R : Matrix (Fin N) (Fin N) �
       rw [mul_rcInv_of_isRcNonsingular hR_ns, Matrix.conjTranspose_one]
     rwa [Matrix.conjTranspose_mul, hR, ← Matrix.rcMul_eq_mul] at h2
 
-/-- **Lagrangian Stationarity Equivalence** (Eqs. (14)–(16) and Appendix Eqs. (38)–(41)):
-when `R` is Hermitian and nonsingular and `Cᴴ R⁻¹ C` is nonsingular, `(w, λ)` satisfies the
-quaternion gradient stationarity condition `∇_{w*} l(w, λ) = 0` and linear constraint `wᴴ C = f`
-if and only if `λ = -f (Cᴴ R⁻¹ C)⁻¹` and `w = fullQCaponOptWeight R C f`. -/
+/-- **Lagrangian Stationarity Equivalence** (`sub:MA`, `eq:gradientw`, `eq:w`, Eqs. (14)–(16),
+lines 222–244; Appendix `eq:35`, Eqs. (38)–(41), lines 527–549): when `R` is Hermitian and
+nonsingular and `Cᴴ R⁻¹ C` is nonsingular, `(w, λ)` satisfies the quaternion gradient stationarity
+condition `∇_{w*} l(w, λ) = 0` and linear constraint `wᴴ C = f` if and only if
+`λ = -f (Cᴴ R⁻¹ C)⁻¹` and `w = fullQCaponOptWeight R C f`. -/
 theorem capon_stationary_iff {N : ℕ} {R : Matrix (Fin N) (Fin N) ℍ}
     (hR : Rᴴ = R) (hR_ns : R.IsRcNonsingular)
     {C : Matrix (Fin N) (Fin 2) ℍ} {f : Matrix (Fin 1) (Fin 2) ℍ}

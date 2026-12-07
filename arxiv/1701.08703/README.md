@@ -1,5 +1,7 @@
 # Weighted omega-Restricted One Counter Automata (`arXiv:1701.08703`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Manfred Droste** and **Werner Kuich**, *Weighted omega-Restricted One Counter Automata* (`arXiv:1701.08703`), covering all 18 numbered theorems, lemmas, and corollaries plus the Section 4 pushdown-reduction remark (`Remark 4.1`) from `main.tex` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

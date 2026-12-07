@@ -20,10 +20,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Even vs. Odd Clusters (Lemma 1) and the Spanning-Forest Peeling Decoder
 
-This module formalizes Lemma 1 (`\label{lemma:erasure_decoding_parity_condition}`,
-`main.tex:337-342`) and the spanning-forest peeling erasure decoder (`main.tex:314-325, 397,
-452-454, 670-671, 724`) of Nicolas Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding
-algorithm for topological codes"* (`arXiv:1709.06218`).
+This module formalizes Lemma 1 (`main.tex:337-342`) and the spanning-forest peeling erasure
+decoder (`main.tex:314-325, 397, 452-454, 670-671, 724`) of Nicolas Delfosse and Naomi H.
+Nickerson, *"Almost-linear time decoding algorithm for topological codes"* (`arXiv:1709.06218`).
 
 ## Main definitions
 
@@ -48,9 +47,9 @@ algorithm for topological codes"* (`arXiv:1709.06218`).
   `GraphCSSCode.peelingDecoderSteps_le`, `GraphCSSCode.peelingDecoder_correct_of_no_logical`:
   correctness, optimality against erasures supporting no nontrivial logical operator, and linear
   `≤ |V|` leaf-peeling step bound.
-* `GraphCSSCode.exists_error_subset_syndrome_iff_even_card`: **Lemma 1**
-  (`\label{lemma:erasure_decoding_parity_condition}`): for a connected subset of edges `ε` and a
-  syndrome `σ ⊆ V(ε)`, there exists a `Z`-error `err ⊆ ε` with syndrome `σ` iff `Even σ.card`.
+* `GraphCSSCode.exists_error_subset_syndrome_iff_even_card`: **Lemma 1** (`main.tex:337-342`): for
+  a connected subset of edges `ε` and a syndrome `σ ⊆ V(ε)`, there exists a `Z`-error `err ⊆ ε`
+  with syndrome `σ` iff `Even σ.card`.
 -/
 
 public section
@@ -110,8 +109,7 @@ def IsEdgeClosed (G : GraphCSSCode V E F) (ε : Finset E) (C : Finset V) : Prop 
 
 /-- Characterization of `GraphCSSCode.IsEdgeClosed`. -/
 theorem isEdgeClosed_iff (G : GraphCSSCode V E F) (ε : Finset E) (C : Finset V) :
-    G.IsEdgeClosed ε C ↔ ∀ e ∈ ε, ∀ u v, G.ends e = s(u, v) → (u ∈ C ↔ v ∈ C) := by
-  rfl
+    G.IsEdgeClosed ε C ↔ ∀ e ∈ ε, ∀ u v, G.ends e = s(u, v) → (u ∈ C ↔ v ∈ C) := by rfl
 
 /-- Any error supported inside `ε` produces an even number of syndrome vertices in every
 `ε`-closed vertex set `C` (in particular, in every connected component of `G.erasureGraph ε`). -/
@@ -171,7 +169,8 @@ noncomputable def clusterOf [Fintype V] (G : GraphCSSCode V E F) (ε : Finset E)
 theorem mem_clusterOf_iff [Fintype V] (G : GraphCSSCode V E F) (ε : Finset E) (v w : V) :
     w ∈ G.clusterOf ε v ↔ (G.erasureGraph ε).Reachable v w := by
   classical
-  simp [clusterOf]
+  change (w ∈ Finset.univ.filter fun u ↦ (G.erasureGraph ε).Reachable v u) ↔ _
+  simp
 
 /-- Every connected component of `G.erasureGraph ε` is `ε`-closed. -/
 theorem isEdgeClosed_clusterOf [Fintype V] (G : GraphCSSCode V E F) (ε : Finset E) (v : V) :
@@ -190,8 +189,7 @@ def AllClustersEven [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F)
 /-- Characterization of `GraphCSSCode.AllClustersEven`. -/
 theorem allClustersEven_iff [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F)
     (ε : Finset E) (σ : Finset V) :
-    G.AllClustersEven ε σ ↔ ∀ v : V, Even (σ ∩ G.clusterOf ε v).card := by
-  rfl
+    G.AllClustersEven ε σ ↔ ∀ v : V, Even (σ ∩ G.clusterOf ε v).card := by rfl
 
 /-- If `err ⊆ ε`, then every cluster of `ε` has even intersection with `G.syndromeSet err`. -/
 theorem allClustersEven_of_subset [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -500,7 +498,9 @@ noncomputable def spanningForestList [DecidableEq E] (G : GraphCSSCode V E F) :
 theorem spanningForestList_subset [DecidableEq E] (G : GraphCSSCode V E F) (es : List E) :
     G.spanningForestList es ⊆ es.toFinset := by
   induction es with
-  | nil => simp [spanningForestList]
+  | nil =>
+    rw [show G.spanningForestList [] = ∅ from rfl]
+    simp
   | cons e es ih =>
     simp only [spanningForestList, List.toFinset_cons]
     split_ifs
@@ -573,7 +573,7 @@ theorem clusterOf_spanningForest [Fintype V] [DecidableEq E] (G : GraphCSSCode V
     (ε : Finset E) (v : V) :
     G.clusterOf (G.spanningForest ε) v = G.clusterOf ε v := by
   ext w
-  rw [mem_clusterOf_iff, mem_clusterOf_iff, reachable_spanningForest_iff]
+  rw [G.mem_clusterOf_iff, G.mem_clusterOf_iff, G.reachable_spanningForest_iff]
 
 /-- Any forest on `V` has at most `|V|` edges. -/
 theorem IsForestEdges.card_le_card_verts [Fintype V] {G : GraphCSSCode V E F} {Fset : Finset E}
@@ -1036,7 +1036,7 @@ theorem peelingDecoder_correct_of_card_lt_zDistENat [Fintype V] [Fintype E] [Fin
   rw [hammingNorm_edgeIndicator]
   exact lt_of_le_of_lt (Nat.cast_le.mpr (Finset.card_le_card hz)) hlt
 
-/-! ### Lemma 1: Even vs. Odd Clusters (`\label{lemma:erasure_decoding_parity_condition}`) -/
+/-! ### Lemma 1: Even vs. Odd Clusters (`main.tex:337-342`) -/
 
 /-- A subset of edges `ε ⊆ E` is connected if every pair of vertices incident to `ε` is connected
 by a path inside `G.erasureGraph ε`. -/
@@ -1046,13 +1046,13 @@ def IsConnectedEdges [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F) (ε : 
 /-- Semantic characterization of `IsConnectedEdges`. -/
 theorem isConnectedEdges_iff [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F) (ε : Finset E) :
     G.IsConnectedEdges ε ↔
-      ∀ u ∈ G.erasureVertices ε, ∀ v ∈ G.erasureVertices ε, (G.erasureGraph ε).Reachable u v := by
-  rfl
+      ∀ u ∈ G.erasureVertices ε, ∀ v ∈ G.erasureVertices ε, (G.erasureGraph ε).Reachable u v :=
+  by rfl
 
-/-- **Lemma 1 (Even vs. odd clusters)** (`\label{lemma:erasure_decoding_parity_condition}`,
-`main.tex:337-342`): Let `ε` be a connected subset of edges and let `σ` be a set of syndrome
-vertices included in `ε` (i.e., `σ ⊆ G.erasureVertices ε`). There exists a `Z`-error `err ⊆ ε`
-of syndrome `σ` if and only if the cardinality of `σ` is even. -/
+/-- **Lemma 1 (Even vs. odd clusters)** (`main.tex:337-342`): Let `ε` be a connected subset of
+edges and let `σ` be a set of syndrome vertices included in `ε` (i.e., `σ ⊆ G.erasureVertices ε`).
+There exists a `Z`-error `err ⊆ ε` of syndrome `σ` if and only if the cardinality of `σ` is
+even. -/
 theorem exists_error_subset_syndrome_iff_even_card [Fintype V] [Fintype E]
     [DecidableEq V] [DecidableEq E] {G : GraphCSSCode V E F} {ε : Finset E} {σ : Finset V}
     (hconn : G.IsConnectedEdges ε) (hσ : σ ⊆ G.erasureVertices ε) :

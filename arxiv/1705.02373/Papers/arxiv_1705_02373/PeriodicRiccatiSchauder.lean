@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373v1. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373v3. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.SchauderFixedPoint
 # Periodic Riccati Existence via Schauder Fixed Point and Floquet Multipliers
 
 This module formalizes Section 1 (Proposition 1.2 and Theorem 1.3) and Section 3.1 of Araujo,
-Lemos, Alves, and Pedroso (`arXiv:1705.02373v1`), establishing the existence of `T`-periodic
+Lemos, Alves, and Pedroso (`arXiv:1705.02373v3`), establishing the existence of `T`-periodic
 solutions to scalar Riccati equations via the periodic Green's function and the Schauder fixed-point
 theorem (derived under standard Lean axioms from `Dynamics.leraySchauderIndex`), together with the
 resulting characterization of Floquet multipliers for planar linear periodic systems.
@@ -50,7 +50,7 @@ resulting characterization of Floquet multipliers for planar linear periodic sys
 
 ## Source correspondence
 
-- Specification file: `arXiv:1705.02373v1` (`main.tex`, Section 1, lines 298–357, and
+- Specification file: `arXiv:1705.02373v3` (`main.tex`, Section 1, lines 298–357, and
   Section 3.1, lines 443–448).
 - Periodic Green's function and bounds (Eq. (6), Eq. (9), Eq. (10)):
   `periodicGreen`, `periodicGreenBound`, `periodicForcingSol`, `periodicForcingBound`,

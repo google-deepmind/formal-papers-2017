@@ -64,7 +64,7 @@ for `Q_{92}^3` (`k = 31`), under standard Lean axioms.
   `Q_{93}^3`–`Q_{120}^3`) satisfy the invariance condition verbatim.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -72,9 +72,10 @@ namespace Papers.arxiv_1712_02117
 
 /-- Positive integer denominator scaling factor for each operator in the second 60-element batch of
 third-order symmetry operators (`1` for all 60 integer-coefficient operators). -/
+@[expose]
 def thirdSymm2Denom : Fin 60 → ℕ := Function.const (Fin 60) 1
 
-@[simp] theorem thirdSymm2Denom_eq_one (k : Fin 60) : thirdSymm2Denom k = 1 := rfl
+@[simp] theorem thirdSymm2Denom_eq_one (k : Fin 60) : thirdSymm2Denom k = 1 := by rfl
 
 /-- Every denominator in `thirdSymm2Denom` is nonzero. -/
 theorem thirdSymm2Denom_ne_zero : ∀ k : Fin 60, thirdSymm2Denom k ≠ 0 := by decide
@@ -82,6 +83,7 @@ theorem thirdSymm2Denom_ne_zero : ∀ k : Fin 60, thirdSymm2Denom k ≠ 0 := by 
 /-- Canonical `WForm` normal-form representations for the second 60-element batch of third-order
 spatial symmetry operators (incorporating the cubic-coefficient homogeneity repair at index
 `31`). -/
+@[expose]
 def wformThirdSymm2 (k : Fin 60) : WForm :=
   match k.val with
   | 0 => [(⟨0,0,2,0,0,0,1⟩, 1), (⟨0,2,0,0,0,0,1⟩, -1), (⟨1,0,1,0,0,1,1⟩, 4),
@@ -278,12 +280,13 @@ def wformThirdSymm2 (k : Fin 60) : WForm :=
      (⟨0,1,0,1,0,1,2⟩, 1), (⟨0,1,1,0,0,0,3⟩, -1)]
 
 /-- The second 60-element batch of third-order generalized symmetry operators in `spatialOp`. -/
+@[expose]
 noncomputable def thirdSymm2Op (k : Fin 60) : spatialOp :=
   evalWFormDiv (thirdSymm2Denom k) (wformThirdSymm2 k)
 
 /-- Definitional unfolding of `thirdSymm2Op` via `evalWFormDiv` and `wformThirdSymm2`. -/
 theorem thirdSymm2Op_def (k : Fin 60) :
-    thirdSymm2Op k = evalWFormDiv (thirdSymm2Denom k) (wformThirdSymm2 k) := rfl
+    thirdSymm2Op k = evalWFormDiv (thirdSymm2Denom k) (wformThirdSymm2 k) := by rfl
 
 /-- Evaluation of `thirdSymm2Op k` simplifies directly to `evalWForm (wformThirdSymm2 k)`. -/
 theorem thirdSymm2Op_eq_evalWForm (k : Fin 60) :
@@ -292,12 +295,13 @@ theorem thirdSymm2Op_eq_evalWForm (k : Fin 60) :
   simp
 
 /-- Spatial jet-polynomial characteristics associated to `thirdSymm2Op` via `opToJetChar`. -/
+@[expose]
 noncomputable def thirdSymm2Char (k : Fin 60) : JetPoly :=
   opToJetChar (thirdSymm2Op k)
 
 /-- Definitional unfolding of `thirdSymm2Char` as `opToJetChar (thirdSymm2Op k)`. -/
 theorem thirdSymm2Char_def (k : Fin 60) :
-    thirdSymm2Char k = opToJetChar (thirdSymm2Op k) := rfl
+    thirdSymm2Char k = opToJetChar (thirdSymm2Op k) := by rfl
 
 /-! ### 2. Heat Commutation, Jet Invariance, and Solution Preservation -/
 
@@ -363,15 +367,18 @@ theorem preserves_heatSolution_thirdSymm2Char (k : Fin 60) {u : (Fin 4 → ℝ) 
 
 /-- Unrepaired `WForm` at batch index `31` carrying `(⟨0,0,2,0,0,0,3⟩, 1)` (`y^2 ∂_z^3`) in place of
 `(⟨0,1,2,0,0,0,3⟩, 1)` (`x y^2 ∂_z^3`). -/
+@[expose]
 def wformThirdSymm2Raw31 : WForm :=
   [(⟨0,0,0,3,1,2,0⟩, -1), (⟨0,0,1,1,1,1,0⟩, 3), (⟨0,0,1,2,1,1,1⟩, 2), (⟨0,0,2,0,0,0,3⟩, 1),
    (⟨0,0,2,1,1,0,2⟩, -1), (⟨0,1,0,2,0,2,1⟩, 1), (⟨0,1,1,0,0,1,1⟩, -3), (⟨0,1,1,1,0,1,2⟩, -2),
    (⟨1,0,0,1,1,0,2⟩, -2), (⟨1,0,1,0,1,1,1⟩, 4), (⟨1,1,0,0,0,0,3⟩, 2), (⟨1,1,0,0,0,2,1⟩, -4)]
 
 /-- Spatial operator evaluated from the unrepaired normal form `wformThirdSymm2Raw31`. -/
+@[expose]
 noncomputable def thirdSymm2Raw31Op : spatialOp := evalWForm wformThirdSymm2Raw31
 
 /-- Spatial jet polynomial associated to the unrepaired operator `thirdSymm2Raw31Op`. -/
+@[expose]
 noncomputable def thirdSymm2Raw31Char : JetPoly := opToJetChar thirdSymm2Raw31Op
 
 private theorem wformThirdSymm2_31_eq_raw_insert :

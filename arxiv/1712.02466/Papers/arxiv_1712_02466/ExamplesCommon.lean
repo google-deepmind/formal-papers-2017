@@ -33,7 +33,7 @@ counterexamples.
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 5.1: infrastructure for `Example 1` (Figure 1), `Example 2` (Figure 2), and
   `Example 3` (Figure 3).
 -/

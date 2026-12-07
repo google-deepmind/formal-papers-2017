@@ -56,17 +56,18 @@ This module formalizes the spatial differential order filtration and symmetry hi
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
 /-! ### 1. Spatial differential order and symmetry hierarchy submodules -/
 
 /-- Total spatial derivative order `α 1 + α 2 + α 3` of a spacetime multi-index `α : Fin 4 →₀ ℕ`. -/
+@[expose]
 def spatialOrderOf (α : Fin 4 →₀ ℕ) : ℕ := α 1 + α 2 + α 3
 
-theorem spatialOrderOf_def (α : Fin 4 →₀ ℕ) : spatialOrderOf α = α 1 + α 2 + α 3 := rfl
-@[simp] theorem spatialOrderOf_zero : spatialOrderOf 0 = 0 := rfl
+theorem spatialOrderOf_def (α : Fin 4 →₀ ℕ) : spatialOrderOf α = α 1 + α 2 + α 3 := by rfl
+@[simp] theorem spatialOrderOf_zero : spatialOrderOf 0 = 0 := by rfl
 
 private theorem spatialOrderOf_add (α β : Fin 4 →₀ ℕ) :
     spatialOrderOf (α + β) = spatialOrderOf α + spatialOrderOf β := by
@@ -79,11 +80,12 @@ private noncomputable def weylOrder (L : WeylOp) : ℕ := (weylSymbol L).support
 
 /-- Spatial differential order of `R : spatialOp`, defined via the supremum of `spatialOrderOf`
 over the PBW symbol support of `spatialToWeyl R`. -/
+@[expose]
 noncomputable def symOrder (R : spatialOp) : ℕ :=
   (weylSymbol (spatialToWeyl R)).support.sup spatialOrderOf
 
 theorem symOrder_def (R : spatialOp) :
-    symOrder R = (weylSymbol (spatialToWeyl R)).support.sup spatialOrderOf := rfl
+    symOrder R = (weylSymbol (spatialToWeyl R)).support.sup spatialOrderOf := by rfl
 
 theorem symOrder_le_iff (R : spatialOp) (n : ℕ) :
     symOrder R ≤ n ↔ ∀ α ∈ (weylSymbol (spatialToWeyl R)).support, spatialOrderOf α ≤ n :=
@@ -223,6 +225,7 @@ theorem symOrder_recOp_le_one (i : Fin 9) : symOrder (recOp i) ≤ 1 := by
 
 /-- The `ℝ`-submodule of `spatialOp` consisting of spatial differential operators of order at most
 `n` that commute with `heatOp`. -/
+@[expose]
 noncomputable def heatSymmSpace (n : ℕ) : Submodule ℝ spatialOp where
   carrier := { R : spatialOp | heatCommutator R = 0 ∧ symOrder R ≤ n }
   zero_mem' := ⟨heatCommutator_zero, by simp⟩
@@ -252,6 +255,7 @@ theorem mem_heatSymmSpace_iff_preserves (n : ℕ) (R : spatialOp) :
 /-! ### 2. Plücker operators, standard tableau operators, and quadratic relations -/
 
 /-- Computable `WForm` representation of the ten Plücker operators indexed by `PluckerPair`. -/
+@[expose]
 def wformPlucker (p : PluckerPair) : WForm :=
   match p.1.1, p.1.2 with
   | 0, 1 => wformOne | 0, 2 => wformRec 5 | 0, 3 => wformRec 7 | 0, 4 => wformRec 8
@@ -262,6 +266,7 @@ def wformPlucker (p : PluckerPair) : WForm :=
 
 /-- The ten Plücker operators in `spatialOp` corresponding to the identity and the nine recursion
 operators (with signs matching the affine `[I₂ | Q]` Grassmannian minors at `t = 0`). -/
+@[expose]
 noncomputable def pluckerOp (p : PluckerPair) : spatialOp :=
   match p.1.1, p.1.2 with
   | 0, 1 => 1 | 0, 2 => recOp 5 | 0, 3 => recOp 7 | 0, 4 => recOp 8
@@ -311,11 +316,12 @@ theorem symOrder_pluckerOp_le_one (p : PluckerPair) : symOrder (pluckerOp p) ≤
 
 /-- Ordered non-commutative product of Plücker operators attached to a two-row semistandard Young
 tableau `T : SSYT2 n`. -/
+@[expose]
 noncomputable def ssytOp {n : ℕ} (T : SSYT2 n) : spatialOp :=
   (List.ofFn fun i : Fin n ↦ pluckerOp (T.1 i)).prod
 
 theorem ssytOp_def {n : ℕ} (T : SSYT2 n) :
-    ssytOp T = (List.ofFn fun i : Fin n ↦ pluckerOp (T.1 i)).prod := rfl
+    ssytOp T = (List.ofFn fun i : Fin n ↦ pluckerOp (T.1 i)).prod := by rfl
 
 /-- Every tableau operator `ssytOp T` belongs to `recOpSubalgebra`. -/
 theorem ssytOp_mem_recOpSubalgebra {n : ℕ} (T : SSYT2 n) : ssytOp T ∈ recOpSubalgebra := by
@@ -413,9 +419,11 @@ theorem pluckerOp_crossing_forall (p q : PluckerPair) (hpq : p < q)
 /-! ### 3. Symbol specialization at `t = 0`, leading symbols, and linear independence of `ssytOp` -/
 
 /-- Phase-space spatial coordinate index `q_s` (`0, 1, 2`) inside `Fin 6`. -/
+@[expose]
 def qIdx (s : Fin 3) : Fin 6 := ⟨s.val, by omega⟩
 
 /-- Phase-space spatial momentum index `p_s` (`3, 4, 5`) inside `Fin 6`. -/
+@[expose]
 def pIdx (s : Fin 3) : Fin 6 := ⟨s.val + 3, by omega⟩
 
 private lemma pIdx_ne_qIdx (r s : Fin 3) : pIdx r ≠ qIdx s := by
@@ -423,18 +431,22 @@ private lemma pIdx_ne_qIdx (r s : Fin 3) : pIdx r ≠ qIdx s := by
 
 /-- Specialization of spacetime polynomial coefficients `(t, x, y, z) ↦ (0, q₀, q₁, q₂)` into
 `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def evalZeroCoord : MvPolynomial (Fin 4) ℝ →ₐ[ℝ] MvPolynomial (Fin 6) ℝ :=
   MvPolynomial.aeval ![0, MvPolynomial.X 0, MvPolynomial.X 1, MvPolynomial.X 2]
 
 /-- Action of spatial derivative `∂_{s+1}` on symbols `MvPolynomial (Fin 6) ℝ` (`p_s + ∂_{q_s}`). -/
+@[expose]
 noncomputable def weyl3MulD (s : Fin 3) : Module.End ℝ (MvPolynomial (Fin 6) ℝ) :=
   LinearMap.mulLeft ℝ (MvPolynomial.X (pIdx s)) + (MvPolynomial.pderiv (qIdx s)).toLinearMap
 
 /-- Multi-index product `(p_0 + ∂_{q_0})^{α 1} (p_1 + ∂_{q_1})^{α 2} (p_2 + ∂_{q_2})^{α 3}`. -/
+@[expose]
 noncomputable def weyl3MulDMon (α : Fin 4 →₀ ℕ) : Module.End ℝ (MvPolynomial (Fin 6) ℝ) :=
   weyl3MulD 0 ^ α 1 * weyl3MulD 1 ^ α 2 * weyl3MulD 2 ^ α 3
 
 /-- Momentum monomial `X 3 ^ α 1 * X 4 ^ α 2 * X 5 ^ α 3` in `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def pMon6 (α : Fin 4 →₀ ℕ) : MvPolynomial (Fin 6) ℝ :=
   MvPolynomial.X 3 ^ α 1 * MvPolynomial.X 4 ^ α 2 * MvPolynomial.X 5 ^ α 3
 
@@ -444,6 +456,7 @@ private lemma pderiv_qIdx_X_pIdx_pow (s r : Fin 3) (n : ℕ) :
 
 /-- Linear map turning a PBW symbol into its `t = 0` Weyl star-action endomorphism on
 `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def symbolAtZeroAct :
     MvPolynomial (Fin 4) (MvPolynomial (Fin 4) ℝ) →ₗ[ℝ] Module.End ℝ (MvPolynomial (Fin 6) ℝ) :=
   (Finsupp.lsum ℝ fun α : Fin 4 →₀ ℕ ↦
@@ -464,6 +477,7 @@ private lemma symbolAtZeroAct_monomial (α : Fin 4 →₀ ℕ) (p : MvPolynomial
 
 /-- `ℝ`-algebra homomorphism representing `spatialOp` modulo `t = 0` as differential operators on
 symbols `MvPolynomial (Fin 6) ℝ` (`0..2` for `x, y, z` and `3..5` for `∂_x, ∂_y, ∂_z`). -/
+@[expose]
 noncomputable def evalAtZeroAlg : spatialOp →ₐ[ℝ] Module.End ℝ (MvPolynomial (Fin 6) ℝ) where
   toFun R := symbolAtZeroAct (weylSymbol (spatialToWeyl R))
   map_one' := LinearMap.ext fun Q ↦ by
@@ -541,12 +555,12 @@ noncomputable def evalAtZeroAlg : spatialOp →ₐ[ℝ] Module.End ℝ (MvPolyno
     | mem x hx =>
       intro S; rcases hx with ⟨i, rfl⟩ | ⟨s, rfl⟩
       · have hEq : (⟨MvPolynomial.weylMulX ℝ i, xOp_mem_spatialOp i⟩ : spatialOp) =
-            spatialXOp i := rfl
+            spatialXOp i := by rfl
         refine LinearMap.ext fun Q ↦ ?_
         rw [hEq, spatialToWeyl_mul, spatialToWeyl_spatialXOp, weylSymbol_xOp_mul, mul_apply_eq_comp,
           hCX, weylSymbol_xOp, MvPolynomial.C_apply, symbolAtZeroAct_monomial]; simp [weyl3MulDMon]
       · have hEq : (⟨MvPolynomial.weylPderiv ℝ s.succ, dOp_succ_mem_spatialOp s⟩ : spatialOp) =
-            spatialDOp s := rfl
+            spatialDOp s := by rfl
         refine LinearMap.ext fun Q ↦ ?_
         rw [hEq, spatialToWeyl_mul, spatialToWeyl_spatialDOp, weylSymbol_dOp_mul, mul_apply_eq_comp,
           hXD, weylSymbol_dOp, MvPolynomial.X, symbolAtZeroAct_monomial, map_one, one_mul,
@@ -612,10 +626,11 @@ theorem evalAtZeroAlg_mul (R S : spatialOp) (Q : MvPolynomial (Fin 6) ℝ) :
 
 /-- Evaluation of the PBW symbol of a spatial operator `R : spatialOp` at `t = 0`, producing a
 polynomial in `MvPolynomial (Fin 6) ℝ` (`0..2` for `x, y, z` and `3..5` for `∂_x, ∂_y, ∂_z`). -/
+@[expose]
 noncomputable def evalAtZero : spatialOp →ₗ[ℝ] MvPolynomial (Fin 6) ℝ :=
   (LinearMap.applyₗ (R := ℝ) (1 : MvPolynomial (Fin 6) ℝ)).comp evalAtZeroAlg.toLinearMap
 
-theorem evalAtZero_def (R : spatialOp) : evalAtZero R = evalAtZeroAlg R 1 := rfl
+theorem evalAtZero_def (R : spatialOp) : evalAtZero R = evalAtZeroAlg R 1 := by rfl
 
 /-- Explicit symbol expansion of `evalAtZero R` over the support of `weylSymbol`. -/
 theorem evalAtZero_eq_sum (R : spatialOp) :
@@ -692,6 +707,7 @@ Grassmannian minors `affineMinor p`. -/
     simp
 
 /-- Degree of a monomial `m : Fin 6 →₀ ℕ` in all six phase-space variables `(q, p)`. -/
+@[expose]
 def monDeg6 (m : Fin 6 →₀ ℕ) : ℕ := m.sum fun _ k ↦ k
 
 private lemma monDeg6_add (m₁ m₂ : Fin 6 →₀ ℕ) : monDeg6 (m₁ + m₂) = monDeg6 m₁ + monDeg6 m₂ := by
@@ -700,19 +716,22 @@ private lemma monDeg6_add (m₁ m₂ : Fin 6 →₀ ℕ) : monDeg6 (m₁ + m₂)
 
 /-- Predicate asserting that `P₀` is homogeneous of total degree `d` in `MvPolynomial (Fin 6) ℝ`
 and every monomial in `P - P₀` has total degree strictly less than `d`. -/
+@[expose]
 def IsHomogLead (P P₀ : MvPolynomial (Fin 6) ℝ) (d : ℕ) : Prop :=
   (∀ m ∈ P₀.support, monDeg6 m = d) ∧ (∀ m ∈ (P - P₀).support, monDeg6 m < d)
 
 theorem isHomogLead_def (P P₀ : MvPolynomial (Fin 6) ℝ) (d : ℕ) :
     IsHomogLead P P₀ d =
-      ((∀ m ∈ P₀.support, monDeg6 m = d) ∧ (∀ m ∈ (P - P₀).support, monDeg6 m < d)) := rfl
+      ((∀ m ∈ P₀.support, monDeg6 m = d) ∧ (∀ m ∈ (P - P₀).support, monDeg6 m < d)) := by rfl
 
 /-- Total `(q, p)`-degree of `affineMinor p` (`0` for `(0, 1)`, `1` for `(0, j)` and `(1, j)`,
 and `2` for `(a, b)` with `2 ≤ a < b`). -/
+@[expose]
 def pluckerDeg (p : PluckerPair) : ℕ :=
   match p.1.1, p.1.2 with | 0, 1 => 0 | 2, 3 | 2, 4 | 3, 4 => 2 | _, _ => 1
 
 /-- Principal `(q, p)`-degree of `ssytAffineProd T` for a tableau `T : SSYT2 n`. -/
+@[expose]
 def ssytDeg {n : ℕ} (T : SSYT2 n) : ℕ := ∑ i : Fin n, pluckerDeg (T.1 i)
 
 private lemma support_sub_union {A B : MvPolynomial (Fin 6) ℝ} {m : Fin 6 →₀ ℕ}
@@ -885,15 +904,18 @@ theorem linearIndependent_ssytOp (n : ℕ) : LinearIndependent ℝ (ssytOp (n :=
 /-! ### 4. Injectivity of `evalAtZero` on the heat commutator kernel and nilpotency PDE -/
 
 /-- Spatial `q`-degree `m 0 + m 1 + m 2` of a phase-space monomial `m : Fin 6 →₀ ℕ`. -/
+@[expose]
 def qDeg6 (m : Fin 6 →₀ ℕ) : ℕ := m 0 + m 1 + m 2
 
 /-- Spatial derivative `p`-degree `m 3 + m 4 + m 5` of a phase-space monomial `m : Fin 6 →₀ ℕ`. -/
+@[expose]
 def pDeg6 (m : Fin 6 →₀ ℕ) : ℕ := m 3 + m 4 + m 5
 
 private lemma monDeg6_eq_qDeg6_add_pDeg6 (m : Fin 6 →₀ ℕ) : monDeg6 m = qDeg6 m + pDeg6 m := by
   rw [monDeg6, Finsupp.sum_fintype _ _ (fun _ ↦ rfl), Fin.sum_univ_six, qDeg6, pDeg6]; omega
 
 /-- Spatial coordinate exponent `(γ 1, γ 2, γ 3, 0, 0, 0)` extracted from `γ : Fin 4 →₀ ℕ`. -/
+@[expose]
 noncomputable def qExpOf (γ : Fin 4 →₀ ℕ) : Fin 6 →₀ ℕ :=
   Finsupp.single 0 (γ 1) + Finsupp.single 1 (γ 2) + Finsupp.single 2 (γ 3)
 
@@ -908,6 +930,7 @@ private noncomputable def derivExp4 (m : Fin 6 →₀ ℕ) : Fin 4 →₀ ℕ :=
 
 /-- Extract the `t^k`-coefficient of `p : MvPolynomial (Fin 4) ℝ`, mapped into `X 0, X 1, X 2` of
 `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def polySlice (k : ℕ) : MvPolynomial (Fin 4) ℝ →ₗ[ℝ] MvPolynomial (Fin 6) ℝ :=
   (Finsupp.lsum ℝ fun γ : Fin 4 →₀ ℕ ↦
     LinearMap.smulRight (LinearMap.id : ℝ →ₗ[ℝ] ℝ)
@@ -965,6 +988,7 @@ private lemma polySlice_pderiv_succ (k : ℕ) (s : Fin 3) (p : MvPolynomial (Fin
 
 /-- Symbol-level `t^k`-slice linear map `MvPolynomial (Fin 4) (MvPolynomial (Fin 4) ℝ) →ₗ[ℝ]
 MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def sliceAtTSym (k : ℕ) :
     MvPolynomial (Fin 4) (MvPolynomial (Fin 4) ℝ) →ₗ[ℝ] MvPolynomial (Fin 6) ℝ :=
   (Finsupp.lsum ℝ fun α : Fin 4 →₀ ℕ ↦
@@ -979,6 +1003,7 @@ private lemma sliceAtTSym_monomial (k : ℕ) (α : Fin 4 →₀ ℕ) (p : MvPoly
 
 /-- The `t^k`-slice of a spatial differential operator `R : spatialOp` as a linear map into
 `MvPolynomial (Fin 6) ℝ`, extracting the `t^k`-coefficient of each PBW symbol coefficient. -/
+@[expose]
 noncomputable def sliceAtT (k : ℕ) : spatialOp →ₗ[ℝ] MvPolynomial (Fin 6) ℝ :=
   (sliceAtTSym k).comp (weylSymbolLinearEquiv.toLinearMap.comp spatialToWeyl.toLinearMap)
 
@@ -1046,6 +1071,7 @@ private lemma coeff_sliceAtT (k : ℕ) (R : spatialOp) (m : Fin 6 →₀ ℕ) :
     exact Finset.sum_eq_zero fun α hα ↦ by simp [show α ≠ derivExp4 m from fun h ↦ hmem (h ▸ hα)]
 
 /-- Spatial Laplacian `∂_{q_0}^2 + ∂_{q_1}^2 + ∂_{q_2}^2` on `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def laplacianQ (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℝ :=
   MvPolynomial.pderiv 0 (MvPolynomial.pderiv 0 P) +
     MvPolynomial.pderiv 1 (MvPolynomial.pderiv 1 P) +
@@ -1053,6 +1079,7 @@ noncomputable def laplacianQ (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 
 
 /-- Poisson-type raising derivation `E_{21} = p_0 ∂_{q_0} + p_1 ∂_{q_1} + p_2 ∂_{q_2}` on
 `MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def e21Deriv (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℝ :=
   MvPolynomial.X 3 * MvPolynomial.pderiv 0 P +
     MvPolynomial.X 4 * MvPolynomial.pderiv 1 P +
@@ -1061,7 +1088,7 @@ noncomputable def e21Deriv (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6)
 theorem e21Deriv_def (P : MvPolynomial (Fin 6) ℝ) :
     e21Deriv P = MvPolynomial.X 3 * MvPolynomial.pderiv 0 P +
       MvPolynomial.X 4 * MvPolynomial.pderiv 1 P +
-      MvPolynomial.X 5 * MvPolynomial.pderiv 2 P := rfl
+      MvPolynomial.X 5 * MvPolynomial.pderiv 2 P := by rfl
 
 /-- Recurrence relating consecutive `t`-slices of `R` to `sliceAtT k (heatCommutator R)`:
 `sliceAtT k (heatCommutator R) = (k + 1) • sliceAtT (k + 1) R - laplacianQ (sliceAtT k R) -
@@ -1218,6 +1245,7 @@ private lemma coeff_sum_ite (P : (Fin 6 →₀ ℕ) → Prop) [DecidablePred P]
 
 /-- Bihomogeneous `(d, m)`-component of `P : MvPolynomial (Fin 6) ℝ`, keeping monomials of
 `q`-degree `d` and `p`-degree `m`. -/
+@[expose]
 noncomputable def bihomogPart (d m : ℕ) (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℝ :=
   ∑ μ ∈ P.support, if qDeg6 μ = d ∧ pDeg6 μ = m then MvPolynomial.monomial μ (P.coeff μ) else 0
 
@@ -1227,6 +1255,7 @@ theorem coeff_bihomogPart (d m : ℕ) (P : MvPolynomial (Fin 6) ℝ) (μ : Fin 6
   coeff_sum_ite (fun ν ↦ qDeg6 ν = d ∧ pDeg6 ν = m) P μ
 
 /-- Homogeneous total-degree `D` part of `P : MvPolynomial (Fin 6) ℝ`. -/
+@[expose]
 noncomputable def homogPart (D : ℕ) (P : MvPolynomial (Fin 6) ℝ) : MvPolynomial (Fin 6) ℝ :=
   ∑ μ ∈ P.support, if monDeg6 μ = D then MvPolynomial.monomial μ (P.coeff μ) else 0
 

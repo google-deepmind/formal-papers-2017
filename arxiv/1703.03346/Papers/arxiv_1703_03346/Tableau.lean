@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,7 +17,7 @@ public import Papers.arxiv_1703_03346.Completeness
 
 This module formalizes the tableau data structures, interval arithmetic, structural rule validity,
 and witness subtrees from Section 5 of *Reasoning About Bounds in Weighted Transition Systems*
-(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`).
+(Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ and witness subtrees from Section 5 of *Reasoning About Bounds in Weighted Trans
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 5):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 5):
   - Intervals $\lbag a, b \rbag$, $\min(\mathcal{L}(\Gamma))$, $\uparrow_\Gamma(\varphi)$, and
     Table 2 (Table 2): `BoundInterval`, `strictMinima`, `dedupModalEquiv`, `buildIntervalL`,
     `buildIntervalM`, `ModalChild`, `Tableau`, `Tableau.IsValidTableau`, `Tableau.IsTableauFor`.

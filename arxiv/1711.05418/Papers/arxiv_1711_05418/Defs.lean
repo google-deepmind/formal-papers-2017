@@ -35,7 +35,8 @@ axioms:
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 1, 2.3, and 3 (Definition 1.2, `\label{LO}`).
+(`arXiv:1711.05418v1`), Sections 1, 2.3, and 3 (Definition 1.2 at `main.tex:335-345`,
+Eq. `(2.8)` at `main.tex:612`).
 -/
 
 public section

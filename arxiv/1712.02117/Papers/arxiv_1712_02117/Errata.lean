@@ -89,7 +89,7 @@ formula discrepancies in `arXiv:1712.02117v1`, proved under standard Lean axioms
   `IsInvariantJetPoly` and connected to `thirdSymm1Char` (`8, 10, 24, 28`) and `thirdSymm2Char 31`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -100,11 +100,11 @@ open scoped ContDiff
 /-! ### Shared Normal-Form and Scalar-Clearing Helpers -/
 
 private theorem fullLiftBase_def (p : MvPolynomial (Fin 4) ℝ) :
-    fullLiftBase p = MvPolynomial.rename FullJetVar.base p := rfl
+    fullLiftBase p = MvPolynomial.rename FullJetVar.base p := by rfl
 private theorem isSymmetryLB_def (X : LieBacklundOp) :
-    IsSymmetryLB X = (prolongDerivLB X heatJetPoly ∈ heatDiffIdeal) := rfl
+    IsSymmetryLB X = (prolongDerivLB X heatJetPoly ∈ heatDiffIdeal) := by rfl
 private theorem isAssociatedModTrivial_def (X : LieBacklundOp) (T : JetFlux) :
-    IsAssociatedModTrivial X T = IsTrivialJetFlux (assocAction X T) := rfl
+    IsAssociatedModTrivial X T = IsTrivialJetFlux (assocAction X T) := by rfl
 private theorem transformFlux_eq_neg_assoc (X : LieBacklundOp) (T : JetFlux) :
     transformFlux X T = -assocAction X T := funext fun _ ↦ (neg_neg _).symm
 private theorem isAssociatedModTrivial_of_isAssociatedOp {X : LieBacklundOp} {T : JetFlux}
@@ -198,10 +198,10 @@ theorem complSub7Idx_commuting_nonTrivial_counterexample (m : Fin 6) :
     isAssociatedModTrivial_of_isAssociatedOp hY, hLie, hcons, hntriv, theorem_1_1_repaired hY hLie⟩
 
 private theorem evolSymmetryLB_def (P : MvPolynomial FullJetVar ℝ) :
-    evolSymmetryLB P = ⟨0, P⟩ := rfl
+    evolSymmetryLB P = ⟨0, P⟩ := by rfl
 private theorem fullJetU2_def (i₁ i₂ : Fin 4) :
-    fullJetU2 i₁ i₂ = MvPolynomial.X (FullJetVar.uDeriv (Pi.single i₁ 1 + Pi.single i₂ 1)) := rfl
-private theorem uxxConservedFlux_zero_def : uxxConservedFlux 0 = -fullJetU2 1 1 := rfl
+    fullJetU2 i₁ i₂ = MvPolynomial.X (FullJetVar.uDeriv (Pi.single i₁ 1 + Pi.single i₂ 1)) := by rfl
+private theorem uxxConservedFlux_zero_def : uxxConservedFlux 0 = -fullJetU2 1 1 := by rfl
 
 /-- Applying `transformFlux` for `U_{xx} ∂_U` to `heatMassFlux` yields
 `-uxxConservedFlux = (u_{xx}, -u_{xxx}, -u_{xxy}, -u_{xxz})`, which differs in sign from
@@ -251,7 +251,8 @@ theorem not_isInvariantJetPoly_firstSymmFiveRawChar :
   exact not_isInvariantJetPoly_evalJetFormDiv_of_wformCoeff_ne_zero one_ne_zero
     (t := ⟨0,0,0,0,1,0,1⟩) (by decide)
 
-private theorem wformRec_four_eq : wformRec 4 = [(⟨0,0,0,1,1,0,0⟩, 1), (⟨0,1,0,0,0,0,1⟩, -1)] := rfl
+private theorem wformRec_four_eq : wformRec 4 = [(⟨0,0,0,1,1,0,0⟩, 1), (⟨0,1,0,0,0,0,1⟩, -1)] := by
+  rfl
 /-- Explicit `JetPoly` formula `-x U_z + z U_x` for `opToJetChar (recOp 4)`. -/
 theorem opToJetChar_recOp_four_eq :
     opToJetChar (recOp 4) = -jetX * jetDeriv 0 0 1 + jetZ * jetDeriv 1 0 0 := by
@@ -264,7 +265,7 @@ theorem isInvariantJetPoly_opToJetChar_recOp_four : IsInvariantJetPoly (opToJetC
 
 private def yzHeatPoly : MvPolynomial (Fin 4) ℝ := MvPolynomial.X 2 * MvPolynomial.X 3
 private def yzHeatSol (v : Fin 4 → ℝ) : ℝ := MvPolynomial.eval v yzHeatPoly
-private theorem yzHeatSol_eq : yzHeatSol = fun w ↦ MvPolynomial.eval w yzHeatPoly := rfl
+private theorem yzHeatSol_eq : yzHeatSol = fun w ↦ MvPolynomial.eval w yzHeatPoly := by rfl
 private theorem contDiff_yzHeatSol : ContDiff ℝ ∞ yzHeatSol := contDiff_mvPolynomial_eval yzHeatPoly
 private theorem isHeatSol_yzHeatSol : IsHeatSol yzHeatSol := fun v ↦ by
   change partialDir 0 yzHeatSol v - (partialDir 1 (partialDir 1 yzHeatSol) v +
@@ -673,7 +674,7 @@ theorem thirdSymm1Char_twentyEight_eq_raw29_repair : thirdSymm1Char 28 =
   simp only [smul_add, smul_sub, smul_smul]; norm_num [Algebra.smul_def, map_ofNat]
 
 private theorem thirdSymm2Raw31Char_def :
-    thirdSymm2Raw31Char = opToJetChar thirdSymm2Raw31Op := rfl
+    thirdSymm2Raw31Char = opToJetChar thirdSymm2Raw31Op := by rfl
 /-- Single-monomial repair identity connecting `thirdSymm2Raw31Char` to `thirdSymm2Char 31`. -/
 theorem thirdSymm2Char_31_eq_raw_repair : thirdSymm2Char 31 =
     thirdSymm2Raw31Char - jetY ^ 2 * jetDeriv 0 0 3 + jetX * jetY ^ 2 * jetDeriv 0 0 3 := by

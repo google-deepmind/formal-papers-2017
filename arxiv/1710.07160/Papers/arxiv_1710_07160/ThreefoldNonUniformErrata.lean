@@ -32,7 +32,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module provides genuine-carrier counterexamples on `A = Set.Icc (-1 : ℝ) 1`, `lam = 1`, and
 `f i x a = a.1` refuting the overstrong claims in Remark 4.10 and the unconstrained/all-pair
-formulations in Definition 4.12 and Theorem 4.13 of Bagagiolo and Maggistro (`arXiv:1710.07160v1`),
+formulations in Definition 4.12 and Theorem 4.13 of Bagagiolo and Maggistro (`arXiv:1710.07160v3`),
 proved under standard Lean axioms:
 
 1. **Erratum 3a (`remark_4_10_four_triples_counterexample`)**: with `ℓ i x a = ![1, 3, 3] i + a.1`,
@@ -71,7 +71,7 @@ proved under standard Lean axioms:
 
 ## Formalization notes
 
-* In `arXiv:1710.07160v1`, Remark 4.10 (`paper_siam.tex:1070–1081`) claims that restricting to the
+* In `arXiv:1710.07160v3`, Remark 4.10 (`paper_siam.tex:1070–1081`) claims that restricting to the
   four threshold triples `(ε, ε, ε)`, `(ε, ε, ε²)`, `(ε, ε², ε)`, `(ε², ε, ε)` yields a unique
   minimizer attaining `V^*` and that linear ratios `(c₁ ε, c₂ ε, c₃ ε)` yield no new behavior;
   `remark_4_10_four_triples_counterexample` refutes both claims.

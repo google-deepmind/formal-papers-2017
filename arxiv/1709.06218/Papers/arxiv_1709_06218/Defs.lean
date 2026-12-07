@@ -113,7 +113,7 @@ noncomputable def otherEnd (G : GraphCSSCode V E F) (e : E) {v : V} (hv : v ∈ 
 /-- `G.ends e = s(v, G.otherEnd e hv)` for any endpoint `v ∈ G.ends e`. -/
 theorem ends_eq_otherEnd (G : GraphCSSCode V E F) (e : E) {v : V} (hv : v ∈ G.ends e) :
     G.ends e = s(v, G.otherEnd e hv) :=
-  (Sym2.mem_iff_exists.mp hv).choose_spec
+  (Sym2.mem_iff_exists.mp (hv : v ∈ G.ends e)).choose_spec
 
 /-- The opposite endpoint `G.otherEnd e hv` is distinct from `v`. -/
 theorem otherEnd_ne (G : GraphCSSCode V E F) (e : E) {v : V} (hv : v ∈ G.ends e) :
@@ -221,7 +221,8 @@ def syndromeSet [Fintype V] [Fintype E] [DecidableEq E]
 theorem mem_syndromeSet_iff [Fintype V] [Fintype E] [DecidableEq E]
     (G : GraphCSSCode V E F) (err : Finset E) (v : V) :
     v ∈ G.syndromeSet err ↔ G.code.zSyndrome (edgeIndicator err) v ≠ 0 := by
-  simp [syndromeSet]
+  change (v ∈ Finset.univ.filter fun w ↦ G.code.zSyndrome (edgeIndicator err) w ≠ 0) ↔ _
+  simp
 
 /-- Parity characterization of `G.syndromeSet err`: vertex `v` is in the syndrome iff an odd
 number of edges in `err` are incident to `v`. -/
@@ -249,7 +250,7 @@ theorem mem_syndromeSet_iff_odd [Fintype V] [Fintype E] [DecidableEq V] [Decidab
 theorem syndromeSet_empty [Fintype V] [Fintype E] [DecidableEq E]
     (G : GraphCSSCode V E F) : G.syndromeSet ∅ = ∅ := by
   ext v
-  simp [syndromeSet, CSSCode.zSyndrome_def]
+  simp [G.mem_syndromeSet_iff, CSSCode.zSyndrome_def]
 
 /-- Syndrome of a single edge `e` with endpoints `s(u, v)` is `{u, v}`. -/
 theorem syndromeSet_singleton [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -292,8 +293,8 @@ theorem syndromeSet_symmDiff [Fintype V] [Fintype E] [DecidableEq V] [DecidableE
 theorem syndromeSet_eq_empty_iff_mem_zNormalizerCode [Fintype V] [Fintype E] [DecidableEq E]
     (G : GraphCSSCode V E F) (S : Finset E) :
     G.syndromeSet S = ∅ ↔ edgeIndicator S ∈ G.code.zNormalizerCode := by
-  rw [CSSCode.mem_zNormalizerCode_iff_zSyndrome, Finset.eq_empty_iff_forall_notMem]
-  simp only [mem_syndromeSet_iff, not_not, funext_iff, Pi.zero_apply]
+  rw [G.code.mem_zNormalizerCode_iff_zSyndrome, Finset.eq_empty_iff_forall_notMem]
+  simp only [G.mem_syndromeSet_iff, not_not, funext_iff, Pi.zero_apply]
 
 /-- Two `Z`-errors with equal syndromes differ by an element of `G.code.zNormalizerCode`. -/
 theorem edgeIndicator_symmDiff_mem_zNormalizerCode [Fintype V] [Fintype E] [DecidableEq E]
@@ -326,8 +327,7 @@ def erasureGraph (G : GraphCSSCode V E F) (ε : Finset E) : SimpleGraph V where
 
 /-- Adjacency characterization for `G.erasureGraph ε`. -/
 theorem erasureGraph_adj (G : GraphCSSCode V E F) (ε : Finset E) {u v : V} :
-    (G.erasureGraph ε).Adj u v ↔ ∃ e ∈ ε, G.ends e = s(u, v) :=
-  Iff.rfl
+    (G.erasureGraph ε).Adj u v ↔ ∃ e ∈ ε, G.ends e = s(u, v) := by rfl
 
 /-- Monotonicity of `G.erasureGraph` in the erasure subset `ε`. -/
 theorem erasureGraph_mono (G : GraphCSSCode V E F) {ε₁ ε₂ : Finset E} (h : ε₁ ⊆ ε₂) :
@@ -348,7 +348,8 @@ def erasureVertices [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F) (ε : F
 theorem mem_erasureVertices_iff [Fintype V] [DecidableEq V] (G : GraphCSSCode V E F)
     (ε : Finset E) (v : V) :
     v ∈ G.erasureVertices ε ↔ ∃ e ∈ ε, v ∈ G.ends e := by
-  simp [erasureVertices]
+  change (v ∈ Finset.univ.filter fun w ↦ ∃ e ∈ ε, w ∈ G.ends e) ↔ _
+  simp
 
 /-- A half-edge of `G`: a pair `(edge, vertex)` with `vertex ∈ G.ends edge`. Since `G` is
 loopless, each edge `e ∈ E` splits into exactly two distinct half-edges. -/
@@ -405,55 +406,47 @@ def halfEdgeGraph (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) : SimpleGra
 
 /-- Adjacency between `.inl v` and `.inr e` in `G.subdivGraph`. -/
 @[simp] theorem subdivGraph_adj_inl_inr (G : GraphCSSCode V E F) (v : V) (e : E) :
-    G.subdivGraph.Adj (.inl v) (.inr e) ↔ v ∈ G.ends e := by
-  rfl
+    G.subdivGraph.Adj (.inl v) (.inr e) ↔ v ∈ G.ends e := by rfl
 
 /-- Adjacency between `.inr e` and `.inl v` in `G.subdivGraph`. -/
 @[simp] theorem subdivGraph_adj_inr_inl (G : GraphCSSCode V E F) (e : E) (v : V) :
-    G.subdivGraph.Adj (.inr e) (.inl v) ↔ v ∈ G.ends e := by
-  rfl
+    G.subdivGraph.Adj (.inr e) (.inl v) ↔ v ∈ G.ends e := by rfl
 
 /-- Vertices `.inl v₁` and `.inl v₂` are never adjacent in `G.subdivGraph`. -/
 @[simp] theorem subdivGraph_adj_inl_inl (G : GraphCSSCode V E F) (v₁ v₂ : V) :
-    G.subdivGraph.Adj (.inl v₁) (.inl v₂) ↔ False := by
-  rfl
+    G.subdivGraph.Adj (.inl v₁) (.inl v₂) ↔ False := by rfl
 
 /-- Midpoints `.inr e₁` and `.inr e₂` are never adjacent in `G.subdivGraph`. -/
 @[simp] theorem subdivGraph_adj_inr_inr (G : GraphCSSCode V E F) (e₁ e₂ : E) :
-    G.subdivGraph.Adj (.inr e₁) (.inr e₂) ↔ False := by
-  rfl
+    G.subdivGraph.Adj (.inr e₁) (.inr e₂) ↔ False := by rfl
 
 /-- Adjacency between `.inl v` and `.inr e` in `G.halfEdgeGraph H`. -/
 theorem halfEdgeGraph_adj_inl_inr (G : GraphCSSCode V E F) (H : Finset (HalfEdge G))
     (v : V) (e : E) :
-    (G.halfEdgeGraph H).Adj (.inl v) (.inr e) ↔ ∃ hv : v ∈ G.ends e, ⟨e, v, hv⟩ ∈ H := by
-  rfl
+    (G.halfEdgeGraph H).Adj (.inl v) (.inr e) ↔ ∃ hv : v ∈ G.ends e, ⟨e, v, hv⟩ ∈ H := by rfl
 
 /-- Adjacency between `.inr e` and `.inl v` in `G.halfEdgeGraph H`. -/
 theorem halfEdgeGraph_adj_inr_inl (G : GraphCSSCode V E F) (H : Finset (HalfEdge G))
     (e : E) (v : V) :
-    (G.halfEdgeGraph H).Adj (.inr e) (.inl v) ↔ ∃ hv : v ∈ G.ends e, ⟨e, v, hv⟩ ∈ H := by
-  rfl
+    (G.halfEdgeGraph H).Adj (.inr e) (.inl v) ↔ ∃ hv : v ∈ G.ends e, ⟨e, v, hv⟩ ∈ H := by rfl
 
 /-- Vertices `.inl v₁` and `.inl v₂` are never adjacent in `G.halfEdgeGraph H`. -/
 @[simp] theorem halfEdgeGraph_adj_inl_inl (G : GraphCSSCode V E F) (H : Finset (HalfEdge G))
     (v₁ v₂ : V) :
-    (G.halfEdgeGraph H).Adj (.inl v₁) (.inl v₂) ↔ False := by
-  rfl
+    (G.halfEdgeGraph H).Adj (.inl v₁) (.inl v₂) ↔ False := by rfl
 
 /-- Midpoints `.inr e₁` and `.inr e₂` are never adjacent in `G.halfEdgeGraph H`. -/
 @[simp] theorem halfEdgeGraph_adj_inr_inr (G : GraphCSSCode V E F) (H : Finset (HalfEdge G))
     (e₁ e₂ : E) :
-    (G.halfEdgeGraph H).Adj (.inr e₁) (.inr e₂) ↔ False := by
-  rfl
+    (G.halfEdgeGraph H).Adj (.inr e₁) (.inr e₂) ↔ False := by rfl
 
 /-- `G.halfEdgeGraph H` is always a subgraph of `G.subdivGraph`. -/
 theorem halfEdgeGraph_le_subdivGraph (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) :
     G.halfEdgeGraph H ≤ G.subdivGraph := by
   rintro (v₁ | e₁) (v₂ | e₂) h
   · exact h
-  · exact h.1
-  · exact h.1
+  · exact ((G.halfEdgeGraph_adj_inl_inr H v₁ e₂).mp h).1
+  · exact ((G.halfEdgeGraph_adj_inr_inl H e₁ v₂).mp h).1
   · exact h
 
 /-- Monotonicity of `G.halfEdgeGraph` in `H`. -/
@@ -475,7 +468,8 @@ def fullHalfEdges [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 theorem mem_fullHalfEdges_iff [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (S : Finset E) (h : HalfEdge G) :
     h ∈ G.fullHalfEdges S ↔ h.edge ∈ S := by
-  simp [fullHalfEdges]
+  change (h ∈ Finset.univ.filter fun h' : G.HalfEdge ↦ h'.edge ∈ S) ↔ h.edge ∈ S
+  simp
 
 /-- The set of fully grown edges in `H : Finset (HalfEdge G)`: edges `e` for which every incident
 half-edge lies in `H`. -/

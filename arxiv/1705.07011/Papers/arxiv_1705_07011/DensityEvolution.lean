@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.Data.Nat.Choose.Sum
 This module formalizes the MDS / Reed–Solomon codeword weight distribution and the density
 evolution (DE) recursions for nonbinary generalized low-density parity-check (GLDPC) and
 spatially-coupled GLDPC (SC-GLDPC) codes (including nonbinary staircase codes) from Appendix A
-of `arXiv:1705.07011v1`:
+of `arXiv:1705.07011v7`:
 
 1. **MDS Weight Distribution (`mdsWeightDistribution`)**: closed-form weight distribution of
    `[q - 1, q - 1 - 2 * t, 2 * t + 1]_q` MDS codes, vanishing in `1 ≤ α ≤ 2 * t`, algebraic
@@ -60,7 +60,7 @@ of `arXiv:1705.07011v1`:
 
 ## Source correspondence
 
-Corresponds to Appendix A of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v1`, compiled
+Corresponds to Appendix A of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v7`, compiled
 under `\mathtoolsset{showonlyrefs}`):
 * Equation (5) and unnumbered simplified display (lines 557–569): `gldpcDEUnexpanded`,
   `gldpcDEMap`, `gldpcDEUnexpanded_eq_gldpcDEMap`.
@@ -77,7 +77,7 @@ under `\mathtoolsset{showonlyrefs}`):
 
 ## Formalization notes
 
-In the unnumbered MDS weight distribution display of Appendix A in `arXiv:1705.07011v1`
+In the unnumbered MDS weight distribution display of Appendix A in `arXiv:1705.07011v7`
 (`CMH_finalversion_v02_arxive.tex`, lines 629–641), the index `i` appears in place of `\alpha` in
 `(q - 1)^i`, `(-1)^(i + j)`, and `\binom{i}{j}`. `mdsWeightDistribution` uses `\alpha` throughout;
 see `Papers/arxiv_1705_07011/Errata.lean` and `README.md` for the concrete counterexample to the

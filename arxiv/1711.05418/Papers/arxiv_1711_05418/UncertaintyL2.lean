@@ -12,14 +12,10 @@ uncertainty principles on $L^2(\Omega, \mu)$, proved under standard Lean axioms.
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 1, 3.1, and 5.2.2 (`\label{th:HeisenbergTint}`,
-`\label{eqheisenbergTint}`, `\label{esssupdiseq2bisint}`, `\label{esssupdist2eq2int}`,
-`\label{heisnew2int}`, `\label{cor1}`, `\label{localT1eq4}`, `\label{cor2}`,
-`\label{esssupdisteq1}`, `\label{esssupdist2eq2}`, `\label{esssupdisteq3}`, `\label{localT2}`,
-`\label{localT2eq1}`, `\label{esssupdiseq1bis}`, `\label{localT2eq2}`, `\label{esssupdiseq2bis}`,
-`\label{localT2eq3}`, `\label{esssupdiseq3bis}`, `\label{localT2eq4}`, `\label{thheisenbergnew}`,
-`\label{heisnew1}`, `\label{heisnew2}`, `\label{heisnew3}`, `\label{dsnew}`,
-`\label{eqconstantf}`, `\label{varn0}`, `\label{varn0biss}`).
+(`arXiv:1711.05418v1`), Section 1 (Theorem 1.1(1) `main.tex:290-296`, Theorem B `main.tex:397-412`,
+Eq. `(1.19)` `main.tex:428`), Section 3.1 (Theorem 3.2 `main.tex:694-708`, Corollaries 3.3–3.4
+`main.tex:723-753`, Theorems 3.5–3.6 `main.tex:773-840`, Remark 3.7 `main.tex:843-864`), and
+Section 5.2.2 (`main.tex:1574-1653`).
 -/
 
 public section
@@ -135,7 +131,8 @@ private lemma bandlimited_master {s α γ C₀ : ℝ} (hα : 0 < α) (hγ : 0 < 
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
   exact ENNReal.ofReal_le_ofReal hmul
 
-/-- Subcritical essential-support time-dispersion inequality ($0 < s < a$):
+/-- Corollary 3.4(1) (Eq. `(3.7)`, Theorem B(1), `main.tex:397-412`, `main.tex:737-764`),
+subcritical ($0 < s < a$):
 $C (1 - \varepsilon_2^2) \|f\|_{2,\mu}^2 \le \mu(F)^{s/a} \||x|^s f\|_{2,\mu}^2$. -/
 theorem isEpsBandlimited_weightedL2ENorm_ge_of_lt {s : ℝ} (hs₀ : 0 < s) (hs : s < T.hcm.a) :
     ∃ C > 0, ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ < 1 → ∀ (f : Lp ℂ 2 T.hcm.measure)
@@ -150,7 +147,8 @@ theorem isEpsBandlimited_weightedL2ENorm_ge_of_lt {s : ℝ} (hs₀ : 0 < s) (hs 
     (C₀ := C₁) (by positivity) zero_lt_one le_rfl hC₁
     (fun g E hE hE₀ hE_lt ↦ by simpa using hsub g E hE hE₀ hE_lt) hε₂₀ hε₂₁ f F hF hf
 
-/-- Supercritical essential-support time-dispersion inequality ($s > a$):
+/-- Corollary 3.4(2) (Eq. `(3.8)`, Theorem B(1), `main.tex:397-412`, `main.tex:737-764`),
+supercritical ($s > a$):
 $C (1 - \varepsilon_2^2)^{s/a} \|f\|_{2,\mu}^2 \le \mu(F)^{s/a} \||x|^s f\|_{2,\mu}^2$. -/
 theorem isEpsBandlimited_weightedL2ENorm_ge_of_gt {s : ℝ} (hs : T.hcm.a < s) :
     ∃ C > 0, ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ < 1 → ∀ (f : Lp ℂ 2 T.hcm.measure)
@@ -166,9 +164,9 @@ theorem isEpsBandlimited_weightedL2ENorm_ge_of_gt {s : ℝ} (hs : T.hcm.a < s) :
     (fun g E hE hE₀ hE_lt ↦ by simpa [ENNReal.rpow_one, mul_div_assoc] using hsup g E hE hE₀ hE_lt)
     hε₂₀ hε₂₁ f F hF hf
 
-/-- Critical essential-support time-dispersion inequality ($s = a$): for $\varepsilon \in (0, 1)$,
-$C (1 - \varepsilon_2^2)^{1/(1 - \varepsilon)} \|f\|_{2,\mu}^2 \le
-\mu(F) \||x|^a f\|_{2,\mu}^2$. -/
+/-- Corollary 3.4(3) (Eq. `(3.9)`, `main.tex:737-764`), critical ($s = a$): for
+$\varepsilon \in (0, 1)$,
+$C (1 - \varepsilon_2^2)^{1/(1 - \varepsilon)} \|f\|_{2,\mu}^2 \le \mu(F) \||x|^a f\|_{2,\mu}^2$. -/
 theorem isEpsBandlimited_weightedL2ENorm_ge_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
     ∃ C > 0, ∀ {ε₂ : ℝ}, 0 ≤ ε₂ → ε₂ < 1 → ∀ (f : Lp ℂ 2 T.hcm.measure)
       (F : Set (EuclideanSpace ℝ (Fin d))) (hF : MeasurableSet F),
@@ -184,7 +182,7 @@ theorem isEpsBandlimited_weightedL2ENorm_ge_critical {ε : ℝ} (hε₀ : 0 < ε
         show (2 : ℝ) * (1 - ε) = 2 - 2 * ε by ring] using hcrit g E hE hE₀ hE_lt)
     hε₂₀ hε₂₁ f F hF hf
 
-/-- Benedicks–Amrein–Berthier support-dispersion inequality for $\mathcal{T}$: for every $s > 0$,
+/-- Corollary 3.3 (Eq. `(3.6)`, `main.tex:723-732`), support form: for every $s > 0$,
 $C\,\|f\|_{2,\mu}^{2a/s} \le \mu(\mathrm{supp}\,\mathcal{T} f)\,\||x|^s f\|_{2,\mu}^{2a/s}$. -/
 theorem measure_support_transform_mul_weightedL2ENorm_ge {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ f : Lp ℂ 2 T.hcm.measure,
@@ -239,8 +237,8 @@ theorem measure_support_transform_mul_weightedL2ENorm_ge {s : ℝ} (hs : 0 < s) 
     exact hrpow_step hC₀ fun f hf ↦ by
       simpa [measure_toMeasurable, Real.one_rpow] using h1 le_rfl zero_lt_one f _ _ (hband0 hf)
 
-/-- For $s > 0$, every $f \in \mathrm{range}(F_F)$ satisfies
-$\mu(\mathrm{supp}\,\mathcal{T} f) \le \mu(F)$ and
+/-- Corollary 3.3 (Eq. `(3.6)`, `main.tex:723-732`): for $s > 0$, every
+$f \in \mathrm{range}(F_F)$ satisfies $\mu(\mathrm{supp}\,\mathcal{T} f) \le \mu(F)$ and
 $C\,\|f\|_{2,\mu}^{2a/s} \le \mu(F)\,\||x|^s f\|_{2,\mu}^{2a/s}$. -/
 theorem measure_mul_weightedL2ENorm_ge_of_mem_range_freqLimitingOp {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (F : Set (EuclideanSpace ℝ (Fin d))) (hF : MeasurableSet F)
@@ -293,7 +291,7 @@ private lemma dual_isEpsBandlimited_transform_iff {ε₁ : ℝ}
 private lemma transform_enorm_eq (f : Lp ℂ 2 T.hcm.measure) : ‖T.transform f‖ₑ = ‖f‖ₑ := by
   rw [← ofReal_norm, T.transform.norm_map, ofReal_norm]
 
-/-- Subcritical time-limiting dispersion bound ($0 < \beta < a$):
+/-- Theorem 3.5(1) (Eq. `(3.10)`, `main.tex:773-781`), subcritical ($0 < \beta < a$):
 $\|E_S f\|_{2,\mu}^2 \le C\,\mu(S)^{\beta/a}\,\||\xi|^\beta \mathcal{T} f\|_{2,\mu}^2$. -/
 theorem enorm_timeLimitingOp_sq_le_of_lt {β : ℝ} (hβ₀ : 0 < β) (hβ : β < T.hcm.a) :
     ∃ C > 0, ∀ (f : Lp ℂ 2 T.hcm.measure) (S : Set (EuclideanSpace ℝ (Fin d)))
@@ -309,7 +307,7 @@ theorem enorm_timeLimitingOp_sq_le_of_lt {β : ℝ} (hβ₀ : 0 < β) (hβ : β 
       weightedL2ENorm T.hcm.measure β (T.transform f) ^ (2 : ℝ) at hm
   rwa [T.dual_freqLimitingOp_transform_enorm] at hm
 
-/-- Subcritical concentration frequency-dispersion bound ($0 < \beta < a$):
+/-- Theorem 3.5(1) (Eq. `(3.11)`, `main.tex:782-788`), subcritical ($0 < \beta < a$):
 $C (1 - \varepsilon_1^2) \|f\|_{2,\mu}^2 \le
 \mu(S)^{\beta/a}\,\||\xi|^\beta \mathcal{T} f\|_{2,\mu}^2$. -/
 theorem isEpsConcentrated_weightedL2ENorm_transform_ge_of_lt {β : ℝ} (hβ₀ : 0 < β)
@@ -329,7 +327,7 @@ theorem isEpsConcentrated_weightedL2ENorm_transform_ge_of_lt {β : ℝ} (hβ₀ 
       weightedL2ENorm T.hcm.measure β (T.transform f) ^ (2 : ℝ) at hm
   rwa [T.transform_enorm_eq] at hm
 
-/-- Supercritical time-limiting dispersion bound ($\beta > a$):
+/-- Theorem 3.5(2) (Eq. `(3.12)`, `main.tex:789-797`), supercritical ($\beta > a$):
 $\|E_S f\|_{2,\mu}^2 \le C\,\mu(S)\,\|f\|_{2,\mu}^{2 - 2a/\beta}\,
 \||\xi|^\beta \mathcal{T} f\|_{2,\mu}^{2a/\beta}$. -/
 theorem enorm_timeLimitingOp_sq_le_of_gt {β : ℝ} (hβ : T.hcm.a < β) :
@@ -346,7 +344,7 @@ theorem enorm_timeLimitingOp_sq_le_of_gt {β : ℝ} (hβ : T.hcm.a < β) :
       weightedL2ENorm T.hcm.measure β (T.transform f) ^ (2 * T.hcm.a / β) at hm
   rwa [T.dual_freqLimitingOp_transform_enorm, T.transform_enorm_eq] at hm
 
-/-- Supercritical concentration frequency-dispersion bound ($\beta > a$):
+/-- Theorem 3.5(2) (Eq. `(3.13)`, `main.tex:789-797`), supercritical ($\beta > a$):
 $C (1 - \varepsilon_1^2)^{\beta/a} \|f\|_{2,\mu}^2 \le
 \mu(S)^{\beta/a}\,\||\xi|^\beta \mathcal{T} f\|_{2,\mu}^2$. -/
 theorem isEpsConcentrated_weightedL2ENorm_transform_ge_of_gt {β : ℝ} (hβ : T.hcm.a < β) :
@@ -365,7 +363,8 @@ theorem isEpsConcentrated_weightedL2ENorm_transform_ge_of_gt {β : ℝ} (hβ : T
       weightedL2ENorm T.hcm.measure β (T.transform f) ^ (2 : ℝ) at hm
   rwa [T.transform_enorm_eq] at hm
 
-/-- Critical time-limiting dispersion bound ($\beta = a$): for $\varepsilon \in (0, 1)$,
+/-- Theorem 3.5(3) (Eq. `(3.14)`, `main.tex:798-806`), critical ($\beta = a$,
+$\varepsilon \in (0, 1)$):
 $\|E_S f\|_{2,\mu}^2 \le C\,\mu(S)^{1 - \varepsilon}\,\|f\|_{2,\mu}^{2\varepsilon}\,
 \||\xi|^a \mathcal{T} f\|_{2,\mu}^{2 - 2\varepsilon}$. -/
 theorem enorm_timeLimitingOp_sq_le_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
@@ -382,7 +381,8 @@ theorem enorm_timeLimitingOp_sq_le_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁
       weightedL2ENorm T.hcm.measure T.hcm.a (T.transform f) ^ (2 - 2 * ε) at hm
   rwa [T.dual_freqLimitingOp_transform_enorm, T.transform_enorm_eq] at hm
 
-/-- Critical concentration frequency-dispersion bound ($\beta = a$): for $\varepsilon \in (0, 1)$,
+/-- Theorem 3.5(3) (Eq. `(3.15)`, `main.tex:798-806`), critical ($\beta = a$,
+$\varepsilon \in (0, 1)$):
 $C (1 - \varepsilon_1^2)^{1/(1 - \varepsilon)} \|f\|_{2,\mu}^2 \le
 \mu(S)\,\||\xi|^a \mathcal{T} f\|_{2,\mu}^2$. -/
 theorem isEpsConcentrated_weightedL2ENorm_transform_ge_critical {ε : ℝ} (hε₀ : 0 < ε)
@@ -400,7 +400,7 @@ theorem isEpsConcentrated_weightedL2ENorm_transform_ge_critical {ε : ℝ} (hε�
     T.hcm.measure S * weightedL2ENorm T.hcm.measure T.hcm.a (T.transform f) ^ (2 : ℝ) at hm
   rwa [T.transform_enorm_eq] at hm
 
-/-- Dual Benedicks–Amrein–Berthier support-dispersion inequality: for $\beta > 0$,
+/-- Theorem 3.5(4) (Eq. `(3.16)`, `main.tex:807-821`), support form: for $\beta > 0$,
 $C\,\|f\|_{2,\mu}^{2a/\beta} \le \mu(\mathrm{supp}\,f)\,
 \||\xi|^\beta \mathcal{T} f\|_{2,\mu}^{2a/\beta}$. -/
 theorem measure_support_mul_weightedL2ENorm_transform_ge {β : ℝ} (hβ : 0 < β) :
@@ -416,7 +416,8 @@ theorem measure_support_mul_weightedL2ENorm_transform_ge {β : ℝ} (hβ : 0 < �
       weightedL2ENorm T.hcm.measure β (T.transform f) ^ (2 * T.hcm.a / β) at hm
   rwa [T.transform.symm_apply_apply, T.transform_enorm_eq] at hm
 
-/-- For $\beta > 0$, every $f \in \mathrm{range}(E_S)$ satisfies
+/-- Theorem 3.5(4) (Eq. `(3.16)`, `main.tex:807-821`): for $\beta > 0$,
+every $f \in \mathrm{range}(E_S)$ satisfies
 $\mu(\mathrm{supp}\,f) \le \mu(S)$ and
 $C\,\|f\|_{2,\mu}^{2a/\beta} \le \mu(S)\,\||\xi|^\beta \mathcal{T} f\|_{2,\mu}^{2a/\beta}$. -/
 theorem measure_mul_weightedL2ENorm_transform_ge_of_mem_range_timeLimitingOp {β : ℝ}
@@ -462,7 +463,8 @@ def dispersionSignalConst (s β : ℝ) (f : Lp ℂ 2 T.hcm.measure) : ℝ≥0∞
   (‖f‖ₑ ^ (s + β) / (weightedL2ENorm T.hcm.measure s f ^ β *
     weightedL2ENorm T.hcm.measure β (T.transform f) ^ s)) ^ (2 * T.hcm.a / (s * β))
 
-/-- Subcritical localized Heisenberg inequality ($0 < s < a$, $0 < \beta < a$):
+/-- Theorem 3.6(1) (Eq. `(3.17)`, Theorem B(1), `main.tex:823-840`), subcritical
+($0 < s, \beta < a$):
 $C (1 - \varepsilon_1^2)^{s/2} (1 - \varepsilon_2^2)^{\beta/2} \|f\|_{2,\mu}^{s + \beta} \le
 (\mu(S)\,\mu(F))^{s\beta/(2a)}\,\||x|^s f\|_{2,\mu}^\beta\,
 \||\xi|^\beta \mathcal{T} f\|_{2,\mu}^s$. -/
@@ -506,7 +508,8 @@ theorem localized_heisenberg_of_lt {s β : ℝ} (hs₀ : 0 < s) (hs : s < T.hcm.
     C₂ ^ (s / 2) * (1 - ε₁ ^ 2) ^ (s / 2) * C₁ ^ (β / 2) * (1 - ε₂ ^ 2) ^ (β / 2) by ring]
   simpa only [mul_assoc] using hmul
 
-/-- Supercritical localized Heisenberg inequality ($s > a$, $\beta > a$):
+/-- Theorem 3.6(2) (Eq. `(3.18)`, Theorem B(1), `main.tex:823-840`), supercritical
+($s, \beta > a$):
 $C ((1 - \varepsilon_1^2)(1 - \varepsilon_2^2))^{s\beta/(2a)} \|f\|_{2,\mu}^{s + \beta} \le
 (\mu(S)\,\mu(F))^{s\beta/(2a)}\,\||x|^s f\|_{2,\mu}^\beta\,
 \||\xi|^\beta \mathcal{T} f\|_{2,\mu}^s$. -/
@@ -552,7 +555,8 @@ theorem localized_heisenberg_of_gt {s β : ℝ} (hs : T.hcm.a < s) (hβ : T.hcm.
         (1 - ε₂ ^ 2) ^ (s * β / (2 * T.hcm.a)) by ring]
   exact hmul.trans_eq (mul_assoc _ _ _).symm
 
-/-- Critical localized Heisenberg inequality ($s = \beta = a$): for $\varepsilon \in (0, 1)$,
+/-- Theorem 3.6(3) (Eq. `(3.19)`, `main.tex:823-840`), critical
+($s = \beta = a$, $\varepsilon \in (0, 1)$):
 $C ((1 - \varepsilon_1^2)(1 - \varepsilon_2^2))^{1/(2 - 2\varepsilon)} \|f\|_{2,\mu}^2 \le
 (\mu(S)\,\mu(F))^{1/2}\,\||x|^a f\|_{2,\mu}\,\||\xi|^a \mathcal{T} f\|_{2,\mu}$. -/
 theorem localized_heisenberg_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
@@ -616,7 +620,7 @@ private lemma rpow_div_of_mul_le {s β C₀ : ℝ} {S F : Set (EuclideanSpace �
       field_simp [ha.ne', hs₀.ne', hβ₀.ne'], ENNReal.rpow_one] at hp
   exact hp
 
-/-- Subcritical essential-support product lower bound ($0 < s < a$, $0 < \beta < a$):
+/-- Remark 3.7(1) (Eq. `(3.20)`, `main.tex:843-855`), subcritical ($0 < s, \beta < a$):
 $C (1 - \varepsilon_1^2)^{a/\beta} (1 - \varepsilon_2^2)^{a/s}\,C(s,\beta,f) \le
 \mu(S)\,\mu(F)$. -/
 theorem localized_measure_mul_ge_of_lt {s β : ℝ} (hs₀ : 0 < s) (hs : s < T.hcm.a) (hβ₀ : 0 < β)
@@ -640,7 +644,7 @@ theorem localized_measure_mul_ge_of_lt {s β : ℝ} (hs₀ : 0 < s) (hs : s < T.
     show s / 2 * (2 * T.hcm.a / (s * β)) = T.hcm.a / β by field_simp [hs₀.ne', hβ₀.ne'],
     show β / 2 * (2 * T.hcm.a / (s * β)) = T.hcm.a / s by field_simp [hs₀.ne', hβ₀.ne']]
 
-/-- Supercritical essential-support product lower bound ($s > a$, $\beta > a$):
+/-- Remark 3.7(2) (Eq. `(3.21)`, `main.tex:843-855`), supercritical ($s, \beta > a$):
 $C (1 - \varepsilon_1^2)(1 - \varepsilon_2^2)\,C(s,\beta,f) \le \mu(S)\,\mu(F)$. -/
 theorem localized_measure_mul_ge_of_gt {s β : ℝ} (hs : T.hcm.a < s) (hβ : T.hcm.a < β) :
     ∃ C > 0, ∀ {ε₁ ε₂ : ℝ}, 0 ≤ ε₁ → ε₁ < 1 → 0 ≤ ε₂ → ε₂ < 1 →
@@ -661,7 +665,7 @@ theorem localized_measure_mul_ge_of_gt {s β : ℝ} (hs : T.hcm.a < s) (hβ : T.
     show s * β / (2 * T.hcm.a) * (2 * T.hcm.a / (s * β)) = 1 by
       field_simp [ha.ne', hs₀.ne', hβ₀.ne'], Real.rpow_one]; ring
 
-/-- Critical essential-support product lower bound ($s = \beta = a$): for $\varepsilon \in (0, 1)$,
+/-- Remark 3.7(3) (`main.tex:843-855`), critical ($s = \beta = a$, $\varepsilon \in (0, 1)$):
 $C ((1 - \varepsilon_1^2)(1 - \varepsilon_2^2))^{1/(1 - \varepsilon)}\,C(a,a,f) \le
 \mu(S)\,\mu(F)$. -/
 theorem localized_measure_mul_ge_critical {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) :
@@ -872,7 +876,7 @@ private lemma dilation_add_sq_step {s β c : ℝ} (hs : 0 < s) (hβ : 0 < β) (h
   rw [← mul_pow, ← mul_pow, Real.inv_rpow ht.le, ← Real.rpow_neg ht.le, hterm1, hterm2] at hreal
   linarith
 
-/-- Global Heisenberg-type uncertainty principle on $L^2(\Omega, \mu)$: for all $s, \beta > 0$,
+/-- Theorem 1.1(1) / Theorem 3.6 (Eq. `(1.9)`, `main.tex:290-296`): for all $s, \beta > 0$,
 $C\,\|f\|_{2,\mu}^{s + \beta} \le \||x|^s f\|_{2,\mu}^\beta\,
 \||\xi|^\beta \mathcal{T} f\|_{2,\mu}^s$. -/
 theorem heisenberg_uncertainty_L2 {s β : ℝ} (hs : 0 < s) (hβ : 0 < β) :

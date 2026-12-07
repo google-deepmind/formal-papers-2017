@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meysam Masoudi, Cicek Cavdar, "Device vs
    Edge Computing for Mobile Services: Delay-aware Decision Making to Minimize Power
-   Consumption", arXiv:1711.03771 (v1), https://arxiv.org/abs/1711.03771. Original paper
+   Consumption", arXiv:1711.03771 (v2), https://arxiv.org/abs/1711.03771. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ Formalizes the first-order Taylor linearizations `\tilde{f}_2`, `\tilde{Q}_{i,j}
 preservation and monotone descent of the penalized objective `f_1 - f_2` (Appendix B valid core),
 conditional power descent when the prior decision is binary, and the refutation of
 Proposition 3 (Section IV-B.1 line 1080 and Appendix B line 1595) of Masoudi and Cavdar
-(`arXiv:1711.03771v1`).
+(`arXiv:1711.03771v2`).
 
 ## Main declarations
 

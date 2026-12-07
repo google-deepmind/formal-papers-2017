@@ -60,9 +60,30 @@ This module formalizes Section 4 of Shuangjian Guo, Xiaohui Zhang, and Shengxian
   matching twisted perturbation `α(x) D(β(y)) + ξ α(x) β(y)` defines a BiHom-Novikov algebra for
   every scalar `ξ`, whereas literal equation `(4.15)` (`α(x) D(β(y)) + ξ x y`) holds for all `ξ`
   when `α = β = id` and fails in general when `α ≠ id` (see `Papers/arxiv_1712_08000/Errata.lean`).
+
+## Source correspondence
+
+- `main.tex` (`arXiv:1712.08000v1`):
+  - Definition 4.1 (`main.tex:575-582`) — `IsBiHomCochain1`, `IsBiHomCochain2`, `IsBiHomCochain3`
+  - Definition 4.2 (`main.tex:585-595`) — `coboundary1`, `biHomCircle`, `coboundary2`,
+    `coboundary1_mem`, `biHomCircle_mem`, `coboundary2_mem`
+  - Theorem 4.3 (`main.tex:597-605`) — `coboundary2_coboundary1_eq_zero`, `IsBiHomCocycle2`,
+    `IsBiHomCoboundary2`, `AreCohomologous2`, `HasTrivialSecondCohomology`, `cocycleSubmodule2`,
+    `coboundarySubmodule2`, `SecondCohomology`
+  - Definition 4.4 (`main.tex:614-642`) — `IsFormalDeformation`,
+    `IsFormalDeformation.coeff_right_comm`, `IsFormalDeformation.coeff_circle_sum`,
+    `IsFormalDeformation.infinitesimal_cocycle`, `IsFormalDeformation.higher_coboundary`
+  - Example 4.5 (`main.tex:654-659`) — `infinitesimalDerivation_isCocycle`,
+    `infinitesimalDerivation_right_comm`
+  - Theorem 4.6 (`main.tex:666-671`) — `twistedDerivationDeformationMul`,
+    `twistedDerivationDeformation_isBiHomNovikov`, `exactDerivationDeformationMul`,
+    `exactDerivationDeformation_isBiHomNovikov`
+  - Definition 4.7 (`main.tex:702-717`) — `FormalIsomorphism`, `AreEquivalentDeformations`,
+    `nullDeformation`, `IsTrivialDeformation`, `IsAnalyticallyRigid`
+  - Theorem 4.8 (`main.tex:719-742`) — `AreEquivalentDeformations.infinitesimal_cohomologous`
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -73,22 +94,26 @@ section Cochains
 variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- **Definition 4.1 (`n = 1`)**: a `1`-BiHom-cochain `f : A →ₗ[R] A` commutes with `α` and `β`. -/
+@[expose]
 def IsBiHomCochain1 (α β : A →ₗ[R] A) (f : A →ₗ[R] A) : Prop :=
   (∀ x : A, α (f x) = f (α x)) ∧ ∀ x : A, β (f x) = f (β x)
 
 /-- **Definition 4.1 (`n = 2`)**: a `2`-BiHom-cochain `f : A →ₗ[R] A →ₗ[R] A` commutes with `α`
 and `β`. -/
+@[expose]
 def IsBiHomCochain2 (α β : A →ₗ[R] A) (f : A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y : A, α (f x y) = f (α x) (α y)) ∧ ∀ x y : A, β (f x y) = f (β x) (β y)
 
 /-- **Definition 4.1 (`n = 3`)**: a `3`-BiHom-cochain `f : A →ₗ[R] A →ₗ[R] A →ₗ[R] A` commutes with
 `α` and `β`. -/
+@[expose]
 def IsBiHomCochain3 (α β : A →ₗ[R] A) (f : A →ₗ[R] A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y z : A, α (f x y z) = f (α x) (α y) (α z)) ∧
     ∀ x y z : A, β (f x y z) = f (β x) (β y) (β z)
 
 /-- **Definition 4.2 (`δ¹_hom`)**: the `1`-coboundary operator
 `(δ¹_hom f)(x, y) = μ(x, f(y)) + μ(f(x), y) - f(μ(x, y))`. -/
+@[expose]
 def coboundary1 (μ : A →ₗ[R] A →ₗ[R] A) (f : A →ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ μ x (f y) + μ (f x) y - f (μ x y)
@@ -103,6 +128,7 @@ def coboundary1 (μ : A →ₗ[R] A →ₗ[R] A) (f : A →ₗ[R] A) : A →ₗ[
 /-- The `BiHom`-circle product `(f ∘_{α,β} g)(x, y, z)` (`main.tex:674-676`):
 `f(α(β(x)), g(α(y), z)) - f(g(β(x), α(y)), β(z)) - f(α(β(y)), g(α(x), z)) + f(g(β(y), α(x)), β(z))`.
 -/
+@[expose]
 def biHomCircle (α β : A →ₗ[R] A) (f g : A →ₗ[R] A →ₗ[R] A) :
     A →ₗ[R] A →ₗ[R] A →ₗ[R] A where
   toFun x :=
@@ -125,6 +151,7 @@ def biHomCircle (α β : A →ₗ[R] A) (f g : A →ₗ[R] A →ₗ[R] A) :
 
 /-- **Definition 4.2 (`δ²_hom`)**: the `2`-coboundary operator
 `δ²_hom f = μ ∘_{α,β} f + f ∘_{α,β} μ` (`main.tex:693`). -/
+@[expose]
 def coboundary2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) (f : A →ₗ[R] A →ₗ[R] A) :
     A →ₗ[R] A →ₗ[R] A →ₗ[R] A :=
   biHomCircle α β μ f + biHomCircle α β f μ
@@ -206,20 +233,26 @@ theorem coboundary2_coboundary1_eq_zero {μ : A →ₗ[R] A →ₗ[R] A} {α β 
   simp
 
 /-- A `2`-BiHom-cocycle `f ∈ Z²_{α,β}(A, A)` (`main.tex:603`). -/
-def IsBiHomCocycle2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) (f : A →ₗ[R] A →ₗ[R] A) : Prop :=
+@[expose]
+def IsBiHomCocycle2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
+    (f : A →ₗ[R] A →ₗ[R] A) : Prop :=
   IsBiHomCochain2 α β f ∧ coboundary2 μ α β f = 0
 
 /-- A `2`-BiHom-coboundary `f ∈ B²_{α,β}(A, A)` (`main.tex:603`). -/
-def IsBiHomCoboundary2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) (f : A →ₗ[R] A →ₗ[R] A) : Prop :=
+@[expose]
+def IsBiHomCoboundary2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
+    (f : A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∃ g : A →ₗ[R] A, IsBiHomCochain1 α β g ∧ coboundary1 μ g = f
 
 /-- Cohomologous `2`-BiHom-cochains (`f - g ∈ B²_{α,β}(A, A)`). -/
+@[expose]
 def AreCohomologous2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
     (f g : A →ₗ[R] A →ₗ[R] A) : Prop :=
   IsBiHomCoboundary2 μ α β (f - g)
 
 /-- Triviality of the second BiHom-cohomology
 `H²_{α,β}(A, A) = Z²_{α,β}(A, A) / B²_{α,β}(A, A) = 0`. -/
+@[expose]
 def HasTrivialSecondCohomology (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) : Prop :=
   ∀ f : A →ₗ[R] A →ₗ[R] A, IsBiHomCocycle2 μ α β f → IsBiHomCoboundary2 μ α β f
 
@@ -231,6 +264,7 @@ theorem IsBiHomCoboundary2.toCocycle {μ : A →ₗ[R] A →ₗ[R] A} {α β : A
   exact ⟨coboundary1_mem h.toIsBiHomAlg hg, coboundary2_coboundary1_eq_zero h hg⟩
 
 /-- The `R`-submodule `Z²_{α,β}(A, A)` of `2`-BiHom-cocycles. -/
+@[expose]
 def cocycleSubmodule2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) :
     Submodule R (A →ₗ[R] A →ₗ[R] A) where
   carrier := {f | IsBiHomCocycle2 μ α β f}
@@ -271,7 +305,13 @@ def cocycleSubmodule2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) :
         _ = r • 0 := by rw [h1]
         _ = 0 := smul_zero r⟩
 
+/-- Membership characterization for `cocycleSubmodule2`. -/
+@[simp, grind =] theorem mem_cocycleSubmodule2_iff {μ : A →ₗ[R] A →ₗ[R] A} {α β : A →ₗ[R] A}
+    {f : A →ₗ[R] A →ₗ[R] A} :
+    f ∈ cocycleSubmodule2 μ α β ↔ IsBiHomCocycle2 μ α β f := Iff.rfl
+
 /-- The `R`-submodule `B²_{α,β}(A, A)` of `2`-BiHom-coboundaries. -/
+@[expose]
 def coboundarySubmodule2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) :
     Submodule R (A →ₗ[R] A →ₗ[R] A) where
   carrier := {f | IsBiHomCoboundary2 μ α β f}
@@ -286,6 +326,11 @@ def coboundarySubmodule2 (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A
     refine ⟨r • g, ⟨fun x ↦ by simp [map_smul, hg.1], fun x ↦ by simp [map_smul, hg.2]⟩, ?_⟩
     ext x y; simp [map_smul, smul_add, smul_sub]
 
+/-- Membership characterization for `coboundarySubmodule2`. -/
+@[simp, grind =] theorem mem_coboundarySubmodule2_iff {μ : A →ₗ[R] A →ₗ[R] A} {α β : A →ₗ[R] A}
+    {f : A →ₗ[R] A →ₗ[R] A} :
+    f ∈ coboundarySubmodule2 μ α β ↔ IsBiHomCoboundary2 μ α β f := Iff.rfl
+
 /-- `B²_{α,β}(A, A) ≤ Z²_{α,β}(A, A)` as `R`-submodules (`main.tex:603-604`). -/
 theorem coboundarySubmodule2_le_cocycleSubmodule2 {μ : A →ₗ[R] A →ₗ[R] A} {α β : A →ₗ[R] A}
     (h : IsBiHomNovikov μ α β) :
@@ -298,6 +343,14 @@ abbrev SecondCohomology (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A)
   cocycleSubmodule2 μ α β ⧸
     (coboundarySubmodule2 μ α β).comap (cocycleSubmodule2 μ α β).subtype
 
+/-- `H²_{α,β}(A, A)` is trivial (`Subsingleton`) if and only if every `2`-BiHom-cocycle is a
+`2`-BiHom-coboundary. -/
+theorem subsingleton_secondCohomology_iff_hasTrivialSecondCohomology
+    {μ : A →ₗ[R] A →ₗ[R] A} {α β : A →ₗ[R] A} :
+    Subsingleton (SecondCohomology μ α β) ↔ HasTrivialSecondCohomology μ α β := by
+  rw [Submodule.Quotient.subsingleton_iff, Submodule.eq_top_iff']
+  exact ⟨fun h f hf ↦ h ⟨f, hf⟩, fun h ⟨f, hf⟩ ↦ h f hf⟩
+
 end Cochains
 
 section FormalDeformations
@@ -306,6 +359,7 @@ variable {R A : Type*} [CommRing R] [AddCommGroup A] [Module R A]
 
 /-- Constant-coefficient `R⟦X⟧`-linear lift of an `R`-linear endomorphism `φ : A →ₗ[R] A` to
 `FormalSeriesModule R A`. -/
+@[expose]
 noncomputable def constantSeriesMap (φ : A →ₗ[R] A) :
     FormalSeriesModule R A →ₗ[R⟦X⟧] FormalSeriesModule R A :=
   FormalSeriesModule.seriesLinearMap (fun n ↦ if n = 0 then φ else 0)
@@ -488,93 +542,110 @@ end FormalDeformations
 
 section ExampleAndTheorem46
 
-variable {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+variable {R A : Type*} [CommRing R] [NonUnitalCommRing A] [Module R A]
+variable [SMulCommClass R A A] [IsScalarTower R A A]
 
-/-- **Example 4.5 (`main.tex:654-659`)**: for a commutative associative `R`-algebra `A`, commuting
-algebra endomorphisms `α, β : A →ₐ[R] A`, and a derivation `D : Derivation R A A` commuting with
-`α` and `β`, the bilinear map `G₁(x, y) = α(x) * β(y)` is a `2`-BiHom-cocycle of the
-derivation-twisted BiHom-Novikov algebra `(A, derivationTwistMul α β D, α, β)`. -/
-theorem infinitesimalDerivation_isCocycle (α β : A →ₐ[R] A) (D : Derivation R A A)
+/-- **Example 4.5 (`main.tex:654-659`)**: for a (possibly non-unital) commutative associative
+`R`-algebra `A`, commuting algebra endomorphisms `α, β : A →ₙₐ[R] A`, and an `R`-linear
+derivation `D : A →ₗ[R] A` commuting with `α` and `β`, the bilinear map `G₁(x, y) = α(x) * β(y)`
+is a `2`-BiHom-cocycle of the derivation-twisted BiHom-Novikov algebra
+`(A, derivationTwistMul α β D, α, β)`. -/
+theorem infinitesimalDerivation_isCocycle (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
+    (hD : ∀ x y : A, D (x * y) = D x * y + x * D y)
     (hcomm : ∀ x : A, α (β x) = β (α x))
     (hDα : ∀ x : A, D (α x) = α (D x))
     (hDβ : ∀ x : A, D (β x) = β (D x)) :
-    IsBiHomCocycle2 (derivationTwistMul α β D) α.toLinearMap β.toLinearMap
-      (twistedMul (LinearMap.mul R A) α.toLinearMap β.toLinearMap) := by
+    IsBiHomCocycle2 (derivationTwistMul α β D) (α : A →ₗ[R] A) (β : A →ₗ[R] A)
+      (twistedMul (LinearMap.mul R A) (α : A →ₗ[R] A) (β : A →ₗ[R] A)) := by
   refine ⟨⟨fun x y ↦ by simp [twistedMul_apply, hcomm],
     fun x y ↦ by simp [twistedMul_apply, hcomm]⟩, ?_⟩
   ext x y z
   simp only [coboundary2_apply, biHomCircle_apply, LinearMap.zero_apply,
-    derivationTwistMul_apply, twistedMul_apply, AlgHom.toLinearMap_apply, LinearMap.mul_apply',
-    map_mul, Derivation.leibniz, hcomm, hDα, hDβ, smul_eq_mul]
-  ring
+    derivationTwistMul_apply, twistedMul_apply, LinearMap.coe_ofClass,
+    LinearMap.mul_apply', map_mul, hD, hcomm, hDα, hDβ, mul_add, mul_assoc]
+  rw [mul_left_comm (β (α (α x))) (β (α (α y))) (β (β (D z)))]
+  abel
 
 /-- **Example 4.5 (equation `(4.12)`, `main.tex:648, 659`)**: the bilinear map
 `G₁(x, y) = α(x) * β(y)` also satisfies the first-order BiHom-right-commutativity equation `(4.12)`
 with respect to `derivationTwistMul α β D` for all commuting `α, β` and commuting derivation `D`.
 -/
-theorem infinitesimalDerivation_right_comm (α β : A →ₐ[R] A) (D : Derivation R A A)
+theorem infinitesimalDerivation_right_comm (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
     (hcomm : ∀ x : A, α (β x) = β (α x))
     (hDα : ∀ x : A, D (α x) = α (D x))
     (hDβ : ∀ x : A, D (β x) = β (D x)) (x y z : A) :
     let μ := derivationTwistMul α β D
-    let G₁ := twistedMul (LinearMap.mul R A) α.toLinearMap β.toLinearMap
+    let G₁ := twistedMul (LinearMap.mul R A) (α : A →ₗ[R] A) (β : A →ₗ[R] A)
     G₁ (μ x y) (α z) + μ (G₁ x y) (α z) = G₁ (μ x z) (α y) + μ (G₁ x z) (α y) := by
-  simp only [derivationTwistMul_apply, twistedMul_apply, AlgHom.toLinearMap_apply,
-    LinearMap.mul_apply', map_mul, hcomm, hDα, hDβ]
-  ring
+  simp only [derivationTwistMul_apply, twistedMul_apply, LinearMap.coe_ofClass,
+    LinearMap.mul_apply', map_mul, hcomm, hDα, hDβ, mul_assoc]
+  rw [mul_comm (β (α (D y))) (β (α z)), mul_comm (β (α y)) (β (α (D z))), add_comm]
 
 /-- **Theorem 4.6 (`main.tex:669`, undeformed `α = β = id` case)**: the 1-parameter family of
-multiplications `x *_{ξ} y = x * D(y) + ξ • (x * y)` on a commutative associative `R`-algebra `A`
-with a derivation `D`. -/
-def exactDerivationDeformationMul (D : Derivation R A A) (ξ : R) : A →ₗ[R] A →ₗ[R] A where
+multiplications `x *_{ξ} y = x * D(y) + ξ • (x * y)` on a (possibly non-unital) commutative
+associative `R`-algebra `A` with an `R`-linear derivation `D`. -/
+@[expose]
+def exactDerivationDeformationMul (D : A →ₗ[R] A) (ξ : R) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=
     { toFun := fun y ↦ x * D y + ξ • (x * y)
       map_add' := fun y₁ y₂ ↦ by simp [map_add, mul_add, smul_add]; abel
-      map_smul' := fun r y ↦ by simp [smul_add, smul_comm r ξ] }
+      map_smul' := fun r y ↦ by simp [smul_add, mul_smul_comm, smul_comm r ξ] }
   map_add' x₁ x₂ := LinearMap.ext fun y ↦ by simp [add_mul, smul_add]; abel
-  map_smul' r x := LinearMap.ext fun y ↦ by simp [smul_add, smul_comm r ξ]
+  map_smul' r x := LinearMap.ext fun y ↦ by simp [smul_add, smul_mul_assoc, smul_comm r ξ]
 
-@[simp] theorem exactDerivationDeformationMul_apply (D : Derivation R A A) (ξ : R) (x y : A) :
+@[simp] theorem exactDerivationDeformationMul_apply (D : A →ₗ[R] A) (ξ : R) (x y : A) :
     exactDerivationDeformationMul D ξ x y = x * D y + ξ • (x * y) := rfl
 
-/-- **Theorem 4.6 (untwisted `α = β = id` case)**: for any commutative associative `R`-algebra `A`,
-derivation `D`, and scalar `ξ ∈ R`, `(A, *_{ξ}, id, id)` is a BiHom-Novikov (hence Novikov)
-algebra. -/
-theorem exactDerivationDeformation_isBiHomNovikov (D : Derivation R A A) (ξ : R) :
+/-- **Theorem 4.6 (untwisted `α = β = id` case)**: for any (possibly non-unital) commutative
+associative `R`-algebra `A`, `R`-linear derivation `D`, and scalar `ξ ∈ R`, `(A, *_{ξ}, id, id)`
+is a BiHom-Novikov (hence Novikov) algebra. -/
+theorem exactDerivationDeformation_isBiHomNovikov (D : A →ₗ[R] A)
+    (hD : ∀ x y : A, D (x * y) = D x * y + x * D y) (ξ : R) :
     IsBiHomNovikov (exactDerivationDeformationMul D ξ) LinearMap.id LinearMap.id where
   comm := rfl
   map_mul_left _ _ := rfl
   map_mul_right _ _ := rfl
   bihom_left_symm x y z := by
-    simp only [LinearMap.id_coe, id_eq, exactDerivationDeformationMul_apply,
-      map_add, LinearMap.add_apply, Derivation.leibniz, smul_eq_mul, Algebra.smul_def]
-    ring
+    have hterm : ∀ u v w : A,
+        exactDerivationDeformationMul D ξ (exactDerivationDeformationMul D ξ u v) w -
+          exactDerivationDeformationMul D ξ u (exactDerivationDeformationMul D ξ v w) =
+        -(u * (v * D (D w)) + ξ • (u * (v * D w))) := by
+      intro u v w
+      simp only [exactDerivationDeformationMul_apply, map_add, map_smul,
+        LinearMap.add_apply, LinearMap.smul_apply, hD, mul_add, smul_add, mul_assoc]
+      abel
+    simp only [LinearMap.id_coe, id_eq]
+    rw [hterm x y z, hterm y x z]
+    simp only [mul_left_comm x y]
   bihom_right_comm x y z := by
     simp only [LinearMap.id_coe, id_eq, exactDerivationDeformationMul_apply,
-      map_add, LinearMap.add_apply, Algebra.smul_def]
-    ring
+      add_mul, smul_mul_assoc, smul_add, mul_assoc]
+    rw [mul_comm (D y) (D z), mul_comm y (D z), mul_comm (D y) z, mul_comm y z]
+    abel
 
 /-- **Theorem 4.6 (repaired `(α, β)`-twisted perturbation matching Example 4.5)**: the `1`-parameter
-family `x *_{ξ} y = α(x) * D(β(y)) + ξ • (α(x) * β(y))` on a commutative associative `R`-algebra
-`A` with commuting algebra endomorphisms `α, β` and derivation `D`. -/
-def twistedDerivationDeformationMul (α β : A →ₐ[R] A) (D : Derivation R A A) (ξ : R) :
+family `x *_{ξ} y = α(x) * D(β(y)) + ξ • (α(x) * β(y))` on a (possibly non-unital) commutative
+associative `R`-algebra `A` with commuting algebra endomorphisms `α, β` and derivation `D`. -/
+@[expose]
+def twistedDerivationDeformationMul (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A) (ξ : R) :
     A →ₗ[R] A →ₗ[R] A :=
-  twistedMul (exactDerivationDeformationMul D ξ) α.toLinearMap β.toLinearMap
+  twistedMul (exactDerivationDeformationMul D ξ) (α : A →ₗ[R] A) (β : A →ₗ[R] A)
 
-@[simp] theorem twistedDerivationDeformationMul_apply (α β : A →ₐ[R] A) (D : Derivation R A A)
+@[simp] theorem twistedDerivationDeformationMul_apply (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
     (ξ : R) (x y : A) :
     twistedDerivationDeformationMul α β D ξ x y = α x * D (β y) + ξ • (α x * β y) := rfl
 
-/-- **Theorem 4.6 (general commuting `α, β` twisted form)**: for any commutative associative
-`R`-algebra `A`, commuting algebra endomorphisms `α, β : A →ₐ[R] A`, derivation
-`D : Derivation R A A` commuting with `α` and `β`, and scalar `ξ ∈ R`, the twisted perturbation
-`x *_{ξ} y = α(x) * D(β(y)) + ξ • (α(x) * β(y))` makes `(A, *_{ξ}, α, β)` a BiHom-Novikov
-algebra. -/
-theorem twistedDerivationDeformation_isBiHomNovikov (α β : A →ₐ[R] A) (D : Derivation R A A)
+/-- **Theorem 4.6 (general commuting `α, β` twisted form)**: for any (possibly non-unital)
+commutative associative `R`-algebra `A`, commuting algebra endomorphisms `α, β : A →ₙₐ[R] A`,
+`R`-linear derivation `D : A →ₗ[R] A` commuting with `α` and `β`, and scalar `ξ ∈ R`, the twisted
+perturbation `x *_{ξ} y = α(x) * D(β(y)) + ξ • (α(x) * β(y))` makes `(A, *_{ξ}, α, β)` a
+BiHom-Novikov algebra. -/
+theorem twistedDerivationDeformation_isBiHomNovikov (α β : A →ₙₐ[R] A) (D : A →ₗ[R] A)
+    (hD : ∀ x y : A, D (x * y) = D x * y + x * D y)
     (ξ : R) (hcomm : ∀ x : A, α (β x) = β (α x))
     (hDα : ∀ x : A, D (α x) = α (D x)) (hDβ : ∀ x : A, D (β x) = β (D x)) :
-    IsBiHomNovikov (twistedDerivationDeformationMul α β D ξ) α.toLinearMap β.toLinearMap :=
-  (exactDerivationDeformation_isBiHomNovikov D ξ).isNovikov_of_id.twist_isBiHomNovikov
+    IsBiHomNovikov (twistedDerivationDeformationMul α β D ξ) (α : A →ₗ[R] A) (β : A →ₗ[R] A) :=
+  (exactDerivationDeformation_isBiHomNovikov D hD ξ).isNovikov_of_id.twist_isBiHomNovikov
     (LinearMap.ext hcomm)
     (fun x y ↦ by simp [exactDerivationDeformationMul_apply, hDα])
     (fun x y ↦ by simp [exactDerivationDeformationMul_apply, hDβ])
@@ -597,10 +668,12 @@ structure FormalIsomorphism (α β : A →ₗ[R] A) (G G' : ℕ → A →ₗ[R] 
         (FormalSeriesModule.seriesLinearMap φ x) (FormalSeriesModule.seriesLinearMap φ y)
 
 /-- **Definition 4.7 (`g_t ~ g'_t`)**: equivalence of two 1-parameter formal deformations. -/
+@[expose]
 def AreEquivalentDeformations (α β : A →ₗ[R] A) (G G' : ℕ → A →ₗ[R] A →ₗ[R] A) : Prop :=
   ∃ φ : ℕ → A →ₗ[R] A, FormalIsomorphism α β G G' φ
 
 /-- **Definition 4.7**: the null deformation `g_t = G_0 = μ` (`G_i = 0` for `i > 0`). -/
+@[expose]
 def nullDeformation (μ : A →ₗ[R] A →ₗ[R] A) : ℕ → A →ₗ[R] A →ₗ[R] A :=
   fun n ↦ if n = 0 then μ else 0
 
@@ -609,12 +682,14 @@ def nullDeformation (μ : A →ₗ[R] A →ₗ[R] A) : ℕ → A →ₗ[R] A →
 
 /-- **Definition 4.7**: a 1-parameter formal deformation `G` of `μ` is trivial if it is equivalent
 to the null deformation `nullDeformation μ`. -/
+@[expose]
 def IsTrivialDeformation (α β : A →ₗ[R] A) (μ : A →ₗ[R] A →ₗ[R] A)
     (G : ℕ → A →ₗ[R] A →ₗ[R] A) : Prop :=
   AreEquivalentDeformations α β G (nullDeformation μ)
 
 /-- **Definition 4.7**: `(A, μ, α, β)` is analytically rigid if every 1-parameter formal
 deformation of `(A, μ, α, β)` is trivial. -/
+@[expose]
 def IsAnalyticallyRigid (μ : A →ₗ[R] A →ₗ[R] A) (α β : A →ₗ[R] A) : Prop :=
   ∀ G : ℕ → A →ₗ[R] A →ₗ[R] A, IsFormalDeformation μ α β G → IsTrivialDeformation α β μ G
 
@@ -658,5 +733,193 @@ theorem AreEquivalentDeformations.infinitesimal_cohomologous {μ : A →ₗ[R] A
     _ = G 1 x y - G' 1 x y + φ 1 (μ x y) := by abel
 
 end EquivalenceAndRigidity
+
+/-- Unconditional witness of trivial second BiHom-cohomology (`HasTrivialSecondCohomology`) on
+`(R, ·, id, id)` over any commutative ring `R`. -/
+theorem mulRing_hasTrivialSecondCohomology (R : Type*) [CommRing R] :
+    HasTrivialSecondCohomology (LinearMap.mul R R) LinearMap.id LinearMap.id := by
+  intro f _
+  refine ⟨f 1 1 • LinearMap.id, ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩, ?_⟩
+  ext
+  simp [coboundary1_apply, smul_eq_mul]
+
+private theorem sum_antidiagonal_left_eq {M : Type*} [AddCommMonoid M] (n : ℕ)
+    (g : ℕ → ℕ → ℕ → M) :
+    (∑ pb ∈ Finset.HasAntidiagonal.antidiagonal n,
+      ∑ ia ∈ Finset.HasAntidiagonal.antidiagonal pb.1, g ia.1 ia.2 pb.2) =
+    ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i), g i j (n - i - j) := by
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  have h1 : ∀ k ∈ Finset.range (n + 1),
+      (∑ ia ∈ Finset.HasAntidiagonal.antidiagonal k, g ia.1 ia.2 (n - k)) =
+        ∑ i ∈ Finset.range (n + 1), if i ≤ k then g i (k - i) (n - k) else 0 := by
+    intro k hk
+    rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, ← Finset.sum_filter]
+    refine Finset.sum_bij (fun i _ ↦ i) ?_ ?_ ?_ (fun _ _ ↦ rfl)
+    · intro i hi
+      simp only [Finset.mem_filter, Finset.mem_range_succ_iff] at hi ⊢
+      have hkn := Finset.mem_range_succ_iff.mp hk
+      omega
+    · intro _ _ _ _ h; exact h
+    · intro i hi
+      simp only [Finset.mem_filter, Finset.mem_range_succ_iff] at hi
+      exact ⟨i, Finset.mem_range_succ_iff.mpr hi.2, rfl⟩
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hin := Finset.mem_range_succ_iff.mp hi
+  rw [← Finset.sum_filter]
+  refine Finset.sum_bij (fun k _ ↦ k - i) ?_ ?_ ?_ ?_
+  · intro k hk
+    simp only [Finset.mem_filter, Finset.mem_range_succ_iff, Finset.mem_range] at hk ⊢
+    omega
+  · intro k1 hk1 k2 hk2 h
+    simp only [Finset.mem_filter, Finset.mem_range_succ_iff] at hk1 hk2
+    omega
+  · intro j hj
+    rw [Finset.mem_range] at hj
+    refine ⟨i + j, ?_, by omega⟩
+    simp only [Finset.mem_filter, Finset.mem_range_succ_iff]
+    omega
+  · intro k hk
+    simp only [Finset.mem_filter, Finset.mem_range_succ_iff] at hk
+    rw [show n - i - (k - i) = n - k by omega]
+
+private theorem sum_antidiagonal_right_eq {M : Type*} [AddCommMonoid M] (n : ℕ)
+    (g : ℕ → ℕ → ℕ → M) :
+    (∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+      ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal ij.2, g ij.1 kl.1 kl.2) =
+    ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i), g i j (n - i - j) := by
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine Finset.sum_congr rfl fun i hi ↦ ?_
+  have hin := Finset.mem_range_succ_iff.mp hi
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  refine Finset.sum_congr (congrArg Finset.range (by omega)) fun j _ ↦ rfl
+
+private theorem sum_range_sub_swap {M : Type*} [AddCommMonoid M] (m : ℕ) (f : ℕ → ℕ → M) :
+    (∑ j ∈ Finset.range (m + 1), f j (m - j)) = ∑ j ∈ Finset.range (m + 1), f (m - j) j :=
+  Finset.sum_bij (fun j _ ↦ m - j)
+    (fun j hj ↦ Finset.mem_range.mpr (by have := Finset.mem_range.mp hj; omega))
+    (fun j1 hj1 j2 hj2 h ↦ by
+      have := Finset.mem_range.mp hj1; have := Finset.mem_range.mp hj2; omega)
+    (fun j hj ↦ ⟨m - j, Finset.mem_range.mpr (by have := Finset.mem_range.mp hj; omega),
+      by have := Finset.mem_range.mp hj; omega⟩)
+    (fun j hj ↦ by have := Finset.mem_range.mp hj; rw [Nat.sub_sub_self (by omega)])
+
+private theorem sum_antidiagonal_swap_first_two {M : Type*} [AddCommMonoid M] (n : ℕ)
+    (g : ℕ → ℕ → ℕ → M) :
+    (∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i), g i j (n - i - j)) =
+    ∑ i ∈ Finset.range (n + 1), ∑ j ∈ Finset.range (n + 1 - i), g j i (n - i - j) := by
+  rw [← sum_antidiagonal_left_eq n g, ← sum_antidiagonal_left_eq n (fun a b c ↦ g b a c)]
+  refine Finset.sum_congr rfl fun pb _ ↦ ?_
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  exact sum_range_sub_swap pb.1 (fun a b ↦ g a b pb.2)
+
+/-- Unconditional joint-hypothesis witness of `IsFormalDeformation` on the non-commutative
+involutive BiHom-Novikov algebra `(R × R, swapTwistedMul R, swapEnd R, id)` via
+`nullDeformation`. -/
+theorem swapNullDeformation_isFormalDeformation (R : Type*) [CommRing R] :
+    IsFormalDeformation (swapTwistedMul R) (swapEnd R) LinearMap.id
+      (nullDeformation (swapTwistedMul R)) where
+  zero_eq := rfl
+  cochain n := by
+    by_cases hn : n = 0
+    · subst hn
+      exact ⟨(swapBiHomNovikov_isInvolutive R).map_mul_left,
+        (swapBiHomNovikov_isInvolutive R).map_mul_right⟩
+    · exact ⟨fun _ _ ↦ by simp [hn], fun _ _ ↦ by simp [hn]⟩
+  bihom_novikov := by
+    have hsw := swapBiHomNovikov_isInvolutive R
+    have hcoeff : ∀ (x y : FormalSeriesModule R (R × R)) (n : ℕ),
+        (FormalSeriesModule.formalBracket (nullDeformation (swapTwistedMul R)) x y).coeff n =
+          ∑ ij ∈ Finset.HasAntidiagonal.antidiagonal n,
+            swapTwistedMul R (x.coeff ij.1) (y.coeff ij.2) := by
+      intro x y n
+      rw [FormalSeriesModule.coeff_formalBracket]
+      refine Finset.sum_congr rfl fun pb _ ↦ ?_
+      rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_eq_single 0]
+      · simp
+      · intro k _ hk; simp [hk]
+      · simp
+    refine ⟨⟨?_, ?_, ?_⟩, ?_, ?_⟩
+    · ext s n : 2; simp
+    · intro x y
+      apply FormalSeriesModule.ext
+      intro n
+      rw [coeff_constantSeriesMap, hcoeff, hcoeff, map_sum]
+      refine Finset.sum_congr rfl fun ij _ ↦ ?_
+      simp [coeff_constantSeriesMap]
+    · intro x y
+      apply FormalSeriesModule.ext
+      intro n
+      rw [coeff_constantSeriesMap, hcoeff, hcoeff, map_sum]
+      refine Finset.sum_congr rfl fun ij _ ↦ ?_
+      simp [coeff_constantSeriesMap]
+    · intro x y z
+      apply FormalSeriesModule.ext
+      intro n
+      simp only [hcoeff, coeff_constantSeriesMap]
+      simp_rw [map_sum, LinearMap.sum_apply]
+      rw [sum_antidiagonal_left_eq n
+          (fun i j k ↦ swapTwistedMul R (swapTwistedMul R (x.coeff i) (y.coeff j))
+            (swapEnd R (z.coeff k))),
+        sum_antidiagonal_left_eq n
+          (fun i j k ↦ swapTwistedMul R (swapTwistedMul R (x.coeff i) (z.coeff j))
+            (swapEnd R (y.coeff k)))]
+      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      have hin := Finset.mem_range_succ_iff.mp hi
+      rw [show n + 1 - i = (n - i) + 1 by omega]
+      rw [sum_range_sub_swap (n - i)
+          (fun j k ↦ swapTwistedMul R (swapTwistedMul R (x.coeff i) (z.coeff j))
+            (swapEnd R (y.coeff k)))]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      exact hsw.bihom_right_comm _ _ _
+    · intro x y z
+      apply FormalSeriesModule.ext
+      intro n
+      simp only [FormalSeriesModule.coeff_sub, hcoeff, coeff_constantSeriesMap,
+        LinearMap.id_apply]
+      simp_rw [map_sum, LinearMap.sum_apply]
+      rw [sum_antidiagonal_left_eq n
+          (fun i j k ↦ swapTwistedMul R (swapTwistedMul R (x.coeff i) (swapEnd R (y.coeff j)))
+            (z.coeff k)),
+        sum_antidiagonal_right_eq n
+          (fun i j k ↦ swapTwistedMul R (swapEnd R (x.coeff i))
+            (swapTwistedMul R (swapEnd R (y.coeff j)) (z.coeff k))),
+        sum_antidiagonal_left_eq n
+          (fun i j k ↦ swapTwistedMul R (swapTwistedMul R (y.coeff i) (swapEnd R (x.coeff j)))
+            (z.coeff k)),
+        sum_antidiagonal_right_eq n
+          (fun i j k ↦ swapTwistedMul R (swapEnd R (y.coeff i))
+            (swapTwistedMul R (swapEnd R (x.coeff j)) (z.coeff k)))]
+      rw [sum_antidiagonal_swap_first_two n
+          (fun i j k ↦ swapTwistedMul R (swapTwistedMul R (y.coeff i) (swapEnd R (x.coeff j)))
+            (z.coeff k)),
+        sum_antidiagonal_swap_first_two n
+          (fun i j k ↦ swapTwistedMul R (swapEnd R (y.coeff i))
+            (swapTwistedMul R (swapEnd R (x.coeff j)) (z.coeff k)))]
+      simp_rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+      simpa only [LinearMap.id_apply] using
+        hsw.bihom_left_symm (x.coeff i) (y.coeff j) (z.coeff (n - i - j))
+
+/-- Unconditional joint-hypothesis witness of `AreEquivalentDeformations` on the
+non-commutative BiHom-Novikov algebra `(R × R, swapTwistedMul R, swapEnd R, id)`. -/
+theorem swapNullDeformation_areEquivalent (R : Type*) [CommRing R] :
+    AreEquivalentDeformations (swapEnd R) LinearMap.id
+      (nullDeformation (swapTwistedMul R)) (nullDeformation (swapTwistedMul R)) := by
+  refine ⟨fun n ↦ if n = 0 then LinearMap.id else 0, ?_⟩
+  have hid : FormalSeriesModule.seriesLinearMap
+      (fun n ↦ if n = 0 then (LinearMap.id : (R × R) →ₗ[R] (R × R)) else 0) =
+      LinearMap.id := by
+    ext s n : 2
+    rw [FormalSeriesModule.coeff_seriesLinearMap,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, Finset.sum_eq_single 0]
+    · simp
+    · intro k _ hk; simp [hk]
+    · simp
+  refine ⟨rfl, fun n ↦ ?_, fun x y ↦ by simp [hid]⟩
+  by_cases hn : n = 0
+  · subst hn; exact ⟨fun _ ↦ rfl, fun _ ↦ rfl⟩
+  · exact ⟨fun _ ↦ by simp [hn], fun _ ↦ by simp [hn]⟩
 
 end Papers.arxiv_1712_08000

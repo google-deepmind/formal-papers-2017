@@ -32,7 +32,7 @@ Explicit construction and verification of Examples 1, 2, and 3 from Section 5.1 
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 5.1, Example 1 (Figure 1): `example1PIRScheme` and its properties.
 - Section 5.1, Example 2 (Figure 2): `example2PIRScheme` and its properties.
 - Section 5.1, Example 3 (Figure 3): `example3PIRScheme` and its properties.

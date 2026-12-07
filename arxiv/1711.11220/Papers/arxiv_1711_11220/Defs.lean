@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ery Arias-Castro, Jue Wang, "RANSAC
-   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v5,
+   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v1,
    https://arxiv.org/abs/1711.11220. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 
 Core mathematical settings, general-position assumptions, algorithm output maps, spectral
 curvature affinity matrices, and iteration-count distributions for Arias-Castro and Wang,
-*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v5`).
+*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v1`).
 
 ## Main declarations
 

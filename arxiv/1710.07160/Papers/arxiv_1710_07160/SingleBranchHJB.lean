@@ -33,7 +33,7 @@ This module establishes the viscosity Hamilton–Jacobi–Bellman (HJB) characte
 single-branch state-constraint and exit-time value functions on half-lines `[a, ∞)` and
 `(-∞, b]`, the uniform convergence of constancy-extended shifted state-constraint value functions
 as `ε → 0⁺`, and the linear barrier lower bounds needed for thermostatic switching estimates in
-Bagagiolo and Maggistro (`arXiv:1710.07160v1`), proved under standard Lean axioms.
+Bagagiolo and Maggistro (`arXiv:1710.07160v3`), proved under standard Lean axioms.
 
 ## Main declarations
 

@@ -11,18 +11,24 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.RingTheory.Derivation.Basic
 public import Papers.arxiv_1712_08000.Constructions
-public import Papers.arxiv_1712_08000.Deformations
 public import Papers.arxiv_1712_08000.Quadratic
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Counterexamples for Compiled Source Discrepancies (`arXiv:1712.08000v1`)
 
 This module records formal counterexamples on genuine algebraic carriers over an arbitrary
-commutative ring `R` demonstrating why five compiled statements in
+commutative ring `R` demonstrating why compiled statements in
 `main.tex` (`arXiv:1712.08000v1`) require the sharpened hypotheses or twisted bilinear forms
-proved in `Quadratic.lean` and `Deformations.lean`:
+proved in `Constructions.lean`, `Quadratic.lean`, and `Deformations.lean`:
 
+0. **Proposition 2.2, equation `(2.5)` (`main.tex:254-288`)**: on `V4 R = Fin 4 → R` with
+   `μ(x, y) = (0, 0, x₀ y₁ + x₃ y₂, 0)`, non-bijective `α(x) = (0, x₁, 0, 0)`, and `β = id`,
+   `(V4 R, μ, α, id)` is a BiHom-Novikov algebra (`nonBijAlpha4_isBiHomNovikov`), yet equation
+   `(2.5)` fails at `(e₀, e₁, e₃)` over any nontrivial commutative ring `R`
+   (`prop2_2_jacobi_right_counterexample`).
 1. **Proposition 3.3 and Corollary 3.4 (`main.tex:477-523`)**: on the `6`-dimensional
    `2`-step nilpotent carrier `V6 R = Fin 6 → R` equipped with the canonical pairing
    `B(x, y) = a₁ a'₂ + a'₁ a₂ + b₁ b'₂ + b'₁ b₂ + c₁ c'₂ + c'₁ c₂` and self-adjoint
@@ -56,9 +62,79 @@ proved in `Quadratic.lean` and `Deformations.lean`:
    `x *₁ y = α(x) D(β(y)) + x y = x y` fails BiHom-right-commutativity (`thm4_6_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_08000
+
+/-! ### 0. Counterexample to Proposition 2.2, Equation `(2.5)` Without Bijectivity of `α` -/
+
+section Section2Counterexample
+
+variable (R : Type*) [CommRing R]
+
+/-- Four-dimensional carrier `Fin 4 → R` for the non-regular Proposition 2.2 `(2.5)`
+counterexample. -/
+abbrev V4 := Fin 4 → R
+
+/-- Multiplication `μ(x, y) = (0, 0, x₀ y₁ + x₃ y₂, 0)` on `V4 R`. -/
+@[expose]
+def mulV4 : V4 R →ₗ[R] V4 R →ₗ[R] V4 R where
+  toFun x :=
+    { toFun := fun y ↦ ![0, 0, x 0 * y 1 + x 3 * y 2, 0]
+      map_add' := fun y₁ y₂ ↦ by
+        ext i; fin_cases i <;> simp [mul_add]; ring
+      map_smul' := fun r y ↦ by
+        ext i; fin_cases i <;> simp [smul_eq_mul]; ring }
+  map_add' x₁ x₂ := LinearMap.ext fun y ↦ by
+    ext i; fin_cases i <;> simp [add_mul]; ring
+  map_smul' r x := LinearMap.ext fun y ↦ by
+    ext i; fin_cases i <;> simp [smul_eq_mul]; ring
+
+@[simp] theorem mulV4_apply (x y : V4 R) :
+    mulV4 R x y = ![0, 0, x 0 * y 1 + x 3 * y 2, 0] := rfl
+
+/-- Non-bijective endomorphism `α(x) = (0, x₁, 0, 0)` on `V4 R`. -/
+@[expose]
+def nonBijAlpha4 : V4 R →ₗ[R] V4 R where
+  toFun x := ![0, x 1, 0, 0]
+  map_add' x y := by ext i; fin_cases i <;> simp
+  map_smul' r x := by ext i; fin_cases i <;> simp
+
+@[simp] theorem nonBijAlpha4_apply (x : V4 R) :
+    nonBijAlpha4 R x = ![0, x 1, 0, 0] := rfl
+
+/-- `(V4 R, mulV4 R, nonBijAlpha4 R, id)` is a non-regular BiHom-Novikov algebra over any
+commutative ring `R`. -/
+theorem nonBijAlpha4_isBiHomNovikov :
+    IsBiHomNovikov (mulV4 R) (nonBijAlpha4 R) LinearMap.id where
+  comm := rfl
+  map_mul_left x y := by
+    ext i; fin_cases i <;> simp
+  map_mul_right _ _ := rfl
+  bihom_right_comm x y z := by
+    ext i; fin_cases i <;> simp
+  bihom_left_symm x y z := by
+    ext i; fin_cases i <;> simp
+
+/-- **Counterexample to Proposition 2.2, equation `(2.5)` (`main.tex:258`) without bijective `α`**:
+on the BiHom-Novikov algebra `(V4 R, mulV4 R, nonBijAlpha4 R, id)`, the left-hand side of `(2.5)`
+at `(e₀, e₁, e₃)` evaluates to `e₂ ≠ 0` over any nontrivial commutative ring `R`. -/
+theorem prop2_2_jacobi_right_counterexample [Nontrivial R] :
+    let μ := mulV4 R
+    let α := nonBijAlpha4 R
+    let β : V4 R →ₗ[R] V4 R := LinearMap.id
+    let x : V4 R := ![1, 0, 0, 0]
+    let y : V4 R := ![0, 1, 0, 0]
+    let z : V4 R := ![0, 0, 0, 1]
+    μ (β (β z)) (μ (β x) (α y) - μ (β y) (α x)) +
+      μ (β (β x)) (μ (β y) (α z) - μ (β z) (α y)) +
+      μ (β (β y)) (μ (β z) (α x) - μ (β x) (α z)) ≠ 0 := by
+  dsimp only
+  intro h
+  have h2 := congrFun h 2
+  simp at h2
+
+end Section2Counterexample
 
 /-! ### 1. Counterexamples to Proposition 3.3 and Corollary 3.4 -/
 
@@ -70,6 +146,7 @@ variable (R : Type*) [CommRing R]
 abbrev V6 := Fin 6 → R
 
 /-- `2`-step nilpotent multiplication `(x * y) = (0, 0, 0, b₁ c₂, c₁ a₂, a₁ b₂)` on `V6 R`. -/
+@[expose]
 def mulV6 : V6 R →ₗ[R] V6 R →ₗ[R] V6 R where
   toFun x :=
     { toFun := fun y ↦ ![0, 0, 0, x 1 * y 2, x 2 * y 0, x 0 * y 1]
@@ -87,6 +164,7 @@ def mulV6 : V6 R →ₗ[R] V6 R →ₗ[R] V6 R where
 
 /-- Canonical hyperbolic pairing `B(x, y) = a₁ a'₂ + a'₁ a₂ + b₁ b'₂ + b'₁ b₂ + c₁ c'₂ + c'₁ c₂`
 on `V6 R`. -/
+@[expose]
 def bilinV6 : LinearMap.BilinForm R (V6 R) where
   toFun x :=
     { toFun := fun y ↦ x 0 * y 3 + x 3 * y 0 + x 1 * y 4 + x 4 * y 1 + x 2 * y 5 + x 5 * y 2
@@ -119,6 +197,7 @@ theorem bilinV6_nondegenerate : (bilinV6 R).Nondegenerate := by
     exact hy x⟩
 
 /-- Sign-reflection involution `α(a, b, c, a', b', c') = (-a, -b, c, -a', -b', c')` on `V6 R`. -/
+@[expose]
 def signInvV6 : V6 R ≃ₗ[R] V6 R where
   toFun x := ![-x 0, -x 1, x 2, -x 3, -x 4, x 5]
   invFun x := ![-x 0, -x 1, x 2, -x 3, -x 4, x 5]
@@ -180,6 +259,7 @@ theorem prop3_3_counterexample (h2 : (2 : R) ≠ 0) :
   linear_combination h
 
 /-- Literal twisted bracket `[u, v]' = [α(u), β(v)]` from Corollary 3.4 (`main.tex:506`). -/
+@[expose]
 def rawTwistedBracket {A : Type*} [AddCommGroup A] [Module R A]
     (μ : A →ₗ[R] A →ₗ[R] A) (α β : A ≃ₗ[R] A) : A →ₗ[R] A →ₗ[R] A where
   toFun u :=
@@ -195,6 +275,7 @@ def rawTwistedBracket {A : Type*} [AddCommGroup A] [Module R A]
 
 /-- `2`-step nilpotent multiplication `(x * y) = (0, 0, 0, x₁ y₂, -x₂ y₀, x₀ y₁)` on `V6 R`
 witnessing the Corollary 3.4 counterexample with `α = id` and `β = signInvV6 R`. -/
+@[expose]
 def mulV6Cor34 : V6 R →ₗ[R] V6 R →ₗ[R] V6 R where
   toFun x :=
     { toFun := fun y ↦ ![0, 0, 0, x 1 * y 2, -(x 2 * y 0), x 0 * y 1]
@@ -286,6 +367,7 @@ variable (R : Type*) [CommRing R]
 abbrev V2 := Fin 2 → R
 
 /-- Multiplication `μ(x, y) = (-x₀ y₀ + x₁ y₁, x₀ y₁ + x₁ y₀)` on `V2 R`. -/
+@[expose]
 def mulV2 : V2 R →ₗ[R] V2 R →ₗ[R] V2 R where
   toFun x :=
     { toFun := fun y ↦ ![-x 0 * y 0 + x 1 * y 1, x 0 * y 1 + x 1 * y 0]
@@ -302,6 +384,7 @@ def mulV2 : V2 R →ₗ[R] V2 R →ₗ[R] V2 R where
     mulV2 R x y = ![-x 0 * y 0 + x 1 * y 1, x 0 * y 1 + x 1 * y 0] := rfl
 
 /-- Standard dot pairing `B(x, y) = x₀ y₀ + x₁ y₁` on `V2 R`. -/
+@[expose]
 def bilinV2 : LinearMap.BilinForm R (V2 R) where
   toFun x :=
     { toFun := fun y ↦ x 0 * y 0 + x 1 * y 1
@@ -330,6 +413,7 @@ theorem bilinV2_nondegenerate : (bilinV2 R).Nondegenerate := by
     exact hy x⟩
 
 /-- Sign-conjugation involution `α(a, b) = (a, -b)` on `V2 R`. -/
+@[expose]
 def conjInvV2 : V2 R ≃ₗ[R] V2 R where
   toFun x := ![x 0, -x 1]
   invFun x := ![x 0, -x 1]
@@ -369,6 +453,15 @@ theorem conjInvV2_isQuadraticBiHomNovikov :
     simp [bilinV2_apply, mulV2_apply, conjInvV2_apply]
     ring
 
+/-- Unconditional joint-hypothesis witness of `IsQuadraticNovikov` via Proposition 3.5 on
+`(V2 R, mulV2 R, conjInvV2 R, conjInvV2 R, bilinV2 R)`. -/
+theorem conjInvV2_twistedMul_isQuadraticNovikov :
+    IsQuadraticNovikov
+      (twistedMul (mulV2 R) (conjInvV2 R).toLinearMap (conjInvV2 R).toLinearMap)
+      (twistedBilinForm (bilinV2 R) (conjInvV2 R).toLinearMap) :=
+  (conjInvV2_isQuadraticBiHomNovikov R).twistedMul_isQuadraticNovikov_twistedBilinForm
+    (conjInvV2 R).left_inv (conjInvV2 R).left_inv (conjInvV2_selfAdj R)
+
 /-- **Counterexample to untwisted Proposition 3.5 (`main.tex:525-535`)**: on the involutive
 quadratic BiHom-Novikov algebra `(V2 R, mulV2 R, α, α, B)` with self-adjoint involution `α = β`,
 the twisted Novikov product `x * y = μ(α(x), α(y))` fails untwisted `B`-invariance
@@ -393,6 +486,7 @@ variable (R : Type*) [CommRing R]
 
 /-- `3`-step nilpotent multiplication on `V6 R` realizing a regular quadratic Hom-Novikov
 algebra with non-central commutators when `(6 : R) ≠ 0`. -/
+@[expose]
 def mulNilp6 : V6 R →ₗ[R] V6 R →ₗ[R] V6 R where
   toFun x :=
     { toFun := fun y ↦
@@ -413,6 +507,7 @@ def mulNilp6 : V6 R →ₗ[R] V6 R →ₗ[R] V6 R where
         2 * x 0 * y 3 + x 1 * y 2 + x 2 * y 1 - x 3 * y 0] := rfl
 
 /-- Symmetric pairing `B(x, y) = x₀ y₄ + x₄ y₀ + x₁ y₅ + x₅ y₁ + x₂ y₃ + x₃ y₂` on `V6 R`. -/
+@[expose]
 def bilinNilp6 : LinearMap.BilinForm R (V6 R) where
   toFun x :=
     { toFun := fun y ↦ x 0 * y 4 + x 4 * y 0 + x 1 * y 5 + x 5 * y 1 + x 2 * y 3 + x 3 * y 2
@@ -446,6 +541,7 @@ theorem bilinNilp6_nondegenerate : (bilinNilp6 R).Nondegenerate := by
     exact hy x⟩
 
 /-- Diagonal automorphism `diag(2, -1, -2, 1, -1, 2)` on `V6 R` when `2` is invertible. -/
+@[expose]
 def scaleAut6 [Invertible (2 : R)] : V6 R ≃ₗ[R] V6 R where
   toFun x := ![2 * x 0, -x 1, -2 * x 2, x 3, -x 4, 2 * x 5]
   invFun x := ![⅟2 * x 0, -x 1, -⅟2 * x 2, x 3, -x 4, ⅟2 * x 5]
@@ -521,6 +617,7 @@ private lemma bilin_mul_left {R : Type*} [CommRing R] (m : R →ₗ[R] R →ₗ[
 variable (R : Type*) [CommRing R]
 
 /-- Literal `1`-coboundary formula printed in Definition 4.2 (`main.tex:587`). -/
+@[expose]
 def rawCoboundary1 (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R) (f : R →ₗ[R] R) :
     R →ₗ[R] R →ₗ[R] R where
   toFun x₁ :=
@@ -532,7 +629,14 @@ def rawCoboundary1 (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R) (f :
   map_smul' r x := LinearMap.ext fun y ↦ by
     simp [smul_eq_mul, apply_mul_left, equiv_apply_mul_left, bilin_mul_left]; ring
 
+/-- Evaluation formula for `rawCoboundary1`. -/
+@[simp] theorem rawCoboundary1_apply (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R)
+    (f : R →ₗ[R] R) (x₁ x₂ : R) :
+    rawCoboundary1 R μ α β f x₁ x₂ =
+      μ x₁ (f x₂) + μ (f x₁) x₂ - f (μ (α.symm (β x₁)) x₂) := rfl
+
 /-- Literal `2`-coboundary formula printed in Definition 4.2 (`main.tex:588-592`). -/
+@[expose]
 def rawCoboundary2 (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R) (f : R →ₗ[R] R →ₗ[R] R) :
     R →ₗ[R] R →ₗ[R] R →ₗ[R] R where
   toFun x₁ :=
@@ -552,6 +656,15 @@ def rawCoboundary2 (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R) (f :
   map_smul' := fun r x ↦ LinearMap.ext fun y ↦ LinearMap.ext fun z ↦ by
     simp [smul_eq_mul, apply_mul_left, equiv_apply_mul_left, bilin_mul_left]; ring
 
+/-- Evaluation formula for `rawCoboundary2`. -/
+@[simp] theorem rawCoboundary2_apply (μ : R →ₗ[R] R →ₗ[R] R) (α β : R ≃ₗ[R] R)
+    (f : R →ₗ[R] R →ₗ[R] R) (x₁ x₂ x₃ : R) :
+    rawCoboundary2 R μ α β f x₁ x₂ x₃ =
+      f (β x₁) (μ (α.symm (β x₂)) x₃) - f (μ (α.symm (β x₁)) x₂) (β x₃) -
+        f (β x₂) (μ (α.symm (β x₁)) x₃) + f (μ (α.symm (β x₂)) x₁) (β x₃) +
+        μ (β x₁) (f x₂ x₃) - μ (f x₁ x₂) (β x₃) +
+        μ (β x₂) (f x₁ x₃) + μ (f x₂ x₁) (β x₃) := rfl
+
 /-- **Counterexample to Definition 4.2 / Theorem 4.3 (`main.tex:585-600`)**: for the commutative
 ring `R` with `α = β = id` and `1`-cochain `f = id`, `rawCoboundary2 (rawCoboundary1 id) 1 1 1 = 2`,
 so `δ²_hom ∘ δ¹_hom ≠ 0` whenever `(2 : R) ≠ 0`. -/
@@ -567,6 +680,7 @@ theorem thm4_3_raw_counterexample (h2 : (2 : R) ≠ 0) :
   exact h2
 
 /-- Coordinate-swap `R`-algebra automorphism `(a, b) ↦ (b, a)` of `R × R`. -/
+@[expose]
 def swapAlgHom : (R × R) →ₐ[R] (R × R) where
   toFun p := (p.2, p.1)
   map_one' := rfl
@@ -579,6 +693,7 @@ def swapAlgHom : (R × R) →ₐ[R] (R × R) where
 
 /-- Literal bilinear multiplication `x *_{ξ} y = α(x) D(β(y)) + ξ • (x * y)` printed in
 Theorem 4.6 (`main.tex:669`). -/
+@[expose]
 def rawDerivationDeformationMul {A : Type*} [CommRing A] [Algebra R A]
     (α β : A →ₐ[R] A) (D : Derivation R A A) (ξ : R) : A →ₗ[R] A →ₗ[R] A where
   toFun x :=

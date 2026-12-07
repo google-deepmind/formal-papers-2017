@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gen Wang, "On the non-Abelian Lie bracket
-   and the generalized covariant Hamilton system", arXiv:1711.04629 (v1),
+   and the generalized covariant Hamilton system", arXiv:1711.04629 (v4),
    https://arxiv.org/abs/1711.04629. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 # Preliminaries on Non-Abelian Lie Algebras and Generalized Covariant Hamilton Systems
 
 This module formalizes the preliminary algebraic and geometric results of Gen Wang's paper
-*"On non-Abelian Lie Bracket of Generalized Covariant Hamilton Systems"* (`arXiv:1711.04629v1`):
+*"On non-Abelian Lie Bracket of Generalized Covariant Hamilton Systems"* (`arXiv:1711.04629v4`):
 
 1. **Non-Abelian Lie algebras and structure constants**: equivalence between `IsLieAlgebraDe1`
    and Mathlib's `LieAlgebra` (`isLieAlgebraDe1_of_lieAlgebra`,
@@ -49,7 +49,7 @@ This module formalizes the preliminary algebraic and geometric results of Gen Wa
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1711.04629v1`):
+- `main.tex` (`arXiv:1711.04629v4`):
   - Section 1.1: Definition 1, Lemma 1, Theorem 1,
     and Theorem 2 (`\label{t5}`, Poincaré's lemma).
   - Section 1.2: `\eqref{e2}`, `\eqref{eq1}`, Corollary 1, Corollary 2, and `\eqref{e1}`

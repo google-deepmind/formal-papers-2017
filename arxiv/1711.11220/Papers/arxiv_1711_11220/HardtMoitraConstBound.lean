@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ery Arias-Castro, Jue Wang, "RANSAC
-   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v5,
+   Algorithms for Subspace Recovery and Subspace Clustering", arXiv:1711.11220v1,
    https://arxiv.org/abs/1711.11220. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Moments.Variance
 # Constant-Order Iteration Bound for Hardt–Moitra Subspace Recovery
 
 Formalization of Corollary 1 in Section 2.2 (`paper-v5.tex:227-229`) of Arias-Castro and Wang,
-*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v5`), proved
+*RANSAC Algorithms for Subspace Recovery and Subspace Clustering* (`arXiv:1711.11220v1`), proved
 unconditionally under standard Lean axioms across all bounded-aspect-ratio regimes (`1 ≤ d`,
 `d < p < n`, `m ≤ n`, `d / p ≤ m / n`, `d / p ≤ τ`, `p / n ≤ τ`).
 

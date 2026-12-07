@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -55,7 +55,7 @@ constellations and the exact Cartesian factorization of the 2D Voronoi hard-deci
 ## Source correspondence
 
 Corresponds to Section IV and Section V-A (constellation labeling and Cartesian AWGN product
-reduction, lines 320–381) of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v1`).
+reduction, lines 320–381) of `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v7`).
 -/
 
 public section

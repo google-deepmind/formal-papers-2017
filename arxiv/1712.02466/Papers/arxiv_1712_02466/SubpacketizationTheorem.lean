@@ -29,7 +29,7 @@ optimality characterization (`Corollary 1`).
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Section 3: `subpacketization_ge` (`Theorem 2`), `gcd_pow_sum_pow_mul_pow_eq` (`Lemma 7`).
 - Section 4: `accessNumber_ge` (`Theorem 3`).
 - Section 5.4: `optimal_subpacketization_and_accessNumber` (`Corollary 1`).

@@ -1,16 +1,18 @@
 # Another super-identity equivalent to the Hom-Malcev super-identity
 
-Formalization in Lean 4 of Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa, *"Another super-identity equivalent to the Hom-Malcev super-identity"* (`arXiv:1708.03349v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa, *"Another super-identity equivalent to the Hom-Malcev super-identity"* (`arXiv:1708.03349v2`).
 
 ## Source & Attribution
 
 - **Title**: Another super-identity equivalent to the Hom-Malcev super-identity
 - **Authors**: Sylvain Attan, Donatien Gaparayi, A. Nourou Issa
-- **Version & URL**: `arXiv:1708.03349v1` (https://arxiv.org/abs/1708.03349)
+- **Version & URL**: `arXiv:1708.03349v2` (https://arxiv.org/abs/1708.03349)
 - **Copyright**: Copyright © 2017 Sylvain Attan, Donatien Gaparayi, A. Nourou Issa
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Warranty Disclaimer**: Provided without warranties or representations of any kind (see CC BY 4.0 Section 5 at https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Adaptation & Non-Endorsement Notice**: This package contains an AI-generated Lean 4 formalization adapted from `arXiv:1708.03349v1` by translating and formally proving the mathematical definitions, lemmas, and theorems (with the statement adjustments and counterexample documented in `## Formalization Notes`). No endorsement by the original authors or by arXiv is implied.
+- **Adaptation & Non-Endorsement Notice**: This package contains an AI-generated Lean 4 formalization adapted from `arXiv:1708.03349v2` by translating and formally proving the mathematical definitions, lemmas, and theorems (with the statement adjustments and counterexample documented in `## Formalization Notes`). No endorsement by the original authors or by arXiv is implied.
 
 ## Scope
 
@@ -28,7 +30,7 @@ Formalization in Lean 4 of Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa,
 
 ## Formalization Notes
 
-Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa, *"Another super-identity equivalent to the Hom-Malcev super-identity"*, `arXiv:1708.03349v1`.
+Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa, *"Another super-identity equivalent to the Hom-Malcev super-identity"*, `arXiv:1708.03349v2`.
 
 ### 1. Definition 2.3 (Eq. (4)) versus Eq. (5) and Theorem 1.1 (Eq. (3)) (`main.tex` lines 71–91 and 136–144)
 

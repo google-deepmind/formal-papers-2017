@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373v1. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373v3. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.Topology.Instances.AddCircle.Real
 /-!
 # Orthogonal Periodic Riccati Solutions via Coincidence Degree
 
-This module formalizes Theorem 1.4 of Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v1`),
+This module formalizes Theorem 1.4 of Araujo, Lemos, Alves, and Pedroso (`arXiv:1705.02373v3`),
 proved under standard Lean axioms, together with counterexamples to the unconditioned statement and
 a sharp amended theorem.
 
@@ -39,7 +39,7 @@ a sharp amended theorem.
 
 ## Source correspondence
 
-- Specification file: `arXiv:1705.02373v1` (`main.tex`, Section 1, lines 360–376;
+- Specification file: `arXiv:1705.02373v3` (`main.tex`, Section 1, lines 360–376;
   Section 3, Subsection 3.2, lines 451–554).
 - Theorem 1.4 (Eqs. (11)–(14)):
   `thm1_4_counterexample_nonzero_forcing`, `thm1_4_counterexample_zero_forcing`,

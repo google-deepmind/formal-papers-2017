@@ -19,16 +19,15 @@ import Mathlib.Tactic.FinCases
 /-!
 # Union-Find Cluster Growth (Algorithm 1) and Spanning-Forest Invariant
 
-This module formalizes Algorithm 1 (`\label{algo:uf_naive}`, `main.tex:372-400`) and the
-spanning-forest diameter invariant underpinning Theorem 1 (`\label{theo:UF_perf}`,
-`main.tex:429-459`) of Nicolas Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding
-algorithm for topological codes"* (`arXiv:1709.06218`).
+This module formalizes Algorithm 1 (`main.tex:372-400`) and the spanning-forest diameter
+invariant underpinning Theorem 1 (`main.tex:429-459`) of Nicolas Delfosse and Naomi H. Nickerson,
+*"Almost-linear time decoding algorithm for topological codes"* (`arXiv:1709.06218`).
 
 ## Main definitions
 
 * `Papers.arxiv_1709_06218.GraphCSSCode.syncGrowStep` / `syncValidate` / `naiveUFDecoder`:
-  Algorithm 1 (`\label{algo:uf_naive}`): synchronous half-edge growth of all odd clusters followed
-  by peeling erasure decoding.
+  Algorithm 1: synchronous half-edge growth of all odd clusters followed by peeling erasure
+  decoding.
 * `Papers.arxiv_1709_06218.GraphCSSCode.HasBoundedForest`: spanning-forest diameter invariant on
   the edge-subdivided bipartite graph `G_{1/2}` bounding every simple path inside a cluster `K`
   by `2 * t(K) + 2 * h(K)` half-edges.
@@ -381,7 +380,8 @@ theorem mem_halfClusterOf_iff [Fintype V] [Fintype E] (G : GraphCSSCode V E F)
     (H : Finset (HalfEdge G)) (x y : V ⊕ E) :
     y ∈ G.halfClusterOf H x ↔ (G.halfEdgeGraph H).Reachable x y := by
   classical
-  simp [halfClusterOf]
+  change (y ∈ Finset.univ.filter fun z ↦ (G.halfEdgeGraph H).Reachable x z) ↔ _
+  simp
 
 /-- Syndrome vertices from `σ` lying inside `x`'s half-edge cluster in `G.halfEdgeGraph H`. -/
 noncomputable def clusterSyndrome (G : GraphCSSCode V E F)
@@ -393,7 +393,8 @@ theorem mem_clusterSyndrome_iff (G : GraphCSSCode V E F)
     (H : Finset (HalfEdge G)) (σ : Finset V) (x : V ⊕ E) (v : V) :
     v ∈ G.clusterSyndrome H σ x ↔ v ∈ σ ∧ (G.halfEdgeGraph H).Reachable x (.inl v) := by
   classical
-  simp [clusterSyndrome]
+  change (v ∈ σ.filter fun w ↦ (G.halfEdgeGraph H).Reachable x (.inl w)) ↔ _
+  simp
 
 /-- Every half-edge cluster of `H` contains an even number of syndrome vertices from `σ`. -/
 def AllHalfClustersEven (G : GraphCSSCode V E F)
@@ -403,8 +404,7 @@ def AllHalfClustersEven (G : GraphCSSCode V E F)
 /-- Characterization of `GraphCSSCode.AllHalfClustersEven`. -/
 theorem allHalfClustersEven_iff (G : GraphCSSCode V E F)
     (H : Finset (HalfEdge G)) (σ : Finset V) :
-    G.AllHalfClustersEven H σ ↔ ∀ x : V ⊕ E, Even (G.clusterSyndrome H σ x).card := by
-  rfl
+    G.AllHalfClustersEven H σ ↔ ∀ x : V ⊕ E, Even (G.clusterSyndrome H σ x).card := by rfl
 
 /-- Vertex reachability in `G.halfEdgeGraph H` coincides with vertex reachability in
 `G.erasureGraph (G.fullEdges H)` (dangling half-edges never connect two distinct vertices). -/
@@ -550,15 +550,18 @@ def growHalfEdges [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
 
 theorem subset_growHalfEdges [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (active : Finset (V ⊕ E)) :
-    H ⊆ G.growHalfEdges H active :=
-  Finset.subset_union_left
+    H ⊆ G.growHalfEdges H active := by
+  unfold GraphCSSCode.growHalfEdges
+  exact @Finset.subset_union_left (HalfEdge G) _ H _
 
 theorem mem_growHalfEdges_iff [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (active : Finset (V ⊕ E))
     (h : HalfEdge G) :
     h ∈ G.growHalfEdges H active ↔
       h ∈ H ∨ (.inl h.vertex ∈ active ∨ .inr h.edge ∈ active) := by
-  simp [growHalfEdges]
+  change (h ∈ H ∪ Finset.univ.filter fun h' : G.HalfEdge ↦
+    .inl h'.vertex ∈ active ∨ .inr h'.edge ∈ active) ↔ _
+  simp
 
 /-! ### Spanning-Forest Diameter Invariant `HasBoundedForest` -/
 
@@ -656,8 +659,7 @@ theorem hasBoundedForest_iff [Fintype V] [Fintype E] [DecidableEq V] [DecidableE
         (∀ x y : V ⊕ E, (G.halfEdgeGraph H).Reachable x y ↔ T.Reachable x y) ∧
         (∀ x y : V ⊕ E, ∀ p : T.Walk x y, p.IsPath →
           p.length ≤ 2 * compErasureCount T ε₀ x +
-            2 * G.compHalfErrorCount T (H ∩ G.fullHalfEdges (err \ ε₀)) x) := by
-  rfl
+            2 * G.compHalfErrorCount T (H ∩ G.fullHalfEdges (err \ ε₀)) x) := by rfl
 
 /-- Base case: `H₀ = G.fullHalfEdges ε₀` satisfies `HasBoundedForest`. -/
 theorem hasBoundedForest_init [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -1087,7 +1089,8 @@ theorem mem_oddClusterNodes_iff [Fintype V] [Fintype E] (G : GraphCSSCode V E F)
     (H : Finset (HalfEdge G)) (σ : Finset V) (x : V ⊕ E) :
     x ∈ G.oddClusterNodes H σ ↔ Odd (G.clusterSyndrome H σ x).card := by
   classical
-  simp [oddClusterNodes]
+  change (x ∈ Finset.univ.filter fun y ↦ Odd (G.clusterSyndrome H σ y).card) ↔ _
+  simp
 
 /-- Reachable nodes have identical `clusterSyndrome`. -/
 theorem clusterSyndrome_eq_of_reachable {G : GraphCSSCode V E F}
@@ -1098,7 +1101,7 @@ theorem clusterSyndrome_eq_of_reachable {G : GraphCSSCode V E F}
   simp only [mem_clusterSyndrome_iff]
   exact and_congr_right fun _ => ⟨hxy.symm.trans, hxy.trans⟩
 
-/-- One synchronous round of Algorithm 1 (`\label{algo:uf_naive}`): grow all odd clusters by one
+/-- One synchronous round of Algorithm 1 (`main.tex:372-400`): grow all odd clusters by one
 half-edge simultaneously. -/
 noncomputable def syncGrowStep [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (σ : Finset V) : Finset (HalfEdge G) :=
@@ -1108,7 +1111,8 @@ noncomputable def syncGrowStep [Fintype V] [Fintype E] [DecidableEq V] [Decidabl
 theorem syncGrowStep_eq [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (H : Finset (HalfEdge G)) (σ : Finset V) :
     G.syncGrowStep H σ = G.growHalfEdges H (G.oddClusterNodes H σ) := by
-  rfl
+  unfold GraphCSSCode.syncGrowStep
+  exact Eq.refl (G.growHalfEdges H (G.oddClusterNodes H σ))
 
 private lemma pureVBounded_of_reachable {G : GraphCSSCode V E F} {H : Finset (HalfEdge G)}
     {x y : V ⊕ E} (hxy : (G.halfEdgeGraph H).Reachable x y) (hx : G.PureVBounded H x) :
@@ -1380,13 +1384,13 @@ noncomputable def syncValidateAux [Fintype V] [Fintype E] [DecidableEq V] [Decid
     H
 termination_by Fintype.card (HalfEdge G) - H.card
 
-/-- Syndrome validation stage of Algorithm 1 (`\label{algo:uf_naive}`, Steps 1–7): starts from
+/-- Syndrome validation stage of Algorithm 1 (Steps 1–7, `main.tex:378-395`): starts from
 `G.fullHalfEdges ε₀` and synchronously grows all odd clusters until none remain. -/
 noncomputable def syncValidate [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (ε₀ : Finset E) (σ : Finset V) : Finset (HalfEdge G) :=
   G.syncValidateAux σ (G.fullHalfEdges ε₀)
 
-/-- **Algorithm 1 (`\label{algo:uf_naive}`, `main.tex:372-400`)**: Union-Find decoder (naive
+/-- **Algorithm 1 (`main.tex:372-400`)**: Union-Find decoder (naive
 version): runs syndrome validation `syncValidate`, extracts the fully grown erasure
 `G.fullEdges`, and applies the peeling decoder `peelingDecoder`. -/
 noncomputable def naiveUFDecoder [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
@@ -1397,7 +1401,8 @@ noncomputable def naiveUFDecoder [Fintype V] [Fintype E] [DecidableEq V] [Decida
 theorem naiveUFDecoder_eq [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
     (G : GraphCSSCode V E F) (ε₀ : Finset E) (σ : Finset V) :
     G.naiveUFDecoder ε₀ σ = G.peelingDecoder (G.fullEdges (G.syncValidate ε₀ σ)) σ := by
-  rfl
+  unfold GraphCSSCode.naiveUFDecoder
+  exact Eq.refl (G.peelingDecoder (G.fullEdges (G.syncValidate ε₀ σ)) σ)
 
 /-- One unfolding step of `syncValidateAux` when `syncGrowStep` strictly increases cardinality. -/
 theorem syncValidateAux_eq_of_lt [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]

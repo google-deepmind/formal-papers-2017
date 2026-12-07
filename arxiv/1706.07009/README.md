@@ -1,5 +1,7 @@
 # An Improvement of an Inequality of Ochem and Rao Concerning Odd Perfect Numbers (`arXiv:1706.07009v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Joshua Zelinsky's preprint *An improvement of an inequality of Ochem and Rao concerning odd perfect numbers* (`arXiv:1706.07009v3`, submitted 2017-06-21, revised 2017-10-29).
 
 ## Source & Attribution

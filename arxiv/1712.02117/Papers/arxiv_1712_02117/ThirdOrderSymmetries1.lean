@@ -72,15 +72,16 @@ the first sixty third-order generalized symmetry operators and characteristics (
   invariant characteristic with `+(1/2) yz^2 U_x`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
 /-! ### 1. Explicit `JetPoly` Characteristic Infrastructure -/
 
 /-- Spacetime coordinate generator $x_i$ (`0 = t, 1 = x, 2 = y, 3 = z`) in `JetPoly`. -/
+@[expose]
 noncomputable def jetCoord (i : Fin 4) : JetPoly := MvPolynomial.X (Sum.inl i)
-theorem jetCoord_def (i : Fin 4) : jetCoord i = MvPolynomial.X (Sum.inl i) := rfl
+theorem jetCoord_def (i : Fin 4) : jetCoord i = MvPolynomial.X (Sum.inl i) := by rfl
 /-- Time coordinate $t$ in `JetPoly`. -/
 noncomputable abbrev jetT : JetPoly := jetCoord 0
 /-- Spatial coordinate $x$ in `JetPoly`. -/
@@ -91,31 +92,35 @@ noncomputable abbrev jetY : JetPoly := jetCoord 2
 noncomputable abbrev jetZ : JetPoly := jetCoord 3
 
 /-- Spatial jet derivative variable $U_{x^{b_0} y^{b_1} z^{b_2}}$ in `JetPoly`. -/
+@[expose]
 noncomputable def jetDeriv (b0 b1 b2 : ℕ) : JetPoly :=
   MvPolynomial.X (Sum.inr (Finsupp.single 0 b0 + Finsupp.single 1 b1 + Finsupp.single 2 b2))
 theorem jetDeriv_def (b0 b1 b2 : ℕ) : jetDeriv b0 b1 b2 =
-    MvPolynomial.X (Sum.inr (Finsupp.single 0 b0 + Finsupp.single 1 b1 + Finsupp.single 2 b2)) :=
+    MvPolynomial.X (Sum.inr (Finsupp.single 0 b0 + Finsupp.single 1 b1 + Finsupp.single 2 b2)) := by
   rfl
 
 /-- Explicit `JetPoly` monomial $t^{a_0} x^{a_1} y^{a_2} z^{a_3} U_{x^{b_0} y^{b_1} z^{b_2}}$
 associated to a normal-form Weyl monomial `t : WTerm`. -/
+@[expose]
 noncomputable def jetTerm (t : WTerm) : JetPoly :=
   jetCoord 0 ^ t.a0 * jetCoord 1 ^ t.a1 * jetCoord 2 ^ t.a2 * jetCoord 3 ^ t.a3 *
     jetDeriv t.b0 t.b1 t.b2
 theorem jetTerm_def (t : WTerm) : jetTerm t = jetCoord 0 ^ t.a0 * jetCoord 1 ^ t.a1 *
-    jetCoord 2 ^ t.a2 * jetCoord 3 ^ t.a3 * jetDeriv t.b0 t.b1 t.b2 := rfl
+    jetCoord 2 ^ t.a2 * jetCoord 3 ^ t.a3 * jetDeriv t.b0 t.b1 t.b2 := by rfl
 
 /-- Evaluate an integer-coefficient `WForm` normal form directly as a polynomial in `JetPoly`. -/
+@[expose]
 noncomputable def evalJetForm (f : WForm) : JetPoly :=
   f.foldr (fun tc acc ↦ (tc.2 : ℝ) • jetTerm tc.1 + acc) 0
-@[simp] theorem evalJetForm_nil : evalJetForm [] = 0 := rfl
+@[simp] theorem evalJetForm_nil : evalJetForm [] = 0 := by rfl
 @[simp] theorem evalJetForm_cons (tc : WTerm × ℤ) (tl : WForm) :
-    evalJetForm (tc :: tl) = (tc.2 : ℝ) • jetTerm tc.1 + evalJetForm tl := rfl
+    evalJetForm (tc :: tl) = (tc.2 : ℝ) • jetTerm tc.1 + evalJetForm tl := by rfl
 
 /-- Evaluate a `WForm` normal form scaled by `(d : ℝ)⁻¹` directly in `JetPoly`. -/
+@[expose]
 noncomputable def evalJetFormDiv (d : ℕ) (f : WForm) : JetPoly := (d : ℝ)⁻¹ • evalJetForm f
 theorem evalJetFormDiv_def (d : ℕ) (f : WForm) :
-    evalJetFormDiv d f = (d : ℝ)⁻¹ • evalJetForm f := rfl
+    evalJetFormDiv d f = (d : ℝ)⁻¹ • evalJetForm f := by rfl
 
 private theorem xOp_pow_apply_jet (i : Fin 4) (k : ℕ) (q : MvPolynomial (Fin 4) ℝ) :
     ((xOp i ^ k : WeylOp) : Module.End ℝ (MvPolynomial (Fin 4) ℝ)) q =
@@ -268,6 +273,7 @@ theorem linearIndependent_evalJetForm_of_pivots {m : ℕ} (f : Fin m → WForm)
 
 /-- Positive integer denominators (`1`, `2`, or `6`) clearing rational coefficients for the first
 sixty third-order generalized symmetries. -/
+@[expose]
 def thirdSymm1Denom (k : Fin 60) : ℕ :=
   match k.val with
   | 1 | 2 | 3 | 6 | 7 | 8 | 15 | 20 | 21 | 22 | 23 | 25 | 26 | 27 | 28 | 59 => 2
@@ -279,6 +285,7 @@ theorem thirdSymm1Denom_ne_zero : ∀ k : Fin 60, thirdSymm1Denom k ≠ 0 := by 
 
 /-- Integer-cleared canonical `WForm` numerators for the first sixty third-order generalized
 symmetry operators. -/
+@[expose]
 def wformThirdSymm1 (k : Fin 60) : WForm :=
   match k.val with
   | 0 => [(⟨0,3,0,0,0,0,0⟩, 1), (⟨1,1,0,0,0,0,0⟩, 6), (⟨1,2,0,0,1,0,0⟩, 6), (⟨2,0,0,0,1,0,0⟩, 12),
@@ -492,13 +499,15 @@ def wformThirdSymm1 (k : Fin 60) : WForm :=
 
 /-- Spatial differential operators in `spatialOp` for the first sixty third-order generalized
 symmetries. -/
+@[expose]
 noncomputable def thirdSymm1Op (k : Fin 60) : spatialOp :=
   evalWFormDiv (thirdSymm1Denom k) (wformThirdSymm1 k)
 theorem thirdSymm1Op_def (k : Fin 60) :
-    thirdSymm1Op k = evalWFormDiv (thirdSymm1Denom k) (wformThirdSymm1 k) := rfl
+    thirdSymm1Op k = evalWFormDiv (thirdSymm1Denom k) (wformThirdSymm1 k) := by rfl
 
 /-- Spatial jet characteristics in `JetPoly` for the first sixty third-order generalized
 symmetries. -/
+@[expose]
 noncomputable def thirdSymm1Char (k : Fin 60) : JetPoly := opToJetChar (thirdSymm1Op k)
 @[simp] theorem thirdSymm1Char_eq_evalJetFormDiv (k : Fin 60) :
     thirdSymm1Char k = evalJetFormDiv (thirdSymm1Denom k) (wformThirdSymm1 k) :=

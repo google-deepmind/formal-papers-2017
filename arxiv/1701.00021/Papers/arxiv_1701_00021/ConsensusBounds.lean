@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mangal Prakash, Saurav Talukdar, Sandeep
    Attree, Vikas Yadav, Murti V. Salapaka, "Distributed Finite-Time Termination of Consensus in the
-   Presence of Delays", arXiv:1701.00021 (v1), https://arxiv.org/abs/1701.00021. Original paper
+   Presence of Delays", arXiv:1701.00021 (v3), https://arxiv.org/abs/1701.00021. Original paper
    copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,9 +42,9 @@ iterations with fixed and time-varying bounded communication delays.
   consensus value.
 
 ## Source correspondence
-- Section 2, Theorem 2.1 (`arXiv:1701.00021v1`, p. 3).
+- Section 2, Theorem 2.1 (`arXiv:1701.00021v3`, p. 3).
 - Section 3, Lemmas 3.1–3.3, Theorem 3.1, Corollaries 3.1–3.2, Remark 3 (`pp. 3–4`).
-- Appendix A and Appendix B, Lemmas B.1–B.3 (`arXiv:1701.00021v1`, pp. 10–12).
+- Appendix A and Appendix B, Lemmas B.1–B.3 (`arXiv:1701.00021v3`, pp. 10–12).
 -/
 
 public section

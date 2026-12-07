@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: S. Breiter and K. Langner,
 "Kustaanheimo-Stiefel transformation with an arbitrary defining vector",
-arXiv:1701.02147v1 (2017-01-09), https://arxiv.org/abs/1701.02147,
+arXiv:1701.02147v2 (2017-01-09), https://arxiv.org/abs/1701.02147,
 DOI 10.1007/s10569-017-9754-z. Original paper copyright (c) 2017 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_1701_02147.HamiltonianInvariants
 
 Formalization of Section 4.2.2 (*Kepler problem*, Section 4.2.2, lines 826–921) of S. Breiter
 and K. Langner, *"Kustaanheimo-Stiefel transformation with an arbitrary defining vector"*
-(`arXiv:1701.02147v1`, `main.tex`), together with the non-axis
+(`arXiv:1701.02147v2`, `main.tex`), together with the non-axis
 benchmark witness for Section 4:
 
 1. **Cartesian angular momentum in KS variables**: `keplerAngMom`, the factor-exchange reduction
@@ -77,7 +77,7 @@ benchmark witness for Section 4:
 
 ## Implementation notes
 
-* **Section 4.2.2, Eq. (88), line 892 (`arXiv:1701.02147v1`)**: Inside the
+* **Section 4.2.2, Eq. (88), line 892 (`arXiv:1701.02147v2`)**: Inside the
   quaternionic Laplace vector formula, the squared bilinear term is printed with a `+` sign as
   `+ (J · c)² / (2 α r)` rather than `- (J · c)² / (2 α r)`, which follows from substituting
   `X · X = (α / (4 r)) V · V - (J · c)² / (4 r²)` into `(X · X - μ / r) x - (x · X) X`. The
@@ -275,7 +275,7 @@ theorem inner_ksForward_ksMomentum {α : ℝ} (hα : α ≠ 0) {c : EuclideanSpa
   field_simp [hα, hns]
 
 /-- Repaired KS quaternion formula for the Laplace vector (correcting the `+` sign on
-`(J · c)² / (2 α r)` in line 892 of `arXiv:1701.02147v1`) for `0 < α`, `‖c‖ = 1`, `v ≠ 0`. -/
+`(J · c)² / (2 α r)` in line 892 of `arXiv:1701.02147v2`) for `0 < α`, `‖c‖ = 1`, `v ≠ 0`. -/
 theorem keplerLaplaceVec_ks_repaired {α : ℝ} (hα : 0 < α) (μ : ℝ)
     {c : EuclideanSpace ℝ (Fin 3)} (hc : ‖c‖ = 1) {v : ℍ} (hv : v ≠ 0) (V : ℍ) :
     keplerLaplaceVec μ (ksForward α c v) (ksMomentum α c v V) =
@@ -296,7 +296,7 @@ theorem keplerLaplaceVec_ks_repaired {α : ℝ} (hα : 0 < α) (μ : ℝ)
   simp only [sub_mul, Algebra.smul_mul_assoc, kep_vecPart_sub, Quaternion.vecPart_smul, smul_sub,
     smul_smul]
 
-/-- Counterexample to the printed `+ (J · c)² / (2 α r)` sign on line 892 of `arXiv:1701.02147v1`
+/-- Counterexample to the printed `+ (J · c)² / (2 α r)` sign on line 892 of `arXiv:1701.02147v2`
 at `α = 1`, `μ = 1`, `c = e₁`, `v = 1`, `V = ⟨0, 1, 0, 0⟩`. -/
 theorem keplerLaplaceVec_ks_paper_sign_counterexample :
     let α : ℝ := 1

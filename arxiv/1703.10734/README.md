@@ -1,5 +1,7 @@
 # Formalization of *Curvature properties of a special type of pure radiation metrics* (`arXiv:1703.10734v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Absos Ali Shaikh, Haradhan Kundu, Musavvir Ali, and Zafar Ahsan, *"Curvature properties of a special type of pure radiation metrics"* (`arXiv:1703.10734v1`), built on `Mathlib`, `TauCeti`, and `PaperLib` under `namespace Papers.arxiv_1703_10734`.
 
 ## Source & Attribution

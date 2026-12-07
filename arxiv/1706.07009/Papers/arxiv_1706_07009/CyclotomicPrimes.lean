@@ -55,7 +55,7 @@ perfect numbers* (`arXiv:1706.07009v3`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1706.07009v3`), Section 2, Lemma 2 (`\label{smallsharedprimes}`):
+- `main.tex` (`arXiv:1706.07009v3`), Section 2, Lemma 2:
   `shared_prime_dvd_sq_add_add_one_of_mod_three_eq_two`,
   `shared_prime_dvd_sq_add_add_one_rat_of_mod_three_eq_two`,
   `shared_prime_dvd_sq_add_add_one_of_mod_three_eq_one`,
@@ -66,7 +66,7 @@ perfect numbers* (`arXiv:1706.07009v3`).
   `not_odd_prime_of_sq_add_add_one_eq_three_mul`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1706_07009
 

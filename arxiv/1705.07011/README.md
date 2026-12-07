@@ -1,10 +1,12 @@
 # Achievable Information Rates for Coded Modulation with Hard Decision Decoding for Coherent Fiber-Optic Systems
 
+> This formalization is of v7 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Index substitution `i` for `\alpha` in the MDS / Reed–Solomon weight distribution formula (Appendix A)
 
-- **Source location**: `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v1`), Appendix A (*Density Evolution for Nonbinary GLDPC/SC-GLDPC Codes*), unnumbered Reed–Solomon / MDS weight distribution display (lines 629–641; unnumbered in the compiled TeX under `\mathtoolsset{showonlyrefs}` because it is never cross-referenced as a numbered equation and its trailing `\yesnumber` macro is undefined in the preamble; cites Kasami–Lin (1984), eq. (8)):
+- **Source location**: `CMH_finalversion_v02_arxive.tex` (`arXiv:1705.07011v7`), Appendix A (*Density Evolution for Nonbinary GLDPC/SC-GLDPC Codes*), unnumbered Reed–Solomon / MDS weight distribution display (lines 629–641; unnumbered in the compiled TeX under `\mathtoolsset{showonlyrefs}` because it is never cross-referenced as a numbered equation and its trailing `\yesnumber` macro is undefined in the preamble; cites Kasami–Lin (1984), eq. (8)):
   ```tex
   {A_\alpha} = & \left( {\begin{array}{*{20}{c}}
   	{q - 1}\\
@@ -34,14 +36,14 @@
 - **Title**: *Achievable Information Rates for Coded Modulation with Hard Decision Decoding for Coherent Fiber-Optic Systems*
 - **Author(s)**: Alireza Sheikh, Alexandre Graell i Amat, Gianluigi Liva
 - **Copyright**: Copyright © 2017 Alireza Sheikh, Alexandre Graell i Amat, Gianluigi Liva (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1705.07011 (`arXiv:1705.07011v1`); DOI: https://doi.org/10.1109/JLT.2017.2766978; arXiv cs.IT (2017)
+- **Source**: https://arxiv.org/abs/1705.07011 (`arXiv:1705.07011v7`); DOI: https://doi.org/10.1109/JLT.2017.2766978; arXiv cs.IT (2017)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This directory contains a complete Lean 4 formalization of the analytical mathematical definitions, constructions, propositions, derivations, and density evolution equations in `arXiv:1705.07011v1`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory contains a complete Lean 4 formalization of the analytical mathematical definitions, constructions, propositions, derivations, and density evolution equations in `arXiv:1705.07011v7`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section II (`ChannelModel.lean`)**: Formalizes the memoryless complex AWGN channel transition density $p_{Y\mid X}(y \mid x)$, SNR $\mathrm{SNR} = E_{\mathrm{s}} / (2\sigma^2) = 1 / (2\sigma^2)$, code rate $R = K / N$, information bits $k = K \log_2 M$, spectral efficiency $R \log_2 M$, normalized square $4^k$-QAM constellations ($16$-, $64$-, and $256$-QAM with unit average symbol energy $E_{\mathrm{s}} = 1$), symbol-wise maximum-likelihood soft decision decoding (SDD-SW) and its minimum Euclidean-distance equivalence, symbol-wise maximum-likelihood hard detection with measurable Voronoi cells inducing an $M$-ary discrete memoryless channel (DMC, Equation (1)) for hard-detection channel-aware decoding (HdChaD-SW, Equation (2)), symbol-wise minimum Hamming-distance hard decision decoding (HDD-SW), and Footnote 2's bound $\delta \le (M - 1) / M$ on uncoded symbol error probability.
 - **Section III (`SymbolWiseAIR.lean`, `ChannelBridges.lean`)**: Bridges `awgnDensity` and `hardDecisionDMC` to `TauCeti.Probability.properComplexGaussianMeasure` and `InformationTheory.mutualInfo` (`ChannelBridges.lean`), proving Lebesgue integrability of the `airSDDSW` integrand, the data processing inequality $I_{\mathsf{HdChaD-SW}} \le I_{\mathsf{SDD-SW}}$, and the complete symbol-wise AIR hierarchy $0 \le I_{\mathsf{HDD-SW}}^{\mathsf{gmi}} \le I_{\mathsf{HdChaD-SW}} \le I_{\mathsf{SDD-SW}} \le \log_2 M$. Formalizes `binaryEntropy2` (`InformationTheory.binEntropy2`), the symbol-wise mismatched decoding metric $\mathrm{q}(\hat{x}, x)$ (Equation (3)) with full bidirectional Hamming-distance equivalence iff $0 < \epsilon < (M - 1)/M$, **Proposition 1** (Equation (4), $I_{\mathsf{HDD-SW}}^{\mathsf{gmi}} = \log_2 M - h_{\mathrm{b}}(\delta) - \delta \log_2(M - 1)$) together with every intermediate step of its proof and its `InformationTheory.mismatchedMutualInfo` link, and the Fano lower bound $I_{\mathsf{HDD-SW}}^{\mathsf{gmi}} \le I_{\mathsf{HdChaD-SW}}$.

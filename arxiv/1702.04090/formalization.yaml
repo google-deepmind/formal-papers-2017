@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1702.04090"
     source_category: "arxiv"
     arxiv: "1702.04090"
+    arxiv_version: "v2"
     submitted_date: "2017-02-14"
     updated_date: "2018-08-09"
 

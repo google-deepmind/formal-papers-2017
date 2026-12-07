@@ -1,19 +1,25 @@
 # Distributed Finite-Time Termination of Consensus in the Presence of Delays
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mangal Prakash, Saurav Talukdar, Sandeep Attree, Vikas Yadav, and
 Murti V. Salapaka, *Distributed Finite-Time Termination of Consensus in the Presence of Delays*
-(`arXiv:1701.00021v1`).
+(`arXiv:1701.00021v3`).
 
 ## Formalization Notes
 
-- **Section 3.B, Algorithm 1 (p. 5, lines 6–7 & 22–23), Theorem 3.2 (p. 6) & Section 4.A, Algorithm 2 (p. 7)** (`arXiv:1701.00021v1`, pp. 5–7, p. 14):
+- **Section 3.B, Algorithm 1 (p. 5, lines 6–7 & 22–23), Theorem 3.2 (p. 6) & Section 4.A, Algorithm 2 (p. 7)** (`arXiv:1701.00021v3`, pp. 5–7, p. 14):
   1. Algorithm 1 resets its `MXP`/`MNP` auxiliary variables at each epoch $\theta T^*$ from the instantaneous node states $z_i \leftarrow x_i(\theta T^*)$ and $y_i \leftarrow x_i(\theta T^*)$, so the resulting spread $\beta(\theta) = \max_i x_i(\theta T^*) - \min_i x_i(\theta T^*)$ does not account for delayed values $x_j(\theta T^* - r)$ ($1 \le r \le \bar{\tau}$) still in transit.
      - Consequently, under the literal instantaneous reset, Algorithm 1 can terminate prematurely with $\beta(\theta) < \rho$ while the consensus error $|x_i(T_c) - \alpha|$ and post-termination spread still greatly exceed $\rho$ (`algo1_instant_premature_termination_counterexample`: 2-node complete digraph, doubly stochastic $P = \bigl[\begin{smallmatrix} 1/3 & 2/3 \\ 2/3 & 1/3 \end{smallmatrix}\bigr]$, unit off-diagonal delay $\bar{\tau} = 1$, $T^* = 3$, constant pre-history $[100, -100]^\top$, $\alpha = 0$, $\rho = 8$; triggers at $j = 1, T_c = 6$ with instantaneous spread $200/27 < 8$ while $|x_0(6) - 0| = 19900/729 > 8$).
      - Similarly, for Algorithm 2 with zero pre-history (`zeroPastInit`), initial instantaneous spreads for $x(0)$ and $w(0) = \mathbf{1}$ can vanish at $j = 0$, triggering premature termination at $T_c = T^*$ while violating Appendix C Equations (35)–(36) (`algo2_instant_premature_termination_counterexample`: same network with $x_0 = [100, 100]^\top$, $\alpha_0 = 60$, $\sigma_0 = 3/5$, $\rho = 1/10$; triggers at $j = 0, T_c = 3$ while $|x_0(3) - 60| = 320/27 > 1/10$ and $|w_0(3) - 3/5| = 16/135 > 1/10$).
-     - **Formalization**: Initializing each epoch's `MXP` and `MNP` from the distributed local $\bar{\tau}$-horizon extrema `localHorizonMax` and `localHorizonMin` (Equations (2)–(3), already defined locally at every node) preserves the same reset period $T^*$ and yields $\bar{\alpha}(j) = M(j T^*)$, $\underline{\alpha}(j) = m(j T^*)$, and $\beta(j) = M(j T^*) - m(j T^*)$ (`algo1EpochMax_eq_horizonMax`, `algo1EpochMin_eq_horizonMin`, `algo1EpochSpread_eq_sub`). Combined with Lemma 3.1 / Lemma B.1, this certifies universal post-termination accuracy $|x_i(k') - \alpha| < \rho$ and $M(k') - m(k') < \rho$ for every termination time $T_c$ and all $k' \ge T_c$ (`algo1_termination_accuracy`, `theorem_3_2`, `theorem_3_2_timeVarying`), and couples Algorithm 2 termination directly to Appendix C's ratio-error bound (`algorithm_2_termination_accuracy`, `algorithm_2_finite_time_termination`, `algorithm_2_achieves_tolerance`).
+     - **Formalization**: Initializing each epoch's `MXP` and `MNP` from each node's own $\bar{\tau}$-horizon extrema `selfHorizonMax` and `selfHorizonMin` ($\max_{0 \le r \le \bar{\tau}} x_i(j T^* - r)$ and $\min_{0 \le r \le \bar{\tau}} x_i(j T^* - r)$, requiring zero instantaneous $r=0$ neighbor communication and yielding the same global extrema as `localHorizonMax`/`localHorizonMin` from Equations (2)–(3) via `algo1EpochMax_eq_localHorizon_init` and `algo1EpochMin_eq_localHorizon_init`) preserves the same reset period $T^*$ and yields $\bar{\alpha}(j) = M(j T^*)$, $\underline{\alpha}(j) = m(j T^*)$, and $\beta(j) = M(j T^*) - m(j T^*)$ (`algo1EpochMax_eq_horizonMax`, `algo1EpochMin_eq_horizonMin`, `algo1EpochSpread_eq_sub`). Combined with Lemma 3.1 / Lemma B.1, this certifies universal post-termination accuracy $|x_i(k') - \alpha| < \rho$ and $M(k') - m(k') < \rho$ for every termination time $T_c$ and all $k' \ge T_c$ (`algo1_termination_accuracy`, `theorem_3_2`, `theorem_3_2_timeVarying`), and couples Algorithm 2 termination directly to Appendix C's ratio-error bound (`algorithm_2_termination_accuracy`, `algorithm_2_finite_time_termination`, `algorithm_2_achieves_tolerance`).
   2. In Section 4.A (p. 6, col. 2), the paper chooses doubly stochastic weight matrices so that both Theorem 4.1 (column-stochastic) and Algorithm 1 (row-stochastic) apply simultaneously; the formalization reflects this explicitly via `IsAverageConsensusSetup`.
 
-- **Section 4.A, Eqs. (16)–(18) & Appendix C, Eqs. (34)–(36)** (`arXiv:1701.00021v1`, pp. 6–7, p. 14):
+- **Section 3.A, Equations (9)–(12) (p. 4) & Appendix B.A (p. 14)** (`arXiv:1701.00021v3`, pp. 4, 14):
+  1. In Equations (9) and (11), the printed hold index $k \bar{\tau} + l$ with $l \in \{k+1, \dots, k+\bar{\tau}\}$ is a typographical slip for $k \tilde{T} + l$ with $l \in \{1, \dots, \bar{\tau}\}$ (matching the prose immediately following (12)). In Equations (10) and (12), the printed state $z_m((k+1)\tilde{T}-(r+1))$ (resp. $y_m$) is a typographical slip for the neighbor state $z_j$ (cf. Algorithm 1, lines 13–14, and the proof of Lemma 3.5), and the indicator $I_{(k+1)\tilde{T}-r, mj}(r)$ selects the active delayed packet lag $r = \tau_{mj}(t)$ rather than multiplying negative states by $0$.
+  2. **Formalization**: `Defs.lean` defines both the epoch-canonical updates `mxpSeq`/`mnpSeq` and the explicit-delay updates `mxpDelayedSeq`/`mnpDelayedSeq` (evaluating neighbors at delayed step $t - \tau_{mj}(t)$ when $(\bar{\tau} + 1) \mid (t + 1)$). `MaxMinProtocol.lean` proves `mxpDelayedSeq_eq_mxpSeq` and `mnpDelayedSeq_eq_mnpSeq`: for any uniformly bounded fixed or time-varying link delays $\tau_{mj}(t) \le \bar{\tau}$, the explicit-delay sequences agree identically with `mxpSeq` and `mnpSeq` at every step $t$ and every vertex $m$ (and hence satisfy `lemma_3_5_a_delayed`, `lemma_3_5_b_delayed`, `algo1EpochMax_eq_delayed`, and `algo1EpochMin_eq_delayed`) because values remain constant within each $(\bar{\tau} + 1)$-step epoch.
+
+- **Section 4.A, Eqs. (16)–(18) & Appendix C, Eqs. (34)–(36)** (`arXiv:1701.00021v3`, pp. 6–7, p. 14):
   1. The two-sided ratio enclosure
      $$\frac{\tilde{\alpha} - \rho}{\tilde{\sigma} + \rho} \le c = \frac{\alpha}{\sigma} \le \frac{\tilde{\alpha} + \rho}{\tilde{\sigma} - \rho}$$
      and its rewritten percentage form in Equations (16)–(18) implicitly assume both $\rho < \tilde{\sigma}$ (so that $\tilde{\sigma} - \rho > 0$) and $\rho \le \tilde{\alpha}$ (equivalently $\tilde{\alpha} - \rho \ge 0$, ensuring $0 \le \alpha$ when deriving the cross-multiplied inequalities).
@@ -31,7 +37,7 @@ Murti V. Salapaka, *Distributed Finite-Time Termination of Consensus in the Pres
 - **Title**: *Distributed Finite-Time Termination of Consensus in the Presence of Delays*
 - **Author(s)**: Mangal Prakash, Saurav Talukdar, Sandeep Attree, Vikas Yadav, Murti V. Salapaka
 - **Copyright**: Copyright © 2017 Mangal Prakash, Saurav Talukdar, Sandeep Attree, Vikas Yadav, Murti V. Salapaka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1701.00021 (`arXiv:1701.00021v1`); arXiv math.OC (submitted 2016-12-30, posted 2017-06-21)
+- **Source**: https://arxiv.org/abs/1701.00021 (`arXiv:1701.00021v3`); arXiv math.OC (submitted 2016-12-30, posted 2017-06-21)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -47,15 +53,17 @@ Theorem 4.1.
   and B1–B4, fixed and time-varying bounded-delay consensus dynamics (Equations (1), (13)–(14),
   and (26)), ratio consensus (`ratioConsensusSeq`, Definition 2, Theorem 4.1), Lemmas 3.1–3.6,
   Lemmas B.1–B.3, Theorems 2.1, 3.1, 3.2, and 4.1, Corollaries 3.1–3.2, Remarks 1–4, finite-time
-  convergence of the Maximum and Minimum Consensus Protocols (`MXP` and `MNP`), horizon-initialized
-  Algorithm 1 and Algorithm 2 finite-time termination with universal post-termination accuracy,
-  the repaired universal average-consensus ratio deviation bound (`appendix_C_universal_bound`),
-  and the positive-regime Appendix C bounds (Equations (16)–(18) and (35)–(36)).
+  convergence of the Maximum and Minimum Consensus Protocols (`MXP` and `MNP`, in both
+  epoch-canonical and explicit-delay forms), self-horizon-initialized Algorithm 1 and Algorithm 2
+  finite-time termination with universal post-termination accuracy, the repaired universal
+  average-consensus ratio deviation bound (`appendix_C_universal_bound`), and the positive-regime
+  Appendix C bounds (Equations (16)–(18) and (35)–(36)).
 - **Formalization notes**: See `## Formalization Notes` above for the instantaneous-vs-horizon
   `MXP`/`MNP` reset analysis in Algorithms 1–2 (`algo1_instant_premature_termination_counterexample`,
-  `algo2_instant_premature_termination_counterexample`), the domain guards $\rho < \tilde{\sigma}$
-  and $\rho \le \tilde{\alpha}$ in Equations (16)–(18) / Appendix C, and the reversed sign in the
-  unnumbered display after Equation (18).
+  `algo2_instant_premature_termination_counterexample`), the explicit-delay equivalence for
+  Equations (9)–(12) (`mxpDelayedSeq_eq_mxpSeq`, `mnpDelayedSeq_eq_mnpSeq`), the domain guards
+  $\rho < \tilde{\sigma}$ and $\rho \le \tilde{\alpha}$ in Equations (16)–(18) / Appendix C, and
+  the reversed sign in the unnumbered display after Equation (18).
 - **Section 5**: Section 5.A's 4-node directed ring network (Figure 1(a)) and 5-node network
   (Figure 1(b)) are formalized with verified strong connectivity, graph diameters, doubly
   stochastic weight matrices, ratio consensus (`AchievesAverageConsensus`, exact limits), and
@@ -73,18 +81,18 @@ All declarations live in `namespace Papers.arxiv_1701_00021` across five modules
 - [`Defs.lean`](Papers/arxiv_1701_00021/Defs.lean): Network assumptions A1–A5 and B1–B4, delayed linear consensus
   trajectories (`delayedConsensusSeq`, `fixedDelayConsensusSeq`, `ratioConsensusSeq`), consensus
   and average-consensus predicates (Definitions 1 and 2), finite-horizon extrema (Equations
-  (2)–(5)), reset period $T^* = D(1 + \bar{\tau}) + \bar{\tau}$, `MXP`/`MNP` sequences (Equations
-  (9)–(12)), and horizon-initialized (plus literal instantaneous-reset) Algorithm 1 / Algorithm 2
+  (2)–(5), plus purely local `selfHorizonMax`/`selfHorizonMin`), reset period $T^* = D(1 + \bar{\tau}) + \bar{\tau}$, `MXP`/`MNP` sequences (Equations
+  (9)–(12), both `mxpSeq`/`mnpSeq` and explicit-delay `mxpDelayedSeq`/`mnpDelayedSeq`), and self-horizon-initialized (plus literal instantaneous-reset) Algorithm 1 / Algorithm 2
   termination criteria.
 - [`ConsensusBounds.lean`](Papers/arxiv_1701_00021/ConsensusBounds.lean): Horizon invariance and strict contraction bounds
   for time-varying and fixed delays (Lemmas B.1–B.3 and 3.1–3.3), Theorem 3.1, Corollaries
   3.1(a)–(b) and 3.2, geometric decay of the horizon spread, and an unconditional proof of
   Theorem 2.1.
 - [`MaxMinProtocol.lean`](Papers/arxiv_1701_00021/MaxMinProtocol.lean): Invariance and vertex persistence of initial
-  network extrema (Lemma 3.4), finite-time exact convergence of `MXP` and `MNP` in
+  network extrema (Lemma 3.4), extensional equivalence of explicit-delay and epoch-canonical `MXP`/`MNP` (`mxpDelayedSeq_eq_mxpSeq`, `mnpDelayedSeq_eq_mnpSeq`), finite-time exact convergence of `MXP` and `MNP` in
   $D(1 + \bar{\tau})$ steps (Lemma 3.5), and exact epoch evaluation identities for
-  horizon-initialized (`algo1EpochMax_eq_horizonMax`, `algo1EpochMin_eq_horizonMin`,
-  `algo1EpochSpread_eq_sub`) and instantaneous-reset Algorithm 1.
+  self-horizon-initialized (`algo1EpochMax_eq_horizonMax`, `algo1EpochMin_eq_horizonMin`,
+  `algo1EpochSpread_eq_sub`, `algo1EpochMax_eq_localHorizon_init`, `algo1EpochMax_eq_delayed`) and instantaneous-reset Algorithm 1.
 - [`FiniteTimeTermination.lean`](Papers/arxiv_1701_00021/FiniteTimeTermination.lean): Convergence of Algorithm 1 epoch
   bounds (Lemma 3.6), finite-time termination and universal post-termination accuracy of
   Algorithm 1 (`algo1_termination_accuracy`, `theorem_3_2`, Remark 4), instantaneous-reset

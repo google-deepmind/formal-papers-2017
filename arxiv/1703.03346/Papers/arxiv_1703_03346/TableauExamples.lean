@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mikkel Hansen, Kim Guldstrand Larsen, Radu Mardare, and Mathias Ruggaard Pedersen,
-"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v2),
+"Reasoning About Bounds in Weighted Transition Systems", arXiv:1703.03346 (v6),
 https://arxiv.org/abs/1703.03346 (Logical Methods in Computer Science 14(4:19), 2018,
 DOI: 10.23638/LMCS-14(4:19)2018). Original paper copyright (c) 2017-2018 the authors, licensed
 under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -16,7 +16,7 @@ public import Papers.arxiv_1703_03346.TableauDecider
 # Worked Tableau Examples and Section 5 Statement Discrepancy Witnesses
 
 This module formalizes the three worked tableau examples from Section 5 of *Reasoning About Bounds
-in Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v2`),
+in Weighted Transition Systems* (Hansen, Larsen, Mardare, and Pedersen, `arXiv:1703.03346v6`),
 together with formal counterexample witnesses documenting the statement discrepancies in the
 Section 5 minimality comprehension and the literal Table 2 `(mod)` rule.
 
@@ -56,7 +56,7 @@ Section 5 minimality comprehension and the literal Table 2 `(mod)` rule.
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:1703.03346v2`) (Section 5):
+- `paper.tex` (`arXiv:1703.03346v6`) (Section 5):
   - Example 5.1 (`paper.tex` lines 1717–1750): `modExFormulas`,
     `modChildNode_modEx_first`, `modChildNode_modEx_second`, `isValidModalCover_modEx`.
   - Example 5.9 and Figure 6 (`paper.tex` lines 2235–2274):

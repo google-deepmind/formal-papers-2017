@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Gil, Anton Petrunin, "Walks on
-   chains", arXiv:1701.00827 (v1), https://arxiv.org/abs/1701.00827v1. Public domain dedication
+   chains", arXiv:1701.00827 (v4), https://arxiv.org/abs/1701.00827v4. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -18,7 +18,7 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 
 This module formalizes the sections "Cheburator the Robot on a Long Table" ("Робот Чебуратор на
 длинном столе") and "Brownian Motion" ("Броуновское движение") from Gil and Petrunin's *Walks on
-chains* (`arXiv:1701.00827v1`).
+chains* (`arXiv:1701.00827v4`).
 
 First, we establish the discrete harmonic progression lemma `discreteHarmonic_segment_eq` on
 `{0, ..., m}` and apply it to `cheburatorKernel (i + j)` to prove that starting `i` steps from

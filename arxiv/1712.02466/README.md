@@ -1,7 +1,9 @@
-# Formalization of `arXiv:1712.02466v1`
+# Formalization of `arXiv:1712.02466v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 of Jingke Xu and Zhifang Zhang, *On Sub-Packetization and Access Number of
-Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers* (`arXiv:1712.02466v1`,
+Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers* (`arXiv:1712.02466v3`,
 `SCIS_coded_Scheme.tex`, DOI `10.1007/s11432-018-9538-4`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers* (`arXiv:1712
 - **Title**: *On Sub-Packetization and Access Number of Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers*
 - **Author(s)**: Jingke Xu, Zhifang Zhang
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/1712.02466 (`arXiv:1712.02466v1`); DOI: https://doi.org/10.1007/s11432-018-9538-4; SCIENCE CHINA Information Sciences (2018) 61: 100306
+- **Source**: https://arxiv.org/abs/1712.02466 (`arXiv:1712.02466v3`); DOI: https://doi.org/10.1007/s11432-018-9538-4; SCIENCE CHINA Information Sciences (2018) 61: 100306
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -18,7 +20,7 @@ Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers* (`arXiv:1712
 
 - Every definition, construction, lemma, proposition, theorem, corollary, and explicit example
   (including the inline TikZ query tables in Figures 1–4, parameter Tables 1–3, and Algorithm 1)
-  in the compiled paper `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`) is formalized in Lean 4
+  in the compiled paper `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`) is formalized in Lean 4
   inside `namespace Papers.arxiv_1712_02466`.
 - All proofs use only standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with
   zero `sorry`s and zero external axioms (`Lemma 6`, which in the paper cites `[Zhang&Xu17]`, is
@@ -33,12 +35,12 @@ Capacity-Achieving PIR Schemes for MDS Coded Non-Colluding Servers* (`arXiv:1712
 
 ## Formalization Notes
 
-The following two auxiliary statements in `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`) omit
+The following two auxiliary statements in `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`) omit
 boundary hypotheses that are implicitly used in their proofs, and admit sharp repairs under which
 all downstream results (`Theorem 2`, `Theorem 3`, and `Corollary 1`) hold:
 
 1. **Missing nonemptiness hypothesis in `Lemma 5` (Eq. (21), `SCIS_coded_Scheme.tex:263-268`,
-   `arXiv:1712.02466v1`)**
+   `arXiv:1712.02466v3`)**
    - *Source statement*: For any capacity-achieving coded PIR scheme, any $\theta \in [M]$, any
      $\Lambda \subseteq [M]$, and any $\Gamma \subseteq [N]$ with $|\Gamma| = K$, if
      $\theta \notin \Lambda$, then
@@ -57,7 +59,7 @@ all downstream results (`Theorem 2`, `Theorem 3`, and `Corollary 1`) hold:
      $M \ge 2$).
 
 2. **Missing $M \ge 2$ hypothesis in `Proposition 2`, Eq. (26) (`SCIS_coded_Scheme.tex:321-334`,
-   `arXiv:1712.02466v1`)**
+   `arXiv:1712.02466v3`)**
    - *Source statement*: For a linear capacity-achieving coded PIR scheme (with standing
      hypotheses $M \ge 1$ and $1 \le K \le N$), any $\theta \in [M]$, and any $\Gamma \subseteq [N]$
      with $|\Gamma| = K$,

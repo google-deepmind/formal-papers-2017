@@ -1,13 +1,16 @@
 module
 
+public import Mathlib.Analysis.Normed.Operator.Extend
 public import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
-public import Papers.arxiv_1711_05418.SchattenCriteria
+public import TauCeti.Analysis.OperatorIdeal.Family.Schatten
+public import TauCeti.Analysis.OperatorIdeal.Nuclear.Basic
 
+import PaperLib.Analysis.OperatorIdeal.NuclearTraceClass
+import Papers.arxiv_1711_05418.SchattenCriteria
 import PaperLib.Analysis.GammaRadonifying.SchattenAnalyticFamily
 import PaperLib.Analysis.OperatorIdeal.PartialTrace
 import PaperLib.Analysis.OperatorIdeal.RussoHausdorffYoung
 import Mathlib.Analysis.Complex.Hadamard
-import Mathlib.Analysis.Normed.Operator.Extend
 import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Positive
 
 /-!
@@ -29,7 +32,8 @@ and lower-semicontinuity transfer of Schatten norm bounds, proved under standard
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Sections 4.1 and 4.2 (`\label{th.estmh3}`, `\label{cr.sp}`).
+(`arXiv:1711.05418v1`), Sections 4.1 and 4.2 (Theorem 4.3 at `main.tex:1067-1073` and
+Corollary 4.7 at `main.tex:1175-1180`).
 -/
 
 public section

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 Formalization of the main syntactic closure and characterization theorem in Section 4 (*Closed upper
 sets*, lines 860–973) of Hans-Jürgen Bandelt and Maurice Pouzet, *A syntactic approach to the
 MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$*
-(`arXiv:1712.08516v1`), establishing:
+(`arXiv:1712.08516v2`), establishing:
 
 1. **Coincidence of MacNeille and syntactic upper closures on finite nonempty word sets**: when the
    partially ordered alphabet $\Lambda$ is a conditional meet-semilattice in which every pair of
@@ -47,7 +47,7 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Section 4, Theorem 4.4 (lines 860–973):
+- `arXiv:1712.08516v2`, Section 4, Theorem 4.4 (lines 860–973):
   `FreeOrderedMonoid.isMacNeilleClosedUpper_syntacticClosure_finset`,
   `FreeOrderedMonoid.isMacNeilleClosedUpper_syntacticClosure_of_finite`,
   `FreeOrderedMonoid.macNeilleUpperClosure_eq_syntacticClosure_finset`,

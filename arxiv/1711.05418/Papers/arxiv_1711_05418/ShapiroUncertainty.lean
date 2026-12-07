@@ -4,6 +4,7 @@ public import Papers.arxiv_1711_05418.PhaseSpaceOperator
 public import Papers.arxiv_1711_05418.GapUncertainty
 public import Papers.arxiv_1711_05418.UncertaintyL2
 
+import Papers.arxiv_1711_05418.SchattenCriteria
 import TauCeti.Analysis.OperatorIdeal.Nuclear.Basic
 
 /-!
@@ -37,8 +38,10 @@ standard Lean axioms:
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Theorem A (Section 1), Section 5.1, and Section 5.2 (`\label{th1}`,
-`\label{eqth1}`, `\label{cor2}`, `\label{corexisj}`, `\label{eqcorexisj}`, `\label{eq.stronsum}`).
+(`arXiv:1711.05418v1`), Theorem A (`main.tex:310-325`), Section 5.1 (`main.tex:1415-1422`), and
+Section 5.2 (Theorem 5.7 `main.tex:1513-1519`, Corollary 5.8 `main.tex:1532-1540`, Corollary 5.9
+`main.tex:1574-1580`, Theorem 5.10 `main.tex:1583-1590`, Corollary 5.11 `main.tex:1642-1653`, and
+Theorem 5.13 `main.tex:1697-1702`).
 -/
 
 public section
@@ -231,7 +234,7 @@ theorem mem_L2PhaseSpaceSet_of_mem_span_eigenfunctions
 
 /-! ### 2. Theorem 5.7: Finite Dimensionality in $L^2(\varepsilon_1, \varepsilon_2, S, F)$ -/
 
-/-- Theorem 5.7 (`\label{th1}`, `\label{eqth1}`): if $\{f_n\}_{n=1}^N$ ($N \ge 1$) is an
+/-- Theorem 5.7 (`main.tex:1513-1519`): if $\{f_n\}_{n=1}^N$ ($N \ge 1$) is an
 orthonormal system in $L^2(\varepsilon_1, \varepsilon_2, S, F)$ with $0 < \varepsilon_1 < 1$ and
 $2\varepsilon_1 + \varepsilon_2 < 1$, then $N < c_{\mathcal{K}}^2 \mu(S)\mu(F) /
 (1 - 2\varepsilon_1 - \varepsilon_2)$. -/
@@ -291,7 +294,7 @@ theorem not_orthonormal_seq_mem_L2LocalizedSet
 
 /-! ### 3. Corollary 5.8: Finite Dimensionality for Uniformly Bounded Dispersions -/
 
-/-- Corollary 5.8, localization step (`\label{cor2}`): if $\|f\|_{2,\mu} = 1$,
+/-- Corollary 5.8, localization step (`main.tex:1532-1555`): if $\|f\|_{2,\mu} = 1$,
 $\||x|^s f\|_{2,\mu}^{1/s} \le A_1$, and $\||\xi|^s \mathcal{T} f\|_{2,\mu}^{1/s} \le A_2$,
 then $f \in L^2(\tfrac{1}{4}, \tfrac{1}{4}, B_{4^{1/s} A_1}, B_{4^{1/s} A_2})$. -/
 theorem mem_L2LocalizedSet_of_weightedL2ENorm_le
@@ -329,7 +332,7 @@ theorem mem_L2LocalizedSet_of_weightedL2ENorm_le
   rw [T.isEpsBandlimited_iff_transform_isEpsConcentrated]
   exact hstep hA₂ (by rw [T.transform.norm_map, hf]) hw₂
 
-/-- Corollary 5.8 (`\label{cor2}`): for every $s > 0$, there exists $C > 0$ depending only on
+/-- Corollary 5.8 (`main.tex:1532-1540`): for every $s > 0$, there exists $C > 0$ depending only on
 $\mathcal{T}$ and $s$ such that any orthonormal system $\{f_n\}_{n=1}^N$ satisfying
 $\||x|^s f_n\|_{2,\mu}^{1/s} \le A_1$ and $\||\xi|^s \mathcal{T} f_n\|_{2,\mu}^{1/s} \le A_2$
 has $N \le C (A_1 A_2)^{2a}$. -/
@@ -362,7 +365,7 @@ theorem card_le_of_orthonormal_weightedL2ENorm_le {s : ℝ} (hs : 0 < s) :
 
 /-! ### 4. Corollary 5.9 and Theorem 5.10 / Theorem A(1) -/
 
-/-- Corollary 5.9 (`\label{corexisj}`, `\label{eqcorexisj}`), uniform unit-vector form: for every
+/-- Corollary 5.9 (`main.tex:1574-1580`), uniform unit-vector form: for every
 $s > 0$, there exists $j_0 \in \mathbb{Z}$ depending only on $\mathcal{T}$ and $s$ such that
 $\max(\||x|^s f\|_{2,\mu}, \||\xi|^s \mathcal{T} f\|_{2,\mu}) \ge 2^{s(j_0 - 1)}$ for every
 unit vector $f \in L^2(\Omega, \mu)$. -/
@@ -395,7 +398,7 @@ theorem exists_int_le_max_weightedL2ENorm {s : ℝ} (hs : 0 < s) :
       rw [← Real.rpow_natCast ((2 : ℝ) ^ s) k, ← Real.rpow_mul zero_le_two, mul_comm s (k : ℝ)]))
   exact le_trans (le_of_eq (by congr 1; push_cast; ring)) hk_lt.le
 
-/-- Corollary 5.9 (`\label{corexisj}`, `\label{eqcorexisj}`), orthonormal sequence form. -/
+/-- Corollary 5.9 (`main.tex:1574-1580`), orthonormal sequence form. -/
 theorem exists_int_le_max_weightedL2ENorm_orthonormal {s : ℝ} (hs : 0 < s) :
     ∃ j₀ : ℤ, ∀ (f : ℕ → Lp ℂ 2 T.hcm.measure), Orthonormal ℂ f → ∀ n,
       ENNReal.ofReal ((2 : ℝ) ^ (s * ((j₀ : ℝ) - 1))) ≤
@@ -404,9 +407,10 @@ theorem exists_int_le_max_weightedL2ENorm_orthonormal {s : ℝ} (hs : 0 < s) :
   let ⟨j₀, hj₀⟩ := T.exists_int_le_max_weightedL2ENorm hs
   ⟨j₀, fun f hf n ↦ hj₀ (f n) (hf.1 n)⟩
 
-/-- Theorem 5.10 / Theorem A(1) (`\label{eqshapiroint}`): for every $s > 0$, there exists $C > 0$
-such that for any orthonormal sequence $\{f_n\}_{n \in \mathbb{N}}$ in $L^2(\Omega, \mu)$ and any
-$N \ge 1$, $\sum_{n < N} (\||x|^s f_n\|_{2,\mu}^2 + \||\xi|^s \mathcal{T} f_n\|_{2,\mu}^2) \ge
+/-- Theorem 5.10 / Theorem A(1) (Eq. `(1.11)`, `main.tex:310-318`, `main.tex:1583-1590`): for every
+$s > 0$, there exists $C > 0$ such that for any orthonormal sequence $\{f_n\}_{n \in \mathbb{N}}$ in
+$L^2(\Omega, \mu)$ and any $N \ge 1$,
+$\sum_{n < N} (\||x|^s f_n\|_{2,\mu}^2 + \||\xi|^s \mathcal{T} f_n\|_{2,\mu}^2) \ge
 C N^{1 + s/(2a)}$. -/
 theorem shapiro_sum_dispersion_ge {s : ℝ} (hs : 0 < s) :
     ∃ C > 0, ∀ (f : ℕ → Lp ℂ 2 T.hcm.measure), Orthonormal ℂ f → ∀ (N : ℕ), 1 ≤ N →
@@ -510,7 +514,7 @@ theorem shapiro_sup_max_dispersion_ge {s : ℝ} (hs : 0 < s) :
   exact (ENNReal.mul_le_mul_iff_right (ENNReal.ofReal_pos.mpr (by positivity)).ne'
     ENNReal.ofReal_ne_top).mp (hlhs ▸ (hsum f hf N hN).trans hsum_le)
 
-/-- Corollary 5.11 (`\label{eq.stronsum}`): for any orthonormal sequence
+/-- Corollary 5.11 (`main.tex:1642-1653`): for any orthonormal sequence
 $\{f_n\}_{n \in \mathbb{N}}$ in $L^2(\Omega, \mu)$ and $s > 0$,
 $\sup_n (\||x|^s f_n\|_{2,\mu}^2 + \||\xi|^s \mathcal{T} f_n\|_{2,\mu}^2) = \infty$. -/
 theorem shapiro_iSup_add_dispersion_eq_top {s : ℝ} (hs : 0 < s)
@@ -530,8 +534,8 @@ theorem shapiro_iSup_add_dispersion_eq_top {s : ℝ} (hs : 0 < s)
 
 /-! ### 6. Theorem 5.13 / Theorem A(2): Strong Uncertainty for Orthonormal Bases -/
 
-/-- Theorem 5.13 / Theorem A(2) (`\label{eqshapiroint2}`): for any orthonormal basis
-$\{b_n\}_{n \in \mathbb{N}}$ of $L^2(\Omega, \mu)$ and any $s > 0$,
+/-- Theorem 5.13 / Theorem A(2) (Eq. `(1.12)`, `main.tex:319-325`, `main.tex:1697-1702`): for any
+orthonormal basis $\{b_n\}_{n \in \mathbb{N}}$ of $L^2(\Omega, \mu)$ and any $s > 0$,
 $\sup_n (\||x|^s b_n\|_{2,\mu}\,\||\xi|^s \mathcal{T} b_n\|_{2,\mu}) = \infty$. -/
 theorem shapiro_iSup_mul_dispersion_eq_top {s : ℝ} (hs : 0 < s)
     (b : HilbertBasis ℕ ℂ (Lp ℂ 2 T.hcm.measure)) :
@@ -773,9 +777,8 @@ theorem euclidean_phaseSpace_joint_witness (d : ℕ) [NeZero d] :
     have hnucl := T.toReal_nuclearENorm_phaseSpaceOp_eq_sq_schatten_two measurableSet_closedBall
       measurableSet_closedBall hB₁_fin hB₁_fin
     have htr_hs := sq_toReal_gauge_schatten_two_eq_re_operatorTrace_adjoint_comp
-      (T.freqLimitingOp B₁ measurableSet_closedBall ∘L
-        timeLimitingOp T.hcm.measure B₁ measurableSet_closedBall)
-    dsimp only [B₁] at htr_hs
+      (T.isHilbertSchmidt_freqLimitingOp_comp_timeLimitingOp
+        measurableSet_closedBall measurableSet_closedBall hB₁_fin.ne hB₁_fin.ne)
     rw [← T.phaseSpaceOp_eq_adjoint_comp _ _ measurableSet_closedBall measurableSet_closedBall,
       ← hnucl, RCLike.re_eq_complex_re] at htr_hs
     rw [hL0, ContinuousLinearMap.nuclearENorm_zero, ENNReal.toReal_zero] at htr_hs

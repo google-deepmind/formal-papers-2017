@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arezoo Khatibi, Omid Khatibi, "Criteria for
-   the Application of Double Exponential Transformation", arXiv:1704.05752 (v1),
+   the Application of Double Exponential Transformation", arXiv:1704.05752 (v2),
    https://arxiv.org/abs/1704.05752. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -39,7 +39,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes the Ooura–Mori double-exponential coordinate transformation
 $\varphi_k : \mathbb{R} \to (0, \infty)$ used in Section 5 of Arezoo Khatibi and Omid Khatibi,
-*Criteria for the Application of Double Exponential Transformation* (`arXiv:1704.05752v1`),
+*Criteria for the Application of Double Exponential Transformation* (`arXiv:1704.05752v2`),
 together with its global real-analyticity and smoothness, positivity, asymptotic expansion
 $\varphi_k(t) - t \to 0$ as $t \to +\infty$, double-exponential derivative decay
 $|\varphi_k'(t)| = O(\exp(-c e^{-t}))$ for $0 < c < k / 2$ as $t \to -\infty$ and sharpness at

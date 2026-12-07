@@ -1,5 +1,7 @@
 # Monomial Ideals of Weighted Oriented Graphs (`arXiv:1710.03785v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Monomial ideals of weighted oriented graphs* by Yuriko Pitones, Enrique
 Reyes, and Jonathan Toledo (`arXiv:1710.03785v1`; *Electron. J. Combin.* 26 (2019), no. 3,
 Paper 3.44).

@@ -1,15 +1,17 @@
 # Two-Stage Robust Optimization for the Orienteering Problem with Stochastic Weights
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the deterministic, recourse, static robust, and two-stage robust
 orienteering models and equivalence theorems from Ke Shang, Felix T. S. Chan, Stephen Karungaru,
 Kenji Terada, Zuren Feng, and Liangjun Ke, *Two-stage robust optimization for orienteering problem
-with stochastic weights* (`arXiv:1701.00090v1`).
+with stochastic weights* (`arXiv:1701.00090v3`).
 
 ## Formalization Notes
 
 Source: Ke Shang, Felix T. S. Chan, Stephen Karungaru, Kenji Terada, Zuren Feng, and Liangjun Ke,
 *Two-stage robust optimization for orienteering problem with stochastic weights*,
-`2ro.tex` (`arXiv:1701.00090v1`).
+`2ro.tex` (`arXiv:1701.00090v3`).
 
 Two statement discrepancies appear in the Backward Checking pseudocode of Section 3.2
 (Algorithm 2, lines 263–289 of `2ro.tex`) relative to the `Recourse-Concurrent` MILP
@@ -19,7 +21,7 @@ Two statement discrepancies appear in the Backward Checking pseudocode of Sectio
 
 ### 1. Realized Final Return Arc Shorter Than Expected Return (Algorithm 2, lines 272–286)
 
-- **Source location**: `arXiv:1701.00090v1`, Section 3.2, Algorithm 2 (lines 272–286 of `2ro.tex`).
+- **Source location**: `arXiv:1701.00090v3`, Section 3.2, Algorithm 2 (lines 272–286 of `2ro.tex`).
 - **Note**: For a tour $(v_0, v_1, \dots, v_n, v_0)$ with $n \ge 2$, Algorithm 2 starts its
   backward scan at $k = n$ by testing
   $\mathrm{dist}(v_0, \dots, v_n) + \bar{d}_{v_n v_0} \le L$ (using the expected return weight
@@ -46,7 +48,7 @@ Two statement discrepancies appear in the Backward Checking pseudocode of Sectio
 
 ### 2. Single-Customer Tours With Budget Violation (Algorithm 2, lines 279–285)
 
-- **Source location**: `arXiv:1701.00090v1`, Section 3.2, Algorithm 2 (lines 279–285 of `2ro.tex`).
+- **Source location**: `arXiv:1701.00090v3`, Section 3.2, Algorithm 2 (lines 279–285 of `2ro.tex`).
 - **Note**: For a single-customer tour $(v_0, v_1, v_0)$ ($n = 1$), when both
   $d_{v_0 v_1} + \bar{d}_{v_1 v_0} > L$ and $d_{v_0 v_1} + d_{v_1 v_0} > L$, cancelling all arcs
   is the only feasible recourse in `Recourse-Concurrent`, giving $RC(\mathbf{x}, \mathbf{d}) =
@@ -89,7 +91,7 @@ Two statement discrepancies appear in the Backward Checking pseudocode of Sectio
   Zuren Feng, and Liangjun Ke (submitted 2016-12-31, announced 2017; retained under CC BY 4.0; no
   separate copyright notice is embedded in `2ro.tex`)
 - **Source**: [https://arxiv.org/abs/1701.00090](https://arxiv.org/abs/1701.00090)
-  (`arXiv:1701.00090v1`, `2ro.tex`; no DOI supplied)
+  (`arXiv:1701.00090v3`, `2ro.tex`; no DOI supplied)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) —
   canonical URL [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/),
   legal code
@@ -99,7 +101,7 @@ Two statement discrepancies appear in the Backward Checking pseudocode of Sectio
   ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Adaptation & Modification Notice**: This Lean 4 formalization (`Papers/arxiv_1701_00090.lean`,
   `Papers/arxiv_1701_00090/*.lean`, and `README.md`) is an AI-generated adapted work
-  translating the definitions, models, and proofs of `arXiv:1701.00090v1` into Lean 4 (Lean code
+  translating the definitions, models, and proofs of `arXiv:1701.00090v3` into Lean 4 (Lean code
   licensed under Apache-2.0, retaining CC BY 4.0 attribution to the source preprint).
 - **Non-Endorsement**: No endorsement by the original authors or arXiv is implied.
 

@@ -52,7 +52,7 @@ and polynomial affine-linear point vector fields `AffinePointVF` with coefficien
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
@@ -93,15 +93,15 @@ def toFun (X : PointVectorField) (p : (Fin 4 → ℝ) × ℝ) : (Fin 4 → ℝ) 
   (fun i ↦ X.ξ i p.1 p.2, X.η p.1 p.2)
 
 theorem toFun_def (X : PointVectorField) (p : (Fin 4 → ℝ) × ℝ) :
-    X.toFun p = (fun i ↦ X.ξ i p.1 p.2, X.η p.1 p.2) := rfl
+    X.toFun p = (fun i ↦ X.ξ i p.1 p.2, X.η p.1 p.2) := by rfl
 
 @[simp]
 theorem toFun_fst (X : PointVectorField) (p : (Fin 4 → ℝ) × ℝ) (i : Fin 4) :
-    (X.toFun p).1 i = X.ξ i p.1 p.2 := rfl
+    (X.toFun p).1 i = X.ξ i p.1 p.2 := by rfl
 
 @[simp]
 theorem toFun_snd (X : PointVectorField) (p : (Fin 4 → ℝ) × ℝ) :
-    (X.toFun p).2 = X.η p.1 p.2 := rfl
+    (X.toFun p).2 = X.η p.1 p.2 := by rfl
 
 /-- Smoothness of `PointVectorField.toFun`. -/
 theorem contDiff_toFun (X : PointVectorField) : ContDiff ℝ ∞ X.toFun :=
@@ -135,41 +135,41 @@ instance : SMul ℝ PointVectorField :=
     fun i ↦ contDiff_const.mul (X.contDiff_ξ i), contDiff_const.mul X.contDiff_η⟩⟩
 
 @[simp]
-theorem zero_ξ (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) : (0 : PointVectorField).ξ i x u = 0 := rfl
+theorem zero_ξ (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) : (0 : PointVectorField).ξ i x u = 0 := by rfl
 
 @[simp]
-theorem zero_η (x : Fin 4 → ℝ) (u : ℝ) : (0 : PointVectorField).η x u = 0 := rfl
+theorem zero_η (x : Fin 4 → ℝ) (u : ℝ) : (0 : PointVectorField).η x u = 0 := by rfl
 
 @[simp]
 theorem add_ξ (X Y : PointVectorField) (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X + Y).ξ i x u = X.ξ i x u + Y.ξ i x u := rfl
+    (X + Y).ξ i x u = X.ξ i x u + Y.ξ i x u := by rfl
 
 @[simp]
 theorem add_η (X Y : PointVectorField) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X + Y).η x u = X.η x u + Y.η x u := rfl
+    (X + Y).η x u = X.η x u + Y.η x u := by rfl
 
 @[simp]
 theorem neg_ξ (X : PointVectorField) (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) :
-    (-X).ξ i x u = -X.ξ i x u := rfl
+    (-X).ξ i x u = -X.ξ i x u := by rfl
 
 @[simp]
-theorem neg_η (X : PointVectorField) (x : Fin 4 → ℝ) (u : ℝ) : (-X).η x u = -X.η x u := rfl
+theorem neg_η (X : PointVectorField) (x : Fin 4 → ℝ) (u : ℝ) : (-X).η x u = -X.η x u := by rfl
 
 @[simp]
 theorem sub_ξ (X Y : PointVectorField) (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X - Y).ξ i x u = X.ξ i x u - Y.ξ i x u := rfl
+    (X - Y).ξ i x u = X.ξ i x u - Y.ξ i x u := by rfl
 
 @[simp]
 theorem sub_η (X Y : PointVectorField) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X - Y).η x u = X.η x u - Y.η x u := rfl
+    (X - Y).η x u = X.η x u - Y.η x u := by rfl
 
 @[simp]
 theorem smul_ξ (c : ℝ) (X : PointVectorField) (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) :
-    (c • X).ξ i x u = c * X.ξ i x u := rfl
+    (c • X).ξ i x u = c * X.ξ i x u := by rfl
 
 @[simp]
 theorem smul_η (c : ℝ) (X : PointVectorField) (x : Fin 4 → ℝ) (u : ℝ) :
-    (c • X).η x u = c * X.η x u := rfl
+    (c • X).η x u = c * X.η x u := by rfl
 
 instance : AddCommGroup PointVectorField where
   add_assoc _ _ _ := by ext <;> simp [add_assoc]
@@ -190,19 +190,19 @@ instance : Module ℝ PointVectorField where
   zero_smul _ := by ext <;> simp
 
 @[simp]
-theorem toFun_zero : (0 : PointVectorField).toFun = 0 := rfl
+theorem toFun_zero : (0 : PointVectorField).toFun = 0 := by rfl
 
 @[simp]
-theorem toFun_add (X Y : PointVectorField) : (X + Y).toFun = X.toFun + Y.toFun := rfl
+theorem toFun_add (X Y : PointVectorField) : (X + Y).toFun = X.toFun + Y.toFun := by rfl
 
 @[simp]
-theorem toFun_neg (X : PointVectorField) : (-X).toFun = -X.toFun := rfl
+theorem toFun_neg (X : PointVectorField) : (-X).toFun = -X.toFun := by rfl
 
 @[simp]
-theorem toFun_sub (X Y : PointVectorField) : (X - Y).toFun = X.toFun - Y.toFun := rfl
+theorem toFun_sub (X Y : PointVectorField) : (X - Y).toFun = X.toFun - Y.toFun := by rfl
 
 @[simp]
-theorem toFun_smul (c : ℝ) (X : PointVectorField) : (c • X).toFun = c • X.toFun := rfl
+theorem toFun_smul (c : ℝ) (X : PointVectorField) : (c • X).toFun = c • X.toFun := by rfl
 
 /-- The Lie bracket `[X, Y]` of smooth point vector fields via `VectorField.lieBracket ℝ`. -/
 instance : Bracket PointVectorField PointVectorField where
@@ -299,28 +299,28 @@ instance : Sub AffinePointVF := ⟨fun X Y ↦ ⟨X.ξ - Y.ξ, X.f - Y.f⟩⟩
 instance : SMul ℝ AffinePointVF := ⟨fun c X ↦ ⟨c • X.ξ, c • X.f⟩⟩
 
 @[simp]
-theorem zero_ξ (i : Fin 4) : (0 : AffinePointVF).ξ i = 0 := rfl
+theorem zero_ξ (i : Fin 4) : (0 : AffinePointVF).ξ i = 0 := by rfl
 
 @[simp]
-theorem zero_f : (0 : AffinePointVF).f = 0 := rfl
+theorem zero_f : (0 : AffinePointVF).f = 0 := by rfl
 
 @[simp]
-theorem add_ξ (X Y : AffinePointVF) (i : Fin 4) : (X + Y).ξ i = X.ξ i + Y.ξ i := rfl
+theorem add_ξ (X Y : AffinePointVF) (i : Fin 4) : (X + Y).ξ i = X.ξ i + Y.ξ i := by rfl
 
 @[simp]
-theorem add_f (X Y : AffinePointVF) : (X + Y).f = X.f + Y.f := rfl
+theorem add_f (X Y : AffinePointVF) : (X + Y).f = X.f + Y.f := by rfl
 
 @[simp]
-theorem neg_ξ (X : AffinePointVF) (i : Fin 4) : (-X).ξ i = -X.ξ i := rfl
+theorem neg_ξ (X : AffinePointVF) (i : Fin 4) : (-X).ξ i = -X.ξ i := by rfl
 
 @[simp]
-theorem neg_f (X : AffinePointVF) : (-X).f = -X.f := rfl
+theorem neg_f (X : AffinePointVF) : (-X).f = -X.f := by rfl
 
 @[simp]
-theorem sub_ξ (X Y : AffinePointVF) (i : Fin 4) : (X - Y).ξ i = X.ξ i - Y.ξ i := rfl
+theorem sub_ξ (X Y : AffinePointVF) (i : Fin 4) : (X - Y).ξ i = X.ξ i - Y.ξ i := by rfl
 
 @[simp]
-theorem sub_f (X Y : AffinePointVF) : (X - Y).f = X.f - Y.f := rfl
+theorem sub_f (X Y : AffinePointVF) : (X - Y).f = X.f - Y.f := by rfl
 
 @[simp]
 theorem smul_ξ (c : ℝ) (X : AffinePointVF) (i : Fin 4) :
@@ -400,17 +400,17 @@ theorem toPointVectorField_def (X : AffinePointVF) :
         η := fun x u ↦ MvPolynomial.eval x X.f * u
         contDiff_ξ := fun i ↦ (contDiff_mvPolynomial_eval (X.ξ i)).comp contDiff_fst
         contDiff_η := ((contDiff_mvPolynomial_eval X.f).comp contDiff_fst).mul contDiff_snd } :=
-  rfl
+  by rfl
 
 instance : Coe AffinePointVF PointVectorField := ⟨toPointVectorField⟩
 
 @[simp]
 theorem toPointVectorField_ξ (X : AffinePointVF) (i : Fin 4) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X : PointVectorField).ξ i x u = MvPolynomial.eval x (X.ξ i) := rfl
+    (X : PointVectorField).ξ i x u = MvPolynomial.eval x (X.ξ i) := by rfl
 
 @[simp]
 theorem toPointVectorField_η (X : AffinePointVF) (x : Fin 4 → ℝ) (u : ℝ) :
-    (X : PointVectorField).η x u = MvPolynomial.eval x X.f * u := rfl
+    (X : PointVectorField).η x u = MvPolynomial.eval x X.f * u := by rfl
 
 /-- Injectivity of the coercion `AffinePointVF → PointVectorField`. -/
 theorem toPointVectorField_injective : Function.Injective toPointVectorField := by
@@ -503,13 +503,14 @@ instance : LieAlgebra ℝ AffinePointVF where
       toPointVectorField_smul, toPointVectorField_bracket]
 
 /-- Canonical Lie algebra embedding `AffinePointVF →ₗ⁅ℝ⁆ PointVectorField`. -/
+@[expose]
 def toLieHom : AffinePointVF →ₗ⁅ℝ⁆ PointVectorField where
   toFun := toPointVectorField
   map_add' := toPointVectorField_add
   map_smul' := toPointVectorField_smul
   map_lie' := @toPointVectorField_bracket
 
-theorem toLieHom_def : (toLieHom : AffinePointVF → PointVectorField) = toPointVectorField := rfl
+theorem toLieHom_def : (toLieHom : AffinePointVF → PointVectorField) = toPointVectorField := by rfl
 
 /-- Injectivity of `AffinePointVF.toLieHom`. -/
 theorem toLieHom_injective : Function.Injective toLieHom := fun _ _ h ↦

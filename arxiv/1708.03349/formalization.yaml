@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-1708.03349"
-  description: "Lean 4 formalization of \"Another super-identity equivalent to the Hom-Malcev super-identity\" (arXiv:1708.03349v1)."
+  description: "Lean 4 formalization of \"Another super-identity equivalent to the Hom-Malcev super-identity\" (arXiv:1708.03349v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/1708.03349"
     source_category: "arxiv"
     arxiv: "1708.03349"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2017-08-10"
     updated_date: "2018-05-20"
 

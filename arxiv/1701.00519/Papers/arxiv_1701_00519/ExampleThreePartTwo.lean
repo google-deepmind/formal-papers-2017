@@ -19,9 +19,9 @@ import Mathlib.Tactic
 /-!
 # Example 3.3 (Part II): Continuity, Metrizability, and Non-Convergent Picard Orbits
 
-This module completes the formalization of Example 3.3 (`\label{E3.3}`, lines 730–757) from
-Mitrofan M. Choban and Vasile Berinde, *Two open problems in the fixed point theory of
-contractive type mappings on first-countable quasimetric spaces* (`arXiv:1701.00519v1`),
+This module completes the formalization of Example 3.3 (`main.tex`, lines 730–757) from
+Mitrofan M. Choban and Vasile Berinde, *Two open problems in the fixed point theory of contractive
+type mappings on first-countable quasimetric spaces* (`arXiv:1701.00519v1`),
 verified under standard Lean axioms.
 
 ## Main declarations
@@ -41,8 +41,7 @@ verified under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex`, Example 3.3 (`\label{E3.3}`, Properties 3–8,
-  lines 730–757).
+- `main.tex`, Example 3.3 (Properties 3–8, lines 730–757).
 -/
 
 public section
@@ -186,7 +185,7 @@ private lemma harmonicPartial_succ_shift_lt {a b : ℕ} (hab : a < b) :
     inv_strictAnti₀ (by positivity) (by exact_mod_cast (by omega : a + 1 < b + 1))
   linarith
 
-/-- **Property 3** of Example 3.3 (`\label{E3.3}`, lines 730–734): $\varphi$ is
+/-- **Property 3** of Example 3.3 (`main.tex`, lines 730–734): $\varphi$ is
 $\mathcal{T}(d)$-continuous, $2$-Lipschitzian, and strictly contractive on $\mathbb{N}_+$
 whenever $d(\varphi(x), \varphi(y)) < 1$ (and nonexpansive everywhere on $\mathbb{N}_+$). -/
 theorem ex33_property_3 :
@@ -252,7 +251,7 @@ theorem ex33_property_3 :
         · linarith [hnonexp a b hab, ex33Dist_nonneg (Sum.inr a) (Sum.inr b)]
   exact ⟨hlip.continuous_weakMetricTopology ex33Dist_isHDistance.isDistance, hlip, hnonexp, hstrict⟩
 
-/-- **Property 4** of Example 3.3 (`\label{E3.3}`, line 736):
+/-- **Property 4** of Example 3.3 (`main.tex`, line 736):
 $\lim_{n \to \infty} d(\varphi^n(x), \varphi^{n+1}(x)) = 0$ for every $x \in X$. -/
 theorem ex33_property_4 (x : Ex33Space) :
     Tendsto (fun n ↦ ex33Dist (ex33Map^[n] x) (ex33Map^[n + 1] x)) atTop (nhds 0) := by
@@ -497,8 +496,8 @@ private lemma ex33MetricSpace_complete :
     have h1 := hN₁ n ((le_max_right N₀ N₁).trans hn)
     rwa [Real.dist_eq, sub_zero, abs_of_nonneg (ex33Rad_nonneg _)] at h1
 
-/-- **Property 5** of Example 3.3 (`\label{E3.3}`, lines 739–743): $(X, \mathcal{T}(d))$ is
-completely metrizable (`MetrizableSpace` and `PolishSpace`). -/
+/-- **Property 5** of Example 3.3 (`main.tex`, lines 739–743):
+$(X, \mathcal{T}(d))$ is completely metrizable (`MetrizableSpace` and `PolishSpace`). -/
 theorem ex33_property_5 :
     @TopologicalSpace.MetrizableSpace Ex33Space (Metric.weakMetricTopology ex33Dist) ∧
       @PolishSpace Ex33Space (Metric.weakMetricTopology ex33Dist) := by
@@ -562,7 +561,7 @@ private lemma exists_ex33_mid_element (n : ℕ) :
       (one_le_harmonicPartial_I_K_sub_one (n + 2)).trans (harmonicPartial_mono_right (by omega))
     dsimp [x, a, k] at *; exact le_min (by norm_num) (by linarith)
 
-/-- **Property 6** of Example 3.3 (`\label{E3.3}`, lines 745–748): there exists a strictly
+/-- **Property 6** of Example 3.3 (`main.tex`, lines 745–748): there exists a strictly
 increasing closed discrete sequence $(x_n)_{n \ge 0}$ in $(X, \mathcal{T}(d))$. -/
 theorem ex33_property_6 :
     ∃ x : ℕ → ℕ+, StrictMono x ∧
@@ -612,8 +611,9 @@ theorem ex33_property_6 :
       subst hk; simp only [ex33Dist_self, Nat.cast_add, Nat.cast_one, inv_pos]; positivity⟩
     by_contra hkn; linarith [inv_add_one_le_ex33Dist_inr_of_ne (hmono.injective.ne (Ne.symm hkn))]
 
-/-- **Property 7** of Example 3.3 (`\label{E3.3}`, lines 752–753): for every $m \in \mathbb{N}_+$,
-both $\mu$ and $\nu$ are accumulation points of the Picard orbit $O(m, \varphi)$. -/
+/-- **Property 7** of Example 3.3 (`main.tex` lines 752–753): for every
+$m \in \mathbb{N}_+$, both $\mu$ and $\nu$ are accumulation points of the Picard orbit
+$O(m, \varphi)$. -/
 theorem ex33_property_7 (m : ℕ+) :
     @MapClusterPt Ex33Space (Metric.weakMetricTopology ex33Dist) ℕ (Sum.inl true) Filter.atTop
         (fun n ↦ ex33Map^[n] (Sum.inr m)) ∧
@@ -668,8 +668,8 @@ theorem ex33_property_7 (m : ℕ+) :
       push_cast at hp_real; linarith
     exact inv_lt_of_inv_lt₀ hr hr_lt
 
-/-- **Property 8** of Example 3.3 (`\label{E3.3}`, line 756): the Picard orbit $O(1, \varphi)$
-is not convergent in $(X, d)$. -/
+/-- **Property 8** of Example 3.3 (`main.tex` line 756): the Picard orbit
+$O(1, \varphi)$ is not convergent in $(X, d)$. -/
 theorem ex33_property_8 (x : Ex33Space) :
     ¬ ConvergesTo ex33Dist (fun n ↦ ex33Map^[n] (Sum.inr 1)) x := by
   intro hx

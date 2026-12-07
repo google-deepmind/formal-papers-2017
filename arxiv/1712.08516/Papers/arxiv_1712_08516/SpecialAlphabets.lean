@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hans-Jürgen Bandelt and Maurice Pouzet,
 "A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an
-ordered alphabet $\Lambda$", arXiv:1712.08516 (v1), https://arxiv.org/abs/1712.08516.
+ordered alphabet $\Lambda$", arXiv:1712.08516 (v2), https://arxiv.org/abs/1712.08516.
 Original paper copyright (c) 2017 Hans-Jürgen Bandelt and Maurice Pouzet, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,7 +18,7 @@ public import Papers.arxiv_1712_08516.MainTheorem
 Formalization of the end of Section 4 (*Closed upper sets*, lines 974–1046) and Section 5 (*Final
 remark*, lines 1050–1052) of Hans-Jürgen Bandelt and Maurice Pouzet, *A syntactic approach to the
 MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$*
-(`arXiv:1712.08516v1`), together with intended-domain inhabitation and rule-independence witnesses:
+(`arXiv:1712.08516v2`), together with intended-domain inhabitation and rule-independence witnesses:
 
 1. **Bounded-below finite meets and joins and compatible lattice structures**: equivalence between
    existence of meets and joins for all nonempty bounded-below finite subsets of $\Lambda$ and for
@@ -80,7 +80,7 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
 
 ## Source correspondence
 
-- `arXiv:1712.08516v1`, Section 4, Corollary 4.5 (lines 978–1022):
+- `arXiv:1712.08516v2`, Section 4, Corollary 4.5 (lines 978–1022):
   `FreeOrderedMonoid.forall_finset_bddBelow_isGLB_isLUB_iff_pair`,
   `FreeOrderedMonoid.forall_isGLB_isLUB_iff_nonempty_lattice`,
   `FreeOrderedMonoid.nonempty_lattice_iff_closedUpper_reduction_permutation_meet`,
@@ -91,7 +91,7 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
   `FreeOrderedMonoid.nonempty_linearOrder_iff_closedUpper_reduction`,
   `FreeOrderedMonoid.isChain_univ_iff_closedUpper_reduction`,
   `FreeOrderedMonoid.isAntichain_univ_iff_closedUpper_cancellation`.
-- `arXiv:1712.08516v1`, Section 4, Conjecture 4.6 and remarks (lines 1024–1035):
+- `arXiv:1712.08516v2`, Section 4, Conjecture 4.6 and remarks (lines 1024–1035):
   `FreeOrderedMonoid.BandeltPouzetConjecture`,
   `FreeOrderedMonoid.bandeltPouzetConjecture_def`,
   `FreeOrderedMonoid.bandeltPouzetConjecture_iff`,
@@ -99,7 +99,7 @@ MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphab
   `FreeOrderedMonoid.isMacNeilleClosedUpper_iff_of_isConditionalLattice_of_bddAbove`,
   `FreeOrderedMonoid.isMacNeilleClosedUpper_threeLetterVPoset_iff_of_conjecture`,
   `FreeOrderedMonoid.threeLetterVPoset_not_compatible_bddAbove`.
-- `arXiv:1712.08516v1`, Section 5, Final remark (lines 1050–1052):
+- `arXiv:1712.08516v2`, Section 5, Final remark (lines 1050–1052):
   `FreeOrderedMonoid.isMacNeilleClosedUpper_signAlphabet_iff`.
 
 -/
@@ -774,7 +774,7 @@ end SpecialAlphabetCharacterizations
 
 /-! ### 4. The Bandelt–Pouzet conditional lattice conjecture and the three-letter $\vee$-poset -/
 
-/-- **Bandelt–Pouzet conditional lattice conjecture** (`arXiv:1712.08516v1`, Section 4, lines
+/-- **Bandelt–Pouzet conditional lattice conjecture** (`arXiv:1712.08516v2`, Section 4, lines
 1024–1027): over every nonempty well-founded conditional lattice `Λ`, the MacNeille closed upper
 sets of `FreeOrderedMonoid Λ` are precisely the upper sets stable under the cancellation, reduction,
 permutation, and meet rules. -/

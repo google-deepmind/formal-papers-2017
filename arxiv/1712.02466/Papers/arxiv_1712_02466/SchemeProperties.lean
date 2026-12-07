@@ -32,7 +32,7 @@ achievability of coded PIR capacity (`Theorem 1`).
 
 ## Source correspondence
 
-In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v1`):
+In `SCIS_coded_Scheme.tex` (`arXiv:1712.02466v3`):
 - Definition 1 and Theorem 1:
   `codedPIR_exists_capacityAchieving`, `sSup_pirRate_eq_codedPIRCapacity`.
 - Sections 5.2–5.4:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anderson L. A. de Araujo, Abílio Lemos,
    Alexandre Miranda Alves, Kennedy Martins Pedroso, "Some results on Ricatti Equations, Floquet
-   Theory and Applications", arXiv:1705.02373v1, https://arxiv.org/abs/1705.02373. Public domain
+   Theory and Applications", arXiv:1705.02373v3, https://arxiv.org/abs/1705.02373. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Stability of the Disease-Free Equilibrium in the Periodic Cholera–Phage Model
 
 This module completes the formalization (under standard Lean axioms) of Section 5 of Araujo, Lemos,
-Alves, and Pedroso (`arXiv:1705.02373v1`, lines 788–845), proving Lemma 5.1, Theorem 5.2, and an
+Alves, and Pedroso (`arXiv:1705.02373v3`, lines 788–845), proving Lemma 5.1, Theorem 5.2, and an
 explicit non-constant positive `2π`-periodic non-vacuity witness.
 
 ## Main declarations
@@ -40,7 +40,7 @@ explicit non-constant positive `2π`-periodic non-vacuity witness.
 
 ## Source correspondence
 
-- Specification file: `arXiv:1705.02373v1` (`main.tex`, Section 5, lines 788–845).
+- Specification file: `arXiv:1705.02373v3` (`main.tex`, Section 5, lines 788–845).
 - Parameter bounds (Eqs. (30)–(34)): `choleraMax`, `choleraMin`, `choleraGreenBound`,
   `choleraForcingBound`.
 - Lemma 5.1: `cholera_lemma_5_1`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Gil, Anton Petrunin, "Walks on
-   chains", arXiv:1701.00827 (v1), https://arxiv.org/abs/1701.00827v1. Public domain dedication
+   chains", arXiv:1701.00827 (v4), https://arxiv.org/abs/1701.00827v4. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import TauCeti.Probability.MarkovChain.MarkovProperty
 # Direct Counting and Renewal for Cheburator on a Short Table
 
 This module formalizes the section "Solutions by Direct Counting" ("Решения прямым подсчётом")
-from Gil and Petrunin's *Walks on chains* (`arXiv:1701.00827v1`), giving an independent direct
+from Gil and Petrunin's *Walks on chains* (`arXiv:1701.00827v4`), giving an independent direct
 series verification of the short-table absorption probabilities and mean exit time as well as the
 resetting-walk thought experiment.
 

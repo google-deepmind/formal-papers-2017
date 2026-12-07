@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sylvain Attan, Donatien Gaparayi, A. Nourou
-   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v1
+   Issa, "Another super-identity equivalent to the Hom-Malcev super-identity", arXiv:1708.03349v2
    (https://arxiv.org/abs/1708.03349). Copyright (c) 2017 Sylvain Attan, Donatien Gaparayi,
    A. Nourou Issa, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -17,7 +17,7 @@ public import PaperLib.Algebra.LieSuperalgebra.HomLieSuperalgebra
 
 Formalization of the definitions, auxiliary four-variable multilinear function `G`, and super
 identities from Section 1 and Section 2 of Sylvain Attan, Donatien Gaparayi, and A. Nourou Issa,
-*Another super-identity equivalent to the Hom-Malcev super-identity* (`arXiv:1708.03349v1`).
+*Another super-identity equivalent to the Hom-Malcev super-identity* (`arXiv:1708.03349v2`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ identities from Section 1 and Section 2 of Sylvain Attan, Donatien Gaparayi, and
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:1708.03349v1`):
+- `main.tex` (`arXiv:1708.03349v2`):
   - Eq. (4) and Definition 2.3, lines 82–85 and 136–144: `SatisfiesHomMalcevIdentity`.
   - Eq. (5), lines 87–90: `Superalgebra.SatisfiesHomMalcevAltIdentity`.
   - Theorem 1.1, Eq. (3), lines 71–79: `SatisfiesMainSuperIdentity`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arezoo Khatibi, Omid Khatibi, "Criteria for
-   the Application of Double Exponential Transformation", arXiv:1704.05752 (v1),
+   the Application of Double Exponential Transformation", arXiv:1704.05752 (v2),
    https://arxiv.org/abs/1704.05752. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -46,7 +46,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Double-Exponential Boundary Value Pullback and Ooura–Mori Fourier Integrals
 
 Formalization of Sections 4 and 5 of *Criteria for the Application of Double Exponential
-Transformation* (`arXiv:1704.05752v1`) by Arezoo Khatibi and Omid Khatibi, in Lean under standard
+Transformation* (`arXiv:1704.05752v2`) by Arezoo Khatibi and Omid Khatibi, in Lean under standard
 Lean axioms:
 
 1. **Section 4 — Second-Order Two-Point Boundary Value Problem Pullback**:
@@ -73,7 +73,7 @@ Lean axioms:
      (`fourierSinIntegral_oouraMori_eq`, `fourierCosIntegral_oouraMori_eq`,
      `fourierSinIntegral_oouraMori_eq_of_two_le`, `fourierCosIntegral_oouraMori_eq_of_two_le`).
    - Formalized counterexamples documenting four discrepancies in Section 5 of
-     `arXiv:1704.05752v1`.
+     `arXiv:1704.05752v2`.
 
 ## Main declarations
 
@@ -107,13 +107,13 @@ Lean axioms:
 
 ## Source correspondence
 
-- `arXiv:1704.05752v1`:
+- `arXiv:1704.05752v2`:
   - Section 4: Equations (4.1)–(4.15).
   - Section 5: Theorem 5.1, Lemmas 5.2–5.4, and Equations (5.1)–(5.49).
 
 ## Implementation notes
 
-Four discrepancies in Section 5 of `arXiv:1704.05752v1` are formalized with explicit
+Four discrepancies in Section 5 of `arXiv:1704.05752v2` are formalized with explicit
 counterexamples:
 1. Equation (5.2) writes $e^{i x w} = \cos(w x) - i \sin(w x)$ with a minus sign instead of
    $+ i \sin(w x)$ (`euler_minus_sign_counterexample`).

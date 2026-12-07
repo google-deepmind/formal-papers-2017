@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alireza Sheikh, Alexandre Graell i Amat,
    Gianluigi Liva, "Achievable Information Rates for Coded Modulation with Hard Decision
-   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v1),
+   Decoding for Coherent Fiber-Optic Systems", arXiv:1705.07011 (v7),
    https://arxiv.org/abs/1705.07011, DOI: https://doi.org/10.1109/JLT.2017.2766978. Original
    paper copyright (c) 2017 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,11 +17,11 @@ public import Mathlib.FieldTheory.Finite.GaloisField
 public import Papers.arxiv_1705_07011.DensityEvolution
 
 /-!
-# Counterexample to the Literal Appendix A MDS Weight Distribution Display of `arXiv:1705.07011v1`
+# Counterexample to the Literal Appendix A MDS Weight Distribution Display of `arXiv:1705.07011v7`
 
 This module formalizes a concrete counterexample to the literal unnumbered Reed–Solomon / MDS
 weight distribution display in Appendix A of `CMH_finalversion_v02_arxive.tex`
-(`arXiv:1705.07011v1`, lines 629–641; unnumbered in the compiled TeX under
+(`arXiv:1705.07011v7`, lines 629–641; unnumbered in the compiled TeX under
 `\mathtoolsset{showonlyrefs}` because it is not cross-referenced and its trailing `\yesnumber`
 macro is undefined in the preamble; citing Kasami–Lin (1984), eq. (8)):
 
@@ -59,7 +59,7 @@ macro is undefined in the preamble; citing Kasami–Lin (1984), eq. (8)):
 ## Formalization notes
 
 * Appendix A, unnumbered MDS weight distribution display (lines 629–641 of
-  `CMH_finalversion_v02_arxive.tex`, `arXiv:1705.07011v1`): replacing `\alpha` by `i` in
+  `CMH_finalversion_v02_arxive.tex`, `arXiv:1705.07011v7`): replacing `\alpha` by `i` in
   `(q - 1)^i`, `(-1)^(i + j)`, and `\binom{i}{j}` yields `0` at `(q, t, \alpha, i) = (4, 1, 3, 1)`
   instead of `3`. See `README.md` (`## Formalization Notes`).
 -/

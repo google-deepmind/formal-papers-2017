@@ -14,11 +14,11 @@ module
 public import Papers.arxiv_1709_06218.WeightedUnion
 
 /-!
-# Algorithm 2: Almost-Linear Time Union-Find Decoder (`\label{algo:uf_linear}`)
+# Algorithm 2: Almost-Linear Time Union-Find Decoder
 
-This module defines **Algorithm 2** (`\label{algo:uf_linear}`, `main.tex:682-727`) from Nicolas
-Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding algorithm for topological codes"*
-(`arXiv:1709.06218`), together with its core cluster-merging invariant (`CoreInv`), round-boundary
+This module defines **Algorithm 2** (`main.tex:682-727`) from Nicolas Delfosse and Naomi H.
+Nickerson, *"Almost-linear time decoding algorithm for topological codes"* (`arXiv:1709.06218`),
+together with its core cluster-merging invariant (`CoreInv`), round-boundary
 invariant (`RoundInv`), and initialization correctness (`ufInit_roundInv`). Round preservation,
 functional equivalence with Algorithm 1, and worst-case `O((|V| + |E|) · α(|V|))` complexity bounds
 are proved in `Papers.arxiv_1709_06218.UnionFindComplexity`.
@@ -67,11 +67,12 @@ noncomputable def incEdgesOf [Fintype E] [DecidableEq V] (G : GraphCSSCode V E F
 
 theorem incEdgesOf_nodup [Fintype E] [DecidableEq V] (G : GraphCSSCode V E F) (v : V) :
     (G.incEdgesOf v).Nodup :=
-  Finset.nodup_toList _
+  Finset.nodup_toList (Finset.univ.filter fun e : E ↦ v ∈ G.ends e)
 
 theorem mem_incEdgesOf_iff [Fintype E] [DecidableEq V] (G : GraphCSSCode V E F) (v : V) (e : E) :
     e ∈ G.incEdgesOf v ↔ v ∈ G.ends e := by
-  simp [incEdgesOf]
+  change (e ∈ (Finset.univ.filter fun e' : E ↦ v ∈ G.ends e').toList) ↔ v ∈ G.ends e
+  simp
 
 /-- **Handshaking Lemma**: summing incident-edge list lengths over all vertices equals `2 * |E|`. -/
 theorem sum_length_incEdgesOf [Fintype V] [Fintype E] [DecidableEq V]
@@ -123,7 +124,8 @@ def reindexVertices (G : GraphCSSCode V E F) (eV : V ≃ W) : GraphCSSCode W E F
 
 theorem reindexVertices_zStabilizerCode [Fintype F] (G : GraphCSSCode V E F) (eV : V ≃ W) :
     (G.reindexVertices eV).code.zStabilizerCode = G.code.zStabilizerCode := by
-  rfl
+  unfold GraphCSSCode.reindexVertices
+  exact Eq.refl G.code.zStabilizerCode
 
 theorem reindexVertices_zDistENat [Fintype E] [Fintype F]
     (G : GraphCSSCode V E F) (eV : V ≃ W) :
@@ -160,7 +162,7 @@ end GraphCSSCode
 
 /-! ### Algorithm 2 Concrete State and Subroutines -/
 
-/-- Concrete state of Algorithm 2 (`\label{algo:uf_linear}`, `main.tex:635-727`) on `Fin n`
+/-- Concrete state of Algorithm 2 (`main.tex:635-727`) on `Fin n`
 vertices and edge type `E`. -/
 structure UFDecoderState (n : ℕ) (E : Type*) where
   /-- Concrete `Batteries.UnionFind` forest (union-by-rank + path compression). -/

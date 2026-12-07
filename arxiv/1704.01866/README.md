@@ -1,5 +1,7 @@
 # Questions and Dependency in Intuitionistic Logic (`arXiv:1704.01866v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ivano Ciardelli, Rosalie Iemhoff, and Fan Yang**, *Questions and dependency in intuitionistic logic*, `arXiv:1704.01866v1` (*Notre Dame Journal of Formal Logic* 61, no. 1 (2020), 75–115).
 
 ## Formalization Notes

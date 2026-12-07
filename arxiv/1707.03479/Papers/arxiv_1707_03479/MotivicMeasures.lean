@@ -9,7 +9,7 @@ module
    Lean 4; no endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.RepresentationTheory.Algebra.CentralFinite
+import PaperLib.RepresentationTheory.Algebra.CentralFinite
 public import PaperLib.AlgebraicGeometry.MotivicIntegrationLogarithmic.PointCount
 public import Papers.arxiv_1707_03479.SymmetricPowerZeta
 public import TauCeti.AlgebraicGeometry.Morphisms.UniversalHomeomorphism
@@ -71,7 +71,7 @@ inside `namespace Papers.arxiv_1707_03479` under standard Lean axioms:
      $\lambda$-measure.
 -/
 
-@[expose] public section
+public section
 
 open CategoryTheory Limits AlgebraicGeometry TauCeti.AlgebraicGeometry PaperLib
 open scoped Polynomial PowerSeries
@@ -419,7 +419,7 @@ theorem coeff_kapranovZeta {k : Type u} [Field k] {A : Type*} [CommRing A]
 /-- A motivic measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ *exponentiates* when
 $\zeta_\mu$ extends to a ring homomorphism $K_0(\mathrm{Var}_k) \to+* W(A)$
 (`lambdaringmeasures.tex`, line 6). -/
-def IsExponentiableMeasure {k : Type u} [Field k] {A : Type*} [CommRing A]
+@[expose] def IsExponentiableMeasure {k : Type u} [Field k] {A : Type*} [CommRing A]
     (μ : GrothendieckRing (Spec (.of k)) →+* A)
     (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k)))
     (hsym0 : ∀ X, sym 0 X = FiniteTypeOver.base (Spec (.of k))) : Prop :=
@@ -428,7 +428,7 @@ def IsExponentiableMeasure {k : Type u} [Field k] {A : Type*} [CommRing A]
 
 /-- The Kapranov symmetric-power pre-$\lambda$-ring structure on $K_0(\mathrm{Var}_k)$, defined
 so that $\sigma^n([X]) = [\mathrm{Sym}^n X]$ (`lambdaringmeasures.tex`, line 12). -/
-def IsSymmetricPowerPreLambdaStructure {k : Type u} [Field k]
+@[expose] def IsSymmetricPowerPreLambdaStructure {k : Type u} [Field k]
     (inst : PreLambdaRing (GrothendieckRing (Spec (.of k))))
     (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))) : Prop :=
   ∀ (X : FiniteTypeOver (Spec (.of k))) (n : ℕ),
@@ -531,7 +531,7 @@ theorem oppositeSeries_grothendieckClass_eq_kapranovZeta {k : Type u} [Field k]
 /-- **Definition 5.1 (`lambdaringmeasures.tex`, lines 14–26)**: For a $\lambda$-ring $A$,
 a motivic measure $\mu : K_0(\mathrm{Var}_k) \to+* A$ is a $\lambda$-measure when
 $\mu([\mathrm{Sym}^n X]) = \sigma^n(\mu([X]))$ for every $X$ and $n \in \mathbb{N}$. -/
-def IsLambdaMeasure {k : Type u} [Field k] {A : Type*}
+@[expose] def IsLambdaMeasure {k : Type u} [Field k] {A : Type*}
     [CommRing A] [PreLambdaRing A]
     (μ : GrothendieckRing (Spec (.of k)) →+* A)
     (sym : ℕ → FiniteTypeOver (Spec (.of k)) → FiniteTypeOver (Spec (.of k))) : Prop :=
@@ -718,21 +718,21 @@ attribute [scoped instance] SpecialLambdaCarrier.commRing SpecialLambdaCarrier.p
   SpecialLambdaCarrier.isSpecialLambdaRing
 
 /-- Canonical witness of `SpecialLambdaCarrier`: the binomial $\lambda$-ring $\mathbb{Z}$. -/
-noncomputable def SpecialLambdaCarrier.int : SpecialLambdaCarrier.{0} where
+@[expose] noncomputable def SpecialLambdaCarrier.int : SpecialLambdaCarrier.{0} where
   carrier := ℤ
   commRing := inferInstance
   preLambdaRing := LambdaRing.intPreLambdaRing
   isSpecialLambdaRing := LambdaRing.instIsSpecialLambdaRingInt
 
 /-- Canonical witness of `SpecialLambdaCarrier`: the toric $\lambda$-ring $\mathbb{Z}[z]$. -/
-noncomputable def SpecialLambdaCarrier.toricPolynomial : SpecialLambdaCarrier.{0} where
+@[expose] noncomputable def SpecialLambdaCarrier.toricPolynomial : SpecialLambdaCarrier.{0} where
   carrier := Polynomial ℤ
   commRing := inferInstance
   preLambdaRing := LambdaRing.toricPolynomialPreLambdaRing
   isSpecialLambdaRing := LambdaRing.instIsSpecialLambdaRingToricPolynomial
 
 /-- One step of the Big Witt vector functor $C \mapsto W(C)$ on `SpecialLambdaCarrier`. -/
-noncomputable def SpecialLambdaCarrier.witt (C : SpecialLambdaCarrier.{v}) :
+@[expose] noncomputable def SpecialLambdaCarrier.witt (C : SpecialLambdaCarrier.{v}) :
     SpecialLambdaCarrier.{v} where
   carrier := BigWittVector C.carrier
   commRing := BigWittVector.instCommRing

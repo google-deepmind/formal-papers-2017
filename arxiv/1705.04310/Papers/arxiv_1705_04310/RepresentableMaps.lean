@@ -54,13 +54,13 @@ We formalize:
 
 - `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 5.1 (*Representable maps of
   presheaves*, lines 989–1018):
-  - Definition 5.1 (`rep_map`): `FiberRep`, `IsRepresentable`, `RepMap`.
-  - Lemma 5.2 (`isweq_from_cwf_to_rep`):
+  - Definition 5.1 (`def:rep_map`, `rep_map`): `FiberRep`, `IsRepresentable`, `RepMap`.
+  - Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`):
     `FiberRep.existsUnique_iso`, `FiberRep.existsUnique_path`, `cwfEquivRepMapOfIsGauntCategory`,
     `cwfFiberGroupoidEquivRepMap`, `cwfGroupoidEquivRepMapGroupoid`, `cwfQuotientEquivRepMap`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -106,7 +106,7 @@ lemma ext_eq {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)}
   rfl
 
 /-- Equivalence between `FiberRep p A` and `FPullback yoneda p (yonedaEquiv.symm A)`. -/
-def equivFPullback (p : Arrow (Cᵒᵖ ⥤ Type v)) {Γ : C} (A : p.right.obj (op Γ)) :
+@[expose] def equivFPullback (p : Arrow (Cᵒᵖ ⥤ Type v)) {Γ : C} (A : p.right.obj (op Γ)) :
     FiberRep p A ≃ FPullback (yoneda (C := C)) p (yonedaEquiv.symm A) where
   toFun F :=
     { dom := F.ext
@@ -163,7 +163,7 @@ namespace FiberRepIso
 attribute [reassoc (attr := simp)] π_eq
 
 /-- Identity isomorphism of a fiber representation. -/
-@[simps]
+@[expose, simps]
 def refl {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)} (F : FiberRep p A) :
     FiberRepIso F F where
   iso := Iso.refl F.ext
@@ -171,7 +171,7 @@ def refl {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)} (F 
   te_eq := by simp
 
 /-- Inverse of a fiber representation isomorphism. -/
-@[simps]
+@[expose, simps]
 def symm {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)} {F₁ F₂ : FiberRep p A}
     (φ : FiberRepIso F₁ F₂) : FiberRepIso F₂ F₁ where
   iso := φ.iso.symm
@@ -185,7 +185,7 @@ def symm {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)} {F�
     exact h.symm
 
 /-- Composition of fiber representation isomorphisms. -/
-@[simps]
+@[expose, simps]
 def trans {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)}
     {F₁ F₂ F₃ : FiberRep p A} (φ : FiberRepIso F₁ F₂) (ψ : FiberRepIso F₂ F₃) :
     FiberRepIso F₁ F₃ where
@@ -197,6 +197,7 @@ def trans {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)}
 
 /-- Canonical isomorphism between any two fiber representations over `A`, obtained from the unique
 `FPullbackIso` via full faithfulness of the Yoneda embedding. -/
+@[expose]
 noncomputable def canonical {p : Arrow (Cᵒᵖ ⥤ Type v)} {Γ : C} {A : p.right.obj (op Γ)}
     (F₁ F₂ : FiberRep p A) : FiberRepIso F₁ F₂ :=
   let φ := FPullbackIso.canonical (FiberRep.equivFPullback p A F₁)
@@ -260,9 +261,10 @@ theorem subsingleton_of_isGauntCategory (hC : IsGauntCategory C)
 
 end FiberRep
 
-/-- A morphism `p : Arrow (Cᵒᵖ ⥤ Type v)` of presheaves is representable (`rep_map`)
-when every fiber over `Γ : C` and `A : p.right.obj (op Γ)` admits at least one representation. -/
-def IsRepresentable (p : Arrow (Cᵒᵖ ⥤ Type v)) : Prop :=
+/-- Definition 5.1 (`def:rep_map`): a morphism `p : Arrow (Cᵒᵖ ⥤ Type v)` of presheaves
+is representable (`rep_map`) when every fiber over `Γ : C` and `A : p.right.obj (op Γ)` admits at
+least one representation. -/
+@[expose] def IsRepresentable (p : Arrow (Cᵒᵖ ⥤ Type v)) : Prop :=
   ∀ {Γ : C} (A : p.right.obj (op Γ)), Nonempty (FiberRep p A)
 
 /-- Unfolding lemma for `IsRepresentable`. -/
@@ -298,8 +300,9 @@ theorem isRepresentable_iff_of_arrowIso {p q : Arrow (Cᵒᵖ ⥤ Type v)} (φ :
     IsRepresentable p ↔ IsRepresentable q :=
   ⟨IsRepresentable.of_arrowIso φ, IsRepresentable.of_arrowIso φ.symm⟩
 
-/-- A representable map of presheaves on `C` (`rep_map`): a natural transformation
-`p : tm ⟶ ty` whose fibers over every `A : ty.obj (op Γ)` admit a representation. -/
+/-- Definition 5.1 (`def:rep_map`): a representable map of presheaves on `C` (`rep_map`),
+a natural transformation `p : tm ⟶ ty` whose fibers over every `A : ty.obj (op Γ)` admit a
+representation. -/
 @[ext]
 structure RepMap (C : Type u) [Category.{v} C] : Type (max u (v + 1)) where
   /-- The presheaf of types. -/
@@ -312,7 +315,7 @@ structure RepMap (C : Type u) [Category.{v} C] : Type (max u (v + 1)) where
   isRepresentable : IsRepresentable (Arrow.mk p)
 
 /-- The underlying arrow `Arrow.mk R.p` in `Cᵒᵖ ⥤ Type v` of a `RepMap C`. -/
-def RepMap.toArrow (R : RepMap C) : Arrow (Cᵒᵖ ⥤ Type v) :=
+@[expose] def RepMap.toArrow (R : RepMap C) : Arrow (Cᵒᵖ ⥤ Type v) :=
   Arrow.mk R.p
 
 @[simp]
@@ -330,7 +333,7 @@ theorem CwFStructure.isRepresentable_p (K : CwFStructure C) :
   fun A ↦ ⟨⟨K.ext _ A, K.π A, K.te A, K.p_te A, K.isPullback A⟩⟩
 
 /-- Forgetful map from `CwFStructure C` to `RepMap C` forgetting chosen representations. -/
-def CwFStructure.toRepMap (K : CwFStructure C) : RepMap C where
+@[expose] def CwFStructure.toRepMap (K : CwFStructure C) : RepMap C where
   ty := K.ty
   tm := K.tm
   p := K.p
@@ -346,7 +349,7 @@ lemma CwFStructure.toRepMap_tm (K : CwFStructure C) : K.toRepMap.tm = K.tm := rf
 lemma CwFStructure.toRepMap_p (K : CwFStructure C) : K.toRepMap.p = K.p := rfl
 
 /-- Choose a `CwFStructure C` underlying a `RepMap C` via choice. -/
-noncomputable def RepMap.toCwF (R : RepMap C) : CwFStructure C where
+@[expose] noncomputable def RepMap.toCwF (R : RepMap C) : CwFStructure C where
   ty := R.ty
   tm := R.tm
   p := R.p
@@ -358,7 +361,8 @@ noncomputable def RepMap.toCwF (R : RepMap C) : CwFStructure C where
 
 @[simp]
 lemma RepMap.toCwF_toRepMap (R : RepMap C) : R.toCwF.toRepMap = R := by
-  ext <;> rfl
+  rcases R with ⟨ty, tm, p, h⟩
+  rfl
 
 /-- An isomorphism between two representable maps `R₁, R₂ : RepMap C` consists of natural
 isomorphisms `tyIso : R₁.ty ≅ R₂.ty` and `tmIso : R₁.tm ≅ R₂.tm` commuting with `p`. -/
@@ -374,14 +378,14 @@ structure RepMapIso (R₁ R₂ : RepMap C) : Type (max u v) where
 namespace RepMapIso
 
 /-- Identity isomorphism on a `RepMap C`. -/
-@[simps]
+@[expose, simps]
 def refl (R : RepMap C) : RepMapIso R R where
   tyIso := Iso.refl R.ty
   tmIso := Iso.refl R.tm
   p_comm := by simp
 
 /-- Inverse of a `RepMapIso`. -/
-@[simps]
+@[expose, simps]
 def symm {R₁ R₂ : RepMap C} (φ : RepMapIso R₁ R₂) : RepMapIso R₂ R₁ where
   tyIso := φ.tyIso.symm
   tmIso := φ.tmIso.symm
@@ -390,7 +394,7 @@ def symm {R₁ R₂ : RepMap C} (φ : RepMapIso R₁ R₂) : RepMapIso R₂ R₁
       Iso.hom_inv_id, Category.comp_id]
 
 /-- Composition of `RepMapIso`s. -/
-@[simps]
+@[expose, simps]
 def trans {R₁ R₂ R₃ : RepMap C} (φ : RepMapIso R₁ R₂) (ψ : RepMapIso R₂ R₃) :
     RepMapIso R₁ R₃ where
   tyIso := φ.tyIso ≪≫ ψ.tyIso
@@ -400,12 +404,12 @@ def trans {R₁ R₂ R₃ : RepMap C} (φ : RepMapIso R₁ R₂) (ψ : RepMapIso
       Category.assoc]
 
 /-- Convert a `RepMapIso` to an isomorphism in `Arrow (Cᵒᵖ ⥤ Type v)`. -/
-@[simps!]
+@[expose, simps!]
 def toArrowIso {R₁ R₂ : RepMap C} (φ : RepMapIso R₁ R₂) : R₁.toArrow ≅ R₂.toArrow :=
   Arrow.isoMk φ.tmIso φ.tyIso φ.p_comm
 
 /-- Recover a `RepMapIso` from an isomorphism in `Arrow (Cᵒᵖ ⥤ Type v)`. -/
-@[simps]
+@[expose, simps]
 def ofArrowIso {R₁ R₂ : RepMap C} (φ : R₁.toArrow ≅ R₂.toArrow) : RepMapIso R₁ R₂ where
   tyIso := Arrow.rightFunc.mapIso φ
   tmIso := Arrow.leftFunc.mapIso φ
@@ -452,7 +456,7 @@ lemma repMapIso_eq_of_app {R₁ R₂ : RepMapObj C} {φ ψ : R₁ ⟶ R₂}
       ConcreteCategory.ext (TypeCat.Fun.ext (funext (htm X))))))
 
 /-- Isomorphism equivalence relation on `RepMap C`. -/
-def repMapSetoid (C : Type u) [Category.{v} C] : Setoid (RepMap C) where
+@[expose] def repMapSetoid (C : Type u) [Category.{v} C] : Setoid (RepMap C) where
   r R₁ R₂ := Nonempty (RepMapIso R₁ R₂)
   iseqv :=
     { refl := fun R ↦ ⟨RepMapIso.refl R⟩
@@ -464,9 +468,9 @@ lemma repMapSetoid_iff {R₁ R₂ : RepMap C} :
     (repMapSetoid C).r R₁ R₂ ↔ Nonempty (RepMapIso R₁ R₂) :=
   Iff.rfl
 
-/-- Strict type equivalence (`isweq_from_cwf_to_rep`, gaunt version): when `C` is gaunt, the
-forgetful map `CwFStructure.toRepMap : CwFStructure C → RepMap C` is an equivalence. -/
-noncomputable def cwfEquivRepMapOfIsGauntCategory (hC : IsGauntCategory C) :
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`, gaunt specialization):
+when `C` is gaunt, `CwFStructure.toRepMap : CwFStructure C → RepMap C` is an equivalence. -/
+@[expose] noncomputable def cwfEquivRepMapOfIsGauntCategory (hC : IsGauntCategory C) :
     CwFStructure C ≃ RepMap C where
   toFun := CwFStructure.toRepMap
   invFun := RepMap.toCwF
@@ -525,9 +529,10 @@ instance instSubsingletonCwFFiberObjHom (p : Arrow (Cᵒᵖ ⥤ Type v)) (K₁ K
     Subsingleton (K₁ ⟶ K₂) :=
   ⟨fun _ _ ↦ CwFFiberIso.ext (funext fun _ ↦ funext fun _ ↦ Subsingleton.elim _ _)⟩
 
-/-- Fixed-arrow groupoid equivalence (`isweq_from_cwf_to_rep`): for a fixed presheaf map `p`,
-the groupoid `CwFFiberObj p` of CwF fiber representations is equivalent to the discrete category
-`Discrete (PLift (IsRepresentable p))`. -/
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`, fixed-arrow groupoid
+equivalence): for a fixed presheaf map `p`, `CwFFiberObj p` is equivalent to the discrete
+category `Discrete (PLift (IsRepresentable p))`. -/
+@[expose]
 noncomputable def cwfFiberGroupoidEquivRepMap (p : Arrow (Cᵒᵖ ⥤ Type v)) :
     CwFFiberObj p ≌ Discrete (PLift (IsRepresentable p)) where
   functor :=
@@ -549,7 +554,7 @@ noncomputable def cwfFiberGroupoidEquivRepMap (p : Arrow (Cᵒᵖ ⥤ Type v)) :
 
 /-- Forgetful functor `CwFObj C ⥤ RepMapObj C` forgetting chosen representations while preserving
 isomorphisms. -/
-def cwfForgetFunctor (C : Type u) [Category.{v} C] : CwFObj C ⥤ RepMapObj C where
+@[expose] def cwfForgetFunctor (C : Type u) [Category.{v} C] : CwFObj C ⥤ RepMapObj C where
   obj K := ⟨K.toCwF.toRepMap⟩
   map φ := ⟨φ.tyIso, φ.tmIso, φ.p_comm⟩
 
@@ -559,7 +564,7 @@ lemma cwfForgetFunctor_obj (K : CwFObj C) :
 
 /-- Given a `RepMapIso` between the underlying representable maps of two CwF structures `K₁, K₂`,
 there is a unique lift to a `CwFIso K₁ K₂`. -/
-noncomputable def cwfIsoOfRepMapIso {K₁ K₂ : CwFStructure C}
+@[expose] noncomputable def cwfIsoOfRepMapIso {K₁ K₂ : CwFStructure C}
     (φ : RepMapIso K₁.toRepMap K₂.toRepMap) : CwFIso K₁ K₂ where
   tyIso := φ.tyIso
   tmIso := φ.tmIso
@@ -652,9 +657,10 @@ instance instEssSurjCwfForgetFunctor : (cwfForgetFunctor C).EssSurj where
   mem_essImage R :=
     ⟨⟨R.toRepMap.toCwF⟩, ⟨Groupoid.isoEquivHom _ _ |>.symm (RepMapIso.refl R.toRepMap)⟩⟩
 
-/-- Groupoid equivalence (`isweq_from_cwf_to_rep`): for any category `C`, the forgetful
-functor `cwfForgetFunctor C : CwFObj C ⥤ RepMapObj C` is an equivalence of groupoids. -/
-noncomputable def cwfGroupoidEquivRepMapGroupoid (C : Type u) [Category.{v} C] :
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`, groupoid equivalence):
+for any category `C`, the forgetful functor `cwfForgetFunctor C : CwFObj C ⥤ RepMapObj C` is an
+equivalence of groupoids. -/
+@[expose] noncomputable def cwfGroupoidEquivRepMapGroupoid (C : Type u) [Category.{v} C] :
     CwFObj C ≌ RepMapObj C where
   functor := cwfForgetFunctor C
   inverse :=
@@ -675,9 +681,10 @@ noncomputable def cwfGroupoidEquivRepMapGroupoid (C : Type u) [Category.{v} C] :
 lemma cwfGroupoidEquivRepMapGroupoid_functor (C : Type u) [Category.{v} C] :
     (cwfGroupoidEquivRepMapGroupoid C).functor = cwfForgetFunctor C := rfl
 
-/-- Quotient bijection (`isweq_from_cwf_to_rep`): bijection between isomorphism classes
-of CwF structures and isomorphism classes of representable maps of presheaves on `C`. -/
-noncomputable def cwfQuotientEquivRepMap (C : Type u) [Category.{v} C] :
+/-- Lemma 5.2 (`lemma:map_cwf_rep_equiv`, `isweq_from_cwf_to_rep`, quotient bijection):
+bijection between isomorphism classes of CwF structures and isomorphism classes of representable
+maps of presheaves on `C`. -/
+@[expose] noncomputable def cwfQuotientEquivRepMap (C : Type u) [Category.{v} C] :
     Quotient (cwfSetoid C) ≃ Quotient (repMapSetoid C) where
   toFun := Quotient.lift (fun K ↦ ⟦K.toRepMap⟧) fun _ _ ⟨φ⟩ ↦
     Quotient.sound ⟨⟨φ.tyIso, φ.tmIso, φ.p_comm⟩⟩

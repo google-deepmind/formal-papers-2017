@@ -1,5 +1,7 @@
 # A Novel Approach of Pseudorandomly Sorted List-Based Steganography (`arXiv:1703.02451`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of René Ndoundam and Stéphane Gael R. Ekodeck, *"A Novel Approach of Pseudorandomly sorted list-based Steganography"* (`arXiv:1703.02451`).
 
 All declarations live in `namespace Papers.arxiv_1703_02451`, compile with zero `sorry`s, and depend solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Every compiled definition, algorithm, remark, proposition, and corollary in `main.tex` is formalized. Where a literal compiled claim in the source preprint does not hold as printed—specifically Second Approach Recovery Step 3.5, the string-average cover denominator in Proposition 1, and the algebraic Stirling simplification in Corollary 1—this package provides both a compiling disproof under standard Lean axioms and a sharp repaired theorem (detailed in [Formalization Notes](#formalization-notes)). Experimental plots and empirical comparison tables (Section 7, Experiments 2–3 and Table 15) are outside theorem scope, while the concrete block encodings and Table 2 / Table 11 computations of Experiment 1 are formally verified.
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_1703_02451`, compile with zero 
 - **Title**: *A Novel Approach of Pseudorandomly sorted list-based Steganography*
 - **Author(s)**: Rene Ndoundam, Stephane Gael R. Ekodeck
 - **Copyright**: Copyright © 2017 Rene Ndoundam, Stephane Gael R. Ekodeck (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/1703.02451 (`arXiv:1703.02451`)
+- **Source**: https://arxiv.org/abs/1703.02451 (`arXiv:1703.02451v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

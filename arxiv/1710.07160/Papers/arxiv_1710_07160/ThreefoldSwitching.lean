@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the threefold junction switching weights, uniform and non-uniform junction
 convexification sets and infima, boundary behavior of minimizing sequences, constant-velocity
 auxiliary test functions, and pairwise-versus-cyclic optimality relations of Bagagiolo and
-Maggistro (`arXiv:1710.07160v1`) under standard Lean axioms:
+Maggistro (`arXiv:1710.07160v3`) under standard Lean axioms:
 
 1. **Threefold weights (`\label{musogliefisse}`), `A_0`, `u_{1,2,3}(0)` (`\label{s15}`), and
    boundary limits (`\label{Remarkcontrolli}`)**: `threefoldWeight`, `threefoldA0`, `threefoldU123`,

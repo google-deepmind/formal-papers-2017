@@ -1,5 +1,7 @@
 # Notes on the Starlike Log-Harmonic Mappings of Order Alpha (`arXiv:1711.00896v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Rahim Kargar and Hesam Mahzoon, *"Notes on the starlike log--harmonic mappings of order alpha"*, compiled from `logharmonic_KM_.tex` (`arXiv:1711.00896v4`, submitted `2017-11-02`, updated `2019-06-19`, DOI: `10.1007/s40590-019-00249-z`).
 
 All formalized results in `Papers.arxiv_1711_00896` and its supporting library modules are proved strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms.

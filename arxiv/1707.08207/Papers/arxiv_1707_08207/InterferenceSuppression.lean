@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang Lan, Wei Liu, "A Fully
-   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v1),
+   Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays", arXiv:1707.08207 (v2),
    https://arxiv.org/abs/1707.08207. Original paper copyright (c) 2017 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,65 +11,83 @@ module
 -/
 
 public import Mathlib.Analysis.SpecificLimits.Basic
-public import PaperLib.LinearAlgebra.Matrix.Woodbury
+import PaperLib.LinearAlgebra.Matrix.Woodbury
 public import Papers.arxiv_1707_08207.CaponOptimality
 
 /-!
 # Interference Suppression, Complexity Analysis, and Domain Witnesses
 
-Formalizes Section III.B (Eqs. (17)–(22)) and Section III.C from Xiang Lan and Wei Liu,
-*A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays* (`arXiv:1707.08207v1`),
+Formalizes Section III.B (`sub:Sup`, Eqs. (17)–(22), `eq:weight`, `eq:INV`,
+`A_Fully_Quaternion-Valued_Capon_Beamformer_Based_on_Crossed-Dipole_Arrays.tex:249-301`) and
+Section III.C (`sub:COM`, lines 302–311) from Xiang Lan and Wei Liu,
+*A Fully Quaternion-Valued Capon Beamformer Based on Crossed-Dipole Arrays* (`arXiv:1707.08207v2`),
 along with concrete intended-domain instantiations and counterexamples for compiled discrepancies.
 
 ## Main declarations
 
 * `Papers.arxiv_1707_08207.signalCovarianceDecomp`,
   `Papers.arxiv_1707_08207.signalCovarianceDecomp_eq_add_mul_diag`: Covariance decomposition
-  `R = R_{i+n} + σ₁² b_{01} b_{01}ᴴ + σ₂² b_{02} b_{02}ᴴ = R_{i+n} + C Σ Cᴴ` (Eq. (17)).
+  `R = R_{i+n} + σ₁² b_{01} b_{01}ᴴ + σ₂² b_{02} b_{02}ᴴ = R_{i+n} + C Σ Cᴴ`
+  (`sub:Sup`, Eq. (17), lines 252–259).
 * `Papers.arxiv_1707_08207.fullQCaponOptWeight_eq_interferencePlusNoise_weight`:
-  Sherman–Morrison–Woodbury reformulation `w_opt = R_{i+n}⁻¹ C (Cᴴ R_{i+n}⁻¹ C)⁻¹ fᴴ` (Eq. (18)).
+  Sherman–Morrison–Woodbury reformulation `w_opt = R_{i+n}⁻¹ C (Cᴴ R_{i+n}⁻¹ C)⁻¹ fᴴ`
+  (`sub:Sup`, `eq:weight`, Eq. (18), lines 260–266).
 * `Papers.arxiv_1707_08207.spectralHermitianMat`,
   `Papers.arxiv_1707_08207.spectralHermitianMat_rcInv`: Spectral decomposition
-  `R_{i+n} = ∑_{n=1}^N α_n u_n u_nᴴ` and its exact inverse (Eqs. (19)–(20)).
+  `R_{i+n} = ∑_{n=1}^N α_n u_n u_nᴴ` and its exact inverse (`sub:Sup`, Eq. (19) and `eq:INV`
+  Eq. (20), lines 268–281).
 * `Papers.arxiv_1707_08207.noiseSubspaceOptWeight_mul_interferer_eq_zero`,
   `Papers.arxiv_1707_08207.optWeight_mul_interferer_norm_le`: High-INR noise-subspace
-  annihilation `w_optᴴ b_{mr} ≈ 0` and quantitative `O(α_M⁻¹)` residual bound (Eqs. (21)–(22)).
-* `Papers.arxiv_1707_08207.qCaponTwoPassRealMults`,
+  annihilation `w_optᴴ b_{mr} ≈ 0` and quantitative `O(α_M⁻¹)` residual bound
+  (`sub:Sup`, Eqs. (21)–(22), lines 283–300).
+* `Papers.arxiv_1707_08207.qCaponSinglePassRealMults`,
+  `Papers.arxiv_1707_08207.qCaponTwoPassRealMults`,
   `Papers.arxiv_1707_08207.fullQCaponRealMults`,
   `Papers.arxiv_1707_08207.fullQCaponRealMults_lt_qCaponTwoPassRealMults`,
   `Papers.arxiv_1707_08207.tendsto_complexity_ratio_half`: Real-multiplication complexity
-  counts and asymptotic `1/2` complexity reduction (Section III.C).
+  counts and asymptotic `1/2` complexity reduction (`sub:COM`, lines 302–311).
 * `Papers.arxiv_1707_08207.exists_crossedDipole_capon_witness`,
   `Papers.arxiv_1707_08207.exists_eq8_left_factor_counterexample`,
   `Papers.arxiv_1707_08207.exists_eq17_missing_inv_counterexample`: Concrete non-vacuity
   witness and counterexamples to compiled-source discrepancies (the latter targeting compiled
-  Eq. (18), line 265).
+  `eq:weight`, Eq. (18), line 265).
 
 ## Source correspondence
 
-* Section III.B, Eq. (17) (lines 252–259): `signalCovarianceDecomp`,
+* Section III.B (`sub:Sup`), Eq. (17) (lines 252–259): `signalCovarianceDecomp`,
   `signalPowerDiagMat`, `signalCovarianceDecomp_eq_add_mul_diag`.
-* Section III.B, Eq. (18) (lines 260–266):
+* Section III.B (`sub:Sup`), `eq:weight`, Eq. (18) (lines 260–266):
   `fullQCaponOptWeight_eq_interferencePlusNoise_weight`.
-* Section III.B, Eqs. (19)–(22) (lines 268–300): `spectralHermitianMat`,
+* Section III.B (`sub:Sup`), Eqs. (19)–(22) (`eq:INV`, lines 268–300): `spectralHermitianMat`,
   `spectralHermitianMat_rcInv`, `noiseSubspaceInvApprox`, `noiseSubspaceOptWeight`,
   `noiseSubspaceOptWeight_mul_interferer_eq_zero`, `optWeight_mul_interferer_norm_le`.
-* Section III.C (lines 302–311): `qCaponSinglePassRealMults`,
-  `qCaponTwoPassRealMults`, `fullQCaponRealMults`,
+* Section III.C (`sub:COM`, lines 302–311): `qCaponSinglePassRealMults`,
+  `qCaponSinglePassRealMults_eq`, `qCaponTwoPassRealMults`, `qCaponTwoPassRealMults_eq`,
+  `fullQCaponRealMults`, `fullQCaponRealMults_eq`,
   `fullQCaponRealMults_lt_qCaponTwoPassRealMults`, `tendsto_complexity_ratio_half`.
 
 ## Formalization notes
 
-* In Section III.B, Eq. (18) (line 265), the text defines `β = (Cᴴ R_{i+n} C)⁻¹ fᴴ` with
-  `R_{i+n}` instead of `R_{i+n}⁻¹`; `fullQCaponOptWeight_eq_interferencePlusNoise_weight` proves
-  the identity with `R_{i+n}⁻¹`, and `exists_eq17_missing_inv_counterexample` (targeting compiled
-  Eq. (18), line 265) exhibits a concrete counterexample to the uninverted expression.
-* In Section III.C (lines 306–310), the linear `O(N)` coefficient of Q-Capon is written `(80/3) N`
-  instead of `(32/3) N` (doubled to `(160/3) N` instead of `(64/3) N`), and lines 309–310 write
-  `M` instead of `N` and `64 M²` / `+ 96` instead of `32 N²` / `+ 160` in the full Q-Capon total.
+* In Section III.B (`sub:Sup`), `eq:weight` (Eq. (18), line 265), the text defines
+  `β = (Cᴴ R_{i+n} C)⁻¹ fᴴ` with `R_{i+n}` instead of `R_{i+n}⁻¹`;
+  `fullQCaponOptWeight_eq_interferencePlusNoise_weight` proves the identity with `R_{i+n}⁻¹`, and
+  `exists_eq17_missing_inv_counterexample` (targeting compiled Eq. (18), line 265) exhibits a
+  concrete counterexample to the uninverted expression.
+* In Section III.B (`sub:Sup`), line 273 writes `α_1 ≥ ... ≥ α_{M-2} > α_{M-1} = ... = α_N`
+  (a typographical index shift for `α_M > α_{M+1}`, matching the noise-subspace sum from `M+1`
+  to `N` in `eq:INV` Eq. (20) and Eq. (21) and the `M`-dimensional interference span on line 293),
+  and Eq. (22) (line 298) prints `m = 1, 4, ..., M` for `m = 1, 2, ..., M`.
+* In Section III.C (`sub:COM`, lines 306–310), both algorithms use the non-reuse convention for
+  `R⁻¹ a₀` (`16(N² + N)`) and `R⁻¹ C` (`32 N² + 64 N`) plus the final weight multiplication (`16 N`
+  for Q-Capon, `32 N` for full Q-Capon). Line 306 omits explicit mention of the final `16 N` step
+  in prose while including it in the stated totals `(16/3) N³ + 32 N² + (80/3) N` and
+  `(32/3) N³ + 64 N² + (160/3) N`. Lines 309–310 write `M` for sensor count `N`, `C₀` for `C`,
+  `f` for `fᴴ`, and `32 M` for `64 N` in the intermediate expression `32 M² + 32 M + 96` (and omit
+  mention of the final `32 N` step), while their stated total `(16/3) N³ + 64 N² + (272/3) N + 96`
+  matches `(16/3)(N³ - N) + 32 N² + (32 N² + 64 N + 96) + 32 N`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1707_08207
 
@@ -95,12 +113,12 @@ private lemma conjTranspose_real_smul {m n : Type*} (r : ℝ) (A : Matrix m n �
 
 /-- Signal-plus-interference-plus-noise covariance expansion (Eq. (17)):
 `R = R_{i+n} + σ₁² b_{01} b_{01}ᴴ + σ₂² b_{02} b_{02}ᴴ`. -/
-def signalCovarianceDecomp {N : ℕ} (R_in : Matrix (Fin N) (Fin N) ℍ)
+@[expose] def signalCovarianceDecomp {N : ℕ} (R_in : Matrix (Fin N) (Fin N) ℍ)
     (b₀₁ b₀₂ : Matrix (Fin N) (Fin 1) ℍ) (σ₁Sq σ₂Sq : ℝ) : Matrix (Fin N) (Fin N) ℍ :=
   R_in + σ₁Sq • (b₀₁ * b₀₁ᴴ) + σ₂Sq • (b₀₂ * b₀₂ᴴ)
 
 /-- `2 × 2` real diagonal SOI sub-signal power matrix `Σ = diag(σ₁², σ₂²)`. -/
-def signalPowerDiagMat (σ₁Sq σ₂Sq : ℝ) : Matrix (Fin 2) (Fin 2) ℍ :=
+@[expose] def signalPowerDiagMat (σ₁Sq σ₂Sq : ℝ) : Matrix (Fin 2) (Fin 2) ℍ :=
   Matrix.diagonal ![QuaternionAlgebra.coe σ₁Sq, QuaternionAlgebra.coe σ₂Sq]
 
 /-- Matrix factorization `R_{i+n} + σ₁² b_{01} b_{01}ᴴ + σ₂² b_{02} b_{02}ᴴ = R_{i+n} + C Σ Cᴴ`
@@ -151,10 +169,10 @@ theorem signalPowerDiagMat_rcInv {σ₁Sq σ₂Sq : ℝ}
       simp only [Matrix.diagonal_apply, Matrix.one_apply] <;>
       ext <;> simp [h₁, h₂]
 
-/-- **Sherman–Morrison–Woodbury Weight Equivalence (Eq. (18))**:
-for `R = R_{i+n} + C Σ Cᴴ`, whenever `R_{i+n}`, `Σ`, `G_{i+n} = Cᴴ R_{i+n}⁻¹ C`, and the
-capacitance matrix `S = Σ⁻¹ + Cᴴ R_{i+n}⁻¹ C` are nonsingular, `R` and `Cᴴ R⁻¹ C` are
-nonsingular and the optimal weight vector satisfies
+/-- **Sherman–Morrison–Woodbury Weight Equivalence (`sub:Sup`, `eq:weight`, Eq. (18),
+lines 260–266)**: for `R = R_{i+n} + C Σ Cᴴ`, whenever `R_{i+n}`, `Σ`,
+`G_{i+n} = Cᴴ R_{i+n}⁻¹ C`, and the capacitance matrix `S = Σ⁻¹ + Cᴴ R_{i+n}⁻¹ C` are
+nonsingular, `R` and `Cᴴ R⁻¹ C` are nonsingular and the optimal weight vector satisfies
 `w_opt = R⁻¹ C (Cᴴ R⁻¹ C)⁻¹ fᴴ = R_{i+n}⁻¹ C (Cᴴ R_{i+n}⁻¹ C)⁻¹ fᴴ`. -/
 theorem fullQCaponOptWeight_eq_interferencePlusNoise_weight {N : ℕ}
     {R_in : Matrix (Fin N) (Fin N) ℍ} (hRin : R_in.IsRcNonsingular)
@@ -228,7 +246,7 @@ theorem fullQCaponOptWeight_eq_interferencePlusNoise_weight {N : ℕ}
           simp only [Matrix.mul_assoc]
 
 /-- Spectral sum `∑_{n=1}^N α_n u_n u_nᴴ` of a quaternion Hermitian matrix (Eq. (19)). -/
-def spectralHermitianMat {N : ℕ} (α : Fin N → ℝ)
+@[expose] def spectralHermitianMat {N : ℕ} (α : Fin N → ℝ)
     (u : Fin N → Matrix (Fin N) (Fin 1) ℍ) : Matrix (Fin N) (Fin N) ℍ :=
   ∑ n : Fin N, α n • (u n * (u n)ᴴ)
 
@@ -282,14 +300,14 @@ theorem spectralHermitianMat_rcInv {N : ℕ} {α : Fin N → ℝ} (hα : ∀ n, 
   exact Matrix.eq_rcInv_of_rcMul_eq_one hmul1 hmul2
 
 /-- High-INR noise-subspace inverse approximation
-`P_n = ∑_{n=M+1}^N (1 / (2 σ₀²)) u_n u_nᴴ` (Eq. (20)). -/
-noncomputable def noiseSubspaceInvApprox {N : ℕ} (M : ℕ) (hMN : M ≤ N) (σ₀Sq : ℝ)
+`P_n = ∑_{n=M+1}^N (1 / (2 σ₀²)) u_n u_nᴴ` (`sub:Sup`, `eq:INV`, Eq. (20), lines 277–281). -/
+@[expose] noncomputable def noiseSubspaceInvApprox {N : ℕ} (M : ℕ) (hMN : M ≤ N) (σ₀Sq : ℝ)
     (u : Fin N → Matrix (Fin N) (Fin 1) ℍ) : Matrix (Fin N) (Fin N) ℍ :=
   ∑ k : Fin (N - M),
     (2 * σ₀Sq)⁻¹ • (u ⟨M + k.1, by omega⟩ * (u ⟨M + k.1, by omega⟩)ᴴ)
 
 /-- High-INR noise-subspace weight vector `w_ns = P_n C β` (Eq. (21)). -/
-noncomputable def noiseSubspaceOptWeight {N : ℕ} (M : ℕ) (hMN : M ≤ N) (σ₀Sq : ℝ)
+@[expose] noncomputable def noiseSubspaceOptWeight {N : ℕ} (M : ℕ) (hMN : M ≤ N) (σ₀Sq : ℝ)
     (u : Fin N → Matrix (Fin N) (Fin 1) ℍ)
     (C : Matrix (Fin N) (Fin 2) ℍ) (β : Matrix (Fin 2) (Fin 1) ℍ) :
     Matrix (Fin N) (Fin 1) ℍ :=
@@ -396,46 +414,54 @@ theorem optWeight_mul_interferer_norm_le {N : ℕ} (M : ℕ) (hMN : M ≤ N)
     norm_smul, Real.norm_eq_abs, norm_mul]
   exact le_of_eq (mul_assoc _ _ _).symm
 
-/-- Real-valued multiplications for a single complex-SOI Q-Capon pass (Section III.C, line 306):
-`(16/3)(N³ - N) + 16 N² + 16 (N² + N)`. -/
-def qCaponSinglePassRealMults (N : ℚ) : ℚ :=
-  (16 / 3) * (N ^ 3 - N) + 16 * N ^ 2 + 16 * (N ^ 2 + N)
+/-- Real-valued multiplications for a single complex-SOI Q-Capon pass (Section III.C, `sub:COM`,
+line 306): `(16/3)(N³ - N) + 16 N² + 16 (N² + N) + 16 N`, including the final `16 N` scaling
+step `(R⁻¹ a₀) ((a₀ᴴ R⁻¹ a₀)⁻¹)`. -/
+@[expose] def qCaponSinglePassRealMults (N : ℚ) : ℚ :=
+  (16 / 3) * (N ^ 3 - N) + 16 * N ^ 2 + 16 * (N ^ 2 + N) + 16 * N
 
 /-- Real-valued multiplications for two-pass Q-Capon processing a quaternion SOI (Section III.C,
-line 306). -/
-def qCaponTwoPassRealMults (N : ℚ) : ℚ :=
+`sub:COM`, line 306). -/
+@[expose] def qCaponTwoPassRealMults (N : ℚ) : ℚ :=
   2 * qCaponSinglePassRealMults N
 
-/-- Real-valued multiplications for the full Q-Capon beamformer (Section III.C, lines 308–310):
-`(16/3)(N³ - N) + 32 N² + 64 N + 96 + 64 + 32 N`. -/
-def fullQCaponRealMults (N : ℚ) : ℚ :=
-  (16 / 3) * (N ^ 3 - N) + 32 * N ^ 2 + 96 * N + 160
+/-- Real-valued multiplications for the full Q-Capon beamformer (Section III.C, `sub:COM`,
+lines 308–310), using the same non-reuse convention for `R⁻¹ C` as Q-Capon does for `R⁻¹ a₀` and
+including the final `32 N` product `(R⁻¹ C) ((Cᴴ R⁻¹ C)⁻¹ fᴴ)`:
+`(16/3)(N³ - N) + 32 N² + (32 N² + 64 N + 96) + 32 N`. -/
+@[expose] def fullQCaponRealMults (N : ℚ) : ℚ :=
+  (16 / 3) * (N ^ 3 - N) + 32 * N ^ 2 + (32 * N ^ 2 + 64 * N + 96) + 32 * N
+
+theorem qCaponSinglePassRealMults_eq (N : ℚ) :
+    qCaponSinglePassRealMults N = (16 / 3) * N ^ 3 + 32 * N ^ 2 + (80 / 3) * N := by
+  simp only [qCaponSinglePassRealMults]
+  ring
 
 theorem qCaponTwoPassRealMults_eq (N : ℚ) :
-    qCaponTwoPassRealMults N = (32 / 3) * N ^ 3 + 64 * N ^ 2 + (64 / 3) * N := by
+    qCaponTwoPassRealMults N = (32 / 3) * N ^ 3 + 64 * N ^ 2 + (160 / 3) * N := by
   simp only [qCaponTwoPassRealMults, qCaponSinglePassRealMults]
   ring
 
 theorem fullQCaponRealMults_eq (N : ℚ) :
-    fullQCaponRealMults N = (16 / 3) * N ^ 3 + 32 * N ^ 2 + (272 / 3) * N + 160 := by
+    fullQCaponRealMults N = (16 / 3) * N ^ 3 + 64 * N ^ 2 + (272 / 3) * N + 96 := by
   simp only [fullQCaponRealMults]
   ring
 
-/-- **Strict Complexity Reduction (Section III.C)**: for every array with `N ≥ 7` sensors
-(including the `N = 10` simulation array in Section IV), the full Q-Capon beamformer requires
-strictly fewer real multiplications than two-pass Q-Capon. -/
-theorem fullQCaponRealMults_lt_qCaponTwoPassRealMults {N : ℚ} (hN : 7 ≤ N) :
+/-- **Strict Complexity Reduction (Section III.C, `sub:COM`)**: for every array with `N ≥ 4` sensors
+(in particular for `N ≥ 7` and the `N = 10` simulation array in Section IV, `sec:sim`), the full
+Q-Capon beamformer requires strictly fewer real multiplications than two-pass Q-Capon. -/
+theorem fullQCaponRealMults_lt_qCaponTwoPassRealMults {N : ℚ} (hN : 4 ≤ N) :
     fullQCaponRealMults N < qCaponTwoPassRealMults N := by
   rw [fullQCaponRealMults_eq, qCaponTwoPassRealMults_eq]
-  have hdiff : ((32 / 3) * N ^ 3 + 64 * N ^ 2 + (64 / 3) * N) -
-      ((16 / 3) * N ^ 3 + 32 * N ^ 2 + (272 / 3) * N + 160) =
-      (16 / 3) * (N - 7) * (N ^ 2 + 13 * N + 78) + 2752 := by ring
-  have h1 : 0 ≤ N - 7 := sub_nonneg.mpr hN
-  have h2 : 0 ≤ N ^ 2 + 13 * N + 78 := by nlinarith
-  have h3 : 0 ≤ (16 / 3 : ℚ) * (N - 7) * (N ^ 2 + 13 * N + 78) := by positivity
+  have hdiff : ((32 / 3) * N ^ 3 + 64 * N ^ 2 + (160 / 3) * N) -
+      ((16 / 3) * N ^ 3 + 64 * N ^ 2 + (272 / 3) * N + 96) =
+      (16 / 3) * (N - 4) * (N ^ 2 + 4 * N + 9) + 96 := by ring
+  have h1 : 0 ≤ N - 4 := sub_nonneg.mpr hN
+  have h2 : 0 ≤ N ^ 2 + 4 * N + 9 := by nlinarith
+  have h3 : 0 ≤ (16 / 3 : ℚ) * (N - 4) * (N ^ 2 + 4 * N + 9) := by positivity
   linarith
 
-/-- **Asymptotic Half-Complexity Limit (Section III.C, line 310)**:
+/-- **Asymptotic Half-Complexity Limit (Section III.C, `sub:COM`, line 310)**:
 as `N → ∞`, the ratio of real multiplications of the full Q-Capon beamformer to two-pass
 Q-Capon converges to `1 / 2`. -/
 theorem tendsto_complexity_ratio_half :
@@ -443,21 +469,21 @@ theorem tendsto_complexity_ratio_half :
       atTop (𝓝 (1 / 2)) := by
   have heq : (fun N : ℕ ↦ (fullQCaponRealMults N : ℝ) / (qCaponTwoPassRealMults N : ℝ)) =ᶠ[atTop]
       fun N : ℕ ↦ (1 / 2) *
-        ((1 + 6 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 30 * ((N : ℝ)⁻¹) ^ 3) /
-         (1 + 6 * ((N : ℝ)⁻¹) + 2 * ((N : ℝ)⁻¹) ^ 2)) := by
+        ((1 + 12 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 18 * ((N : ℝ)⁻¹) ^ 3) /
+         (1 + 6 * ((N : ℝ)⁻¹) + 5 * ((N : ℝ)⁻¹) ^ 2)) := by
     refine Filter.eventually_atTop.mpr ⟨1, fun N hN ↦ ?_⟩
     dsimp only
     have hNr : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hnum : (fullQCaponRealMults N : ℝ) =
         (16 / 3) * (N : ℝ) ^ 3 *
-          (1 + 6 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 30 * ((N : ℝ)⁻¹) ^ 3) := by
+          (1 + 12 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 18 * ((N : ℝ)⁻¹) ^ 3) := by
       simp only [fullQCaponRealMults, Rat.cast_add, Rat.cast_mul, Rat.cast_sub,
         Rat.cast_pow, Rat.cast_natCast, Rat.cast_div, Rat.cast_ofNat]
       field_simp [hNr]
       ring
     have hden : (qCaponTwoPassRealMults N : ℝ) =
         (32 / 3) * (N : ℝ) ^ 3 *
-          (1 + 6 * ((N : ℝ)⁻¹) + 2 * ((N : ℝ)⁻¹) ^ 2) := by
+          (1 + 6 * ((N : ℝ)⁻¹) + 5 * ((N : ℝ)⁻¹) ^ 2) := by
       simp only [qCaponTwoPassRealMults, qCaponSinglePassRealMults, Rat.cast_add,
         Rat.cast_mul, Rat.cast_sub, Rat.cast_pow, Rat.cast_natCast, Rat.cast_div,
         Rat.cast_ofNat]
@@ -470,14 +496,14 @@ theorem tendsto_complexity_ratio_half :
   have hinv : Tendsto (fun N : ℕ ↦ (N : ℝ)⁻¹) atTop (𝓝 0) :=
     tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop
   have hnum_lim : Tendsto
-      (fun N : ℕ ↦ 1 + 6 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 30 * ((N : ℝ)⁻¹) ^ 3)
+      (fun N : ℕ ↦ 1 + 12 * ((N : ℝ)⁻¹) + 17 * ((N : ℝ)⁻¹) ^ 2 + 18 * ((N : ℝ)⁻¹) ^ 3)
       atTop (𝓝 1) := by
-    simpa using (((tendsto_const_nhds.add (hinv.const_mul 6)).add
-      ((hinv.pow 2).const_mul 17)).add ((hinv.pow 3).const_mul 30))
+    simpa using (((tendsto_const_nhds.add (hinv.const_mul 12)).add
+      ((hinv.pow 2).const_mul 17)).add ((hinv.pow 3).const_mul 18))
   have hden_lim : Tendsto
-      (fun N : ℕ ↦ 1 + 6 * ((N : ℝ)⁻¹) + 2 * ((N : ℝ)⁻¹) ^ 2)
+      (fun N : ℕ ↦ 1 + 6 * ((N : ℝ)⁻¹) + 5 * ((N : ℝ)⁻¹) ^ 2)
       atTop (𝓝 1) := by
-    simpa using ((tendsto_const_nhds.add (hinv.const_mul 6)).add ((hinv.pow 2).const_mul 2))
+    simpa using ((tendsto_const_nhds.add (hinv.const_mul 6)).add ((hinv.pow 2).const_mul 5))
   simpa using (tendsto_const_nhds.mul (hnum_lim.div hden_lim one_ne_zero))
 
 private lemma re_star_mul_self_eq (q : ℍ) :
@@ -614,10 +640,10 @@ theorem exists_eq8_left_factor_counterexample :
   simp [jSlice_components] at hk
   norm_num at hk
 
-/-- **Formalization Note Counterexample 2 (Section III.B, Eq. (18), line 265)**:
-using `(Cᴴ * R_{i+n} * C)⁻¹` instead of `(Cᴴ * R_{i+n}⁻¹ * C)⁻¹` in `β` fails to equal
-`w_opt` even for `N = 2`, `R_{i+n} = 2 • I`, `Σ = I` (this declaration targets compiled
-Eq. (18), line 265). -/
+/-- **Formalization Note Counterexample 2 (Section III.B, `sub:Sup`, `eq:weight`, Eq. (18),
+line 265)**: using `(Cᴴ * R_{i+n} * C)⁻¹` instead of `(Cᴴ * R_{i+n}⁻¹ * C)⁻¹` in `β` fails to
+equal `w_opt` even for `N = 2`, `R_{i+n} = 2 • I`, `Σ = I` (this declaration targets compiled
+`eq:weight`, Eq. (18), line 265). -/
 theorem exists_eq17_missing_inv_counterexample :
     let R_in : Matrix (Fin 2) (Fin 2) ℍ := (2 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℍ)
     let C : Matrix (Fin 2) (Fin 2) ℍ := 1

@@ -1,5 +1,7 @@
 # Miyachi's Theorem for the Quaternion Fourier Transform (`arXiv:1711.07519v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Youssef El Haoui and Said Fahlaoui, *"Miyachi's Theorem for the Quaternion Fourier Transform"* (`arXiv:1711.07519v2`; published in *Circuits, Systems, and Signal Processing*, 2019, DOI `10.1007/s00034-019-01243-6`).
 
 ## Scope

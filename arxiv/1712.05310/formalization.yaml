@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers.arxiv_1712_05310"
-  description: "Lean 4 formalization of \"Quantifying over Boolean announcements\" (arXiv:1712.05310v1, 3bapal.tex; Section 5 refutations target the 2017 arXiv preprint, distinct from the 2022 LMCS version)."
+  description: "Lean 4 formalization of \"Quantifying over Boolean announcements\" (arXiv:1712.05310v2, 3bapal.tex; Section 5 refutations target the 2017 arXiv preprint, distinct from the 2022 LMCS version)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1712.05310"
     source_category: "arxiv"
     arxiv: "1712.05310"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2017-12-14"
     doi: "10.46298/lmcs-18(1:20)2022"
     venue: "Logical Methods in Computer Science, Volume 18, Issue 1 (January 21, 2022) lmcs:4147"

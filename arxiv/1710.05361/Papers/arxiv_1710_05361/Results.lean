@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Absos Ali Shaikh, Chandan Kumar Mondal,
    Akhlad Iqbal, "A note on $p^\lambda$-convex set in a complete Riemannian manifold",
-   arXiv:1710.05361v1, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
+   arXiv:1710.05361v2, https://arxiv.org/abs/1710.05361. Original paper copyright (c) 2017 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.AlongCurve.Pul
 This file formalizes the main theorems, propositions, corollaries, finite-set non-convexity
 remarks, Euclidean counterexamples, and repaired statements on radial contractions and
 $p^\lambda$-convexity in complete Riemannian manifolds and finite-dimensional real inner-product
-spaces, under standard Lean axioms, following `arXiv:1710.05361v1`.
+spaces, under standard Lean axioms, following `arXiv:1710.05361v2`.
 
 ## Main declarations
 

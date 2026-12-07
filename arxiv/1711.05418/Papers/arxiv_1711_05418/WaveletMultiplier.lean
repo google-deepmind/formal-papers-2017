@@ -1,9 +1,12 @@
 module
 
+public import PaperLib.Topology.LocallyCompactGroupLie.HilbertSchmidt
 public import Papers.arxiv_1711_05418.Defs
 public import Papers.arxiv_1711_05418.SchattenInterpolation
+public import TauCeti.Analysis.OperatorIdeal.Family.TraceClass
 
 import Mathlib.Analysis.InnerProductSpace.Dual
+import Papers.arxiv_1711_05418.SchattenCriteria
 
 /-!
 # Wavelet Multipliers, Schatten Class Bounds, and Operator Uncertainty
@@ -16,10 +19,9 @@ uncertainty inequality, proved under standard Lean axioms.
 ## Source correspondence
 
 Formalized from S. Ghobber, *Fourier-like multipliers and applications for integral operators*
-(`arXiv:1711.05418v1`), Section 2.3 (`\label{locoper2}`), Section 4 (`\label{pr.estmh1}`,
-`\label{pr.estmh2}`, `\label{th.estmh3}`, `\label{th:estim3n}`, `\label{estim3n}`,
-`\label{pr:compact}`, `\label{th.traceclass}`, `\label{trace}`, `\label{cr.sp}`,
-`\label{thdsloc}`), and Theorem C.
+(`arXiv:1711.05418v1`), Section 2.3 (Definition 2.3 and Proposition 2.4 at `main.tex:624-652`),
+Section 4 (Propositions 4.1–4.2, Theorems 4.3–4.4, Corollary 4.5, Theorem 4.6, Corollary 4.7,
+Theorem 4.8, and Corollary 4.9 at `main.tex:1025-1232`), and Theorem C (`main.tex:442-445`).
 
 ## Formalization Notes
 
@@ -34,18 +36,12 @@ whereas lines `1104` and `1110` of the proof establish $\|P_{\sigma,\phi,\psi}\|
 -/
 
 public section
-
 noncomputable section
-
 open Complex ContinuousLinearMap Filter Finset InnerProductSpace MeasureTheory Set Topology
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace ComplexInnerProductSpace
-
 namespace Papers.arxiv_1711_05418
-
 /-! ### 1. Window Helpers and Conjugate Window Kernel Vectors -/
-
 section WindowHelpers
-
 variable {E : Type*} [MeasurableSpace E] (μ : Measure E)
 
 /-- Any element of $L^\infty(\mu)$ with unit $L^2(\mu)$ seminorm belongs to $L^2(\mu)$. -/
@@ -119,50 +115,59 @@ namespace FourierLikeTransform
 variable {d : ℕ} (T : FourierLikeTransform d)
 
 private theorem memLp_conjWindowKernelFun (φ : Lp ℂ ∞ T.hcm.measure)
-    (hφ₂ : MemLp φ 2 T.hcm.measure) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hφ₂ : MemLp φ 2 T.hcm.measure) {ξ : EuclideanSpace ℝ (Fin d)} (hξ : ξ ∈ T.hcm.cone) :
     MemLp (fun x ↦ star (φ x * T.kernel x ξ)) 2 T.hcm.measure := by
-  have hk := T.kernel_continuous.comp (continuous_id.prodMk (continuous_const (y := ξ)))
-  refine (hφ₂.norm.const_mul T.cK).mono' (continuous_star.comp_aestronglyMeasurable
-      (hφ₂.aestronglyMeasurable.mul hk.aestronglyMeasurable)) (Eventually.of_forall fun x ↦ ?_)
-  rw [norm_star, norm_mul, mul_comm]
-  exact mul_le_mul_of_nonneg_right (T.kernel_bound x ξ) (norm_nonneg _)
+  refine (hφ₂.norm.const_mul T.cK).mono' ?_ ?_
+  · conv_rhs => rw [← T.hcm.measure_restrict_cone]
+    have hk : ContinuousOn (fun x ↦ T.kernel x ξ) T.hcm.cone := T.kernel_continuous.comp
+      (continuous_id.prodMk continuous_const).continuousOn fun _ hx ↦ ⟨hx, hξ⟩
+    exact continuous_star.comp_aestronglyMeasurable
+      (hφ₂.aestronglyMeasurable.restrict.mul (hk.aestronglyMeasurable T.hcm.cone_measurableSet))
+  · filter_upwards [T.hcm.ae_mem_cone] with x hx
+    rw [norm_star, norm_mul, mul_comm]
+    exact mul_le_mul_of_nonneg_right (T.kernel_bound x hx ξ hξ) (norm_nonneg _)
 
 /-- The conjugate windowed kernel vector $\overline{\phi(\cdot)\mathcal{K}(\cdot,\xi)}$ in
-$L^2(\Omega, \mu)$. -/
+$L^2(\Omega, \mu)$ (zero outside $\Omega$). -/
 def conjWindowKernel (φ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure)
-    (ξ : EuclideanSpace ℝ (Fin d)) : Lp ℂ 2 T.hcm.measure :=
-  (T.memLp_conjWindowKernelFun φ hφ₂ ξ).toLp fun x ↦ star (φ x * T.kernel x ξ)
+    (ξ : EuclideanSpace ℝ (Fin d)) : Lp ℂ 2 T.hcm.measure := by
+  classical exact if hξ : ξ ∈ T.hcm.cone then
+    (T.memLp_conjWindowKernelFun φ hφ₂ hξ).toLp fun x ↦ star (φ x * T.kernel x ξ) else 0
 
-/-- Almost-everywhere evaluation of `conjWindowKernel`. -/
+/-- Almost-everywhere evaluation of `conjWindowKernel` for $\xi \in \Omega$. -/
 theorem coeFn_conjWindowKernel (φ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure)
-    (ξ : EuclideanSpace ℝ (Fin d)) :
+    (ξ : EuclideanSpace ℝ (Fin d)) (hξ : ξ ∈ T.hcm.cone) :
     (T.conjWindowKernel φ hφ₂ ξ : EuclideanSpace ℝ (Fin d) → ℂ) =ᵐ[T.hcm.measure]
-      fun x ↦ star (φ x * T.kernel x ξ) :=
-  MemLp.coeFn_toLp _
+      fun x ↦ star (φ x * T.kernel x ξ) := by
+  simp only [conjWindowKernel, hξ, ↓reduceDIte]; exact MemLp.coeFn_toLp _
 
 /-- Uniform $L^2(\Omega,\mu)$ norm bound $\|\overline{\phi\mathcal{K}_\xi}\|_{2,\mu} \le
 c_{\mathcal{K}}\|\phi\|_{2,\mu}$. -/
 theorem norm_conjWindowKernel_le (φ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure)
     (ξ : EuclideanSpace ℝ (Fin d)) :
     ‖T.conjWindowKernel φ hφ₂ ξ‖ ≤ T.cK * (eLpNorm φ 2 T.hcm.measure).toReal := by
-  rw [Lp.norm_def, eLpNorm_congr_ae (T.coeFn_conjWindowKernel φ hφ₂ ξ)]
-  have hle : eLpNorm (fun x ↦ star (φ x * T.kernel x ξ)) 2 T.hcm.measure ≤
-      ENNReal.ofReal T.cK * eLpNorm φ 2 T.hcm.measure :=
-    eLpNorm_le_mul_eLpNorm_of_ae_le_mul (T.memLp_conjWindowKernelFun φ hφ₂ ξ).aestronglyMeasurable
-      (Eventually.of_forall fun x ↦ by
-        rw [norm_star, norm_mul, mul_comm]
-        exact mul_le_mul_of_nonneg_right (T.kernel_bound x ξ) (norm_nonneg _)) 2
-  refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hφ₂.eLpNorm_lt_top.ne)
-    hle).trans_eq ?_
-  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal T.hcK.le]
+  by_cases hξ : ξ ∈ T.hcm.cone
+  · rw [Lp.norm_def, eLpNorm_congr_ae (T.coeFn_conjWindowKernel φ hφ₂ ξ hξ)]
+    have hle : eLpNorm (fun x ↦ star (φ x * T.kernel x ξ)) 2 T.hcm.measure ≤
+        ENNReal.ofReal T.cK * eLpNorm φ 2 T.hcm.measure := by
+      refine eLpNorm_le_mul_eLpNorm_of_ae_le_mul
+        (T.memLp_conjWindowKernelFun φ hφ₂ hξ).aestronglyMeasurable ?_ 2
+      filter_upwards [T.hcm.ae_mem_cone] with x hx
+      rw [norm_star, norm_mul, mul_comm]
+      exact mul_le_mul_of_nonneg_right (T.kernel_bound x hx ξ hξ) (norm_nonneg _)
+    refine (ENNReal.toReal_mono (ENNReal.mul_ne_top ENNReal.ofReal_ne_top hφ₂.eLpNorm_lt_top.ne)
+      hle).trans_eq (by rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal T.hcK.le])
+  · simp only [conjWindowKernel, hξ, ↓reduceDIte, norm_zero]
+    exact mul_nonneg T.hcK.le ENNReal.toReal_nonneg
 
 /-- Inner product representation $\langle \overline{\phi \mathcal{K}_\xi}, f \rangle_{\mathbb{C}}
-= \mathcal{T}(\phi f)(\xi)$. -/
+= \mathcal{T}(\phi f)(\xi)$ for $\xi \in \Omega$. -/
 theorem inner_conjWindowKernel_eq_integralOp (φ : Lp ℂ ∞ T.hcm.measure)
-    (hφ₂ : MemLp φ 2 T.hcm.measure) (f : Lp ℂ 2 T.hcm.measure) (ξ : EuclideanSpace ℝ (Fin d)) :
+    (hφ₂ : MemLp φ 2 T.hcm.measure) (f : Lp ℂ 2 T.hcm.measure)
+    (ξ : EuclideanSpace ℝ (Fin d)) (hξ : ξ ∈ T.hcm.cone) :
     ⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ = T.integralOp (fun x ↦ φ x * f x) ξ := by
   rw [L2.inner_def, T.integralOp_def]
-  exact integral_congr_ae ((T.coeFn_conjWindowKernel φ hφ₂ ξ).mono fun x hx ↦ by
+  exact integral_congr_ae ((T.coeFn_conjWindowKernel φ hφ₂ ξ hξ).mono fun x hx ↦ by
     dsimp only; rw [hx, RCLike.inner_apply, starRingEnd_apply, star_star]; ring)
 
 /-- Almost-everywhere agreement of $\mathcal{T}(\phi f)$ with
@@ -174,37 +179,68 @@ theorem transform_multiplicationOperator_ae_eq_inner_conjWindowKernel
   have hae : (Lp.multiplicationOperator φ f : EuclideanSpace ℝ (Fin d) → ℂ) =ᵐ[T.hcm.measure]
       fun x ↦ φ x * f x := by simpa only [smul_eq_mul] using Lp.multiplicationOperator_ae φ f
   filter_upwards [T.transform_eq_integral (Lp.multiplicationOperator φ f)
-    ((hφ₂.integrable_mul (Lp.memLp f)).congr hae.symm)] with ξ hξ
-  rw [hξ, T.inner_conjWindowKernel_eq_integralOp φ hφ₂ f ξ, T.integralOp_def]
+    ((hφ₂.integrable_mul (Lp.memLp f)).congr hae.symm), T.hcm.ae_mem_cone] with ξ hξ hξc
+  rw [hξ, T.inner_conjWindowKernel_eq_integralOp φ hφ₂ f ξ hξc, T.integralOp_def]
   exact integral_congr_ae (hae.mono fun x hx ↦ by dsimp only; rw [hx])
 
 private theorem continuous_inner_conjWindowKernel (φ : Lp ℂ ∞ T.hcm.measure)
     (hφ₂ : MemLp φ 2 T.hcm.measure) (f : Lp ℂ 2 T.hcm.measure) :
-    Continuous fun ξ ↦ ⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ := by
-  simpa only [T.inner_conjWindowKernel_eq_integralOp, Pi.mul_def] using
-    T.continuous_integralOp (hφ₂.integrable_mul (Lp.memLp f))
+    ContinuousOn (fun ξ ↦ ⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ) T.hcm.cone :=
+  (T.continuous_integralOp (hφ₂.integrable_mul (Lp.memLp f))).congr fun ξ hξ ↦
+    T.inner_conjWindowKernel_eq_integralOp φ hφ₂ f ξ hξ
 
 private theorem continuous_inner_conjWindowKernel_right (ψ : Lp ℂ ∞ T.hcm.measure)
     (hψ₂ : MemLp ψ 2 T.hcm.measure) (g : Lp ℂ 2 T.hcm.measure) :
-    Continuous fun ξ ↦ ⟪g, T.conjWindowKernel ψ hψ₂ ξ⟫_ℂ := by
+    ContinuousOn (fun ξ ↦ ⟪g, T.conjWindowKernel ψ hψ₂ ξ⟫_ℂ) T.hcm.cone := by
   simpa only [Function.comp_def, RCLike.star_def, inner_conj_symm] using
-    continuous_star.comp (T.continuous_inner_conjWindowKernel ψ hψ₂ g)
+    continuous_star.comp_continuousOn (T.continuous_inner_conjWindowKernel ψ hψ₂ g)
 
 /-! ### 2. Wavelet Multipliers on $L^\infty$, $L^1$, and $L^p$ -/
 
-/-- The wavelet Fourier-like multiplier $P_{\sigma,\phi,\psi} = M_{\bar\psi} F_\sigma M_\phi$ for
-$\sigma, \phi, \psi \in L^\infty(\Omega, \mu)$. -/
+private def waveletLinftySesquilinear (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
+    Lp ℂ 2 T.hcm.measure →L⋆[ℂ] Lp ℂ 2 T.hcm.measure →L[ℂ] ℂ :=
+  let L₁ := Lp.multiplicationOperator σ ∘L
+    T.transform.toLinearIsometry.toContinuousLinearMap ∘L Lp.multiplicationOperator φ
+  let L₂ := T.transform.toLinearIsometry.toContinuousLinearMap ∘L Lp.multiplicationOperator ψ
+  LinearMap.mkContinuous₂
+    { toFun := fun f ↦
+        { toFun := fun g ↦ ⟪L₁ f, L₂ g⟫_ℂ
+          map_add' := fun _ _ ↦ by simp only [map_add, inner_add_right]
+          map_smul' := fun _ _ ↦ by
+            simp only [map_smul, inner_smul_right, RingHom.id_apply, smul_eq_mul] }
+      map_add' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp [inner_add_left]
+      map_smul' := fun _ _ ↦ LinearMap.ext fun _ ↦ by simp [inner_smul_left] }
+    (‖φ‖ * ‖ψ‖ * ‖σ‖) (fun f g ↦ by
+      have h1 : ‖L₁ f‖ ≤ ‖σ‖ * (‖φ‖ * ‖f‖) := (Lp.norm_multiplicationOperator_apply_le σ _).trans
+        (mul_le_mul_of_nonneg_left (by
+          simpa [L₁] using Lp.norm_multiplicationOperator_apply_le φ f) (norm_nonneg σ))
+      have h2 : ‖L₂ g‖ ≤ ‖ψ‖ * ‖g‖ := by
+        simpa [L₂] using Lp.norm_multiplicationOperator_apply_le ψ g
+      exact (norm_inner_le_norm _ _).trans ((mul_le_mul h1 h2 (norm_nonneg _) (mul_nonneg
+        (norm_nonneg σ) (mul_nonneg (norm_nonneg φ) (norm_nonneg f)))).trans_eq (by ring)))
+
+/-- Definition 2.3 (`main.tex:624-629`, Eq. `(2.10)`): the wavelet Fourier-like multiplier
+$P_{\sigma,\phi,\psi}$ on $L^2(\Omega, \mu)$ for $\sigma, \phi, \psi \in L^\infty(\Omega, \mu)$,
+defined via $\langle P_{\sigma,\phi,\psi} f, g \rangle_\mu =
+\langle \sigma \mathcal{T}(\phi f), \mathcal{T}(\psi g) \rangle_\mu$. -/
 def waveletMultiplierLinfty (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
     Lp ℂ 2 T.hcm.measure →L[ℂ] Lp ℂ 2 T.hcm.measure :=
-  Lp.multiplicationOperator (star ψ) ∘L T.fourierLikeMultiplier σ ∘L Lp.multiplicationOperator φ
+  continuousLinearMapOfBilin (T.waveletLinftySesquilinear σ φ ψ)
 
-/-- Definitional formula for `waveletMultiplierLinfty`. -/
-theorem waveletMultiplierLinfty_def (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
-    T.waveletMultiplierLinfty σ φ ψ =
-      Lp.multiplicationOperator (star ψ) ∘L T.fourierLikeMultiplier σ ∘L
-        Lp.multiplicationOperator φ := by rw [waveletMultiplierLinfty]
+/-- Sesquilinear characterization $\langle P_{\sigma,\phi,\psi} f, g \rangle_\mu =
+\langle \sigma \mathcal{T}(\phi f), \mathcal{T}(\psi g) \rangle_\mu$ (Eq. `(2.10)`). -/
+theorem inner_waveletMultiplierLinfty (σ φ ψ : Lp ℂ ∞ T.hcm.measure)
+    (f g : Lp ℂ 2 T.hcm.measure) :
+    ⟪g, T.waveletMultiplierLinfty σ φ ψ f⟫_ℂ =
+      ⟪T.transform (Lp.multiplicationOperator ψ g),
+        Lp.multiplicationOperator σ (T.transform (Lp.multiplicationOperator φ f))⟫_ℂ := by
+  rw [← inner_conj_symm, ← RCLike.star_def, waveletMultiplierLinfty,
+    continuousLinearMapOfBilin_apply]
+  change star ⟪Lp.multiplicationOperator σ (T.transform (Lp.multiplicationOperator φ f)),
+    T.transform (Lp.multiplicationOperator ψ g)⟫_ℂ = _
+  rw [RCLike.star_def, inner_conj_symm]
 
-/-- Section 2.3 Proposition (`main.tex:636`): for $\sigma \in L^\infty(\Omega, \mu)$,
+/-- Proposition 2.4 (`main.tex:636-652`): for $\sigma \in L^\infty(\Omega, \mu)$,
 $P_{\sigma,\phi,\psi}$ equals $\bar\psi F_\sigma \phi$ on inner products,
 $\langle g, P_{\sigma,\phi,\psi} f \rangle_\mu =
 \langle g, (\bar\psi F_\sigma \phi) f \rangle_\mu$. -/
@@ -213,18 +249,19 @@ theorem inner_waveletMultiplierLinfty_eq_conj_fourierLikeMultiplier
     ⟪g, T.waveletMultiplierLinfty σ φ ψ f⟫_ℂ =
       ⟪g, (Lp.multiplicationOperator (star ψ) ∘L T.fourierLikeMultiplier σ ∘L
         Lp.multiplicationOperator φ) f⟫_ℂ := by
-  rw [waveletMultiplierLinfty_def]
+  rw [T.inner_waveletMultiplierLinfty,
+    ← T.transform_fourierLikeMultiplier σ (Lp.multiplicationOperator φ f),
+    T.transform.inner_map_map, comp_apply, comp_apply,
+    ← Lp.adjoint_multiplicationOperator (E := ℂ) ψ, adjoint_inner_right]
 
-/-- Sesquilinear characterization $\langle P_{\sigma,\phi,\psi} f, g \rangle_\mu =
-\langle \sigma \mathcal{T}(\phi f), \mathcal{T}(\psi g) \rangle_\mu$. -/
-theorem inner_waveletMultiplierLinfty (σ φ ψ : Lp ℂ ∞ T.hcm.measure)
-    (f g : Lp ℂ 2 T.hcm.measure) :
-    ⟪g, T.waveletMultiplierLinfty σ φ ψ f⟫_ℂ =
-      ⟪T.transform (Lp.multiplicationOperator ψ g),
-        Lp.multiplicationOperator σ (T.transform (Lp.multiplicationOperator φ f))⟫_ℂ := by
-  rw [waveletMultiplierLinfty_def, comp_apply, comp_apply,
-    ← Lp.adjoint_multiplicationOperator (E := ℂ) ψ, adjoint_inner_right,
-    ← T.transform.inner_map_map, T.transform_fourierLikeMultiplier]
+/-- Operator composition identity $P_{\sigma,\phi,\psi} = M_{\bar\psi} F_\sigma M_\phi$ for
+$\sigma, \phi, \psi \in L^\infty(\Omega, \mu)$ (Proposition 2.4). -/
+theorem waveletMultiplierLinfty_def (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
+    T.waveletMultiplierLinfty σ φ ψ =
+      Lp.multiplicationOperator (star ψ) ∘L T.fourierLikeMultiplier σ ∘L
+        Lp.multiplicationOperator φ :=
+  ContinuousLinearMap.ext fun f ↦ ext_inner_left ℂ fun g ↦
+    T.inner_waveletMultiplierLinfty_eq_conj_fourierLikeMultiplier σ φ ψ f g
 
 /-- Adjoint of `waveletMultiplierLinfty`: $P_{\sigma,\phi,\psi}^* = P_{\bar\sigma,\psi,\phi}$. -/
 @[simp] theorem adjoint_waveletMultiplierLinfty (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
@@ -253,8 +290,8 @@ theorem waveletMultiplierLinfty_smul_real_window (r : ℝ) (σ φ ψ : Lp ℂ �
   simp only [waveletMultiplierLinfty_def, comp_apply, hs, Lp.multiplicationOperator_smul,
     smul_apply, map_smul, smul_smul]; congr 1; push_cast; ring
 
-/-- Operator norm bound $\|P_{\sigma,\phi,\psi}\| \le \|\phi\|_\infty \|\psi\|_\infty
-\|\sigma\|_\infty$. -/
+/-- Proposition 4.1 (Eq. `(4.1)`, `main.tex:1025-1043`): operator norm bound
+$\|P_{\sigma,\phi,\psi}\| \le \|\phi\|_\infty \|\psi\|_\infty \|\sigma\|_\infty$. -/
 theorem norm_waveletMultiplierLinfty_le (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
     ‖T.waveletMultiplierLinfty σ φ ψ‖ ≤ ‖φ‖ * ‖ψ‖ * ‖σ‖ := by
   rw [waveletMultiplierLinfty_def]
@@ -273,16 +310,19 @@ theorem norm_waveletMultiplierLinfty_le (σ φ ψ : Lp ℂ ∞ T.hcm.measure) :
 
 private theorem integrable_symbol_mul_inner (σ : Lp ℂ 1 T.hcm.measure)
     {u v : EuclideanSpace ℝ (Fin d) → Lp ℂ 2 T.hcm.measure}
-    (hu : ∀ f, Continuous fun ξ ↦ ⟪u ξ, f⟫_ℂ) (hv : ∀ g, Continuous fun ξ ↦ ⟪g, v ξ⟫_ℂ)
+    (hu : ∀ f, ContinuousOn (fun ξ ↦ ⟪u ξ, f⟫_ℂ) T.hcm.cone)
+    (hv : ∀ g, ContinuousOn (fun ξ ↦ ⟪g, v ξ⟫_ℂ) T.hcm.cone)
     {Cu Cv : ℝ} (hu_bdd : ∀ ξ, ‖u ξ‖ ≤ Cu) (hv_bdd : ∀ ξ, ‖v ξ‖ ≤ Cv)
     (f g : Lp ℂ 2 T.hcm.measure) :
     Integrable (fun ξ ↦ σ ξ * ⟪u ξ, f⟫_ℂ * ⟪g, v ξ⟫_ℂ) T.hcm.measure := by
   have hCu : 0 ≤ Cu := (norm_nonneg (u 0)).trans (hu_bdd 0)
-  refine ((memLp_one_iff_integrable.mp (Lp.memLp σ)).bdd_mul
-    ((hu f).mul (hv g)).aestronglyMeasurable (c := Cu * ‖f‖ * (‖g‖ * Cv))
-    (Eventually.of_forall fun ξ ↦ ?_)).congr
+  have hmeas : AEStronglyMeasurable (fun ξ ↦ ⟪u ξ, f⟫_ℂ * ⟪g, v ξ⟫_ℂ) T.hcm.measure := by
+    conv_rhs => rw [← T.hcm.measure_restrict_cone]
+    exact ((hu f).mul (hv g)).aestronglyMeasurable T.hcm.cone_measurableSet
+  refine ((memLp_one_iff_integrable.mp (Lp.memLp σ)).bdd_mul hmeas
+    (c := Cu * ‖f‖ * (‖g‖ * Cv)) (Eventually.of_forall fun ξ ↦ ?_)).congr
     (Eventually.of_forall fun _ ↦ by dsimp only [Pi.mul_apply]; ring)
-  rw [Pi.mul_apply, norm_mul]
+  rw [norm_mul]
   exact mul_le_mul ((norm_inner_le_norm _ _).trans
       (mul_le_mul_of_nonneg_right (hu_bdd ξ) (norm_nonneg f)))
     ((norm_inner_le_norm _ _).trans (mul_le_mul_of_nonneg_left (hv_bdd ξ) (norm_nonneg g)))
@@ -412,8 +452,8 @@ theorem norm_waveletMultiplierL1_le_of_memLp (σ : Lp ℂ 1 T.hcm.measure)
   exact ((T.waveletL1Sesquilinear σ φ ψ hφ₂ hψ₂).le_opNorm f).trans
     (mul_le_mul_of_nonneg_right (LinearMap.mkContinuous₂_norm_le _ hnn _) (norm_nonneg f))
 
-/-- Operator norm bound $\|P_{\sigma,\phi,\psi}\| \le c_{\mathcal{K}}^2 \|\sigma\|_{1,\mu}$
-for unit $L^2(\Omega, \mu)$ windows. -/
+/-- Proposition 4.2 (Eq. `(4.2)`, `main.tex:1047-1065`): operator norm bound
+$\|P_{\sigma,\phi,\psi}\| \le c_{\mathcal{K}}^2 \|\sigma\|_{1,\mu}$ for unit $L^2$ windows. -/
 theorem norm_waveletMultiplierL1_le (σ : Lp ℂ 1 T.hcm.measure) (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -557,8 +597,8 @@ private theorem waveletMultiplierLp_simple_bound {p : ℝ} (hp : 1 < p)
   congr 2; rw [← Real.rpow_natCast T.cK 2, ← Real.rpow_mul T.hcK.le,
     Real.mul_rpow (norm_nonneg φ) (norm_nonneg ψ), ← mul_assoc]; congr 2; push_cast; ring
 
-/-- Operator norm bound $\|P_{\sigma,\phi,\psi}\| \le c_{\mathcal{K}}^{2/p} \|\phi\|_\infty^{1-1/p}
-\|\psi\|_\infty^{1-1/p} \|\sigma\|_{p,\mu}$ for $1 < p < \infty$. -/
+/-- Theorem 4.3 (Eq. `(4.3)`, `main.tex:1067-1073`): $\|P_{\sigma,\phi,\psi}\| \le$
+$c_{\mathcal{K}}^{2/p} \|\phi\|_\infty^{1-1/p} \|\psi\|_\infty^{1-1/p} \|\sigma\|_{p,\mu}$. -/
 theorem norm_waveletMultiplierLp_le {p : ℝ} (hp : 1 < p)
     (σ : Lp ℂ (ENNReal.ofReal p) T.hcm.measure) (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -683,7 +723,8 @@ theorem nuclearENorm_waveletMultiplierL1_le_of_memLp (σ : Lp ℂ 1 T.hcm.measur
         (mul_nonneg T.hcK.le ENNReal.toReal_nonneg)
     _ = T.cK ^ 2 * Cφ * Cψ := by ring
 
-/-- Trace-class membership of $P_{\sigma,\phi,\psi}$ for $\sigma \in L^1(\Omega, \mu)$. -/
+/-- Theorem 4.6 (`main.tex:1130-1139`): trace-class membership of $P_{\sigma,\phi,\psi}$ for
+$\sigma \in L^1(\Omega, \mu)$. -/
 theorem mem_traceClass_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure) :
     T.waveletMultiplierL1 σ φ ψ hφ₂ hψ₂ ∈
@@ -694,8 +735,9 @@ theorem mem_traceClass_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
   exact (T.nuclearENorm_waveletMultiplierL1_le_of_memLp σ φ ψ hφ₂ hψ₂).trans_lt
     ENNReal.ofReal_lt_top
 
-/-- Trace-class norm bound $\|P_{\sigma,\phi,\psi}\|_{S_1} \le c_{\mathcal{K}}^2
-\|\sigma\|_{1,\mu}$ for unit $L^2(\Omega, \mu)$ windows. -/
+/-- Theorem 4.6 (Eq. `(4.7)`, `main.tex:1130-1134`): trace-class norm bound
+$\|P_{\sigma,\phi,\psi}\|_{S_1} \le c_{\mathcal{K}}^2 \|\sigma\|_{1,\mu}$ for unit
+$L^2(\Omega, \mu)$ windows. -/
 theorem nuclearENorm_waveletMultiplierL1_le (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -717,7 +759,8 @@ private theorem countable_hilbertBasis_L2 {ι : Type*}
 private theorem tsum_integral_inner_basis {ι : Type*} [Countable ι]
     (b : HilbertBasis ι ℂ (Lp ℂ 2 T.hcm.measure)) (σ : Lp ℂ 1 T.hcm.measure)
     {u v : EuclideanSpace ℝ (Fin d) → Lp ℂ 2 T.hcm.measure}
-    (hu : ∀ f, Continuous fun ξ ↦ ⟪u ξ, f⟫_ℂ) (hv : ∀ g, Continuous fun ξ ↦ ⟪g, v ξ⟫_ℂ)
+    (hu : ∀ f, ContinuousOn (fun ξ ↦ ⟪u ξ, f⟫_ℂ) T.hcm.cone)
+    (hv : ∀ g, ContinuousOn (fun ξ ↦ ⟪g, v ξ⟫_ℂ) T.hcm.cone)
     {Cu Cv : ℝ} (hu_bdd : ∀ ξ, ‖u ξ‖ ≤ Cu) (hv_bdd : ∀ ξ, ‖v ξ‖ ≤ Cv) :
     ∑' i : ι, ∫ ξ, σ ξ * ⟪u ξ, b i⟫_ℂ * ⟪b i, v ξ⟫_ℂ ∂T.hcm.measure =
       ∫ ξ, σ ξ * ⟪u ξ, v ξ⟫_ℂ ∂T.hcm.measure := by
@@ -746,7 +789,8 @@ private theorem tsum_integral_inner_basis {ι : Type*} [Countable ι]
   exact integral_congr_ae (Eventually.of_forall fun _ ↦ by
     dsimp only [F]; simp_rw [mul_assoc, tsum_mul_left, b.tsum_inner_mul_inner])
 
-/-- Trace formula $\mathrm{tr}(P_{\sigma,\phi,\psi}) =
+/-- Theorem 4.6 (Eq. `(4.8)`, `main.tex:1135-1138`): trace formula
+$\mathrm{tr}(P_{\sigma,\phi,\psi}) =
 \int_\Omega \sigma(\xi) \langle \overline{\phi \mathcal{K}_\xi},
 \overline{\psi \mathcal{K}_\xi} \rangle_{\mathbb{C}}\,\mathrm{d}\mu(\xi)$. -/
 theorem operatorTrace_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
@@ -763,19 +807,19 @@ theorem operatorTrace_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
     (T.continuous_inner_conjWindowKernel_right ψ hψ₂)
     (T.norm_conjWindowKernel_le φ hφ₂) (T.norm_conjWindowKernel_le ψ hψ₂)
 
-/-- Double-integral trace formula $\mathrm{tr}(P_{\sigma,\phi,\psi}) =
-\int_\Omega \sigma(\xi) \left(\int_\Omega \phi(x) \overline{\psi(x)} |\mathcal{K}(x, \xi)|^2\,
-\mathrm{d}\mu(x)\right)\,\mathrm{d}\mu(\xi)$. -/
+/-- Theorem 4.6 (`main.tex:1135-1138`): double-integral trace formula
+$\mathrm{tr}(P_{\sigma,\phi,\psi}) = \int_\Omega \sigma(\xi) \left(\int_\Omega \phi(x)
+\overline{\psi(x)} |\mathcal{K}(x, \xi)|^2\,\mathrm{d}\mu(x)\right)\,\mathrm{d}\mu(\xi)$. -/
 theorem operatorTrace_waveletMultiplierL1_eq_double_integral (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure) :
     (T.waveletMultiplierL1 σ φ ψ hφ₂ hψ₂).operatorTrace =
       ∫ ξ, σ ξ * (∫ x, φ x * star (ψ x) * ((‖T.kernel x ξ‖ ^ 2 : ℝ) : ℂ) ∂T.hcm.measure)
         ∂T.hcm.measure := by
   rw [T.operatorTrace_waveletMultiplierL1 σ φ ψ hφ₂ hψ₂]
-  refine integral_congr_ae (Eventually.of_forall fun ξ ↦ ?_); dsimp only; congr 1
+  refine integral_congr_ae (T.hcm.ae_mem_cone.mono fun ξ hξ ↦ ?_); dsimp only; congr 1
   rw [L2.inner_def]; refine integral_congr_ae ?_
-  filter_upwards [T.coeFn_conjWindowKernel φ hφ₂ ξ,
-    T.coeFn_conjWindowKernel ψ hψ₂ ξ] with x h1 h2
+  filter_upwards [T.coeFn_conjWindowKernel φ hφ₂ ξ hξ,
+    T.coeFn_conjWindowKernel ψ hψ₂ ξ hξ] with x h1 h2
   rw [h1, h2, RCLike.inner_apply, ← RCLike.star_def, star_star, star_mul]
   calc star (T.kernel x ξ) * star (ψ x) * (φ x * T.kernel x ξ)
       = φ x * star (ψ x) * (star (T.kernel x ξ) * T.kernel x ξ) := by ring
@@ -783,7 +827,7 @@ theorem operatorTrace_waveletMultiplierL1_eq_double_integral (σ : Lp ℂ 1 T.hc
         rw [RCLike.star_def, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq,
           Complex.ofReal_pow]
 
-/-- Hilbert–Schmidt membership of $P_{\sigma,\phi,\psi}$ for $\sigma \in L^1(\Omega, \mu)$. -/
+/-- Theorem 4.4 (`main.tex:1084-1113`): Hilbert–Schmidt membership of $P_{\sigma,\phi,\psi}$. -/
 theorem isHilbertSchmidt_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure) :
     (T.waveletMultiplierL1 σ φ ψ hφ₂ hψ₂).IsHilbertSchmidt ∧
@@ -800,9 +844,9 @@ theorem isHilbertSchmidt_waveletMultiplierL1 (σ : Lp ℂ 1 T.hcm.measure)
   exact ((T.waveletMultiplierL1 σ φ ψ hφ₂ hψ₂).isHilbertSchmidt_iff_hilbertSchmidtEnergy_ne_top
     b).mpr hs2
 
-/-- Complex Hilbert–Schmidt squared norm identity $(\|P_{\sigma,\phi,\psi}\|_{S_2}^2 : \mathbb{C})
-= \int_\Omega \sigma(\xi)\langle \overline{\phi \mathcal{K}_\xi},
-P_{\bar\sigma,\psi,\phi}(\overline{\psi \mathcal{K}_\xi}) \rangle_{\mathbb{C}}\,\mathrm{d}\mu$. -/
+/-- Theorem 4.4 (Eq. `(4.5)` amended, `main.tex:1084-1104`): complex $S_2^2$ identity
+$(\|P\|_{S_2}^2 : \mathbb{C}) = \int_\Omega \sigma(\xi) \langle \overline{\phi \mathcal{K}_\xi},$
+$P_{\bar\sigma,\psi,\phi}(\overline{\psi \mathcal{K}_\xi}) \rangle_{\mathbb{C}}\,\mathrm{d}\mu$. -/
 theorem sq_gauge_schatten_two_waveletMultiplierL1_eq_complex (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure) :
     (((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge
@@ -815,7 +859,8 @@ theorem sq_gauge_schatten_two_waveletMultiplierL1_eq_complex (σ : Lp ℂ 1 T.hc
   have hPadj : adjoint P = P_adj := T.adjoint_waveletMultiplierL1 σ φ ψ hφ₂ hψ₂
   obtain ⟨ι, b, -⟩ := exists_hilbertBasis ℂ (Lp ℂ 2 T.hcm.measure)
   have : Countable ι := T.countable_hilbertBasis_L2 b
-  rw [← operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two P,
+  rw [← operatorTrace_adjoint_comp_eq_sq_toReal_gauge_schatten_two
+      (T.isHilbertSchmidt_waveletMultiplierL1 σ φ ψ hφ₂ hψ₂).1,
     ← tsum_inner_apply_eq_operatorTrace_of_mem_traceClass
       (adjoint_comp_mem_traceClass_of_isHilbertSchmidt
         (T.isHilbertSchmidt_waveletMultiplierL1 σ φ ψ hφ₂ hψ₂).1).2 b]
@@ -836,8 +881,8 @@ theorem sq_gauge_schatten_two_waveletMultiplierL1_eq_complex (σ : Lp ℂ 1 T.hc
     (fun ξ ↦ (P_adj.le_opNorm _).trans
       (mul_le_mul_of_nonneg_left (T.norm_conjWindowKernel_le ψ hψ₂ ξ) (norm_nonneg P_adj)))
 
-/-- Real-valued Hilbert–Schmidt squared norm identity and $c_{\mathcal{K}}^4 \|\sigma\|_{1,\mu}^2$
-bound for unit $L^2(\Omega, \mu)$ windows. -/
+/-- Theorem 4.4 (Eq. `(4.5)` amended, `main.tex:1084-1113`): real $S_2^2$ identity and
+$c_{\mathcal{K}}^4 \|\sigma\|_{1,\mu}^2$ bound for unit $L^2(\Omega, \mu)$ windows. -/
 theorem sq_gauge_schatten_two_waveletMultiplierL1_eq (σ : Lp ℂ 1 T.hcm.measure)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₂ : MemLp φ 2 T.hcm.measure) (hψ₂ : MemLp ψ 2 T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -860,9 +905,9 @@ theorem sq_gauge_schatten_two_waveletMultiplierL1_eq (σ : Lp ℂ 1 T.hcm.measur
       (h1.trans (T.nuclearENorm_waveletMultiplierL1_le σ φ ψ hφ₂ hψ₂ hφ₁ hψ₁))
     exact (pow_le_pow_left₀ ENNReal.toReal_nonneg hreal 2).trans_eq (by ring)
 
-/-- Schatten $S_p$ membership and norm bound $\|P_{\sigma,\phi,\psi}\|_{S_p} \le
-c_{\mathcal{K}}^{2/p} \|\phi\|_\infty^{1-1/p} \|\psi\|_\infty^{1-1/p} \|\sigma\|_{p,\mu}$ for
-$1 < p < \infty$. -/
+/-- Corollary 4.7 (Eq. `(4.10)`, `main.tex:1175-1180`): $P_{\sigma,\phi,\psi} \in S_p$ and
+$\|P_{\sigma,\phi,\psi}\|_{S_p} \le c_{\mathcal{K}}^{2/p} \|\phi\|_\infty^{1-1/p}
+\|\psi\|_\infty^{1-1/p} \|\sigma\|_{p,\mu}$ ($1 < p < \infty$). -/
 theorem mem_schatten_waveletMultiplierLp {p : ℝ} (hp : 1 < p)
     (σ : Lp ℂ (ENNReal.ofReal p) T.hcm.measure) (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -907,8 +952,8 @@ theorem mem_schatten_waveletMultiplierLp {p : ℝ} (hp : 1 < p)
   rw [TauCeti.OperatorGauge.mem_finiteSubmodule, TauCeti.OperatorIdealFamily.operatorGauge_apply]
   exact hbound.trans_lt ENNReal.ofReal_lt_top
 
-/-- Compactness of $P_{\sigma,\phi,\psi}$ for $\sigma \in L^p(\Omega, \mu)$
-($1 \le p < \infty$). -/
+/-- Corollary 4.5 (`main.tex:1115-1125`): compactness of $P_{\sigma,\phi,\psi}$ for
+$\sigma \in L^p(\Omega, \mu)$ ($1 \le p < \infty$). -/
 theorem isCompactOperator_waveletMultiplierLp {p : ℝ} (hp : 1 ≤ p)
     (σ : Lp ℂ (ENNReal.ofReal p) T.hcm.measure) (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1) :
@@ -942,8 +987,8 @@ theorem isCompactOperator_waveletMultiplierLp {p : ℝ} (hp : 1 ≤ p)
       ((T.nuclearENorm_waveletMultiplierL1_le _ φ ψ hφ₂ hψ₂ hφ₁ hψ₁).trans_lt
         ENNReal.ofReal_lt_top).ne
 
-/-- Normalized Schatten $S_p$ bound $\|P_{\sigma,\phi,\psi}\|_{S_p} \le c_{\mathcal{K}}^{2/p}
-\|\sigma\|_{p,\mu}$ when $\|\phi\|_\infty \|\psi\|_\infty = 1$ ($1 \le p \le \infty$). -/
+/-- Theorem C(1) (Eq. `(1.21)`, `main.tex:442-450`): $\|P_{\sigma,\phi,\psi}\|_{S_p} \le$
+$c_{\mathcal{K}}^{2/p} \|\sigma\|_{p,\mu}$ when $\|\phi\|_\infty \|\psi\|_\infty = 1$. -/
 theorem schatten_bound_of_mul_norm_eq_one (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1)
     (hprod : ‖φ‖ * ‖ψ‖ = 1) :
@@ -1009,9 +1054,9 @@ theorem norm_waveletSetMultiplier_le_measureReal (S : Set (EuclideanSpace ℝ (F
     (indicatorL1 T.hcm.measure S hS hS_fin) φ ψ
     (memLp_two_of_eLpNorm_eq_one φ hφ₁) (memLp_two_of_eLpNorm_eq_one ψ hψ₁) hφ₁ hψ₁
 
-/-- Uncertainty inequality $\mu(S) \mu(F) \ge c_{\mathcal{K}}^{-4} (1 - \varepsilon_1 -
-\varepsilon_2)$ for vectors simultaneously $\varepsilon_1$-localized for $P_{S,\phi,\psi}$ and
-$\varepsilon_2$-localized for $P_{F,\phi,\psi}$. -/
+/-- Theorem 4.8 / Theorem C(2) (Eq. `(1.22)`, `main.tex:451-455`, `main.tex:1190-1220`):
+$\mu(S) \mu(F) \ge c_{\mathcal{K}}^{-4} (1 - \varepsilon_1 - \varepsilon_2)$ for vectors
+$\varepsilon_1, \varepsilon_2$-localized for $P_{S,\phi,\psi}, P_{F,\phi,\psi}$. -/
 theorem uncertainty_waveletSetMultiplier {S F : Set (EuclideanSpace ℝ (Fin d))}
     (hS : MeasurableSet S) (hF : MeasurableSet F) (φ ψ : Lp ℂ ∞ T.hcm.measure)
     (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1) (hψ₁ : eLpNorm ψ 2 T.hcm.measure = 1)
@@ -1038,17 +1083,14 @@ theorem uncertainty_waveletSetMultiplier {S F : Set (EuclideanSpace ℝ (Fin d))
   have hpos_meas {A : Set (EuclideanSpace ℝ (Fin d))} (hA : MeasurableSet A)
       (hLpos : 0 < ‖T.waveletSetMultiplier A hA φ ψ‖) : T.hcm.measure A ≠ 0 := fun h0 ↦ by
     have hle := T.norm_waveletSetMultiplier_le_measureReal A hA (by rw [h0]; simp) φ ψ hφ₁ hψ₁
-    simp only [Measure.real, h0, ENNReal.toReal_zero, mul_zero] at hle
-    exact not_le_of_gt hLpos hle
+    simp only [Measure.real, h0, ENNReal.toReal_zero, mul_zero] at hle; exact not_le_of_gt hLpos hle
   have hL₁_pos : 0 < ‖L₁‖ := by
     by_contra h0; push Not at h0
-    have hle := (opNorm_comp_le L₂ L₁).trans_eq
-      (by rw [le_antisymm h0 (norm_nonneg L₁), mul_zero])
+    have hle := (opNorm_comp_le L₂ L₁).trans_eq (by rw [le_antisymm h0 (norm_nonneg L₁), mul_zero])
     linarith
   have hL₂_pos : 0 < ‖L₂‖ := by
     by_contra h0; push Not at h0
-    have hle := (opNorm_comp_le L₂ L₁).trans_eq
-      (by rw [le_antisymm h0 (norm_nonneg L₂), zero_mul])
+    have hle := (opNorm_comp_le L₂ L₁).trans_eq (by rw [le_antisymm h0 (norm_nonneg L₂), zero_mul])
     linarith
   by_cases hS_fin : T.hcm.measure S = ∞
   · rw [hS_fin, ENNReal.top_mul (hpos_meas hF hL₂_pos)]; exact le_top
@@ -1068,7 +1110,7 @@ theorem uncertainty_waveletSetMultiplier {S F : Set (EuclideanSpace ℝ (Fin d))
   have hmul := mul_le_mul_of_nonneg_left hprod_le (inv_nonneg.mpr hc4.le)
   rwa [← mul_assoc, inv_mul_cancel₀ hc4.ne', one_mul, ← inv_pow] at hmul
 
-/-- Shared unit-eigenvalue uncertainty inequality $\mu(S) \mu(F) \ge c_{\mathcal{K}}^{-4}$. -/
+/-- Corollary 4.9 (`main.tex:1226-1232`): $\mu(S) \mu(F) \ge c_{\mathcal{K}}^{-4}$. -/
 theorem uncertainty_waveletSetMultiplier_of_eigenvalue_one
     {S F : Set (EuclideanSpace ℝ (Fin d))} (hS : MeasurableSet S) (hF : MeasurableSet F)
     (φ ψ : Lp ℂ ∞ T.hcm.measure) (hφ₁ : eLpNorm φ 2 T.hcm.measure = 1)
@@ -1078,16 +1120,12 @@ theorem uncertainty_waveletSetMultiplier_of_eigenvalue_one
     (hfF : T.waveletSetMultiplier F hF φ ψ f = f) :
     ENNReal.ofReal (T.cK⁻¹ ^ 4) ≤ T.hcm.measure S * T.hcm.measure F := by
   simpa using T.uncertainty_waveletSetMultiplier hS hF φ ψ hφ₁ hψ₁ hprod
-    (by norm_num : (0 : ℝ) + 0 < 1)
-    ((isEpsLocalized_iff _ _ _).mpr ⟨hf, by simp [hfS]⟩)
+    (by norm_num : (0 : ℝ) + 0 < 1) ((isEpsLocalized_iff _ _ _).mpr ⟨hf, by simp [hfS]⟩)
     ((isEpsLocalized_iff _ _ _).mpr ⟨hf, by simp [hfF]⟩)
 
 end FourierLikeTransform
-
 /-! ### 5. Counterexamples for Equation (4.5) (Theorem 4.4) -/
-
 section Estim3nErrata
-
 private theorem re_inner_waveletMultiplierL1_indicatorL1_self {d : ℕ}
     (T : FourierLikeTransform d) {F : Set (EuclideanSpace ℝ (Fin d))}
     (hF : MeasurableSet F) (hF_fin : T.hcm.measure F ≠ ∞) (φ : Lp ℂ ∞ T.hcm.measure)
@@ -1098,14 +1136,16 @@ private theorem re_inner_waveletMultiplierL1_indicatorL1_self {d : ℕ}
         ∫ ξ in F, ‖⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ‖ ^ 2 ∂T.hcm.measure := by
   set C := T.cK * (eLpNorm φ 2 T.hcm.measure).toReal * ‖f‖
   have hint_F : IntegrableOn (fun ξ ↦ ‖⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ‖ ^ 2) F
-      T.hcm.measure :=
-    (integrableOn_const (C := C ^ 2) hF_fin).mono'
-      (((continuous_norm.pow 2).comp
-        (T.continuous_inner_conjWindowKernel φ hφ₂ f)).aestronglyMeasurable.restrict)
-      (Eventually.of_forall fun ξ ↦ by
-        rw [Real.norm_of_nonneg (sq_nonneg _)]
-        exact pow_le_pow_left₀ (norm_nonneg _) ((norm_inner_le_norm (𝕜 := ℂ) _ _).trans
-          (mul_le_mul_of_nonneg_right (T.norm_conjWindowKernel_le φ hφ₂ ξ) (norm_nonneg f))) 2)
+      T.hcm.measure := by
+    refine (integrableOn_const (C := C ^ 2) hF_fin).mono' ?_ (Eventually.of_forall fun ξ ↦ by
+      rw [Real.norm_of_nonneg (sq_nonneg _)]
+      exact pow_le_pow_left₀ (norm_nonneg _) ((norm_inner_le_norm (𝕜 := ℂ) _ _).trans
+        (mul_le_mul_of_nonneg_right (T.norm_conjWindowKernel_le φ hφ₂ ξ) (norm_nonneg f))) 2)
+    rw [show T.hcm.measure.restrict F = (T.hcm.measure.restrict T.hcm.cone).restrict F by
+      rw [T.hcm.measure_restrict_cone]]
+    exact (((continuous_norm.pow 2).comp_continuousOn
+      (T.continuous_inner_conjWindowKernel φ hφ₂ f)).aestronglyMeasurable
+      T.hcm.cone_measurableSet).restrict
   refine ⟨hint_F, ?_⟩
   rw [T.inner_waveletMultiplierL1_eq_integral_conjWindowKernel]
   have hae : (fun ξ ↦ indicatorL1 T.hcm.measure F hF hF_fin ξ *
@@ -1125,37 +1165,30 @@ private theorem inner_conjWindowKernel_zero_eq {d : ℕ} (T : FourierLikeTransfo
     (hφ₂ : MemLp ((r : ℂ) • indicatorLinfty T.hcm.measure S hS : Lp ℂ ∞ T.hcm.measure)
       2 T.hcm.measure)
     (hφ₁ : eLpNorm ((r : ℂ) • indicatorLinfty T.hcm.measure S hS : Lp ℂ ∞ T.hcm.measure)
-      2 T.hcm.measure = 1)
-    {c₀ : ℂ} (hc₀ : ∀ x, T.kernel x 0 = c₀) :
+      2 T.hcm.measure = 1) (h0 : (0 : EuclideanSpace ℝ (Fin d)) ∈ T.hcm.cone)
+    {c₀ : ℂ} (hc₀ : ∀ x ∈ T.hcm.cone, T.kernel x 0 = c₀) :
     ⟪T.conjWindowKernel _ hφ₂ 0, hφ₂.toLp _⟫_ℂ = c₀ := by
   let φ : Lp ℂ ∞ T.hcm.measure := (r : ℂ) • indicatorLinfty T.hcm.measure S hS
   let f : Lp ℂ 2 T.hcm.measure := hφ₂.toLp φ
   have hk0 : T.conjWindowKernel φ hφ₂ 0 = star c₀ • f := by
-    apply Lp.ext
-    filter_upwards [T.coeFn_conjWindowKernel φ hφ₂ 0, Lp.coeFn_smul (star c₀) f, hφ₂.coeFn_toLp,
-      Lp.coeFn_smul (r : ℂ) (indicatorLinfty T.hcm.measure S hS),
-      coeFn_indicatorLinfty T.hcm.measure S hS] with x h1 h2 h3 h4 h5
-    rw [h1, hc₀ x, star_mul, h2, Pi.smul_apply, smul_eq_mul, h3, h4, Pi.smul_apply, h5]
-    by_cases hx : x ∈ S <;> simp [hx, mul_comm]
+    apply Lp.ext; filter_upwards [T.coeFn_conjWindowKernel φ hφ₂ 0 h0, Lp.coeFn_smul (star c₀) f,
+      hφ₂.coeFn_toLp, Lp.coeFn_smul (r : ℂ) (indicatorLinfty T.hcm.measure S hS),
+      coeFn_indicatorLinfty T.hcm.measure S hS, T.hcm.ae_mem_cone] with x h1 h2 h3 h4 h5 hx
+    rw [h1, hc₀ x hx, star_mul, h2, Pi.smul_apply, smul_eq_mul, h3, h4, Pi.smul_apply, h5]
+    by_cases hxS : x ∈ S <;> simp [hxS, mul_comm]
   have hfn : ‖f‖ = 1 := by rw [Lp.norm_def, eLpNorm_congr_ae hφ₂.coeFn_toLp, hφ₁]; simp
   rw [hk0, inner_smul_left, inner_self_eq_norm_sq_to_K, hfn]; simp
 
 private def scaledOneDimConeMeasure : HomogeneousConeMeasure 1 where
-  cone := Set.univ
-  cone_convex := convex_univ
-  cone_smul _ _ _ := Set.mem_univ _
-  cone_nonempty_interior := by simp
-  cone_measurableSet := MeasurableSet.univ
-  a := (1 : ℝ) / 2
-  ha := by norm_num
+  cone := Set.univ; cone_convex := convex_univ; cone_smul _ _ _ := Set.mem_univ _
+  cone_nonempty_interior := (by simp); cone_measurableSet := MeasurableSet.univ
+  a := (1 : ℝ) / 2; ha := by norm_num
   measure := (1 / 4 : ℝ≥0) • (euclideanFourierTransform 1).hcm.measure
   measure_compl_cone := by simp
   measure_ac := by
     rw [euclideanFourierTransform_hcm, euclideanConeMeasure_measure, ENNReal.smul_def]
     exact Measure.AbsolutelyContinuous.smul_left .rfl _
-  Q _ := 1 / 4
-  Q_nonneg _ := by norm_num
-  Q_integrable := integrable_const (1 / 4 : ℝ)
+  Q _ := 1 / 4; Q_nonneg _ := (by norm_num); Q_integrable := integrable_const (1 / 4 : ℝ)
   Q_int_pos := by
     rw [integral_const, smul_eq_mul, Measure.real]
     exact mul_pos (ENNReal.toReal_pos (Measure.measure_univ_ne_zero.mpr
@@ -1205,13 +1238,13 @@ private def scaledToVolEquiv :
       (by norm_num : (1 / 4 : ℝ≥0) ≠ 0)).mp hae).mono fun _ hx ↦ by
         simp only [Pi.smul_apply, hx, smul_eq_mul]; ring)
   left_inv f := by
-    apply Lp.ext
-    filter_upwards [(memLp_scaled_two_of_vol ((memLp_vol_half_of_scaled f).toLp _)).coeFn_toLp,
+    apply Lp.ext; filter_upwards
+      [(memLp_scaled_two_of_vol ((memLp_vol_half_of_scaled f).toLp _)).coeFn_toLp,
       Measure.ae_smul_measure (memLp_vol_half_of_scaled f).coeFn_toLp _] with x h1 h2
     rw [h1, Pi.smul_apply, h2, Pi.smul_apply, smul_smul]; norm_num
   right_inv g := by
-    apply Lp.ext
-    filter_upwards [(memLp_vol_half_of_scaled ((memLp_scaled_two_of_vol g).toLp _)).coeFn_toLp,
+    apply Lp.ext; filter_upwards
+      [(memLp_vol_half_of_scaled ((memLp_scaled_two_of_vol g).toLp _)).coeFn_toLp,
       (Measure.ae_smul_measure_iff (by norm_num : (1 / 4 : ℝ≥0) ≠ 0)).mp
         (memLp_scaled_two_of_vol g).coeFn_toLp] with x h1 h2
     rw [h1, Pi.smul_apply, h2, Pi.smul_apply, smul_smul]; norm_num
@@ -1220,27 +1253,25 @@ private def scaledToVolEquiv :
     rw [Lp.norm_def, Lp.norm_def, eLpNorm_congr_ae (memLp_vol_half_of_scaled f).coeFn_toLp,
       eLpNorm_const_smul]
     change _ = (eLpNorm (f : _ → ℂ) 2 (((1 / 4 : ℝ≥0) : ℝ≥0∞) • _)).toReal
-    rw [eLpNorm_smul_measure_of_ne_zero (by norm_num)]; congr 1
-    simp only [smul_eq_mul]; congr 1
+    rw [eLpNorm_smul_measure_of_ne_zero (by norm_num)]; congr 1; simp only [smul_eq_mul]; congr 1
     rw [ENNReal.toReal_div, ENNReal.toReal_one, ENNReal.toReal_ofNat, ← ofReal_norm,
       Complex.norm_real, Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2),
-      ← ENNReal.ofReal_coe_nnreal,
-      ENNReal.ofReal_rpow_of_nonneg (by norm_num) (by positivity)]
+      ← ENNReal.ofReal_coe_nnreal, ENNReal.ofReal_rpow_of_nonneg (by norm_num) (by positivity)]
     norm_num
 
 private def scaledOneDimTransform : FourierLikeTransform 1 where
   hcm := scaledOneDimConeMeasure
   kernel x ξ := (4 : ℂ) * (euclideanFourierTransform 1).kernel x ξ
-  kernel_continuous := continuous_const.mul (euclideanFourierTransform 1).kernel_continuous
+  kernel_continuous := continuousOn_const.mul (euclideanFourierTransform 1).kernel_continuous
   cK := 4
   hcK := by norm_num
-  kernel_bound x ξ := by
+  kernel_bound x _ ξ _ := by
     rw [norm_mul, Complex.norm_ofNat]
-    have := mul_le_mul_of_nonneg_left ((euclideanFourierTransform 1).kernel_bound x ξ)
+    simpa only [euclideanFourierTransform_cK, mul_one] using mul_le_mul_of_nonneg_left
+      ((euclideanFourierTransform 1).kernel_bound x (Set.mem_univ _) ξ (Set.mem_univ _))
       (by positivity : (0 : ℝ) ≤ 4)
-    simpa only [euclideanFourierTransform_cK, mul_one] using this
-  kernel_homog {t} ht x ξ := congrArg ((4 : ℂ) * ·)
-    ((euclideanFourierTransform 1).kernel_homog ht x ξ)
+  kernel_homog {t} ht x _ ξ _ := congrArg ((4 : ℂ) * ·)
+    ((euclideanFourierTransform 1).kernel_homog ht x (Set.mem_univ _) ξ (Set.mem_univ _))
   transform := scaledToVolEquiv.trans ((euclideanFourierTransform 1).transform.trans
     scaledToVolEquiv.symm)
   transform_eq_integral f hf := by
@@ -1252,9 +1283,8 @@ private def scaledOneDimTransform : FourierLikeTransform 1 where
       (hf_vol.smul ((1 / 2 : ℝ) : ℂ)).congr (memLp_vol_half_of_scaled f).coeFn_toLp.symm
     filter_upwards [(memLp_scaled_two_of_vol
         ((euclideanFourierTransform 1).transform (scaledToVolEquiv f))).coeFn_toLp,
-      Measure.ae_smul_measure
-        ((euclideanFourierTransform 1).transform_eq_integral (scaledToVolEquiv f) hg_int) _]
-      with ξ h1 h2
+      Measure.ae_smul_measure ((euclideanFourierTransform 1).transform_eq_integral
+        (scaledToVolEquiv f) hg_int) _] with ξ h1 h2
     dsimp only [LinearIsometryEquiv.trans_apply]
     change ((memLp_scaled_two_of_vol _).toLp _ : _ → ℂ) ξ =
       ∫ x, f x * ((4 : ℂ) * (euclideanFourierTransform 1).kernel x ξ)
@@ -1262,9 +1292,8 @@ private def scaledOneDimTransform : FourierLikeTransform 1 where
     rw [h1, Pi.smul_apply, smul_eq_mul, h2, integral_smul_nnreal_measure, NNReal.smul_def,
       Complex.real_smul, ← integral_const_mul, ← integral_const_mul]
     refine integral_congr_ae ((memLp_vol_half_of_scaled f).coeFn_toLp.mono fun x hx ↦ ?_)
-    dsimp only
     have hfx : (scaledToVolEquiv f : _ → ℂ) x = (((1 / 2 : ℝ) : ℂ) • (f : _ → ℂ)) x := hx
-    rw [hfx, Pi.smul_apply, smul_eq_mul]; push_cast; ring
+    dsimp only; rw [hfx, Pi.smul_apply, smul_eq_mul]; push_cast; ring
   symm_eq_integral g hg := by
     have hg_vol : Integrable (g : _ → ℂ) (euclideanFourierTransform 1).hcm.measure :=
       (integrable_smul_measure (by norm_num : (((1 / 4 : ℝ≥0) : ℝ≥0∞)) ≠ 0)
@@ -1274,9 +1303,8 @@ private def scaledOneDimTransform : FourierLikeTransform 1 where
       (hg_vol.smul ((1 / 2 : ℝ) : ℂ)).congr (memLp_vol_half_of_scaled g).coeFn_toLp.symm
     filter_upwards [(memLp_scaled_two_of_vol
         ((euclideanFourierTransform 1).transform.symm (scaledToVolEquiv g))).coeFn_toLp,
-      Measure.ae_smul_measure
-        ((euclideanFourierTransform 1).symm_eq_integral (scaledToVolEquiv g) hg'_int) _]
-      with x h1 h2
+      Measure.ae_smul_measure ((euclideanFourierTransform 1).symm_eq_integral
+        (scaledToVolEquiv g) hg'_int) _] with x h1 h2
     change ((memLp_scaled_two_of_vol
         ((euclideanFourierTransform 1).transform.symm (scaledToVolEquiv g))).toLp _ : _ → ℂ) x =
       ∫ ξ, g ξ * star ((4 : ℂ) * (euclideanFourierTransform 1).kernel x ξ)
@@ -1284,9 +1312,8 @@ private def scaledOneDimTransform : FourierLikeTransform 1 where
     rw [h1, Pi.smul_apply, smul_eq_mul, h2, integral_smul_nnreal_measure, NNReal.smul_def,
       Complex.real_smul, ← integral_const_mul, ← integral_const_mul]
     refine integral_congr_ae ((memLp_vol_half_of_scaled g).coeFn_toLp.mono fun ξ hξ ↦ ?_)
-    dsimp only
     have hgx : (scaledToVolEquiv g : _ → ℂ) ξ = (((1 / 2 : ℝ) : ℂ) • (g : _ → ℂ)) ξ := hξ
-    rw [hgx, Pi.smul_apply, smul_eq_mul, star_mul, star_ofNat]; push_cast; ring
+    dsimp only; rw [hgx, Pi.smul_apply, smul_eq_mul, star_mul, star_ofNat]; push_cast; ring
 
 /-- Refutation of the unedited integrand in the Hilbert–Schmidt display: on the 1D Euclidean
 Fourier transform ($c_{\mathcal{K}} = 1$, $|\mathcal{K}(x,\xi)| = 1$), there exist unit
@@ -1309,9 +1336,8 @@ theorem estim3n_unrepaired_integral_false :
       0 < ((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge P).toReal ^ 2 := by
   let T := euclideanFourierTransform 1
   let S := Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1
-  let φ : Lp ℂ ∞ T.hcm.measure :=
-    ((T.hcm.measure.real S)⁻¹.sqrt : ℂ) •
-      indicatorLinfty T.hcm.measure S measurableSet_closedBall
+  let φ : Lp ℂ ∞ T.hcm.measure := ((T.hcm.measure.real S)⁻¹.sqrt : ℂ) •
+    indicatorLinfty T.hcm.measure S measurableSet_closedBall
   have hφ₁ : eLpNorm φ 2 T.hcm.measure = 1 :=
     eLpNorm_two_smul_indicatorLinfty_eq_one T.hcm.measure measurableSet_closedBall
       (T.hcm.measure_closedBall_zero_pos zero_lt_one)
@@ -1319,11 +1345,10 @@ theorem estim3n_unrepaired_integral_false :
   let hφ₂ := memLp_two_of_eLpNorm_eq_one φ hφ₁; let f : Lp ℂ 2 T.hcm.measure := hφ₂.toLp φ
   let g : EuclideanSpace ℝ (Fin 1) → ℝ := fun ξ ↦ ‖⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ‖ ^ 2
   have hg0 : g 0 = 1 := by
-    dsimp only [g]
-    rw [inner_conjWindowKernel_zero_eq T measurableSet_closedBall _ hφ₂ hφ₁
-      (c₀ := 1) (fun x ↦ by simp [T]), norm_one, one_pow]
-  have hg_cont : Continuous g :=
-    (continuous_norm.pow 2).comp (T.continuous_inner_conjWindowKernel φ hφ₂ f)
+    dsimp only [g]; rw [inner_conjWindowKernel_zero_eq T measurableSet_closedBall _ hφ₂ hφ₁
+      (Set.mem_univ 0) (c₀ := 1) (fun x _ ↦ by simp [T]), norm_one, one_pow]
+  have hg_cont : Continuous g := (continuous_norm.pow 2).comp
+    (continuousOn_univ.mp (T.continuous_inner_conjWindowKernel φ hφ₂ f))
   obtain ⟨δ, hδ, hδ_lt⟩ := Metric.tendsto_nhds_nhds.mp (hg_cont.continuousAt (x := 0)) (1 / 2)
     (by norm_num)
   have hδ2 : 0 < δ / 2 := half_pos hδ
@@ -1335,8 +1360,7 @@ theorem estim3n_unrepaired_integral_false :
     ((Lp.memLp (T.transform (Lp.multiplicationOperator φ f))).integrable_norm_pow
       two_ne_zero).congr ((T.transform_multiplicationOperator_ae_eq_inner_conjWindowKernel
         φ hφ₂ f).mono fun _ h ↦ by dsimp only [g]; rw [h])
-  set M := ∫ ξ, g ξ ∂T.hcm.measure
-  have hM_nn : 0 ≤ M := integral_nonneg fun _ ↦ sq_nonneg _
+  set M := ∫ ξ, g ξ ∂T.hcm.measure; have hM_nn : 0 ≤ M := integral_nonneg fun _ ↦ sq_nonneg _
   let R : ℝ := max 1 ((4 * M + 1) / T.hcm.radialConst)
   have hR : 0 < R := zero_lt_one.trans_le (le_max_left _ _)
   let B := Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) R
@@ -1380,9 +1404,8 @@ theorem estim3n_unrepaired_integral_false :
       have hre0 : RCLike.re ⟪f, P f⟫_ℂ = 0 := by rw [hP0, zero_apply, inner_zero_right, map_zero]
       have hP_eq : P = ((T.hcm.measure.real B : ℝ) : ℂ) • T.waveletMultiplierL1 σA φ φ hφ₂ hφ₂ +
           ((-(T.hcm.measure.real A) : ℝ) : ℂ) • T.waveletMultiplierL1 σB φ φ hφ₂ hφ₂ := by
-        dsimp only [P, σ]
-        rw [T.waveletMultiplierL1_add_left, T.waveletMultiplierL1_smul_left,
-          T.waveletMultiplierL1_smul_left]
+        dsimp only [P, σ]; rw [T.waveletMultiplierL1_add_left,
+          T.waveletMultiplierL1_smul_left, T.waveletMultiplierL1_smul_left]
       obtain ⟨hintA, hreA⟩ := re_inner_waveletMultiplierL1_indicatorL1_self T
         measurableSet_closedBall hA_fin φ hφ₂ f
       obtain ⟨-, hreB⟩ := re_inner_waveletMultiplierL1_indicatorL1_self T
@@ -1393,8 +1416,7 @@ theorem estim3n_unrepaired_integral_false :
         rw [hP_eq, add_apply, smul_apply, smul_apply, inner_add_right, inner_smul_right,
           inner_smul_right, map_add, ← hreA, ← hreB]
         simp only [RCLike.re_eq_complex_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-          zero_mul, sub_zero]
-        ring
+          zero_mul, sub_zero]; ring
       have hlow : (1 / 2 : ℝ) * T.hcm.measure.real A ≤ ∫ ξ in A, g ξ ∂T.hcm.measure := by
         have hm := setIntegral_mono_on (integrableOn_const (C := 1 / 2) hA_fin) hintA
           measurableSet_closedBall fun ξ hξ ↦ by
@@ -1426,9 +1448,8 @@ theorem estim3n_unrepaired_bound_false :
       ‖σ‖ ^ 2 < ((TauCeti.OperatorIdealFamily.schatten ℂ 2 one_le_two).gauge P).toReal ^ 2 := by
   let T := scaledOneDimTransform
   let S := Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) 1
-  let φ : Lp ℂ ∞ T.hcm.measure :=
-    ((T.hcm.measure.real S)⁻¹.sqrt : ℂ) •
-      indicatorLinfty T.hcm.measure S measurableSet_closedBall
+  let φ : Lp ℂ ∞ T.hcm.measure := ((T.hcm.measure.real S)⁻¹.sqrt : ℂ) •
+    indicatorLinfty T.hcm.measure S measurableSet_closedBall
   have hφ₁ : eLpNorm φ 2 T.hcm.measure = 1 :=
     eLpNorm_two_smul_indicatorLinfty_eq_one T.hcm.measure measurableSet_closedBall
       (T.hcm.measure_closedBall_zero_pos zero_lt_one)
@@ -1437,14 +1458,12 @@ theorem estim3n_unrepaired_bound_false :
   have hf_norm : ‖f‖ = 1 := by rw [Lp.norm_def, eLpNorm_congr_ae hφ₂.coeFn_toLp, hφ₁]; simp
   let g : EuclideanSpace ℝ (Fin 1) → ℝ := fun ξ ↦ ‖⟪T.conjWindowKernel φ hφ₂ ξ, f⟫_ℂ‖ ^ 2
   have hg0 : g 0 = 16 := by
-    dsimp only [g]
-    rw [inner_conjWindowKernel_zero_eq T measurableSet_closedBall _ hφ₂ hφ₁
-      (c₀ := 4) (fun x ↦ by simp [T, scaledOneDimTransform])]
-    norm_num
-  have hg_cont : Continuous g :=
-    (continuous_norm.pow 2).comp (T.continuous_inner_conjWindowKernel φ hφ₂ f)
-  obtain ⟨δ, hδ, hδ_lt⟩ :=
-    Metric.tendsto_nhds_nhds.mp (hg_cont.continuousAt (x := 0)) 2 zero_lt_two
+    dsimp only [g]; rw [inner_conjWindowKernel_zero_eq T measurableSet_closedBall _ hφ₂ hφ₁
+      (Set.mem_univ 0) (c₀ := 4) (fun x _ ↦ by simp [T, scaledOneDimTransform])]; norm_num
+  have hg_cont : Continuous g := (continuous_norm.pow 2).comp
+    (continuousOn_univ.mp (T.continuous_inner_conjWindowKernel φ hφ₂ f))
+  obtain ⟨δ, hδ, hδ_lt⟩ := Metric.tendsto_nhds_nhds.mp (hg_cont.continuousAt (x := 0)) 2
+    zero_lt_two
   have hδ2 : 0 < δ / 2 := half_pos hδ
   let F := Metric.closedBall (0 : EuclideanSpace ℝ (Fin 1)) (δ / 2)
   have hF_fin := T.hcm.measure_closedBall_zero_ne_top hδ2
@@ -1475,8 +1494,5 @@ theorem estim3n_unrepaired_bound_false :
     exact ENNReal.toReal_pos (T.hcm.measure_closedBall_zero_pos hδ2).ne' hF_fin
   exact pow_lt_pow_left₀ ((by linarith : ‖σ‖ < 2 * ‖σ‖).trans_le (hop_ge.trans hgauge_ge))
     (norm_nonneg σ) two_ne_zero
-
 end Estim3nErrata
-
 end Papers.arxiv_1711_05418
-

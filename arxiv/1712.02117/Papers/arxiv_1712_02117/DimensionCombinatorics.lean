@@ -65,16 +65,16 @@ the `K`-linear independence of semistandard `2 × 2` minor monomials both in the
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1712_02117
 
 /-! ### 1. Plücker pairs and two-row semistandard Young tableaux -/
 
 /-- A `2 × 2` column index pair `(a, b)` in `Fin 5 × Fin 5` with `a < b`. -/
-def PluckerPair : Type := { p : Fin 5 × Fin 5 // p.1 < p.2 }
+@[expose] def PluckerPair : Type := { p : Fin 5 × Fin 5 // p.1 < p.2 }
 
-theorem pluckerPair_def : PluckerPair = { p : Fin 5 × Fin 5 // p.1 < p.2 } := rfl
+theorem pluckerPair_def : PluckerPair = { p : Fin 5 × Fin 5 // p.1 < p.2 } := by rfl
 
 instance : Fintype PluckerPair :=
   inferInstanceAs (Fintype { p : Fin 5 × Fin 5 // p.1 < p.2 })
@@ -115,13 +115,13 @@ theorem card_pluckerPair : Fintype.card PluckerPair = 10 := by decide
 /-- A two-row semistandard Young tableau of rectangular shape `(n, n)` with entries in
 `Fin 5`, represented columnwise by `n` Plücker pairs whose top and bottom rows are weakly
 increasing. -/
-def SSYT2 (n : ℕ) : Type :=
+@[expose] def SSYT2 (n : ℕ) : Type :=
   { f : Fin n → PluckerPair //
     Monotone (fun i ↦ (f i).1.1) ∧ Monotone (fun i ↦ (f i).1.2) }
 
 theorem ssyt2_def (n : ℕ) :
     SSYT2 n = { f : Fin n → PluckerPair //
-      Monotone (fun i ↦ (f i).1.1) ∧ Monotone (fun i ↦ (f i).1.2) } := rfl
+      Monotone (fun i ↦ (f i).1.1) ∧ Monotone (fun i ↦ (f i).1.2) } := by rfl
 
 instance (n : ℕ) : Fintype (SSYT2 n) :=
   inferInstanceAs (Fintype
@@ -295,13 +295,13 @@ private lemma badToCross_fst_apply {m : ℕ} (ab : BadMonoPair m) (i : Fin (m + 
     (badToCross ab).1.1 i =
       if hi : i.1 ≤ badSwitchIdx ab then ab.1.2.1 ⟨i.1, by have := badSwitchIdx_le ab; lia⟩
       else ab.1.1.1 ⟨i.1 - 1, by lia⟩ :=
-  rfl
+  by rfl
 
 private lemma badToCross_snd_apply {m : ℕ} (ab : BadMonoPair m) (i : Fin m) :
     (badToCross ab).2.1 i =
       if _hi : i.1 < badSwitchIdx ab then ab.1.1.1 ⟨i.1, by have := badSwitchIdx_le ab; lia⟩
       else ab.1.2.1 ⟨i.1 + 1, by lia⟩ :=
-  rfl
+  by rfl
 
 private def crossSwitchSet {m : ℕ} (uv : MonoSeq5 (m + 2) × MonoSeq5 m) : Finset (Fin m) :=
   Finset.univ.filter fun j ↦ uv.1.1 ⟨j.1, by lia⟩ ≤ uv.2.1 j
@@ -377,14 +377,14 @@ private lemma crossToBad_fst_apply {m : ℕ} (uv : MonoSeq5 (m + 2) × MonoSeq5 
     (crossToBad uv).1.1.1 i =
       if hi : i.1 < crossSwitchIdx uv then uv.2.1 ⟨i.1, by have := crossSwitchIdx_le uv; lia⟩
       else uv.1.1 ⟨i.1 + 1, by lia⟩ :=
-  rfl
+  by rfl
 
 private lemma crossToBad_snd_apply {m : ℕ} (uv : MonoSeq5 (m + 2) × MonoSeq5 m)
     (i : Fin (m + 1)) :
     (crossToBad uv).1.2.1 i =
       if hi : i.1 ≤ crossSwitchIdx uv then uv.1.1 ⟨i.1, by have := crossSwitchIdx_le uv; lia⟩
       else uv.2.1 ⟨i.1 - 1, by have := crossSwitchIdx_le uv; lia⟩ :=
-  rfl
+  by rfl
 
 private def badMonoPairEquiv (m : ℕ) : BadMonoPair m ≃ MonoSeq5 (m + 2) × MonoSeq5 m where
   toFun := badToCross
@@ -927,7 +927,7 @@ def genericMinor {K : Type*} [CommRing K] (p : PluckerPair) :
 
 theorem genericMinor_def {K : Type*} [CommRing K] (p : PluckerPair) :
     genericMinor (K := K) p = X (0, p.1.1) * X (1, p.1.2) - X (0, p.1.2) * X (1, p.1.1) :=
-  rfl
+  by rfl
 
 /-- The standard monomial product `∏ i, genericMinor (T.1 i)` associated with a two-row
 semistandard Young tableau `T : SSYT2 n`. -/
@@ -937,7 +937,7 @@ def ssytGenericProd {K : Type*} [CommRing K] {n : ℕ} (T : SSYT2 n) :
 
 theorem ssytGenericProd_def {K : Type*} [CommRing K] {n : ℕ} (T : SSYT2 n) :
     ssytGenericProd (K := K) T = ∏ i : Fin n, genericMinor (T.1 i) :=
-  rfl
+  by rfl
 
 private def diagExp (p : PluckerPair) : (Fin 2 × Fin 5) →₀ ℕ :=
   Finsupp.single (0, p.1.1) 1 + Finsupp.single (1, p.1.2) 1
@@ -952,7 +952,7 @@ def diagMonomial {n : ℕ} (T : SSYT2 n) : (Fin 2 × Fin 5) →₀ ℕ :=
 theorem diagMonomial_def {n : ℕ} (T : SSYT2 n) :
     diagMonomial T =
       ∑ i : Fin n, (Finsupp.single (0, (T.1 i).1.1) 1 + Finsupp.single (1, (T.1 i).1.2) 1) :=
-  rfl
+  by rfl
 
 /-- Column-decreasing weight `∑_{(r,c)} (if r = 0 then 5 - c.val else 0) * m (r, c)`. -/
 def monomialWeight (m : (Fin 2 × Fin 5) →₀ ℕ) : ℕ :=
@@ -960,7 +960,7 @@ def monomialWeight (m : (Fin 2 × Fin 5) →₀ ℕ) : ℕ :=
 
 theorem monomialWeight_def (m : (Fin 2 × Fin 5) →₀ ℕ) :
     monomialWeight m = m.sum (fun rc e ↦ (if rc.1 = 0 then 5 - rc.2.1 else 0) * e) :=
-  rfl
+  by rfl
 
 private lemma monomialWeight_add (m₁ m₂ : (Fin 2 × Fin 5) →₀ ℕ) :
     monomialWeight (m₁ + m₂) = monomialWeight m₁ + monomialWeight m₂ := by
@@ -1225,7 +1225,7 @@ def affineMinor {K : Type*} [CommRing K] (p : PluckerPair) : MvPolynomial (Fin 6
 theorem affineMinor_def {K : Type*} [CommRing K] (p : PluckerPair) :
     affineMinor (K := K) p =
       affEntry 0 p.1.1 * affEntry 1 p.1.2 - affEntry 0 p.1.2 * affEntry 1 p.1.1 :=
-  rfl
+  by rfl
 
 /-- Explicit values of `affineMinor` on all `10` Plücker pairs in `[I₂ | Q]`. -/
 theorem affineMinor_apply {K : Type*} [CommRing K] :
@@ -1248,7 +1248,7 @@ def ssytAffineProd {K : Type*} [CommRing K] {n : ℕ} (T : SSYT2 n) : MvPolynomi
 
 theorem ssytAffineProd_def {K : Type*} [CommRing K] {n : ℕ} (T : SSYT2 n) :
     ssytAffineProd (K := K) T = ∏ i : Fin n, affineMinor (T.1 i) :=
-  rfl
+  by rfl
 
 private def monDeg {σ : Type*} (m : σ →₀ ℕ) : ℕ :=
   m.sum (fun _ k ↦ k)

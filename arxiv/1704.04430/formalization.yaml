@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/1704.04430"
     source_category: "arxiv"
     arxiv: "1704.04430"
+    arxiv_version: "v4"
     submitted_date: "2017-04-08"
     updated_date: "2017-11-10"
 

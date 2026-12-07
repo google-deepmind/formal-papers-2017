@@ -41,7 +41,7 @@ This module formalizes **Theorem 4.9** of Shuangjian Guo, Xiaohui Zhang, and She
 
 ## Source correspondence
 
-- `Theorem 4.9` (`main.tex:744-775`) ->
+- `Theorem 4.9` (`main.tex:744-774`) ->
   `IsRegularBiHomNovikov.analyticallyRigid_of_trivialSecondCohomology`
 
 ## Formalization notes
@@ -51,7 +51,7 @@ This module formalizes **Theorem 4.9** of Shuangjian Guo, Xiaohui Zhang, and She
   `main.tex:758-773`; see `README.md` `## Formalization Notes`).
 -/
 
-@[expose] public section
+public section
 
 open scoped PowerSeries
 
@@ -965,5 +965,18 @@ theorem IsRegularBiHomNovikov.analyticallyRigid_of_trivialSecondCohomology
           (FormalSeriesModule.seriesLinearMap (fun k ↦ (st k).Ψ k) y) := hΨΦ_id _
 
 end Rigidity
+
+/-- Unconditional witness of analytical rigidity (`IsAnalyticallyRigid`, Theorem 4.9) on
+`(R, ·, id, id)` over any commutative ring `R`. -/
+theorem mulRing_isAnalyticallyRigid (R : Type*) [CommRing R] :
+    IsAnalyticallyRigid (LinearMap.mul R R) LinearMap.id LinearMap.id :=
+  IsRegularBiHomNovikov.analyticallyRigid_of_trivialSecondCohomology
+    (α := LinearEquiv.refl R R) (β := LinearEquiv.refl R R)
+    { comm := rfl
+      map_mul_left := fun _ _ ↦ rfl
+      map_mul_right := fun _ _ ↦ rfl
+      bihom_right_comm := fun x y z ↦ by simp; ring
+      bihom_left_symm := fun x y z ↦ by simp; ring }
+    (mulRing_hasTrivialSecondCohomology R)
 
 end Papers.arxiv_1712_08000

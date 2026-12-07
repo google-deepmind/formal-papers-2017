@@ -41,10 +41,20 @@ the non-gaunt Rezk completion `RezkCompletion (SingleObj (Multiplicative (ZMod 2
     `repMapQuotientEquivOfWeakEquiv`.
   - `transferCwFRezk`, `repMapGroupoidEquivCwFPathRezk`, `repMapGroupoidEquivCwFRezk`,
     `repMapQuotientEquivCwFPathRezk`, `repMapQuotientEquivCwFRezk`.
-  - Unified diagram commutativity: `arrowRelUnivTransfer`, `cwfToRelUniv_forget_eq_cwfToRepMap`,
+  - Unified diagram commutativity: `arrowRelUnivTransfer`,
+    `cwfGroupoidEquivRelUnivYonedaForgetIso`, `cwfToRelUniv_forget_eq_cwfToRepMap`,
     `arrowRelUnivTransfer_forget_eq`, `cwfToRelUniv_transferCwFWeakEquiv_eq`,
     `cwfToRepMap_transferCwFRezk_eq`, `transferCwFRezk_quotient_eq`,
-    `splitTypeCatQuotientToCwFRezk`, `splitTypeCatQuotientToCwFRezk_eq`.
+    `splitTypeCatQuotientToCwFRezk`, `splitTypeCatQuotientToCwFRezk_eq`,
+    `cwfPathQuotientEquivRelUnivPathYoneda`,
+    `cwfPathToRelUnivPath_forget_eq_cwfToRepMap`, `transferCwFRezk_pathQuotient_eq`,
+    `splitTypeCatQuotientToCwFPathRezk`, `splitTypeCatQuotientToCwFPathRezk_eq`,
+    `arrowRelUnivPathTransfer`, `arrowRelUnivPathTransfer_forget_eq`,
+    `cwfToRelUnivPath_transferCwFRezk_eq`, `cwfEquivRelUnivYoneda_forget_eq`,
+    `cwfEquivRelUnivYoneda_transferCwFWeakEquiv_eq`, `cwfEquivRelUnivYoneda_transferCwFRezk_eq`,
+    `cwfToRepMap_transferCwFWeakEquiv_toArrow`, `cwfPathGroupoidEquivRelUnivPathYoneda`,
+    `cwfPathGroupoidEquivRelUnivPathYonedaForgetIso`, `cwfPathTransferRezk`,
+    `cwfPathTransferRezk_forget_eq`.
 - **Concrete intended-domain instantiations**:
   - `famEl`, `famCwF`, `famSplitTypeCat`, `famRepMap`, `famCwF_nontrivial_fibers`,
     `famCwFRezk`, `famCwFRezk_quotient_eq`.
@@ -54,26 +64,35 @@ the non-gaunt Rezk completion `RezkCompletion (SingleObj (Multiplicative (ZMod 2
 
 - `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08):
   - Section 1 summary diagram (lines 208–222) and Section 5 diagram (lines 972–987):
-    `cwfToRelUniv_forget_eq_cwfToRepMap`, `arrowRelUnivTransfer_forget_eq`,
-    `cwfToRelUniv_transferCwFWeakEquiv_eq`, `cwfToRepMap_transferCwFRezk_eq`,
-    `transferCwFRezk_quotient_eq`, `splitTypeCatQuotientToCwFRezk`,
-    `splitTypeCatQuotientToCwFRezk_eq`.
-  - Problem 5.3 and Construction 5.4 (`weq_cwf_structure_RelUnivYo`):
+    `cwfGroupoidEquivRelUnivYonedaForgetIso`, `cwfToRelUniv_forget_eq_cwfToRepMap`,
+    `arrowRelUnivTransfer_forget_eq`, `cwfToRelUniv_transferCwFWeakEquiv_eq`,
+    `cwfToRepMap_transferCwFRezk_eq`, `transferCwFRezk_quotient_eq`,
+    `splitTypeCatQuotientToCwFRezk`, `splitTypeCatQuotientToCwFRezk_eq`,
+    `cwfPathToRelUnivPath_forget_eq_cwfToRepMap`, `transferCwFRezk_pathQuotient_eq`,
+    `splitTypeCatQuotientToCwFPathRezk_eq`, `arrowRelUnivPathTransfer_forget_eq`,
+    `cwfToRelUnivPath_transferCwFRezk_eq`, `cwfEquivRelUnivYoneda_forget_eq`,
+    `cwfEquivRelUnivYoneda_transferCwFRezk_eq`,
+    `cwfPathGroupoidEquivRelUnivPathYonedaForgetIso`, `cwfPathTransferRezk_forget_eq`.
+  - Problem 5.3 (`problem:equiv_cwf_relu`) and Construction 5.4 (`construction:equiv_cwf_relu`,
+    `weq_cwf_structure_RelUnivYo`):
     `cwfEquivRelUnivYoneda`, `cwfGroupoidEquivRelUnivYoneda`, `cwfQuotientEquivRelUnivYoneda`.
-  - Problem 5.5 and Construction 5.6 (`weq_rep_map_weakRelUnivYo`):
+  - Problem 5.5 (`problem:equiv_rep_relwku`) and Construction 5.6 (`construction:equiv_rep_relwku`,
+    `weq_rep_map_weakRelUnivYo`):
     `repMapEquivWeakRelUnivYoneda`, `repMapGroupoidEquivWeakRelUnivYoneda`,
     `repMapQuotientEquivWeakRelUnivYoneda`.
-  - Problem 5.7 and Construction 5.8 (`transfer_cwf_weak_equivalence`):
+  - Problem 5.7 (`problem:transfer_cwf`) and Construction 5.8 (`construction:transfer_cwf`,
+    `transfer_cwf_weak_equivalence`):
     `yonedaCompPrecompNatIso`, `yonedaTransferIso`, `transferCwFWeakEquiv`,
     `transferCwFWeakEquiv_unique_of_isGauntCategory`, `transferCwFWeakEquiv_unique_path`.
-  - Problem 5.9 and Construction 5.10 (`transfer_rep_map_weak_equivalence`):
+  - Problem 5.9 (`problem:transfer_rep`) and Construction 5.10 (`construction:transfer_rep`,
+    `transfer_rep_map_weak_equivalence`):
     `repMapGroupoidEquivOfWeakEquiv`, `repMapQuotientEquivOfWeakEquiv`.
-  - Problem 5.11 and Construction 5.12 (`weq_rep_map_cwf_Rezk`):
+  - Problem 5.11 and Construction 5.12 (`problem:weq_cwf_reprc`, `weq_rep_map_cwf_Rezk`):
     `transferCwFRezk`, `repMapGroupoidEquivCwFPathRezk`, `repMapGroupoidEquivCwFRezk`,
     `repMapQuotientEquivCwFPathRezk`, `repMapQuotientEquivCwFRezk`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -85,9 +104,11 @@ section CwFAndRepAsRelUniverses
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Strict type equivalence (`weq_cwf_structure_RelUnivYo`): equivalence between
-`CwFStructure C` and pairs `(p, U)` of an arrow `p : Arrow (Cᵒᵖ ⥤ Type v)` and a
-`yoneda`-relative universe structure `RelUniverse yoneda p`. -/
+/-- Problem 5.3 (`problem:equiv_cwf_relu`) / Construction 5.4
+(`construction:equiv_cwf_relu`, `weq_cwf_structure_RelUnivYo`): strict type equivalence
+between `CwFStructure C` and pairs `(p, U)` of `p : Arrow (Cᵒᵖ ⥤ Type v)` and
+`RelUniverse yoneda p`. -/
+@[expose]
 def cwfEquivRelUnivYoneda (C : Type u) [Category.{v} C] :
     CwFStructure C ≃ Σ p : Arrow (Cᵒᵖ ⥤ Type v), RelUniverse (yoneda (C := C)) p where
   toFun K :=
@@ -174,6 +195,7 @@ lemma cwfEquivRelUnivYoneda_symm_apply_p
     ((cwfEquivRelUnivYoneda C).symm P).p = P.1.hom := rfl
 
 /-- Groupoid equivalence `ArrowRelUnivObj (yoneda (C := C)) ≌ RepMapObj C`. -/
+@[expose]
 noncomputable def arrowRelUnivYonedaGroupoidEquivRepMap (C : Type u) [Category.{v} C] :
     ArrowRelUnivObj (yoneda (C := C)) ≌ RepMapObj C where
   functor :=
@@ -207,14 +229,18 @@ noncomputable def arrowRelUnivYonedaGroupoidEquivRepMap (C : Type u) [Category.{
     (fun _ ↦ repMapIso_eq_of_app (fun _ _ ↦ rfl) (fun _ _ ↦ rfl))
   functor_unitIso_comp _ := repMapIso_eq_of_app (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
-/-- Groupoid equivalence (`weq_cwf_structure_RelUnivYo`): equivalence of groupoids
+/-- Problem 5.3 (`problem:equiv_cwf_relu`) / Construction 5.4
+(`construction:equiv_cwf_relu`, `weq_cwf_structure_RelUnivYo`): equivalence of groupoids
 `CwFObj C ≌ ArrowRelUnivObj (yoneda (C := C))`. -/
+@[expose]
 noncomputable def cwfGroupoidEquivRelUnivYoneda (C : Type u) [Category.{v} C] :
     CwFObj C ≌ ArrowRelUnivObj (yoneda (C := C)) :=
   (cwfGroupoidEquivRepMapGroupoid C).trans (arrowRelUnivYonedaGroupoidEquivRepMap C).symm
 
-/-- Quotient bijection (`weq_cwf_structure_RelUnivYo`): bijection between isomorphism classes
-of CwF structures and `yoneda`-relative universes on `C`. -/
+/-- Problem 5.3 (`problem:equiv_cwf_relu`) / Construction 5.4
+(`construction:equiv_cwf_relu`, `weq_cwf_structure_RelUnivYo`): bijection between
+isomorphism classes of CwF structures and `yoneda`-relative universes on `C`. -/
+@[expose]
 noncomputable def cwfQuotientEquivRelUnivYoneda (C : Type u) [Category.{v} C] :
     Quotient (cwfSetoid C) ≃ Quotient (arrowRelUnivSetoid (yoneda (C := C))) where
   toFun := Quotient.lift
@@ -232,9 +258,23 @@ lemma cwfQuotientEquivRelUnivYoneda_mk (K : CwFStructure C) :
     cwfQuotientEquivRelUnivYoneda C ⟦K⟧ =
       ⟦⟨(cwfEquivRelUnivYoneda C K).1, (cwfEquivRelUnivYoneda C K).2⟩⟧ := rfl
 
-/-- Strict type equivalence (`weq_rep_map_weakRelUnivYo`): equivalence between representable
-maps of presheaves `RepMap C` and weak `yoneda`-relative universes
-`WeakRelUnivObj (yoneda (C := C))`. -/
+/-- Unquotiented groupoid-level compatibility on the left-hand side: passing from `CwFObj C` to
+`ArrowRelUnivObj (yoneda (C := C))` via `cwfGroupoidEquivRelUnivYoneda C` and then to `RepMapObj C`
+is naturally isomorphic to `cwfForgetFunctor C`. -/
+@[expose]
+noncomputable def cwfGroupoidEquivRelUnivYonedaForgetIso (C : Type u) [Category.{v} C] :
+    (cwfGroupoidEquivRelUnivYoneda C).functor ⋙
+        (arrowRelUnivYonedaGroupoidEquivRepMap C).functor ≅
+      cwfForgetFunctor C :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft (cwfGroupoidEquivRepMapGroupoid C).functor
+      (arrowRelUnivYonedaGroupoidEquivRepMap C).counitIso ≪≫
+    Functor.rightUnitor _
+
+/-- Problem 5.5 (`problem:equiv_rep_relwku`) / Construction 5.6
+(`construction:equiv_rep_relwku`, `weq_rep_map_weakRelUnivYo`): strict type equivalence
+between `RepMap C` and weak `yoneda`-relative universes `WeakRelUnivObj (yoneda (C := C))`. -/
+@[expose]
 def repMapEquivWeakRelUnivYoneda (C : Type u) [Category.{v} C] :
     RepMap C ≃ WeakRelUnivObj (yoneda (C := C)) where
   toFun R :=
@@ -259,8 +299,10 @@ lemma repMapEquivWeakRelUnivYoneda_apply_arrow (R : RepMap C) :
 lemma repMapEquivWeakRelUnivYoneda_symm_apply_p (U : WeakRelUnivObj (yoneda (C := C))) :
     ((repMapEquivWeakRelUnivYoneda C).symm U).p = U.arrow.hom := rfl
 
-/-- Groupoid equivalence (`weq_rep_map_weakRelUnivYo`): equivalence of groupoids
-`RepMapObj C ≌ WeakRelUnivObj (yoneda (C := C))`. -/
+/-- Problem 5.5 (`problem:equiv_rep_relwku`) / Construction 5.6
+(`construction:equiv_rep_relwku`, `weq_rep_map_weakRelUnivYo`): equivalence of
+groupoids `RepMapObj C ≌ WeakRelUnivObj (yoneda (C := C))`. -/
+@[expose]
 def repMapGroupoidEquivWeakRelUnivYoneda (C : Type u) [Category.{v} C] :
     RepMapObj C ≌ WeakRelUnivObj (yoneda (C := C)) where
   functor :=
@@ -285,8 +327,10 @@ def repMapGroupoidEquivWeakRelUnivYoneda (C : Type u) [Category.{v} C] :
     (by change (𝟙 R.toRepMap.tm) ≫ 𝟙 _ = 𝟙 _; simp)
     (by change (𝟙 R.toRepMap.ty) ≫ 𝟙 _ = 𝟙 _; simp)))
 
-/-- Quotient bijection (`weq_rep_map_weakRelUnivYo`): bijection between isomorphism classes of
-representable maps of presheaves and weak `yoneda`-relative universes. -/
+/-- Problem 5.5 (`problem:equiv_rep_relwku`) / Construction 5.6
+(`construction:equiv_rep_relwku`, `weq_rep_map_weakRelUnivYo`): bijection between
+isomorphism classes of representable maps of presheaves and weak `yoneda`-relative universes. -/
+@[expose]
 def repMapQuotientEquivWeakRelUnivYoneda (C : Type u) [Category.{v} C] :
     Quotient (repMapSetoid C) ≃ Quotient (weakRelUnivSetoid (yoneda (C := C))) where
   toFun := Quotient.lift (fun R ↦ ⟦repMapEquivWeakRelUnivYoneda C R⟧)
@@ -306,7 +350,7 @@ section TransferAndRezkCompletion
 
 /-- For any functor `G : A ⥤ X`, the canonical comparison natural transformation
 `yoneda ⟶ G ⋙ yoneda ⋙ precomp(G.op)` sending `f : b ⟶ a` to `G.map f`. -/
-@[simps]
+@[expose, simps]
 def yonedaCompPrecompNatTrans {A : Type u₁} [Category.{v} A] {X : Type u₂} [Category.{v} X]
     (G : A ⥤ X) :
     yoneda (C := A) ⟶
@@ -324,6 +368,7 @@ def yonedaCompPrecompNatTrans {A : Type u₁} [Category.{v} A] {X : Type u₂} [
 
 /-- When `G : A ⥤ X` is fully faithful, `yonedaCompPrecompNatTrans G` is a natural
 isomorphism. -/
+@[expose]
 noncomputable def yonedaCompPrecompNatIso {A : Type u₁} [Category.{v} A] {X : Type u₂}
     [Category.{v} X] (G : A ⥤ X) [G.Full] [G.Faithful] :
     yoneda (C := A) ≅
@@ -356,6 +401,7 @@ abbrev precompFunctor {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category
 
 /-- When `F : C ⥤ D` is a weak equivalence, precomposition `precompFunctor F` is an equivalence
 of presheaf categories. -/
+@[expose]
 noncomputable def precompEquivalence {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
     (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     (Dᵒᵖ ⥤ Type v) ≌ (Cᵒᵖ ⥤ Type v) :=
@@ -364,6 +410,7 @@ noncomputable def precompEquivalence {C : Type u₁} [Category.{v} C] {D : Type 
 
 /-- The quasi-inverse functor `(Cᵒᵖ ⥤ Type v) ⥤ (Dᵒᵖ ⥤ Type v)` to `precompFunctor F` when
 `F : C ⥤ D` is a weak equivalence. -/
+@[expose]
 noncomputable def transferPreShvFunctor {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     (Cᵒᵖ ⥤ Type v) ⥤ (Dᵒᵖ ⥤ Type v) :=
@@ -377,6 +424,7 @@ noncomputable instance instIsEquivalenceTransferPreShvFunctor {C : Type u₁} [C
 
 /-- Natural isomorphism `yoneda ⋙ transferPreShvFunctor F hF ≅ F ⋙ yoneda` for any weak
 equivalence `F : C ⥤ D`. -/
+@[expose]
 noncomputable def yonedaTransferIso {C : Type u₁} [Category.{v} C] {D : Type u₂} [Category.{v} D]
     (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     yoneda (C := C) ⋙ transferPreShvFunctor F hF ≅ F ⋙ yoneda (C := D) :=
@@ -405,8 +453,10 @@ noncomputable def yonedaTransferIso {C : Type u₁} [Category.{v} C] {D : Type u
       congr 1
       exact (yonedaCompPrecompNatIso F).hom.naturality f))
 
-/-- Transfer of a CwF structure along a weak equivalence `F : C ⥤ D`
-(`transfer_cwf_weak_equivalence`) via relative universes on Yoneda. -/
+/-- Problem 5.7 (`problem:transfer_cwf`) / Construction 5.8
+(`construction:transfer_cwf`, `transfer_cwf_weak_equivalence`): transfer of a CwF structure
+along a weak equivalence `F : C ⥤ D` via relative universes on Yoneda. -/
+@[expose]
 noncomputable def transferCwFWeakEquiv {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) (K : CwFStructure C) :
     CwFStructure D :=
@@ -424,8 +474,9 @@ lemma transferCwFWeakEquiv_p {C : Type u₁} [Category.{v} C] {D : Type u₂} [C
     Arrow.mk (transferCwFWeakEquiv F hF K).p =
       (transferPreShvFunctor F hF).mapArrow.obj (Arrow.mk K.p) := rfl
 
-/-- When `D` is gaunt, `transferCwFWeakEquiv F hF K` is the unique `CwFStructure D` over the
-transferred arrow `(transferPreShvFunctor F hF).mapArrow.obj (Arrow.mk K.p)`. -/
+/-- Problem 5.7 (`problem:transfer_cwf`) / Construction 5.8
+(`construction:transfer_cwf`, gaunt uniqueness): when `D` is gaunt,
+`transferCwFWeakEquiv F hF K` is the unique `CwFStructure D` over the transferred arrow. -/
 theorem transferCwFWeakEquiv_unique_of_isGauntCategory {C : Type u₁} [Category.{v} C]
     {D : Type u₂} [Category.{v} D] (hD : IsGauntCategory D) (F : C ⥤ D)
     (hF : IsWeakEquivalence F) (K : CwFStructure C) (K' : CwFStructure D)
@@ -447,9 +498,10 @@ theorem transferCwFWeakEquiv_unique_of_isGauntCategory {C : Type u₁} [Category
     exact hS.allEq U₁ U₂
   exact aux h1 h2 _ _ hSub
 
-/-- When `D` carries a univalent path groupoid `GD`, any `CwFStructure D` over the transferred
-arrow of `transferCwFWeakEquiv F hF K` admits a unique `CwFPathIso` from
-`transferCwFWeakEquiv F hF K` realizing the canonical arrow equality. -/
+/-- Problem 5.7 (`problem:transfer_cwf`) / Construction 5.8
+(`construction:transfer_cwf`, univalent path uniqueness): when `D` carries a univalent
+path groupoid `GD`, any `CwFStructure D` over the transferred arrow admits a unique `CwFPathIso`
+from `transferCwFWeakEquiv F hF K` realizing the canonical arrow equality. -/
 theorem transferCwFWeakEquiv_unique_path {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] {GD : PathGroupoid.{w} D} (hGD : GD.IsUnivalent)
     (F : C ⥤ D) (hF : IsWeakEquivalence F) (K : CwFStructure C) (K' : CwFStructure D)
@@ -474,8 +526,10 @@ theorem transferCwFWeakEquiv_unique_path {C : Type u₁} [Category.{v} C] {D : T
   apply hff.map_injective
   exact RepMapObj.hom_ext (hty.trans hty₀.symm) (htm.trans htm₀.symm)
 
-/-- Groupoid equivalence (`transfer_rep_map_weak_equivalence`): any weak equivalence `F : C ⥤ D`
-induces an equivalence of groupoids `RepMapObj C ≌ RepMapObj D`. -/
+/-- Problem 5.9 (`problem:transfer_rep`) / Construction 5.10
+(`construction:transfer_rep`, `transfer_rep_map_weak_equivalence`): any weak equivalence
+`F : C ⥤ D` induces an equivalence of groupoids `RepMapObj C ≌ RepMapObj D`. -/
+@[expose]
 noncomputable def repMapGroupoidEquivOfWeakEquiv {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     RepMapObj C ≌ RepMapObj D :=
@@ -490,8 +544,10 @@ lemma repMapGroupoidEquivOfWeakEquiv_functor_obj_toArrow {C : Type u₁} [Catego
     ((repMapGroupoidEquivOfWeakEquiv F hF).functor.obj R).toRepMap.toArrow =
       (transferPreShvFunctor F hF).mapArrow.obj R.toRepMap.toArrow := rfl
 
-/-- Quotient bijection (`transfer_rep_map_weak_equivalence`): any weak equivalence `F : C ⥤ D`
-induces a bijection `Quotient (repMapSetoid C) ≃ Quotient (repMapSetoid D)`. -/
+/-- Problem 5.9 (`problem:transfer_rep`) / Construction 5.10
+(`construction:transfer_rep`, `transfer_rep_map_weak_equivalence`): any weak equivalence
+`F : C ⥤ D` induces a bijection `Quotient (repMapSetoid C) ≃ Quotient (repMapSetoid D)`. -/
+@[expose]
 noncomputable def repMapQuotientEquivOfWeakEquiv {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     Quotient (repMapSetoid C) ≃ Quotient (repMapSetoid D) :=
@@ -504,26 +560,29 @@ noncomputable def repMapQuotientEquivOfWeakEquiv {C : Type u₁} [Category.{v} C
 lemma repMapQuotientEquivOfWeakEquiv_mk {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) (R : RepMap C) :
     repMapQuotientEquivOfWeakEquiv F hF ⟦R⟧ =
-      ⟦((repMapGroupoidEquivOfWeakEquiv F hF).functor.obj ⟨R⟩).toRepMap⟧ := by
-  rfl
+      ⟦((repMapGroupoidEquivOfWeakEquiv F hF).functor.obj ⟨R⟩).toRepMap⟧ := rfl
 
 /-- Transfer of a CwF structure from an arbitrary category `C` to its Rezk completion
 `RezkCompletion C`. -/
+@[expose]
 noncomputable def transferCwFRezk (C : Type u) [Category.{v} C] (K : CwFStructure C) :
     CwFStructure (RezkCompletion C) :=
   transferCwFWeakEquiv (rezkEta C) (isWeakEquivalence_rezkEta C) K
 
-/-- Path-groupoid equivalence (`weq_rep_map_cwf_Rezk`): for any category `C`, equivalence of
-groupoids `RepMapObj C ≌ CwFPathObj (rezkPathGroupoid C)` between representable maps on `C` and
-CwF structures on its Rezk completion equipped with `rezkPathGroupoid C`. -/
+/-- Problem 5.11 / Construction 5.12 (`problem:weq_cwf_reprc`, `weq_rep_map_cwf_Rezk`,
+path-groupoid equivalence): for any `C`, `RepMapObj C ≌ CwFPathObj (rezkPathGroupoid C)` between
+representable maps on `C` and CwF structures on `RezkCompletion C` with `rezkPathGroupoid C`. -/
+@[expose]
 noncomputable def repMapGroupoidEquivCwFPathRezk (C : Type u) [Category.{v} C] :
     RepMapObj C ≌ CwFPathObj (rezkPathGroupoid C) :=
   (repMapGroupoidEquivOfWeakEquiv (rezkEta C) (isWeakEquivalence_rezkEta C)).trans
     (cwfPathGroupoidEquivRepMapGroupoid (isUnivalent_rezkPathGroupoid C)).symm
 
-/-- Path-groupoid quotient bijection (`weq_rep_map_cwf_Rezk`): for any category `C`, bijection
-between isomorphism classes of representable maps on `C` and path-groupoid isomorphism classes of
-CwF structures on `RezkCompletion C` via `isUnivalent_rezkPathGroupoid C`. -/
+/-- Problem 5.11 / Construction 5.12 (`problem:weq_cwf_reprc`, `weq_rep_map_cwf_Rezk`,
+path-groupoid quotient bijection): for any `C`, bijection between isomorphism classes of
+representable maps on `C` and path-groupoid isomorphism classes of CwF structures on
+`RezkCompletion C` via `isUnivalent_rezkPathGroupoid C`. -/
+@[expose]
 noncomputable def repMapQuotientEquivCwFPathRezk (C : Type u) [Category.{v} C] :
     Quotient (repMapSetoid C) ≃ Quotient (cwfPathSetoid (rezkPathGroupoid C)) :=
   (repMapQuotientEquivOfWeakEquiv (rezkEta C) (isWeakEquivalence_rezkEta C)).trans
@@ -535,17 +594,20 @@ lemma repMapQuotientEquivCwFPathRezk_mk (C : Type u) [Category.{v} C] (R : RepMa
       (cwfPathQuotientEquivRepMap (isUnivalent_rezkPathGroupoid C)).symm
         (repMapQuotientEquivOfWeakEquiv (rezkEta C) (isWeakEquivalence_rezkEta C) ⟦R⟧) := rfl
 
-/-- Groupoid equivalence (`weq_rep_map_cwf_Rezk`): for any category `C`, equivalence of groupoids
-`RepMapObj C ≌ CwFObj (RezkCompletion C)` between representable maps on `C` and CwF structures on
-its Rezk completion, routed through the univalent path groupoid `rezkPathGroupoid C`. -/
+/-- Problem 5.11 / Construction 5.12 (`problem:weq_cwf_reprc`, `weq_rep_map_cwf_Rezk`):
+for any category `C`, equivalence of groupoids `RepMapObj C ≌ CwFObj (RezkCompletion C)` between
+representable maps on `C` and CwF structures on its Rezk completion, routed through the
+univalent path groupoid `rezkPathGroupoid C`. -/
+@[expose]
 noncomputable def repMapGroupoidEquivCwFRezk (C : Type u) [Category.{v} C] :
     RepMapObj C ≌ CwFObj (RezkCompletion C) :=
   (repMapGroupoidEquivCwFPathRezk C).trans
     (cwfPathGroupoidEquivCwFObj (isUnivalent_rezkPathGroupoid C))
 
-/-- Quotient bijection (`weq_rep_map_cwf_Rezk`): for any category `C`, bijection between
-isomorphism classes of representable maps on `C` and isomorphism classes of CwF structures on its
-Rezk completion `RezkCompletion C`, routed through `cwfPathSetoid (rezkPathGroupoid C)`. -/
+/-- Problem 5.11 / Construction 5.12 (`problem:weq_cwf_reprc`, `weq_rep_map_cwf_Rezk`):
+for any category `C`, bijection between isomorphism classes of representable maps on `C` and
+isomorphism classes of CwF structures on `RezkCompletion C`, routed through `cwfPathSetoid`. -/
+@[expose]
 noncomputable def repMapQuotientEquivCwFRezk (C : Type u) [Category.{v} C] :
     Quotient (repMapSetoid C) ≃ Quotient (cwfSetoid (RezkCompletion C)) :=
   (repMapQuotientEquivCwFPathRezk C).trans
@@ -559,6 +621,7 @@ lemma repMapQuotientEquivCwFRezk_mk (C : Type u) [Category.{v} C] (R : RepMap C)
 
 /-- Transfer map on isomorphism classes of `yoneda`-relative universes induced by a weak
 equivalence `F : C ⥤ D`. -/
+@[expose]
 noncomputable def arrowRelUnivTransfer {C : Type u₁} [Category.{v} C] {D : Type u₂}
     [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) :
     Quotient (arrowRelUnivSetoid (yoneda (C := C))) →
@@ -620,6 +683,7 @@ theorem transferCwFRezk_quotient_eq (C : Type u) [Category.{v} C] (K : CwFStruct
 
 /-- Full chain from split type-category structures on `C` to CwF structures on `RezkCompletion C`
 up to isomorphism. -/
+@[expose]
 noncomputable def splitTypeCatQuotientToCwFRezk (C : Type u) [Category.{v} C] :
     Quotient (splitTypeCatSetoid C) → Quotient (cwfSetoid (RezkCompletion C)) :=
   fun q ↦ repMapQuotientEquivCwFRezk C (cwfQuotientEquivRepMap C
@@ -639,18 +703,233 @@ theorem splitTypeCatQuotientToCwFRezk_eq (C : Type u) [Category.{v} C]
     splitTypeCatQuotientToCwFRezk C ⟦S⟧ = ⟦transferCwFRezk C (splitTypeCatToCwF S)⟧ :=
   (transferCwFRezk_quotient_eq C (splitTypeCatToCwF S)).symm
 
+/-- For any category `C` with a univalent path groupoid `G`, bijection between `G`-path
+isomorphism classes of CwF structures and `G`-path isomorphism classes of `yoneda`-relative
+universes on `C`. -/
+@[expose]
+noncomputable def cwfPathQuotientEquivRelUnivPathYoneda {C : Type u} [Category.{v} C]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
+    Quotient (cwfPathSetoid G) ≃
+      Quotient (arrowRelUnivPathSetoid (yoneda (C := C)) hG) :=
+  (cwfPathQuotientEquivRepMap hG).trans
+    ((repMapQuotientEquivWeakRelUnivYoneda C).trans
+      (arrowRelUnivPathQuotientEquivWeak (yoneda (C := C)) hG).symm)
+
+@[simp]
+lemma cwfPathQuotientEquivRelUnivPathYoneda_apply {C : Type u} [Category.{v} C]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) (q : Quotient (cwfPathSetoid G)) :
+    arrowRelUnivPathQuotientEquivWeak (yoneda (C := C)) hG
+        (cwfPathQuotientEquivRelUnivPathYoneda hG q) =
+      repMapQuotientEquivWeakRelUnivYoneda C (cwfPathQuotientEquivRepMap hG q) := by
+  simp [cwfPathQuotientEquivRelUnivPathYoneda]
+
+/-- On any category `C` with univalent `G : PathGroupoid C`, passing from `CwFPathObj G` to
+`ArrowRelUnivPathObj yoneda hG` and forgetting to weak relative universes agrees with forgetting to
+`RepMap C` first. -/
+theorem cwfPathToRelUnivPath_forget_eq_cwfToRepMap {C : Type u} [Category.{v} C]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) (K : CwFStructure C) :
+    arrowRelUnivPathQuotientEquivWeak (yoneda (C := C)) hG
+        (cwfPathQuotientEquivRelUnivPathYoneda hG ⟦K⟧) =
+      repMapQuotientEquivWeakRelUnivYoneda C (cwfPathQuotientEquivRepMap hG ⟦K⟧) :=
+  cwfPathQuotientEquivRelUnivPathYoneda_apply hG ⟦K⟧
+
+/-- Path-groupoid version of `transferCwFRezk_quotient_eq`: in
+`Quotient (cwfPathSetoid (rezkPathGroupoid C))`, `⟦transferCwFRezk C K⟧` equals
+`repMapQuotientEquivCwFPathRezk C ⟦K.toRepMap⟧`. -/
+theorem transferCwFRezk_pathQuotient_eq (C : Type u) [Category.{v} C] (K : CwFStructure C) :
+    (⟦transferCwFRezk C K⟧ : Quotient (cwfPathSetoid (rezkPathGroupoid C))) =
+      repMapQuotientEquivCwFPathRezk C ⟦K.toRepMap⟧ := by
+  apply (cwfPathQuotientEquivRepMap (isUnivalent_rezkPathGroupoid C)).injective
+  rw [cwfPathQuotientEquivRepMap_mk, cwfToRepMap_transferCwFRezk_eq,
+    repMapQuotientEquivCwFPathRezk_mk, Equiv.apply_symm_apply]
+
+/-- Full chain from split type-category structures on `C` to `rezkPathGroupoid C`-path isomorphism
+classes of CwF structures on `RezkCompletion C`. -/
+@[expose]
+noncomputable def splitTypeCatQuotientToCwFPathRezk (C : Type u) [Category.{v} C] :
+    Quotient (splitTypeCatSetoid C) → Quotient (cwfPathSetoid (rezkPathGroupoid C)) :=
+  fun q ↦ repMapQuotientEquivCwFPathRezk C (cwfQuotientEquivRepMap C
+    ((cwfQuotientEquivSplitTypeCat (C := C)).symm q))
+
+@[simp]
+lemma splitTypeCatQuotientToCwFPathRezk_mk (C : Type u) [Category.{v} C]
+    (S : SplitTypeCatStructure C) :
+    splitTypeCatQuotientToCwFPathRezk C ⟦S⟧ =
+      repMapQuotientEquivCwFPathRezk C ⟦(splitTypeCatToCwF S).toRepMap⟧ := rfl
+
+/-- Full path-groupoid unified comparison commutativity: composing the equivalences from split
+type-category structures on `C` to `rezkPathGroupoid C`-path isomorphism classes of CwF structures
+on `RezkCompletion C` sends `⟦S⟧` to `⟦transferCwFRezk C (splitTypeCatToCwF S)⟧`. -/
+theorem splitTypeCatQuotientToCwFPathRezk_eq (C : Type u) [Category.{v} C]
+    (S : SplitTypeCatStructure C) :
+    splitTypeCatQuotientToCwFPathRezk C ⟦S⟧ = ⟦transferCwFRezk C (splitTypeCatToCwF S)⟧ :=
+  (transferCwFRezk_pathQuotient_eq C (splitTypeCatToCwF S)).symm
+
+/-- Transfer map from isomorphism classes of `yoneda`-relative universes on `C` to
+`rezkPathGroupoid C`-path isomorphism classes of `yoneda`-relative universes on
+`RezkCompletion C`. -/
+@[expose]
+noncomputable def arrowRelUnivPathTransfer (C : Type u) [Category.{v} C] :
+    Quotient (arrowRelUnivSetoid (yoneda (C := C))) →
+      Quotient (arrowRelUnivPathSetoid (yoneda (C := RezkCompletion C))
+        (isUnivalent_rezkPathGroupoid C)) :=
+  let F := rezkEta C
+  let hF := isWeakEquivalence_rezkEta C
+  let : F.IsEquivalence := isEquivalence_of_isWeakEquivalence F hF
+  let S := transferPreShvFunctor F hF
+  let : PreservesLimitsOfShape WalkingCospan S :=
+    (Adjunction.isEquivalencePreservesLimits.{0, 0} S).preservesLimitsOfShape
+  Quotient.lift
+    (fun U ↦ ⟦⟨S.mapArrow.obj U.arrow,
+      transferRelUniverseOfEssSurj (yonedaTransferIso F hF) U.arrow U.univ⟩⟧)
+    fun _ _ ⟨φ⟩ ↦ Quotient.sound ⟨ArrowRelUnivPathIso.ofArrowIso (S.mapArrow.mapIso φ.iso)⟩
+
+/-- Path-groupoid Rezk transfer of `yoneda`-relative universes commutes with forgetting to weak
+relative universes. -/
+theorem arrowRelUnivPathTransfer_forget_eq (C : Type u) [Category.{v} C]
+    (q : Quotient (arrowRelUnivSetoid (yoneda (C := C)))) :
+    let F := rezkEta C
+    let hF := isWeakEquivalence_rezkEta C
+    let : F.IsEquivalence := isEquivalence_of_isWeakEquivalence F hF
+    arrowRelUnivPathQuotientEquivWeak (yoneda (C := RezkCompletion C))
+        (isUnivalent_rezkPathGroupoid C) (arrowRelUnivPathTransfer C q) =
+      weakRelUnivQuotientEquiv (yonedaTransferIso F hF)
+        (arrowRelUnivForgetToWeak (yoneda (C := C)) q) := by
+  refine Quotient.inductionOn q fun U ↦ ?_
+  exact Quotient.sound ⟨WeakRelUnivIso.refl _⟩
+
+/-- `transferCwFRezk C` agrees with `arrowRelUnivPathTransfer C` in
+`Quotient (arrowRelUnivPathSetoid (yoneda (C := RezkCompletion C)) _)`. -/
+theorem cwfToRelUnivPath_transferCwFRezk_eq (C : Type u) [Category.{v} C]
+    (K : CwFStructure C) :
+    cwfPathQuotientEquivRelUnivPathYoneda (isUnivalent_rezkPathGroupoid C) ⟦transferCwFRezk C K⟧ =
+      arrowRelUnivPathTransfer C (cwfQuotientEquivRelUnivYoneda C ⟦K⟧) := by
+  apply (arrowRelUnivPathQuotientEquivWeak (yoneda (C := RezkCompletion C))
+    (isUnivalent_rezkPathGroupoid C)).injective
+  rw [cwfPathToRelUnivPath_forget_eq_cwfToRepMap, arrowRelUnivPathTransfer_forget_eq]
+  rw [cwfPathQuotientEquivRepMap_mk, cwfToRepMap_transferCwFRezk_eq,
+    repMapQuotientEquivOfWeakEquiv_mk]
+  exact Quotient.sound ⟨WeakRelUnivIso.refl _⟩
+
+/-- Strict (unquotiented) left-hand unified diagram commutativity for an arbitrary category `C`:
+converting a CwF structure to a `yoneda`-relative universe and forgetting to a weak relative
+universe is strictly equal (`rfl`) to forgetting to a representable map and converting to a weak
+`yoneda`-relative universe. -/
+theorem cwfEquivRelUnivYoneda_forget_eq (C : Type u) [Category.{v} C] (K : CwFStructure C) :
+    (⟨(cwfEquivRelUnivYoneda C K).1, (cwfEquivRelUnivYoneda C K).2.toWeakRelUniverse⟩ :
+        WeakRelUnivObj (yoneda (C := C))) =
+      repMapEquivWeakRelUnivYoneda C K.toRepMap :=
+  rfl
+
+/-- Strict (unquotiented) transfer-to-universe commutativity: applying `cwfEquivRelUnivYoneda D` to
+`transferCwFWeakEquiv F hF K` equals the transferred `yoneda`-relative universe structure on
+`(transferPreShvFunctor F hF).mapArrow.obj (Arrow.mk K.p)`. -/
+theorem cwfEquivRelUnivYoneda_transferCwFWeakEquiv_eq {C : Type u₁} [Category.{v} C]
+    {D : Type u₂} [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) (K : CwFStructure C) :
+    let : F.IsEquivalence := isEquivalence_of_isWeakEquivalence F hF
+    let S := transferPreShvFunctor F hF
+    let : PreservesLimitsOfShape WalkingCospan S :=
+      (Adjunction.isEquivalencePreservesLimits.{0, 0} S).preservesLimitsOfShape
+    cwfEquivRelUnivYoneda D (transferCwFWeakEquiv F hF K) =
+      ⟨S.mapArrow.obj (cwfEquivRelUnivYoneda C K).1,
+        transferRelUniverseOfEssSurj (yonedaTransferIso F hF)
+          (cwfEquivRelUnivYoneda C K).1 (cwfEquivRelUnivYoneda C K).2⟩ := by
+  dsimp only [transferCwFWeakEquiv]
+  exact (cwfEquivRelUnivYoneda D).apply_symm_apply _
+
+/-- Strict (unquotiented) Rezk transfer-to-universe commutativity for an arbitrary category `C`. -/
+theorem cwfEquivRelUnivYoneda_transferCwFRezk_eq (C : Type u) [Category.{v} C]
+    (K : CwFStructure C) :
+    let F := rezkEta C
+    let hF := isWeakEquivalence_rezkEta C
+    let : F.IsEquivalence := isEquivalence_of_isWeakEquivalence F hF
+    let S := transferPreShvFunctor F hF
+    let : PreservesLimitsOfShape WalkingCospan S :=
+      (Adjunction.isEquivalencePreservesLimits.{0, 0} S).preservesLimitsOfShape
+    cwfEquivRelUnivYoneda (RezkCompletion C) (transferCwFRezk C K) =
+      ⟨S.mapArrow.obj (cwfEquivRelUnivYoneda C K).1,
+        transferRelUniverseOfEssSurj (yonedaTransferIso F hF)
+          (cwfEquivRelUnivYoneda C K).1 (cwfEquivRelUnivYoneda C K).2⟩ :=
+  cwfEquivRelUnivYoneda_transferCwFWeakEquiv_eq (rezkEta C) (isWeakEquivalence_rezkEta C) K
+
+/-- Strict (unquotiented) arrow-level commutativity for `transferCwFWeakEquiv`: forgetting
+`transferCwFWeakEquiv F hF K` to `RepMap` has underlying arrow equal to
+`(transferPreShvFunctor F hF).mapArrow.obj K.toRepMap.toArrow`. -/
+theorem cwfToRepMap_transferCwFWeakEquiv_toArrow {C : Type u₁} [Category.{v} C]
+    {D : Type u₂} [Category.{v} D] (F : C ⥤ D) (hF : IsWeakEquivalence F) (K : CwFStructure C) :
+    (transferCwFWeakEquiv F hF K).toRepMap.toArrow =
+      (transferPreShvFunctor F hF).mapArrow.obj K.toRepMap.toArrow :=
+  rfl
+
+/-- Groupoid equivalence `CwFPathObj G ≌ ArrowRelUnivPathObj (yoneda (C := C)) hG` for any
+univalent path groupoid `G` on `C`. -/
+@[expose]
+noncomputable def cwfPathGroupoidEquivRelUnivPathYoneda {C : Type u} [Category.{v} C]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
+    CwFPathObj G ≌ ArrowRelUnivPathObj (yoneda (C := C)) hG :=
+  (cwfPathGroupoidEquivRepMapGroupoid hG).trans
+    ((repMapGroupoidEquivWeakRelUnivYoneda C).trans
+      (arrowRelUnivPathGroupoidEquivWeak (yoneda (C := C)) hG).symm)
+
+/-- Unquotiented groupoid-level commutativity for univalent `G`: passing from `CwFPathObj G` to
+`ArrowRelUnivPathObj yoneda hG` and forgetting to `WeakRelUnivObj yoneda` is naturally isomorphic
+to forgetting to `RepMapObj C` and converting to `WeakRelUnivObj yoneda`. -/
+@[expose]
+noncomputable def cwfPathGroupoidEquivRelUnivPathYonedaForgetIso {C : Type u} [Category.{v} C]
+    {G : PathGroupoid.{w} C} (hG : G.IsUnivalent) :
+    (cwfPathGroupoidEquivRelUnivPathYoneda hG).functor ⋙
+        (arrowRelUnivPathGroupoidEquivWeak (yoneda (C := C)) hG).functor ≅
+      cwfPathForgetFunctor G ⋙ (repMapGroupoidEquivWeakRelUnivYoneda C).functor :=
+  Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft
+      ((cwfPathGroupoidEquivRepMapGroupoid hG).functor ⋙
+        (repMapGroupoidEquivWeakRelUnivYoneda C).functor)
+      (arrowRelUnivPathGroupoidEquivWeak (yoneda (C := C)) hG).counitIso ≪≫
+    Functor.rightUnitor _
+
+/-- Rezk transfer of `G`-path isomorphism classes of CwF structures for an **arbitrary** (possibly
+non-univalent) path groupoid `G : PathGroupoid C` on `C`, into `rezkPathGroupoid C`-path
+isomorphism classes on `RezkCompletion C`. -/
+@[expose]
+noncomputable def cwfPathTransferRezk (C : Type u) [Category.{v} C] (G : PathGroupoid.{w} C) :
+    Quotient (cwfPathSetoid G) → Quotient (cwfPathSetoid (rezkPathGroupoid C)) :=
+  Quotient.lift (fun K ↦ ⟦transferCwFRezk C K⟧) fun K₁ K₂ ⟨φ⟩ ↦ by
+    have h₁ := transferCwFRezk_pathQuotient_eq C K₁
+    have h₂ := transferCwFRezk_pathQuotient_eq C K₂
+    have hrep : (⟦K₁.toRepMap⟧ : Quotient (repMapSetoid C)) = ⟦K₂.toRepMap⟧ :=
+      Quotient.sound ⟨⟨φ.tyIso, φ.tmIso, φ.p_comm⟩⟩
+    exact h₁.trans (congrArg (repMapQuotientEquivCwFPathRezk C) hrep) |>.trans h₂.symm
+
+@[simp]
+lemma cwfPathTransferRezk_mk (C : Type u) [Category.{v} C] (G : PathGroupoid.{w} C)
+    (K : CwFStructure C) :
+    cwfPathTransferRezk C G ⟦K⟧ = ⟦transferCwFRezk C K⟧ := rfl
+
+/-- For an arbitrary (possibly non-univalent) `G : PathGroupoid C`, `cwfPathTransferRezk C G`
+commutes with forgetting `CwFPathObj G` to `RepMap` and `repMapQuotientEquivCwFPathRezk C`. -/
+theorem cwfPathTransferRezk_forget_eq (C : Type u) [Category.{v} C] {G : PathGroupoid.{w} C}
+    (q : Quotient (cwfPathSetoid G)) :
+    cwfPathTransferRezk C G q =
+      repMapQuotientEquivCwFPathRezk C
+        (Quotient.lift (fun K : CwFStructure C ↦ (⟦K.toRepMap⟧ : Quotient (repMapSetoid C)))
+          (fun _ _ h ↦ by
+            rcases h with ⟨φ⟩
+            exact Quotient.sound ⟨⟨φ.tyIso, φ.tmIso, φ.p_comm⟩⟩) q) := by
+  refine Quotient.inductionOn q fun K ↦ ?_
+  exact transferCwFRezk_pathQuotient_eq C K
+
 end TransferAndRezkCompletion
 
 section ConcreteInstantiations
 
 /-- Fiber type family for the concrete dependent `Fam` model over `Type 0`: `false ↦ PUnit`,
 `true ↦ Bool`. -/
-def famEl (b : Bool) : Type 0 :=
+@[expose] def famEl (b : Bool) : Type 0 :=
   cond b Bool PUnit
 
 /-- Concrete dependent CwF model `famCwF : CwFStructure (Type 0)` where types over `Γ` are maps
 `Γ → Bool` and terms are dependent sections `(γ : Γ) → famEl (A γ)`. -/
-def famCwF : CwFStructure (Type 0) where
+@[expose] def famCwF : CwFStructure (Type 0) where
   ty :=
     { obj := fun Γ ↦ Γ.unop → Bool
       map := fun f ↦ ↾fun (A : _ → Bool) γ ↦ A (f.unop γ)
@@ -699,16 +978,16 @@ def famCwF : CwFStructure (Type 0) where
       refine ⟨↾fun δ ↦ ⟨ConcreteCategory.hom f δ, t δ⟩, rfl, rfl⟩
 
 /-- The induced split type-category structure on `Type 0` from `famCwF`. -/
-noncomputable def famSplitTypeCat : SplitTypeCatStructure (Type 0) :=
+@[expose] noncomputable def famSplitTypeCat : SplitTypeCatStructure (Type 0) :=
   cwfToSplitTypeCat famCwF
 
 /-- The underlying representable map of `famCwF`. -/
-def famRepMap : RepMap (Type 0) :=
+@[expose] def famRepMap : RepMap (Type 0) :=
   famCwF.toRepMap
 
 /-- Concrete CwF transferred from the large locally small category `Type 0` (`famCwF`) to its
 Rezk completion `RezkCompletion (Type 0)`. -/
-noncomputable def famCwFRezk : CwFStructure (RezkCompletion (Type 0)) :=
+@[expose] noncomputable def famCwFRezk : CwFStructure (RezkCompletion (Type 0)) :=
   transferCwFRezk (Type 0) famCwF
 
 /-- Regression witness verifying that `repMapQuotientEquivCwFRezk` applies directly to the large
@@ -741,7 +1020,7 @@ theorem famCwF_nontrivial_fibers :
 
 /-- Concrete non-trivial CwF on the non-gaunt one-object groupoid `SingleObj (Multiplicative
 (ZMod 2))`, with two types per context given by `yoneda.obj star` and `p = 𝟙`. -/
-def zmod2CwF : CwFStructure (SingleObj (Multiplicative (ZMod 2))) where
+@[expose] def zmod2CwF : CwFStructure (SingleObj (Multiplicative (ZMod 2))) where
   ty := yoneda.obj (SingleObj.star (Multiplicative (ZMod 2)))
   tm := yoneda.obj (SingleObj.star (Multiplicative (ZMod 2)))
   p := 𝟙 _
@@ -762,7 +1041,7 @@ def zmod2CwF : CwFStructure (SingleObj (Multiplicative (ZMod 2))) where
 
 /-- Concrete CwF transferred from `zmod2CwF` to the non-gaunt Rezk completion
 `RezkCompletion (SingleObj (Multiplicative (ZMod 2)))`. -/
-noncomputable def zmod2CwFRezk :
+@[expose] noncomputable def zmod2CwFRezk :
     CwFStructure (RezkCompletion (SingleObj (Multiplicative (ZMod 2)))) :=
   transferCwFRezk (SingleObj (Multiplicative (ZMod 2))) zmod2CwF
 

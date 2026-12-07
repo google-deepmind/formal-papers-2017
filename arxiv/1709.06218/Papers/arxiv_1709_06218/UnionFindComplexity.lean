@@ -20,10 +20,9 @@ import Mathlib.Tactic.Linarith
 /-!
 # Algorithm 2 Correctness and Almost-Linear `O(N · α(N))` Worst-Case Complexity
 
-This module completes the formalization of **Algorithm 2** (`\label{algo:uf_linear}`,
-`main.tex:682-727`) and its worst-case complexity analysis (`main.tex:648-674`) from Nicolas
-Delfosse and Naomi H. Nickerson, *"Almost-linear time decoding algorithm for topological codes"*
-(`arXiv:1709.06218`).
+This module completes the formalization of **Algorithm 2** (`main.tex:682-727`) and its
+worst-case complexity analysis (`main.tex:648-674`) from Nicolas Delfosse and Naomi H. Nickerson,
+*"Almost-linear time decoding algorithm for topological codes"* (`arXiv:1709.06218`).
 
 ## Main definitions
 
@@ -119,7 +118,7 @@ noncomputable def ufSyndromeValidate [Fintype E] [DecidableEq E]
     (G : GraphCSSCode (Fin n) E F) (ε₀ : Finset E) (σ : Finset (Fin n)) : UFDecoderState n E :=
   G.ufValidateAux (G.ufInit ε₀ σ)
 
-/-- **Algorithm 2 (`\label{algo:uf_linear}`, `main.tex:682-727`)**: almost-linear time Union-Find
+/-- **Algorithm 2 (`main.tex:682-727`)**: almost-linear time Union-Find
 decoder running `ufSyndromeValidate` followed by leaf-peeling on the grown erasure. -/
 noncomputable def ufDecoder [Fintype E] [DecidableEq E]
     (G : GraphCSSCode (Fin n) E F) (ε₀ : Finset E) (σ : Finset (Fin n)) : Finset E :=
@@ -949,7 +948,7 @@ theorem ufDecoder_syndrome [Fintype E] [DecidableEq E]
   rw [ufDecoder_eq_naiveUFDecoder]
   exact G.naiveUFDecoder_syndrome ε₀ err
 
-/-- **Algorithm 2 inherits Theorem 1 (`\label{theo:UF_perf}`, `main.tex:429-459`)**: whenever
+/-- **Algorithm 2 inherits Theorem 1 (`main.tex:429-459`)**: whenever
 `ε₀.card + 2 * (err \ ε₀).card < d_Z`, Algorithm 2 returns a correction equivalent to `err`
 modulo `Z`-stabilizers. -/
 theorem ufDecoder_correct [Fintype E] [Fintype F] [DecidableEq E]

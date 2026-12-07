@@ -1,11 +1,13 @@
 # A Syntactic Approach to the MacNeille Completion of $\Lambda^{\ast}$
 
-Lean 4 formalization of `arXiv:1712.08516v1` by Hans-Jürgen Bandelt and Maurice Pouzet.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:1712.08516v2` by Hans-Jürgen Bandelt and Maurice Pouzet.
 
 ## Formalization Notes
 
 The notes below record two statement discrepancies encountered while formalizing
-`arXiv:1712.08516v1` (Hans-Jürgen Bandelt and Maurice Pouzet, *"A syntactic approach to the
+`arXiv:1712.08516v2` (Hans-Jürgen Bandelt and Maurice Pouzet, *"A syntactic approach to the
 MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$"*,
 compiled source `Ban-Pou-corrections-Monoid-april26-2017.tex`).
 Routine tacit standing conventions in order theory (such as nonemptiness of the alphabet $\Lambda$
@@ -16,7 +18,7 @@ here as discrepancies.
 
 ---
 
-### 1. Proposition 2.2 (Section 2, lines 474–496 of `arXiv:1712.08516v1`)
+### 1. Proposition 2.2 (Section 2, lines 474–496 of `arXiv:1712.08516v2`)
 
 #### Source statement and proof step
 
@@ -59,7 +61,7 @@ $I = \emptyset$.
 
 ---
 
-### 2. Lemma 3.2 (Section 3, lines 563–570 of `arXiv:1712.08516v1`)
+### 2. Lemma 3.2 (Section 3, lines 563–570 of `arXiv:1712.08516v2`)
 
 #### Source statement and proof step
 
@@ -113,15 +115,15 @@ cuts ${\downarrow}[0] \supsetneq {\downarrow}[1] \supsetneq {\downarrow}[2] \sup
 - **Title**: *A syntactic approach to the MacNeille completion of $\Lambda^{\ast}$, the free monoid over an ordered alphabet $\Lambda$*
 - **Authors**: Hans-Jürgen Bandelt and Maurice Pouzet
 - **Copyright**: Copyright © 2017 Hans-Jürgen Bandelt and Maurice Pouzet, retained under CC BY 4.0
-- **Source**: https://arxiv.org/abs/1712.08516 (`arXiv:1712.08516v1`, submitted 2017-12-22, updated 2018-05-07)
+- **Source**: https://arxiv.org/abs/1712.08516 (`arXiv:1712.08516v2`, submitted 2017-12-22, updated 2018-05-07)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed without warranties of any kind; see Section 5 (Disclaimer of Warranties and Limitation of Liability) of CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_1712_08516/` and `README.md` constitute an AI-generated formalization adapted from `arXiv:1712.08516v1`, translating and formalizing the paper's definitions, statements, and proofs in Lean 4 (with statement adjustments documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_1712_08516/` and `README.md` constitute an AI-generated formalization adapted from `arXiv:1712.08516v2`, translating and formalizing the paper's definitions, statements, and proofs in Lean 4 (with statement adjustments documented in `## Formalization Notes`). No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
 Every formalizable definition, lemma, proposition, theorem, corollary, and concrete word-calculus
-example in `arXiv:1712.08516v1` (`Ban-Pou-corrections-Monoid-april26-2017.tex`, Sections 1–5) is
+example in `arXiv:1712.08516v2` (`Ban-Pou-corrections-Monoid-april26-2017.tex`, Sections 1–5) is
 proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`s and zero external axiomatic pillars. All paper declarations are scoped inside
 `namespace Papers.arxiv_1712_08516`:
@@ -151,7 +153,7 @@ proved in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
   joint intended-domain inhabitation and complete four-rule irredundancy witnesses on
   `(Bool × Bool) ⊕ Bool`.
 
-Two statement discrepancies in `arXiv:1712.08516v1` (empty-index intersection in Proposition 2.2 and
+Two statement discrepancies in `arXiv:1712.08516v2` (empty-index intersection in Proposition 2.2 and
 left-hand well-foundedness in Lemma 3.2) are documented with compiling counterexamples and sharp
 amended statements in `## Formalization Notes`.
 

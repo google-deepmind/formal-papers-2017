@@ -44,12 +44,12 @@ assemble both:
 ## Source correspondence
 
 Corresponds to `ALV1-lmcs.tex` (`arXiv:1705.04310v2`, 2018-09-08), Section 3.2 (lines 665–677):
-- Problem 3.18 and Construction 3.19 (`weq_sty_cwf`):
+- Problem 3.18 (`problem:equiv_sty_cwf`) and Construction 3.19 (`weq_sty_cwf`):
   `cwfStrictGroupoidEquivSplitTypeCat`, `cwfStrictQuotientEquivSplitTypeCat`,
   `cwfGroupoidEquivSplitTypeCatGroupoid`, `cwfQuotientEquivSplitTypeCat`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_1705_04310
 
@@ -91,7 +91,7 @@ private lemma cwfIso_extIso_congr_inv {K₁ K₂ : CwFStructure C} (e : CwFIso K
   cases h; simp
 
 /-- Canonical term-structure over `K.toObjExt` extracted directly from `K : CwFStructure C`. -/
-def cwfTerm (K : CwFStructure C) : TermStructure K.toObjExt :=
+@[expose] def cwfTerm (K : CwFStructure C) : TermStructure K.toObjExt :=
   ⟨K.tm, K.p, K.te, K.p_te, K.isPullback⟩
 
 /-- Two CwF isomorphisms are equal whenever their type isomorphisms and context-extension
@@ -133,7 +133,7 @@ lemma CwFIso.ext_ty_ext_with {K₁ K₂ : CwFStructure C} {e₁ e₂ : CwFIso K�
     e₁ = e₂ := CwFIso.ext_ty_ext hty hext
 
 /-- Identity isomorphism on a CwF structure `K`. -/
-def CwFIso.refl (K : CwFStructure C) : CwFIso K K :=
+@[expose] def CwFIso.refl (K : CwFStructure C) : CwFIso K K :=
   ⟨Iso.refl K.ty, Iso.refl K.tm, by simp, fun _ ↦ Iso.refl _, fun _ ↦ Category.id_comp _,
     fun _ ↦ by simp⟩
 
@@ -148,7 +148,7 @@ lemma CwFIso.refl_extIso (K : CwFStructure C) {Γ : C} (A : K.ty.obj (op Γ)) :
     (CwFIso.refl K).extIso A = Iso.refl (K.ext Γ A) := rfl
 
 /-- Inverse of a CwF isomorphism. -/
-def CwFIso.symm {K₁ K₂ : CwFStructure C} (e : CwFIso K₁ K₂) : CwFIso K₂ K₁ where
+@[expose] def CwFIso.symm {K₁ K₂ : CwFStructure C} (e : CwFIso K₁ K₂) : CwFIso K₂ K₁ where
   tyIso := e.tyIso.symm
   tmIso := e.tmIso.symm
   p_comm := by
@@ -185,7 +185,7 @@ lemma CwFIso.symm_tmIso {K₁ K₂ : CwFStructure C} (e : CwFIso K₁ K₂) :
     e.symm.tmIso = e.tmIso.symm := rfl
 
 /-- Composition of CwF isomorphisms. -/
-def CwFIso.trans {K₁ K₂ K₃ : CwFStructure C} (e₁ : CwFIso K₁ K₂) (e₂ : CwFIso K₂ K₃) :
+@[expose] def CwFIso.trans {K₁ K₂ K₃ : CwFStructure C} (e₁ : CwFIso K₁ K₂) (e₂ : CwFIso K₂ K₃) :
     CwFIso K₁ K₃ where
   tyIso := e₁.tyIso ≪≫ e₂.tyIso
   tmIso := e₁.tmIso ≪≫ e₂.tmIso
@@ -277,7 +277,7 @@ lemma SplitTypeCatIso.ext_eq_with {S₁ S₂ : SplitTypeCatStructure C}
     e₁ = e₂ := SplitTypeCatIso.ext_eq hty hext
 
 /-- Identity isomorphism on a split type-category structure `S`. -/
-def SplitTypeCatIso.refl (S : SplitTypeCatStructure C) : SplitTypeCatIso S S where
+@[expose] def SplitTypeCatIso.refl (S : SplitTypeCatStructure C) : SplitTypeCatIso S S where
   tyIso := Iso.refl S.toObjExt.ty
   extIso _ := Iso.refl _
   π_comm _ := Category.id_comp _
@@ -302,7 +302,7 @@ private lemma splitTypeCatIso_extIso_congr_inv {S₁ S₂ : SplitTypeCatStructur
     Category.id_comp, Category.comp_id]
 
 /-- Inverse of a split type-category isomorphism. -/
-def SplitTypeCatIso.symm {S₁ S₂ : SplitTypeCatStructure C} (e : SplitTypeCatIso S₁ S₂) :
+@[expose] def SplitTypeCatIso.symm {S₁ S₂ : SplitTypeCatStructure C} (e : SplitTypeCatIso S₁ S₂) :
     SplitTypeCatIso S₂ S₁ where
   tyIso := e.tyIso.symm
   extIso {Γ} B :=
@@ -362,7 +362,7 @@ def SplitTypeCatIso.symm {S₁ S₂ : SplitTypeCatStructure C} (e : SplitTypeCat
     exact Category.assoc (S₂.toTypeCat.q f B) _ (e.extIso A).inv
 
 /-- Composition of split type-category isomorphisms. -/
-def SplitTypeCatIso.trans {S₁ S₂ S₃ : SplitTypeCatStructure C}
+@[expose] def SplitTypeCatIso.trans {S₁ S₂ S₃ : SplitTypeCatStructure C}
     (e₁ : SplitTypeCatIso S₁ S₂) (e₂ : SplitTypeCatIso S₂ S₃) : SplitTypeCatIso S₁ S₃ where
   tyIso := e₁.tyIso ≪≫ e₂.tyIso
   extIso {Γ} A := e₁.extIso A ≪≫ e₂.extIso (e₁.tyIso.hom.app (op Γ) A)
@@ -423,26 +423,28 @@ instance instSubsingletonCwFStrictIso (K₁ K₂ : CwFStructure C) :
     Subsingleton (CwFStrictIso K₁ K₂) := CwFStrictIso.subsingleton K₁ K₂
 
 /-- Casts a term-structure isomorphism along `X₁ = X₂` (symmetry). -/
-def termStructureIsoCastSymm {X₁ X₂ : ObjExtStructure C} {Y₁ : TermStructure X₁}
+@[expose] def termStructureIsoCastSymm {X₁ X₂ : ObjExtStructure C} {Y₁ : TermStructure X₁}
     {Y₂ : TermStructure X₂} (h : X₁ = X₂) (t : TermStructureIso (h ▸ Y₁) Y₂) :
     TermStructureIso (h.symm ▸ Y₂) Y₁ := by cases h; exact t.symm
 
 /-- Casts term-structure isomorphisms along `X₁ = X₂` and `X₂ = X₃` (transitivity). -/
-def termStructureIsoCastTrans {X₁ X₂ X₃ : ObjExtStructure C}
+@[expose] def termStructureIsoCastTrans {X₁ X₂ X₃ : ObjExtStructure C}
     {Y₁ : TermStructure X₁} {Y₂ : TermStructure X₂} {Y₃ : TermStructure X₃}
     (h₁ : X₁ = X₂) (h₂ : X₂ = X₃)
     (t₁ : TermStructureIso (h₁ ▸ Y₁) Y₂) (t₂ : TermStructureIso (h₂ ▸ Y₂) Y₃) :
     TermStructureIso ((h₁.trans h₂) ▸ Y₁) Y₃ := by cases h₁; cases h₂; exact t₁.trans t₂
 
 /-- Identity fiberwise-strict isomorphism on `K`. -/
-def CwFStrictIso.refl (K : CwFStructure C) : CwFStrictIso K K := ⟨rfl, TermStructureIso.refl _⟩
+@[expose] def CwFStrictIso.refl (K : CwFStructure C) : CwFStrictIso K K :=
+  ⟨rfl, TermStructureIso.refl _⟩
 
 /-- Inverse of a fiberwise-strict isomorphism. -/
-def CwFStrictIso.symm {K₁ K₂ : CwFStructure C} (e : CwFStrictIso K₁ K₂) : CwFStrictIso K₂ K₁ :=
+@[expose] def CwFStrictIso.symm {K₁ K₂ : CwFStructure C} (e : CwFStrictIso K₁ K₂) :
+    CwFStrictIso K₂ K₁ :=
   ⟨e.objExtEq.symm, termStructureIsoCastSymm e.objExtEq e.termIso⟩
 
 /-- Composition of fiberwise-strict isomorphisms. -/
-def CwFStrictIso.trans {K₁ K₂ K₃ : CwFStructure C}
+@[expose] def CwFStrictIso.trans {K₁ K₂ K₃ : CwFStructure C}
     (e₁ : CwFStrictIso K₁ K₂) (e₂ : CwFStrictIso K₂ K₃) : CwFStrictIso K₁ K₃ :=
   ⟨e₁.objExtEq.trans e₂.objExtEq,
     termStructureIsoCastTrans e₁.objExtEq e₂.objExtEq e₁.termIso e₂.termIso⟩
@@ -468,7 +470,7 @@ instance instSubsingletonCwFStrictObjHom (K₁ K₂ : CwFStrictObj C) : Subsingl
   CwFStrictIso.subsingleton K₁.toCwF K₂.toCwF
 
 /-- Fiberwise-strict equivalence relation on `CwFStructure C` over fixed `toObjExt`. -/
-def cwfStrictSetoid (C : Type u) [Category.{v} C] : Setoid (CwFStructure C) where
+@[expose] def cwfStrictSetoid (C : Type u) [Category.{v} C] : Setoid (CwFStructure C) where
   r K₁ K₂ := Nonempty (CwFStrictIso K₁ K₂)
   iseqv := ⟨fun K ↦ ⟨CwFStrictIso.refl K⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
 
@@ -522,7 +524,7 @@ instance instGroupoidCwFObj : Groupoid.{max u v} (CwFObj C) where
         (Category.id_comp _))).trans (compextcompare_comp_compextcompare_eq_id _ _ _)
 
 /-- Isomorphism equivalence relation on `CwFStructure C`. -/
-def cwfSetoid (C : Type u) [Category.{v} C] : Setoid (CwFStructure C) where
+@[expose] def cwfSetoid (C : Type u) [Category.{v} C] : Setoid (CwFStructure C) where
   r K₁ K₂ := Nonempty (CwFIso K₁ K₂)
   iseqv := ⟨fun K ↦ ⟨CwFIso.refl K⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
 
@@ -584,6 +586,7 @@ instance instGroupoidSplitTypeCatObj : Groupoid.{max u v} (SplitTypeCatObj C) wh
           (Category.id_comp _))).trans (compextcompare_comp_compextcompare_eq_id _ _ _)
 
 /-- Isomorphism equivalence relation on `SplitTypeCatStructure C`. -/
+@[expose]
 def splitTypeCatSetoid (C : Type u) [Category.{v} C] : Setoid (SplitTypeCatStructure C) where
   r S₁ S₂ := Nonempty (SplitTypeCatIso S₁ S₂)
   iseqv := ⟨fun S ↦ ⟨SplitTypeCatIso.refl S⟩, fun ⟨e⟩ ↦ ⟨e.symm⟩, fun ⟨e₁⟩ ⟨e₂⟩ ↦ ⟨e₁.trans e₂⟩⟩
@@ -592,8 +595,9 @@ def splitTypeCatSetoid (C : Type u) [Category.{v} C] : Setoid (SplitTypeCatStruc
 lemma splitTypeCatSetoid_iff {S₁ S₂ : SplitTypeCatStructure C} :
     (splitTypeCatSetoid C).r S₁ S₂ ↔ Nonempty (SplitTypeCatIso S₁ S₂) := Iff.rfl
 
-/-- Split type-category structure constructed from a CwF structure `K` on `C`. -/
-noncomputable def cwfToSplitTypeCat (K : CwFStructure C) : SplitTypeCatStructure C :=
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`): split type-category
+structure constructed from a CwF structure `K` on `C`. -/
+@[expose] noncomputable def cwfToSplitTypeCat (K : CwFStructure C) : SplitTypeCatStructure C :=
   (splitTypeCatRegroupedEquiv C).symm ⟨K.toObjExt, compatibleQQFromTerm (cwfTerm K)⟩
 
 /-- Unfolding lemma for `cwfToSplitTypeCat`. -/
@@ -601,8 +605,9 @@ lemma cwfToSplitTypeCat_def (K : CwFStructure C) :
     cwfToSplitTypeCat K =
       (splitTypeCatRegroupedEquiv C).symm ⟨K.toObjExt, compatibleQQFromTerm (cwfTerm K)⟩ := rfl
 
-/-- CwF structure constructed from a split type-category structure `S` on `C`. -/
-noncomputable def splitTypeCatToCwF (S : SplitTypeCatStructure C) : CwFStructure C :=
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`): CwF structure constructed
+from a split type-category structure `S` on `C`. -/
+@[expose] noncomputable def splitTypeCatToCwF (S : SplitTypeCatStructure C) : CwFStructure C :=
   (cwfRegroupedEquiv C).symm ⟨S.toObjExt, compatibleTermFromQQ (splitTypeCatRegroupedEquiv C S).2⟩
 
 /-- Unfolding lemma for `splitTypeCatToCwF`. -/
@@ -619,7 +624,9 @@ lemma toObjExt_cwfToSplitTypeCat (K : CwFStructure C) :
 @[simp, grind =]
 lemma toObjExt_splitTypeCatToCwF (S : SplitTypeCatStructure C) :
     (splitTypeCatToCwF S).toObjExt = S.toObjExt := by
-  rw [splitTypeCatToCwF, ← cwfRegroupedEquiv_apply_fst, (cwfRegroupedEquiv C).apply_symm_apply]
+  rw [splitTypeCatToCwF, ← cwfRegroupedEquiv_apply_fst]
+  exact congrArg Sigma.fst ((cwfRegroupedEquiv C).apply_symm_apply
+    ⟨S.toObjExt, compatibleTermFromQQ (splitTypeCatRegroupedEquiv C S).2⟩)
 
 /-- Eta equality reconstructing `splitTypeCatRegroupedEquiv C S` around `S.toObjExt`. -/
 lemma splitTypeCatRegroupedEquiv_eta (S : SplitTypeCatStructure C) :
@@ -666,7 +673,7 @@ lemma cwfToSplitTypeCat_eq_of_strict {K₁ K₂ : CwFStructure C} (e : CwFStrict
   rw [cwfToSplitTypeCat, cwfToSplitTypeCat, aux hX (cwfTerm K₁) (cwfTerm K₂) t]
 
 /-- Canonical fiberwise-strict unit isomorphism for `CwFStrictObj C`. -/
-noncomputable def cwfStrictIsoUnit (K : CwFStructure C) :
+@[expose] noncomputable def cwfStrictIsoUnit (K : CwFStructure C) :
     CwFStrictIso K (splitTypeCatToCwF (cwfToSplitTypeCat K)) :=
   let ho : K.toObjExt = (splitTypeCatToCwF (cwfToSplitTypeCat K)).toObjExt :=
     (toObjExt_cwfToSplitTypeCat K).symm.trans (toObjExt_splitTypeCatToCwF _).symm
@@ -697,9 +704,10 @@ noncomputable def cwfStrictIsoUnit (K : CwFStructure C) :
     exact (cwfTerm_eq_cast (splitTypeCatToCwF (cwfToSplitTypeCat K))).symm ▸
       aux h1 hK' (cwfRegroupedEquiv_apply_fst _) ho⟩
 
-/-- Fiberwise-strict groupoid equivalence (`weq_sty_cwf`) between `CwFStrictObj C` and
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`, `weq_sty_cwf`):
+fiberwise-strict groupoid equivalence between `CwFStrictObj C` and
 `Discrete (SplitTypeCatStructure C)`. -/
-noncomputable def cwfStrictGroupoidEquivSplitTypeCat :
+@[expose] noncomputable def cwfStrictGroupoidEquivSplitTypeCat :
     CwFStrictObj C ≌ Discrete (SplitTypeCatStructure C) where
   functor := ⟨fun K ↦ Discrete.mk (cwfToSplitTypeCat K.toCwF),
     fun e ↦ Discrete.eqToHom (cwfToSplitTypeCat_eq_of_strict e),
@@ -716,9 +724,10 @@ noncomputable def cwfStrictGroupoidEquivSplitTypeCat :
     (fun _ ↦ Subsingleton.elim _ _)
   functor_unitIso_comp := fun _ ↦ Subsingleton.elim _ _
 
-/-- Fiberwise-strict quotient bijection (`weq_sty_cwf`) between fiberwise-strict isomorphism
-classes of CwF structures and split type-category structures on `C`. -/
-noncomputable def cwfStrictQuotientEquivSplitTypeCat :
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`, `weq_sty_cwf`):
+fiberwise-strict quotient bijection between fiberwise-strict isomorphism classes of CwF
+structures and split type-category structures on `C`. -/
+@[expose] noncomputable def cwfStrictQuotientEquivSplitTypeCat :
     Quotient (cwfStrictSetoid C) ≃ SplitTypeCatStructure C where
   toFun := Quotient.lift cwfToSplitTypeCat fun _ _ ⟨e⟩ ↦ cwfToSplitTypeCat_eq_of_strict e
   invFun S := ⟦splitTypeCatToCwF S⟧
@@ -734,11 +743,11 @@ lemma cwfStrictQuotientEquivSplitTypeCat_symm_apply (S : SplitTypeCatStructure C
     (cwfStrictQuotientEquivSplitTypeCat (C := C)).symm S = ⟦splitTypeCatToCwF S⟧ := rfl
 
 /-- Canonical natural isomorphism between `(cwfToSplitTypeCat K).toObjExt.ty` and `K.ty`. -/
-noncomputable def cwfToSplitTypeCatTyIso (K : CwFStructure C) :
+@[expose] noncomputable def cwfToSplitTypeCatTyIso (K : CwFStructure C) :
     (cwfToSplitTypeCat K).toObjExt.ty ≅ K.ty := NatIso.ofComponents (fun _ ↦ Iso.refl _) fun _ ↦ rfl
 
 /-- Transport of a `CwFIso` to a `SplitTypeCatIso` between induced split type-categories. -/
-noncomputable def cwfToSplitTypeCatMap {K₁ K₂ : CwFStructure C} (φ : CwFIso K₁ K₂) :
+@[expose] noncomputable def cwfToSplitTypeCatMap {K₁ K₂ : CwFStructure C} (φ : CwFIso K₁ K₂) :
     SplitTypeCatIso (cwfToSplitTypeCat K₁) (cwfToSplitTypeCat K₂) where
   tyIso := cwfToSplitTypeCatTyIso K₁ ≪≫ φ.tyIso ≪≫ (cwfToSplitTypeCatTyIso K₂).symm
   extIso := φ.extIso
@@ -785,11 +794,11 @@ noncomputable def cwfToSplitTypeCatMap {K₁ K₂ : CwFStructure C} (φ : CwFIso
         φ.π_comm A₁, hq₁π]
 
 /-- Canonical `q`-morphism structure over `S.toObjExt` extracted from `S`. -/
-def splitTypeCatQQ (S : SplitTypeCatStructure C) : QQMorphismStructure S.toObjExt :=
+@[expose] def splitTypeCatQQ (S : SplitTypeCatStructure C) : QQMorphismStructure S.toObjExt :=
   ⟨S.toTypeCat.q, S.toTypeCat.isPullback, S.isSplit.q_id, S.isSplit.q_comp⟩
 
 /-- Transport of a `SplitTypeCatIso` to a `CwFIso` between induced CwF structures. -/
-noncomputable def splitTypeCatToCwFMap {S₁ S₂ : SplitTypeCatStructure C}
+@[expose] noncomputable def splitTypeCatToCwFMap {S₁ S₂ : SplitTypeCatStructure C}
     (ψ : SplitTypeCatIso S₁ S₂) : CwFIso (splitTypeCatToCwF S₁) (splitTypeCatToCwF S₂) where
   tyIso := ψ.tyIso
   extIso := ψ.extIso
@@ -924,7 +933,7 @@ noncomputable def splitTypeCatToCwFMap {S₁ S₂ : SplitTypeCatStructure C}
         (Z₂.isPullback (ψ.extIso A₁).hom _).lift_snd]
 
 /-- Unit CwF isomorphism `K ⟶ splitTypeCatToCwF (cwfToSplitTypeCat K)`. -/
-noncomputable def cwfUnitCwFIso (K : CwFStructure C) :
+@[expose] noncomputable def cwfUnitCwFIso (K : CwFStructure C) :
     CwFIso K (splitTypeCatToCwF (cwfToSplitTypeCat K)) :=
   let e₀ := (compatibleTermFromQQCompatibleQQFromTermIso (cwfTerm K)).symm
   { tyIso := (cwfToSplitTypeCatTyIso K).symm
@@ -941,7 +950,7 @@ noncomputable def cwfUnitCwFIso (K : CwFStructure C) :
       exact hid.symm) }
 
 /-- Counit split type-category isomorphism `cwfToSplitTypeCat (splitTypeCatToCwF S) ⟶ S`. -/
-noncomputable def splitTypeCatCounitIso (S : SplitTypeCatStructure C) :
+@[expose] noncomputable def splitTypeCatCounitIso (S : SplitTypeCatStructure C) :
     SplitTypeCatIso (cwfToSplitTypeCat (splitTypeCatToCwF S)) S where
   tyIso := cwfToSplitTypeCatTyIso (splitTypeCatToCwF S)
   extIso := fun _ ↦ Iso.refl _
@@ -959,7 +968,9 @@ noncomputable def splitTypeCatCounitIso (S : SplitTypeCatStructure C) :
       intro e; rw [compextcompare_refl, Iso.refl_hom]; exact Category.id_comp _
     exact (Category.id_comp _).trans ((hc _).trans (hq_eq.symm.trans (Category.comp_id _).symm))
 
-/-- Full groupoid equivalence (`weq_sty_cwf`) between `CwFObj C` and `SplitTypeCatObj C`. -/
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`, `weq_sty_cwf`): full
+groupoid equivalence between `CwFObj C` and `SplitTypeCatObj C`. -/
+@[expose]
 noncomputable def cwfGroupoidEquivSplitTypeCatGroupoid : CwFObj C ≌ SplitTypeCatObj C where
   functor :=
     { obj := fun K ↦ ⟨cwfToSplitTypeCat K.toCwF⟩
@@ -1000,9 +1011,10 @@ noncomputable def cwfGroupoidEquivSplitTypeCatGroupoid : CwFObj C ≌ SplitTypeC
         SplitTypeCatIso.refl, cwfToSplitTypeCatMap]
       exact heq_of_eq (Category.id_comp _)
 
-/-- Full quotient bijection (`weq_sty_cwf`) between isomorphism classes of CwF structures and split
-type-category structures on `C`. -/
-noncomputable def cwfQuotientEquivSplitTypeCat :
+/-- Problem 3.18 / Construction 3.19 (`problem:equiv_sty_cwf`, `weq_sty_cwf`): full
+quotient bijection between isomorphism classes of CwF structures and split type-category
+structures on `C`. -/
+@[expose] noncomputable def cwfQuotientEquivSplitTypeCat :
     Quotient (cwfSetoid C) ≃ Quotient (splitTypeCatSetoid C) where
   toFun := Quotient.lift (fun K ↦ ⟦cwfToSplitTypeCat K⟧) fun _ _ ⟨φ⟩ ↦
     Quotient.sound ⟨cwfToSplitTypeCatMap φ⟩
