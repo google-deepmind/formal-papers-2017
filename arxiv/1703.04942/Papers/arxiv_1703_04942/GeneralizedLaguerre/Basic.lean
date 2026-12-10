@@ -46,17 +46,16 @@ parameter recovery.
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
 * Section 3.1 (`L1069–L1320`):
-  - `\label{Def_GLFs}` / `\label{GLFs}`: `genLaguerreFun`.
-  - `\label{Temp-orth}`: `integral_genLaguerreFun_mul`.
-  - `\label{LemmaTemplagupolyderi}` (`\label{TempGLderi1}`, `\label{TempGLderi2}`,
-    `\label{Tempderirelamuk}`): `temperedIntegralLeft_genLaguerreFun`,
-    `temperedDerivLeft_genLaguerreFun_rpow`, `temperedDerivLeft_genLaguerreFun`,
-    `temperedDerivLeft_add_nat_genLaguerreFun`.
-  - `\label{LemmaTemplagufunderi}` (`\label{TempGLderi1II}`, `\label{TempGLderi2II}`):
+  - Definition 3.1 (Eq. `(3.1)`, `L1081–L1090`): `genLaguerreFun`.
+  - Orthogonality (Eq. `(3.3)`, `L1119–L1123`): `integral_genLaguerreFun_mul`.
+  - Lemma 3.1 (compiled counter Lemma 3.3, Eqs. `(3.4)–(3.6)`, `L1148–L1160`):
+    `temperedIntegralLeft_genLaguerreFun`, `temperedDerivLeft_genLaguerreFun_rpow`,
+    `temperedDerivLeft_genLaguerreFun`, `temperedDerivLeft_add_nat_genLaguerreFun`.
+  - Lemma 3.2 (compiled counter Lemma 3.4, Eqs. `(3.7)–(3.8)`, `L1184–L1201`):
     `temperedIntegralRightInf_genLaguerreFun`, `temperedDerivRightInf_genLaguerreFun`.
-  - `\label{LemmaGLFkderi}` (`\label{GLFkderi++}`, `\label{GLFkderi+-}`):
+  - Theorem 3.1 (Eqs. `(3.9)–(3.10)`, `L1210–L1219`):
     `temperedDiffLeft_pow_genLaguerreFun`, `temperedDiffRight_pow_genLaguerreFun`.
-  - `\label{thm_SL}` (`\label{ST-}`, `\label{ST+}`) & Remark (`L1314–L1320`):
+  - Theorem 3.2 (Eqs. `(3.13)–(3.14)`, `L1244–L1254`) & Remark 3.2 (`L1314–L1320`):
     `glfSturmLiouvilleEigNeg`, `glfSturmLiouvilleEigPos`, `sturmLiouville_neg_genLaguerreFun`,
     `sturmLiouville_neg_genLaguerreFun_ite`, `sturmLiouville_pos_genLaguerreFun`,
     `tendsto_glfSturmLiouvilleEigNeg_div`, `tendsto_glfSturmLiouvilleEigPos_div`,
@@ -82,7 +81,8 @@ namespace Papers.arxiv_1703_04942
 
 section GLFDefinitionAndOrthogonality
 
-/-- Generalized Laguerre function $\mathcal{L}_n^{(\alpha, \lambda)}(x)$, defined as
+/-- **Definition 3.1 (GLFs, Eq. (3.1), `final_submitted.tex:1081–1090`)**: generalized Laguerre
+function $\mathcal{L}_n^{(\alpha, \lambda)}(x)$, defined as
 $x^{-\alpha} e^{-\lambda x} L_n^{(-\alpha)}(2\lambda x)$ for $\alpha < 0$ and
 $e^{-\lambda x} L_n^{(\alpha)}(2\lambda x)$ for $\alpha \ge 0$. -/
 def genLaguerreFun (α lam : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
@@ -332,8 +332,9 @@ private lemma exp_mul_genLaguerreFun_neg {ν lam t : ℝ} (hν : 0 ≤ ν) (hlam
         rw [← Real.exp_add, show lam * t + -lam * t = 0 by ring, Real.exp_zero, hpow]
     _ = _ := by ring
 
-/-- Left-sided tempered fractional integral of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$:
-for $\mu > 0$, $\nu \ge 0$, $\lambda > 0$, and $x > 0$,
+/-- **Lemma 3.1 (compiled counter Lemma 3.3, Eq. (3.4), `final_submitted.tex:1148–1160`)**:
+left-sided tempered fractional integral of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$ for $\mu > 0$,
+$\nu \ge 0$, $\lambda > 0$, and $x > 0$:
 ${}_0\mathrm{I}_x^{\mu, \lambda} \{\mathcal{L}_n^{(-\nu, \lambda)}\}(x) =
 h_n^{\nu, -\mu} \mathcal{L}_n^{(-\nu - \mu, \lambda)}(x)$. -/
 theorem temperedIntegralLeft_genLaguerreFun {μ ν lam : ℝ} (hμ : 0 < μ) (hν : 0 ≤ ν)
@@ -413,7 +414,8 @@ theorem temperedDerivLeft_genLaguerreFun_rpow (k : ℕ) {μ ν lam : ℝ} (hμk 
           (Polynomial.genLaguerre ℝ (ν - μ) n).eval (2 * lam * x) := by
         rw [← hpow]
 
-/-- Left-sided tempered fractional derivative of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$ for
+/-- **Lemma 3.1 (compiled counter Lemma 3.3, Eq. (3.5), `final_submitted.tex:1148–1160`)**:
+left-sided tempered fractional derivative of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$ for
 $k \in \mathbb{N}$, $0 < \mu < k$, $\nu \ge \mu$, $\lambda > 0$, and $x > 0$:
 ${}_0\mathrm{D}_x^{k, \mu, \lambda} \{\mathcal{L}_n^{(-\nu, \lambda)}\}(x) =
 h_n^{\nu, \mu} \mathcal{L}_n^{(\mu - \nu, \lambda)}(x)$. -/
@@ -480,8 +482,9 @@ theorem temperedDerivLeft_add_nat_genLaguerreFun (m k : ℕ) {μ lam : ℝ} (hμ
   rw [neg_mul]
   ring
 
-/-- Right-sided tempered fractional integral of $\mathcal{L}_n^{(\nu, \lambda)}(x)$:
-for $\mu > 0$, $\nu \ge \mu$, $\lambda > 0$, and $x \in \mathbb{R}$,
+/-- **Lemma 3.2 (compiled counter Lemma 3.4, Eq. (3.7), `final_submitted.tex:1184–1201`)**:
+right-sided tempered fractional integral of $\mathcal{L}_n^{(\nu, \lambda)}(x)$ for $\mu > 0$,
+$\nu \ge \mu$, $\lambda > 0$, and $x \in \mathbb{R}$:
 ${}_x\mathrm{I}_\infty^{\mu, \lambda} \{\mathcal{L}_n^{(\nu, \lambda)}\}(x) =
 (2\lambda)^{-\mu} \mathcal{L}_n^{(\nu - \mu, \lambda)}(x)$. -/
 theorem temperedIntegralRightInf_genLaguerreFun {μ ν lam : ℝ} (hμ : 0 < μ) (hνμ : μ ≤ ν)
@@ -510,8 +513,9 @@ theorem temperedIntegralRightInf_genLaguerreFun {μ ν lam : ℝ} (hμ : 0 < μ)
           (Polynomial.genLaguerre ℝ (ν - μ) n).eval (2 * lam * x)) := by
         rw [← Real.exp_add, show lam * x + -(2 * lam * x) = -lam * x by ring]
 
-/-- Right-sided tempered fractional derivative of $\mathcal{L}_n^{(\nu, \lambda)}(x)$:
-for $k \in \mathbb{N}$, $0 < \mu < k$, $\nu \ge 0$, $\lambda > 0$, and $x \in \mathbb{R}$,
+/-- **Lemma 3.2 (compiled counter Lemma 3.4, Eq. (3.8), `final_submitted.tex:1184–1201`)**:
+right-sided tempered fractional derivative of $\mathcal{L}_n^{(\nu, \lambda)}(x)$ for
+$k \in \mathbb{N}$, $0 < \mu < k$, $\nu \ge 0$, $\lambda > 0$, and $x \in \mathbb{R}$:
 ${}_x\mathrm{D}_\infty^{k, \mu, \lambda} \{\mathcal{L}_n^{(\nu, \lambda)}\}(x) =
 (2\lambda)^\mu \mathcal{L}_n^{(\mu + \nu, \lambda)}(x)$. -/
 theorem temperedDerivRightInf_genLaguerreFun (k : ℕ) {μ ν lam : ℝ} (hμ0 : 0 < μ) (hμk : μ < k)
@@ -539,8 +543,9 @@ theorem temperedDerivRightInf_genLaguerreFun (k : ℕ) {μ ν lam : ℝ} (hμ0 :
           (Polynomial.genLaguerre ℝ (ν + μ) n).eval (2 * lam * x)) := by
         rw [← Real.exp_add, show lam * x + -(2 * lam * x) = -lam * x by ring]
 
-/-- Left integer-order tempered differential of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$:
-for $k \in \mathbb{N}$, $\nu \ge k$ ($\nu > 0$), $\lambda > 0$, and $x > 0$,
+/-- **Theorem 3.1 (Eq. (3.9), `final_submitted.tex:1210–1219`)**: left integer-order tempered
+differential of $\mathcal{L}_n^{(-\nu, \lambda)}(x)$ for $k \in \mathbb{N}$, $\nu \ge k$
+($\nu > 0$), $\lambda > 0$, and $x > 0$:
 $e^{-\lambda x} \frac{\mathrm{d}^k}{\mathrm{d}x^k}
 \big\{e^{\lambda x} \mathcal{L}_n^{(-\nu, \lambda)}(x)\big\} =
 \frac{\Gamma(n + \nu + 1)}{\Gamma(n + \nu - k + 1)} \mathcal{L}_n^{(k - \nu, \lambda)}(x)$. -/
@@ -676,9 +681,10 @@ private lemma temperedDerivRightInf_congr_Ioi (k : ℕ) (s lam : ℝ) {a x : ℝ
   refine riemannLiouvilleIntegralRightInf_congr fun t ht ↦ ?_
   rw [hfg (hz.trans ht)]
 
-/-- Negative-index fractional Sturm–Liouville eigenfunction identity for
-$\mathcal{L}_n^{(-\nu, \lambda)}$ on $(0, \infty)$: for $k \in \mathbb{N}$, $0 < s < k$,
-$s \le \nu$, $\lambda > 0$, $n \in \mathbb{N}$, and $x > 0$,
+/-- **Theorem 3.2 (Fractional Sturm–Liouville problem, Eq. (3.13),
+`final_submitted.tex:1244–1254`)**: negative-index fractional Sturm–Liouville eigenfunction identity
+for $\mathcal{L}_n^{(-\nu, \lambda)}$ on $(0, \infty)$ for $k \in \mathbb{N}$, $0 < s < k$,
+$s \le \nu$, $\lambda > 0$, $n \in \mathbb{N}$, and $x > 0$:
 $x^\nu {}_x\mathrm{D}_\infty^{k, s, \lambda}
 \big\{y^{s - \nu} {}_0\mathrm{D}_y^{k, s, \lambda} \mathcal{L}_n^{(-\nu, \lambda)}(y)\big\}(x) =
 \lambda_{n, -}^{s, \nu} \mathcal{L}_n^{(-\nu, \lambda)}(x)$. -/
@@ -723,9 +729,10 @@ theorem sturmLiouville_neg_genLaguerreFun_ite (k : ℕ) {s ν lam : ℝ} (hs0 : 
   rw [temperedDerivRightInf_congr_Ioi k s lam hx heq]
   exact sturmLiouville_neg_genLaguerreFun k hs0 hsk hsν hlam n hx
 
-/-- Positive-index fractional Sturm–Liouville eigenfunction identity for
-$\mathcal{L}_n^{(\nu, \lambda)}$ on $(0, \infty)$: for $k \in \mathbb{N}$, $0 < s < k$,
-$\nu \ge 0$, $\lambda > 0$, $n \in \mathbb{N}$, and $x > 0$,
+/-- **Theorem 3.2 (Fractional Sturm–Liouville problem, Eq. (3.14),
+`final_submitted.tex:1244–1254`)**: positive-index fractional Sturm–Liouville eigenfunction identity
+for $\mathcal{L}_n^{(\nu, \lambda)}$ on $(0, \infty)$ for $k \in \mathbb{N}$, $0 < s < k$,
+$\nu \ge 0$, $\lambda > 0$, $n \in \mathbb{N}$, and $x > 0$:
 $x^{-\nu} {}_0\mathrm{D}_x^{k, s, \lambda}
 \big\{y^{s + \nu} {}_y\mathrm{D}_\infty^{k, s, \lambda} \mathcal{L}_n^{(\nu, \lambda)}(y)\big\}(x) =
 \lambda_{n, +}^{s, \nu} \mathcal{L}_n^{(\nu, \lambda)}(x)$. -/

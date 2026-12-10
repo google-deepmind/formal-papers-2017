@@ -51,13 +51,13 @@ Formalizes Section 2.1 (`L208–L267`) and the pointwise / $L^1$ / Parseval port
 
 ## Formalization notes
 
-* In Eq. `(2.10)` (`L265`, `\label{transform2 xt}`), the right-hand side of the right-sided integral
+* In Eq. `(2.10)` (`L265`), the right-hand side of the right-sided integral
   scaling identity writes ${}_t\mathrm{I}_{\lambda b}^\rho v(x)$ instead of
   ${}_x\mathrm{I}_{\lambda b}^\rho v(x)$ ($x = \lambda t$). We formalize the repaired identity with
   lower endpoint $\lambda t$ in `riemannLiouvilleIntegralRight_comp_mul`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +72,9 @@ section ClassicalRL
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Left-sided improper Riemann–Liouville fractional integral on $(-\infty, x)$:
+/-- **Definition 2.1 (Riemann–Liouville fractional integrals, Eq. (2.2),
+`final_submitted.tex:210–223`)**: left-sided improper Riemann–Liouville fractional integral on
+$(-\infty, x)$,
 $\frac{1}{\Gamma(\mu)} \int_{-\infty}^x \frac{u(y)}{(x - y)^{1 - \mu}}\,dy$. -/
 def riemannLiouvilleIntegralLeftInf (μ : ℝ) (u : ℝ → E) (x : ℝ) : E :=
   ∫ y in Iio x, ((x - y) ^ (μ - 1) / Real.Gamma μ) • u y
@@ -80,7 +82,7 @@ def riemannLiouvilleIntegralLeftInf (μ : ℝ) (u : ℝ → E) (x : ℝ) : E :=
 /-- Definitional unfolding of `riemannLiouvilleIntegralLeftInf`. -/
 lemma riemannLiouvilleIntegralLeftInf_def (μ : ℝ) (u : ℝ → E) (x : ℝ) :
     riemannLiouvilleIntegralLeftInf μ u x =
-      ∫ y in Iio x, ((x - y) ^ (μ - 1) / Real.Gamma μ) • u y := rfl
+      ∫ y in Iio x, ((x - y) ^ (μ - 1) / Real.Gamma μ) • u y := by rfl
 
 /-- Shifted $(0, \infty)$ representation of `riemannLiouvilleIntegralLeftInf`. -/
 theorem riemannLiouvilleIntegralLeftInf_eq_integral_Ioi_zero (μ : ℝ) (u : ℝ → E) (x : ℝ) :
@@ -155,7 +157,9 @@ theorem riemannLiouvilleIntegralLeftInf_eq_rightInf_comp_neg (μ : ℝ) (u : ℝ
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
   rw [show -(-x + t) = x - t by ring]
 
-/-- Left-sided improper Riemann–Liouville fractional derivative of order $s$ on $(-\infty, x)$:
+/-- **Definition 2.1 (Riemann–Liouville fractional derivatives, Eq. (2.3),
+`final_submitted.tex:210–223`)**: left-sided improper Riemann–Liouville fractional derivative of
+order $s$ on $(-\infty, x)$,
 $\frac{d^k}{dx^k} ({}_{-\infty}\mathrm{I}_x^{k - s} u)(x)$. -/
 def riemannLiouvilleDerivLeftInfOrder (k : ℕ) (s : ℝ) (u : ℝ → E) (x : ℝ) : E :=
   iteratedDeriv k (riemannLiouvilleIntegralLeftInf ((k : ℝ) - s) u) x
@@ -163,7 +167,7 @@ def riemannLiouvilleDerivLeftInfOrder (k : ℕ) (s : ℝ) (u : ℝ → E) (x : �
 /-- Definitional unfolding of `riemannLiouvilleDerivLeftInfOrder`. -/
 lemma riemannLiouvilleDerivLeftInfOrder_def (k : ℕ) (s : ℝ) (u : ℝ → E) (x : ℝ) :
     riemannLiouvilleDerivLeftInfOrder k s u x =
-      iteratedDeriv k (riemannLiouvilleIntegralLeftInf ((k : ℝ) - s) u) x := rfl
+      iteratedDeriv k (riemannLiouvilleIntegralLeftInf ((k : ℝ) - s) u) x := by rfl
 
 /-- Bridge to `MeasureTheory.weylComplexDifferintegral` for $s \ge 0$ and
 $k = \lfloor s \rfloor_+ + 1$. -/
@@ -473,7 +477,9 @@ section WholeLineTemperedPointwise
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Left-sided whole-line tempered fractional integral on $(-\infty, x)$:
+/-- **Definition 2.2 (Tempered fractional integrals, Eq. (2.11),
+`final_submitted.tex:276–287`)**: left-sided whole-line tempered fractional integral on
+$(-\infty, x)$,
 $\frac{1}{\Gamma(\mu)} \int_{-\infty}^x \frac{e^{-\lambda(x - y)}}{(x - y)^{1 - \mu}} u(y)\,dy$. -/
 def temperedIntegralLeftInf (μ lam : ℝ) (u : ℝ → E) (x : ℝ) : E :=
   ∫ y in Iio x, (((x - y) ^ (μ - 1) * Real.exp (-(lam * (x - y)))) / Real.Gamma μ) • u y
@@ -481,7 +487,7 @@ def temperedIntegralLeftInf (μ lam : ℝ) (u : ℝ → E) (x : ℝ) : E :=
 /-- Definitional unfolding of `temperedIntegralLeftInf`. -/
 lemma temperedIntegralLeftInf_def (μ lam : ℝ) (u : ℝ → E) (x : ℝ) :
     temperedIntegralLeftInf μ lam u x =
-      ∫ y in Iio x, (((x - y) ^ (μ - 1) * Real.exp (-(lam * (x - y)))) / Real.Gamma μ) • u y :=
+      ∫ y in Iio x, (((x - y) ^ (μ - 1) * Real.exp (-(lam * (x - y)))) / Real.Gamma μ) • u y := by
   rfl
 
 /-- Reduction at zero tempering: `temperedIntegralLeftInf μ 0` equals
@@ -558,7 +564,7 @@ def temperedKernelReal (μ lam t : ℝ) : ℝ :=
 lemma temperedKernelReal_def (μ lam t : ℝ) :
     temperedKernelReal μ lam t =
       (Ioi (0 : ℝ)).indicator
-        (fun s : ℝ ↦ (s ^ (μ - 1) * Real.exp (-(lam * s))) / Real.Gamma μ) t := rfl
+        (fun s : ℝ ↦ (s ^ (μ - 1) * Real.exp (-(lam * s))) / Real.Gamma μ) t := by rfl
 
 /-- Nonnegativity of `temperedKernelReal` for $\mu > 0$. -/
 lemma temperedKernelReal_nonneg {μ : ℝ} (hμ : 0 < μ) (lam t : ℝ) :
@@ -594,7 +600,7 @@ def shiftedDerivLeft (k : ℕ) (lam : ℝ) (u : ℝ → E) (x : ℝ) : E :=
 /-- Definitional unfolding of `shiftedDerivLeft`. -/
 lemma shiftedDerivLeft_def (k : ℕ) (lam : ℝ) (u : ℝ → E) (x : ℝ) :
     shiftedDerivLeft k lam u x =
-      Real.exp (-(lam * x)) • iteratedDeriv k (fun t ↦ Real.exp (lam * t) • u t) x := rfl
+      Real.exp (-(lam * x)) • iteratedDeriv k (fun t ↦ Real.exp (lam * t) • u t) x := by rfl
 
 /-- Iterated shifted differential operator $(-1)^k (D - \lambda)^k u = (\lambda - D)^k u$
 defined via $(-1)^k e^{\lambda x} D^k (e^{-\lambda x} u(x))$. -/
@@ -605,7 +611,7 @@ def shiftedDerivRight (k : ℕ) (lam : ℝ) (u : ℝ → E) (x : ℝ) : E :=
 lemma shiftedDerivRight_def (k : ℕ) (lam : ℝ) (u : ℝ → E) (x : ℝ) :
     shiftedDerivRight k lam u x =
       (-1 : ℝ) ^ k • Real.exp (lam * x) •
-        iteratedDeriv k (fun t ↦ Real.exp (-(lam * t)) • u t) x := rfl
+        iteratedDeriv k (fun t ↦ Real.exp (-(lam * t)) • u t) x := by rfl
 
 /-- First-order reduction of `shiftedDerivLeft`: `(D + λ) u = D u + λ • u`. -/
 theorem shiftedDerivLeft_one (lam : ℝ) {u : ℝ → E} {x : ℝ} (hu : DifferentiableAt ℝ u x) :
@@ -732,7 +738,7 @@ def angularFourierLp : Lp ℂ 2 (volume : Measure ℝ) ≃L[ℂ] Lp ℂ 2 (volum
 
 /-- Definitional unfolding of `angularFourierLp`. -/
 lemma angularFourierLp_def (u : Lp ℂ 2 (volume : Measure ℝ)) :
-    angularFourierLp u = (Real.sqrt (2 * Real.pi) : ℂ) • Lp.bochnerPlancherelEquivReal ℂ u :=
+    angularFourierLp u = (Real.sqrt (2 * Real.pi) : ℂ) • Lp.bochnerPlancherelEquivReal ℂ u := by
   rfl
 
 /-- Plancherel norm identity for `angularFourierLp`:

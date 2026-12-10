@@ -26,14 +26,14 @@ form from Sections 5.1–5.2 (`L3448–L3584`), and the reflection symmetry at $
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 1 (`L128–L141`, `\label{temperFDEoriginal}`): `temperedDiffSymbolLeft`,
+* Section 1 (`L128–L141`, Eq. `(1.2)`): `temperedDiffSymbolLeft`,
   `temperedDiffSymbolRight`, `temperedCharacteristicSymbol`,
   `norm_exp_neg_temperedDiffSymbol_le_one`, `norm_temperedCharacteristicSymbol_le_one`,
   `coeFn_angularFourierLp_temperedDiffusionOpLeft`,
   `coeFn_angularFourierLp_temperedDiffusionOpRight`.
-* Section 5.1 (`L3448–L3467`, `\label{tempfracdiffuequa}`, `\label{temprelamu1}`,
-  `\label{temprelamu2}`): `derivLp`, `temperedDiffusionOpLeft`, `temperedDiffusionOpRight`.
-* Section 5.2 (`L3517–L3525`, `L3576–L3584`, `L3861–L3864`, `\label{apq}`):
+* Section 5.1 (`L3448–L3467`, Eqs. `(5.1)–(5.3)`): `derivLp`, `temperedDiffusionOpLeft`,
+  `temperedDiffusionOpRight`.
+* Section 5.2 (`L3517–L3525`, `L3576–L3584`, `L3861–L3864`, Eq. `(5.8)`):
   `MemWeightedIntervalSobolev`, `weightedIntervalSobolevSeminorm`, `weightedIntervalSobolevNorm`,
   `MemTemperedH`, `temperedHSeminorm`, `temperedHNorm`, `wholeLineBilinearForm`,
   `wholeLineBilinearForm_eq_strong_lt_one`, `wholeLineBilinearForm_eq_strong_one_lt`,
@@ -1480,7 +1480,7 @@ theorem exists_strictly_pos_wholeLineBilinearForm {μ lam p q : ℝ}
     have hd0 : temperedDerivLeftInfLp s lam (0 : Lp ℂ 2 (volume : Measure ℝ)) = 0 := by
       apply angularFourierLp.injective; rw [map_zero]; apply Lp.ext
       filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp
-          (temperedSobolevSubmodule s lam).zero_mem,
+          (zero_mem_temperedSobolev s lam),
         Lp.coeFn_zero (E := ℂ) (p := 2) (μ := volume)] with ω h1 h2
       rw [h1, map_zero, h2, Pi.zero_apply, mul_zero]
     rw [show temperedIntegralLeftInfLp s lam w = u from rfl, h0, hd0] at hinv; exact hinv.symm

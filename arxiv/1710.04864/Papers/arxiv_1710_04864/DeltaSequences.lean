@@ -324,8 +324,8 @@ private theorem setIntegral_tail_lctConv_le (A : Matrix.SpecialLinearGroup (Fin 
     hLHS_enn, hRHS_enn]
   exact (lintegral_mono fun t ↦ hconv_le_enn t).trans (hswap.trans_le hsplit)
 
-/-- Lemma 2.3 (lines 104–106): if $\{\varphi_n\}, \{\psi_n\} \in \bigtriangledown$, then
-$\{\varphi_n *^A \psi_n\} \in \bigtriangledown$. -/
+/-- Lemma 2.3 (`\label{lemma2.3}`, lines 104–106): if $\{\varphi_n\}, \{\psi_n\} \in
+\bigtriangledown$, then $\{\varphi_n *^A \psi_n\} \in \bigtriangledown$. -/
 theorem IsDeltaSeq.lctConv {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {φ ψ : ℕ → L12}
     (hφ : IsDeltaSeq A φ) (hψ : IsDeltaSeq A ψ) :
     IsDeltaSeq A (fun n ↦ L12.lctConv A (φ n) (ψ n)) where

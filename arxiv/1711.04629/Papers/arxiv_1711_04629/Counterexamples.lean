@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Geometry.Manifold.PoissonManifold.Symplectic
 public import Papers.arxiv_1711_04629.Defs
 public import Papers.arxiv_1711_04629.NonAbelianGauge
 public import Papers.arxiv_1711_04629.PoissonWBracket
@@ -25,63 +26,43 @@ import TauCeti.Geometry.Manifold.VectorBundle.Submersion
 /-!
 # Non-Vacuity Witnesses and Coupled Source-Discrepancy Counterexamples
 
-This module provides non-vacuity witnesses on genuine Lie-algebraic, symplectic, and differential
-carriers together with coupled formal Lean counterexamples for the nine compiled-source statement
-discrepancies in Gen Wang's paper *"On non-Abelian Lie Bracket of Generalized Covariant Hamilton
-Systems"* (`arXiv:1711.04629v4`).
+This module provides joint intended-domain non-vacuity witnesses on genuine Lie-algebraic,
+Poisson, and differential carriers together with coupled formal Lean counterexamples for the two
+source-statement discrepancies in Gen Wang's manuscript *"On the non-Abelian Lie bracket and the
+generalized covariant Hamilton system"* (`.source/main.tex` in the `arXiv:1711.04629v4` source
+package):
 
-## Main declarations
+1. **Joint intended-domain non-vacuity witnesses**:
+   - `heisenberg_isLieAlgebraDe1_and_structureConstants`: verifies `IsLieAlgebraDe1` and explicit
+     structure constants `c_{01}^2 = 1`, `c_{10}^2 = -1` on `TauCeti.heisenberg ℝ`
+     (**Definition 1** and **Theorem 1**, `main.tex:56-82`).
+   - `upperUnitriangularGroup_nonAbelian_witness`: exhibits non-commuting matrices in
+     `TauCeti.upperUnitriangularGroup (Fin 3) ℝ` (`main.tex:53`).
+   - `genGeomLieAlgebra_witness`: witnesses `IsGenGeomLieAlgebraDe2` (**Definition 2**,
+     `main.tex:86-116`) together with a nontrivial `geomBracket` on `Matrix (Fin 2) (Fin 2) ℝ`.
+   - `darboux2D_poissonW_witness`: constructs nonconstant `s = q^2 + p` and
+     `H = (1 / 2) • (q^2 + p^2)` on `EuclideanSpace ℝ (Fin 2)` with Darboux Poisson bracket giving
+     a Jacobi GSPB, nonzero S-dynamics, and energy conservation (`main.tex:142-197`).
+   - `so3_gpwb_isJacobiBracket`: verifies that the GSPB induced by
+     `EuclideanSpace.so3LiePoissonBracket` on `ℝ³` is an algebraic Jacobi bracket for every `s`.
+   - `ex3_log_potential_witness`: instantiates the worked 3D example (**Section 3.1**,
+     `main.tex:277-318`) at `(1, 1, 1)` with `s = Real.log (x₀² + x₁² + x₂²)` and nonzero
+     `w(1, 1, 1) = -8 / 3`.
+2. **Coupled counterexamples to source discrepancies in `.source/main.tex`**:
+   - `gpwb_jacobi_dim4_counterexample`: **Theorem 2** item 3 (`main.tex:158`) fails on 4D Darboux
+     space, where the cyclic Jacobiator of `gpwb` equals `-1 ≠ 0`.
+   - `covariantDivergence_dim_and_connection_counterexample`: **Theorem 3** (`main.tex:233-249`)
+     discrepancy on coupled 2D Darboux (`m = 2`) and 3D `𝔰𝔬(3)*` (`m = 3`) Poisson manifolds
+     with `dt = nghsTimeDeriv hB s H` and `w = wDynamics hB s H`.
 
-- **Joint intended-domain non-vacuity witnesses**:
-  - `heisenberg_isLieAlgebraDe1_and_structureConstants`: verifies `IsLieAlgebraDe1` and explicit
-    structure constants `c_{01}^2 = 1`, `c_{10}^2 = -1` on `TauCeti.heisenberg ℝ`.
-  - `upperUnitriangularGroup_nonAbelian_witness`: exhibits non-commuting matrices in
-    `TauCeti.upperUnitriangularGroup (Fin 3) ℝ`.
-  - `darboux2D_poissonW_witness`: constructs nonconstant `χ, H` on `EuclideanSpace ℝ (Fin 2)` with
-    Darboux Poisson bracket giving a Jacobi GPWB, nonzero W-dynamics, energy conservation, and
-    canonical cotangent symplectic structure.
-  - `so3_gpwb_isJacobiBracket`: verifies that the GPWB induced by the 3D `𝔰𝔬(3)*` Lie–Poisson
-    bracket `EuclideanSpace.so3LiePoissonBracket` is a Jacobi bracket for every `χ`.
-  - `heisenbergFrame_gauge_witness`: instantiates a non-Abelian 3D Heisenberg frame of smooth
-    derivations on `EuclideanSpace ℝ (Fin 3)` with nonzero curvature, Qsu operator, and covariant
-    force curl satisfying the reciprocal force equations (Theorem 6).
-  - `heisenbergFrame_covariantTimeOp_witness`: instantiates a coupled non-Abelian 3D Heisenberg +
-    `𝔰𝔬(3)*` Poisson-W system with nonzero `curvatureOp_covariantTimeOp_coord`,
-    `curvatureOp_covariantTimeOp_coord_self`, and `sum_curvatureOp_covariantTimeOp_coord`
-    (Theorem 8).
-- **Coupled counterexamples to compiled-source discrepancies (`arXiv:1711.04629v4`)**:
-  - `interior_vs_wedge_counterexample`: Section 1.2 (`i_{X_f^M} Ω` is a nonzero 1-form
-    `-(df + f dχ)` rather than the 2-form `df ∧ dχ`).
-  - `gpwb_jacobi_dim4_counterexample`: Section 1.3, Theorem 4(3) (the GPWB Jacobiator on 4D
-    Darboux space fails to vanish identically).
-  - `hamiltonianBracket_sign_counterexample`: Section 1.3 (opposite sign in
-    `[X_f^M, X_g^M] H - [X_f, X_g] H`).
-  - `coord_deriv_abelian_counterexample`: Section 2, Claim 1 (coordinate partial derivatives
-    commute and give zero curvature/Qsu operators, unlike a non-Abelian derivation frame).
-  - `reciprocalForce_sign_counterexample`: Section 2, Corollary 3 and Theorem 6 (opposite sign
-    `u_{kj} = -c_{kj}^i F_i` and index convention `F_{ij} H = u_{ij} = -u_{ji}`).
-  - `covariantDivergence_dim_and_connection_counterexample`: Section 2, Theorem 7 (coupled 2D
-    Darboux and 3D `𝔰𝔬(3)*` Poisson-W counterexamples isolating both the omitted `A ⋅ v` term and
-    the `m` vs `2` dimension factor in `∑ k, D_k (D_t x_k)`).
-  - `anticommutatorForce_divergence_counterexample`: Section 2, Corollary 4 (coupled 4D Darboux
-    Poisson-W counterexample where neither `∑ k j, ∂_{kj} W_{jk}` nor `∑ k, D_k (D_t x_k)` equals
-    `∇ ⋅ v + (x ⋅ D + 3) w`).
-  - `curvatureOp_covariantTimeOp_extra_term_counterexample`: Section 2, Theorem 8 and line 349
-    (coupled 3D Heisenberg + `𝔰𝔬(3)*` Poisson-W counterexample disproving both the spurious
-    `+ w c_{ij}^k ∂_k` operator term and the dual-coordinate collapse in Theorem 8).
-  - `reciprocalTensor_sign_counterexample`: Section 2, Theorem 9 (coupled 4D Darboux cotangent
-    Poisson-W counterexample with non-Abelian configuration frame disproving `+u_{jk}` in favor of
-    `+u_{kj} = -u_{jk}` while retaining operator application `L_{kj}(w) + (L_{kj} χ) w`).
-
-## Source correspondence
-
-- `main.tex` (`arXiv:1711.04629v4`), Sections 1.1–1.3 and Section 2.
+Additionally, the final section retains standalone supplementary witnesses and examples for the
+preserved API declarations (`canonicalCotangentSymplecticForm`, `nonSymplecticVectorField`,
+`curvatureOp`, `qsuOp`, `anticommutatorForceOp`, `reciprocalTensor`).
 
 ## Formalization notes
 
-Every counterexample in this module instantiates genuine smooth-manifold, cotangent-bundle,
-Poisson-W, and non-Abelian derivation-frame carriers with coupled `dt = nghsTimeDeriv hB χ H` and
-`w = wDynamics hB χ H` (see `Papers/arxiv_1711_04629/README.md`).
+Both `.source/main.tex` counterexamples instantiate genuine smooth Poisson manifolds with coupled
+`dt = nghsTimeDeriv hB s H` and `w = wDynamics hB s H` (see `README.md`).
 -/
 
 public section
@@ -93,7 +74,7 @@ namespace Papers.arxiv_1711_04629
 
 attribute [local instance] LieRing.ofAssociativeRing
 
-/-! ### Private Helpers on Euclidean Coordinate, Darboux, and Heisenberg Frames -/
+/-! ### Private Helpers -/
 
 section PrivateHelpers
 
@@ -102,41 +83,26 @@ private lemma ne_of_apply_ne {E H M : Type*} [NormedAddCommGroup E] [NormedSpace
     {f g : C^∞⟮I, M; ℝ⟯} (x : M) (hx : f x ≠ g x) : f ≠ g :=
   fun h ↦ hx (congrArg (· x) h)
 
-private lemma linearMap_ne_zero_of_apply_ne {R M₁ M₂ : Type*} [Semiring R] [AddCommMonoid M₁]
-    [AddCommMonoid M₂] [Module R M₁] [Module R M₂] {T : M₁ →ₗ[R] M₂} (x : M₁)
-    (hx : T x ≠ 0) : T ≠ 0 :=
-  fun h ↦ hx (by rw [h, LinearMap.zero_apply])
-
-private lemma derivation_ne_zero_of_apply_ne {R A : Type*} [CommSemiring R] [CommRing A]
-    [Algebra R A] {D : Derivation R A A} (a : A) (ha : D a ≠ 0) : D ≠ 0 :=
-  fun h ↦ ha (by rw [h, zero_apply])
-
 private lemma contMDiffMap_ofNat_apply {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
     (n : ℕ) [n.AtLeastTwo] (x : M) :
     (OfNat.ofNat n : C^∞⟮I, M; ℝ⟯) x = OfNat.ofNat n := by
-  change ((n : C^∞⟮I, M; ℝ⟯)) x = (n : ℝ)
-  induction n with
-  | zero => rw [Nat.cast_zero, ContMDiffMap.coe_zero, Pi.zero_apply, Nat.cast_zero]
-  | succ k ih =>
-    rw [Nat.cast_succ, ContMDiffMap.coe_add, ContMDiffMap.coe_one, Pi.add_apply, Pi.one_apply,
-      ih, Nat.cast_succ]
+  have hcast : ∀ k : ℕ, (k : C^∞⟮I, M; ℝ⟯) x = k := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih => simp [ContMDiffMap.coe_add, ContMDiffMap.coe_one, ih]
+  exact hcast n
 
 private lemma lineDerivation_smoothCoord_self {m : ℕ}
     (b : Module.Basis (Fin m) ℝ (EuclideanSpace ℝ (Fin m))) (i : Fin m) :
     TauCeti.lineDerivation ℝ (b i) (b.smoothCoord i) = 1 := by
-  rw [b.lineDerivation_smoothCoord i i]
-  split_ifs with h
-  · rfl
-  · exact absurd rfl h
+  simp [b.lineDerivation_smoothCoord]
 
 private lemma lineDerivation_smoothCoord_ne {m : ℕ}
     (b : Module.Basis (Fin m) ℝ (EuclideanSpace ℝ (Fin m))) {i j : Fin m} (hij : j ≠ i) :
     TauCeti.lineDerivation ℝ (b i) (b.smoothCoord j) = 0 := by
-  rw [b.lineDerivation_smoothCoord i j]
-  split_ifs with h
-  · exact absurd h hij
-  · rfl
+  simp [b.lineDerivation_smoothCoord, hij]
 
 private lemma isPoissonBracket_sum_wedge {m : ℕ}
     (b : Module.Basis (Fin m) ℝ (EuclideanSpace ℝ (Fin m))) (i₁ j₁ i₂ j₂ : Fin m) :
@@ -172,6 +138,388 @@ private lemma isPoissonBracket_sum_wedge {m : ℕ}
     linear_combination h1 + h2 + hc
   · simp only [LinearMap.add_apply, hB₁.leibniz_right, hB₂.leibniz_right]
     ring
+
+private lemma so3LiePoissonBracket_zero_one :
+    EuclideanSpace.so3LiePoissonBracket
+      ((EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 0)
+      ((EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 1) =
+    (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 2 := by
+  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  have hb := b.lineDerivation_smoothCoord
+  rw [EuclideanSpace.so3LiePoissonBracket_def]
+  dsimp only
+  rw [show (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis = b from rfl,
+    hb 0 0, hb 1 1, hb 0 1, hb 1 0, hb 2 0, hb 2 1]
+  simp only [↓reduceIte, Fin.isValue, Fin.zero_ne_one, one_ne_zero,
+    show (0 : Fin 3) ≠ 2 by decide, show (1 : Fin 3) ≠ 2 by decide]
+  ring
+
+end PrivateHelpers
+
+/-! ### Joint Intended-Domain Non-Vacuity Witnesses -/
+
+section NonVacuityWitnesses
+
+/-- The 3D Heisenberg Lie algebra `TauCeti.heisenberg ℝ` satisfies `IsLieAlgebraDe1` and has
+structure constants `c_{01}^2 = 1` and `c_{10}^2 = -1` in `TauCeti.heisenbergBasis ℝ`
+(**Definition 1** and **Theorem 1**, `main.tex:56-82`). -/
+theorem heisenberg_isLieAlgebraDe1_and_structureConstants :
+    IsLieAlgebraDe1 ℝ (TauCeti.heisenberg ℝ) ∧
+      structureConstants (TauCeti.heisenbergBasis ℝ) 0 1 2 = 1 ∧
+      structureConstants (TauCeti.heisenbergBasis ℝ) 1 0 2 = -1 := by
+  refine ⟨isLieAlgebraDe1_of_lieAlgebra, ?_, ?_⟩
+  · rw [structureConstants_apply, TauCeti.heisenbergBasis_zero, TauCeti.heisenbergBasis_one,
+      TauCeti.lie_heisenbergX_heisenbergY, ← TauCeti.heisenbergBasis_two,
+      Module.Basis.repr_self, Finsupp.single_eq_same]
+  · have h := structureConstants_antisymm (TauCeti.heisenbergBasis ℝ) 0 1 2
+    rw [structureConstants_apply, TauCeti.heisenbergBasis_zero, TauCeti.heisenbergBasis_one,
+      TauCeti.lie_heisenbergX_heisenbergY, ← TauCeti.heisenbergBasis_two,
+      Module.Basis.repr_self, Finsupp.single_eq_same] at h
+    linarith
+
+/-- The 3×3 real upper-unitriangular group `TauCeti.upperUnitriangularGroup (Fin 3) ℝ` is
+non-Abelian, witnessed by `I + E₀₁` and `I + E₁₂` (`main.tex:53`). -/
+theorem upperUnitriangularGroup_nonAbelian_witness :
+    ∃ a b : TauCeti.upperUnitriangularGroup (Fin 3) ℝ, a * b ≠ b * a := by
+  let M₁ : Matrix (Fin 3) (Fin 3) ℝ := 1 + Matrix.single 0 1 1
+  let M₂ : Matrix (Fin 3) (Fin 3) ℝ := 1 + Matrix.single 1 2 1
+  have hU (r s : Fin 3) (hrs : r < s) : (1 + Matrix.single r s (1 : ℝ)).IsUpperUnitriangular :=
+    (Matrix.isUpperUnitriangular_def _).mpr
+      ⟨fun i j hij ↦ by
+        have hne : i ≠ j := ne_of_gt hij
+        simp only [Matrix.add_apply, Matrix.one_apply_ne hne, zero_add, Matrix.single_apply]
+        split_ifs with h
+        · obtain ⟨rfl, rfl⟩ := h
+          exact (lt_asymm hrs hij).elim
+        · rfl,
+       fun i ↦ by
+        simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.single_apply]
+        split_ifs with h
+        · exact absurd (h.1.trans h.2.symm) (ne_of_lt hrs)
+        · exact add_zero 1⟩
+  have hM₁ : M₁.IsUpperUnitriangular := hU 0 1 (by decide)
+  have hM₂ : M₂.IsUpperUnitriangular := hU 1 2 (by decide)
+  refine ⟨⟨hM₁.toGL, TauCeti.UpperUnitriangularGroup.toGL_mem_upperUnitriangularGroup hM₁⟩,
+    ⟨hM₂.toGL, TauCeti.UpperUnitriangularGroup.toGL_mem_upperUnitriangularGroup hM₂⟩, fun h ↦ ?_⟩
+  have h02 := congrArg
+    (fun g : TauCeti.upperUnitriangularGroup (Fin 3) ℝ ↦
+      ((g : GL (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ) 0 2) h
+  simp only [Subgroup.coe_mul, Units.val_mul, hM₁.coe_toGL, hM₂.coe_toGL, Matrix.mul_apply,
+    Fin.sum_univ_three, M₁, M₂] at h02
+  norm_num at h02
+
+/-- Non-vacuity witness for **Definition 2** (`main.tex:86-116`): `Matrix (Fin 2) (Fin 2) ℝ`
+satisfies `IsGenGeomLieAlgebraDe2` with `genGeomLieBracket 0` and admits a nonzero antisymmetric
+geometric bracket `geomBracket ξ x y ≠ 0`. -/
+theorem genGeomLieAlgebra_witness :
+    @IsGenGeomLieAlgebraDe2 ℝ (Matrix (Fin 2) (Fin 2) ℝ) _ _ _
+        ⟨fun x y ↦ genGeomLieBracket 0 x y⟩ ∧
+      ∃ ξ x y : Matrix (Fin 2) (Fin 2) ℝ,
+        geomBracket ξ x y ≠ 0 ∧ geomBracket ξ x y = -geomBracket ξ y x := by
+  refine ⟨associative_zero_isGenGeomLieAlgebraDe2,
+    Matrix.single 0 1 1, Matrix.single 1 0 1, Matrix.single 0 0 1, ?_,
+    geomBracket_skew _ _ _⟩
+  intro h0
+  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℝ ↦ M 0 0) h0
+  simp only [geomBracket_apply, Matrix.sub_apply, Matrix.mul_apply, Fin.sum_univ_two,
+    Matrix.single_apply, Fin.isValue, Matrix.zero_apply] at h00
+  norm_num at h00
+
+/-- Non-vacuity witness for a 2D generalized Poisson manifold on `EuclideanSpace ℝ (Fin 2)`
+equipped with `EuclideanSpace.darbouxPoissonBracket`, with explicit nonconstant `s = q^2 + p` and
+`H = (1 / 2) • (q^2 + p^2)` (`main.tex:142-197`). -/
+theorem darboux2D_poissonW_witness :
+    ∃ s H : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯,
+      s ∉ Set.range (algebraMap ℝ _) ∧
+      H ∉ Set.range (algebraMap ℝ _) ∧
+      (gpwb EuclideanSpace.isPoissonBracket_darbouxPoissonBracket s).IsJacobiBracket ∧
+      wDynamics EuclideanSpace.isPoissonBracket_darbouxPoissonBracket s H ≠ 0 ∧
+      covariantTimeDeriv EuclideanSpace.isPoissonBracket_darbouxPoissonBracket s H H = 0 := by
+  let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+  let q := b.smoothCoord 0
+  let p := b.smoothCoord 1
+  let s : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯ := q ^ 2 + p
+  let H : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯ :=
+    (1 / 2 : ℝ) • (q ^ 2 + p ^ 2)
+  let hB := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
+  refine ⟨s, H, ?_, ?_, gpwb_isJacobiBracket_of_finrank_eq_two finrank_euclideanSpace_fin hB s, ?_,
+    covariantTimeDeriv_self hB s H⟩
+  · rintro ⟨r, hr⟩
+    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hr
+    have h1 := congrArg (· (b 1)) hr
+    simp only [s, q, p, ContMDiffMap.coe_add, ContMDiffMap.coe_pow, Pi.add_apply, Pi.pow_apply,
+      Module.Basis.smoothCoord_apply, map_zero, Module.Basis.coord_apply, Module.Basis.repr_self,
+      Finsupp.single_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+      ContMDiffMap.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply] at h0 h1
+    linarith
+  · rintro ⟨r, hr⟩
+    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hr
+    have h1 := congrArg (· (b 0)) hr
+    simp only [H, q, p, ContMDiffMap.coe_smul, ContMDiffMap.coe_add, ContMDiffMap.coe_pow,
+      Pi.smul_apply, Pi.add_apply, Pi.pow_apply, smul_eq_mul, Module.Basis.smoothCoord_apply,
+      map_zero, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
+      Fin.isValue, ↓reduceIte, Fin.reduceEq, ContMDiffMap.algebraMap_apply,
+      Algebra.algebraMap_self, RingHom.id_apply] at h0 h1
+    linarith
+  · rw [wDynamics_eq_bracket_s]
+    refine ne_of_apply_ne (b 0) ?_
+    rw [EuclideanSpace.darbouxPoissonBracket_def s H]
+    have hd0q : TauCeti.lineDerivation ℝ (b 0) (q ^ 2) = 2 * q := by
+      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 0 0, smul_eq_mul]
+      simp [q]
+      ring
+    have hd0p : TauCeti.lineDerivation ℝ (b 0) (p ^ 2) = 0 := by
+      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 0 1, smul_eq_mul]
+      simp [p]
+    have hd1q : TauCeti.lineDerivation ℝ (b 1) (q ^ 2) = 0 := by
+      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 1 0, smul_eq_mul]
+      simp [q]
+    have hd1p : TauCeti.lineDerivation ℝ (b 1) (p ^ 2) = 2 * p := by
+      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 1 1, smul_eq_mul]
+      simp [p]
+      ring
+    have hH0 : TauCeti.lineDerivation ℝ (b 0) H = q := by
+      change TauCeti.lineDerivation ℝ (b 0) ((1 / 2 : ℝ) • (q ^ 2 + p ^ 2)) = q
+      rw [Derivation.map_smul, map_add, hd0q, hd0p, add_zero]
+      ext pt
+      simp only [ContMDiffMap.coe_smul, ContMDiffMap.coe_mul, Pi.smul_apply, Pi.mul_apply,
+        smul_eq_mul]
+      erw [contMDiffMap_ofNat_apply]
+      ring
+    have hH1 : TauCeti.lineDerivation ℝ (b 1) H = p := by
+      change TauCeti.lineDerivation ℝ (b 1) ((1 / 2 : ℝ) • (q ^ 2 + p ^ 2)) = p
+      rw [Derivation.map_smul, map_add, hd1q, hd1p, zero_add]
+      ext pt
+      simp only [ContMDiffMap.coe_smul, ContMDiffMap.coe_mul, Pi.smul_apply, Pi.mul_apply,
+        smul_eq_mul]
+      erw [contMDiffMap_ofNat_apply]
+      ring
+    have hs0 : TauCeti.lineDerivation ℝ (b 0) s = 2 * q := by
+      change TauCeti.lineDerivation ℝ (b 0) (q ^ 2 + p) = 2 * q
+      rw [map_add, hd0q, b.lineDerivation_smoothCoord 0 1]
+      simp
+    have hs1 : TauCeti.lineDerivation ℝ (b 1) s = 1 := by
+      change TauCeti.lineDerivation ℝ (b 1) (q ^ 2 + p) = 1
+      rw [map_add, hd1q, b.lineDerivation_smoothCoord 1 1]
+      simp
+    change (TauCeti.lineDerivation ℝ (b 0) s * TauCeti.lineDerivation ℝ (b 1) H -
+      TauCeti.lineDerivation ℝ (b 1) s * TauCeti.lineDerivation ℝ (b 0) H) (b 0) ≠ (0 : ℝ)
+    rw [hs0, hH1, hs1, hH0]
+    simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_mul, ContMDiffMap.coe_one, Pi.sub_apply,
+      Pi.mul_apply, Pi.one_apply, q, p, Module.Basis.smoothCoord_apply, Module.Basis.coord_apply,
+      Module.Basis.repr_self, Finsupp.single_apply, Fin.isValue, ↓reduceIte, Fin.reduceEq]
+    norm_num
+
+/-- On `EuclideanSpace ℝ (Fin 3)` equipped with `EuclideanSpace.so3LiePoissonBracket`, the
+generalized structural Poisson bracket is an algebraic Jacobi bracket for every `s`
+(**Definition 3**, `main.tex:169-171`). -/
+theorem so3_gpwb_isJacobiBracket
+    (s : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 3)), EuclideanSpace ℝ (Fin 3); ℝ⟯) :
+    (gpwb EuclideanSpace.isPoissonBracket_so3LiePoissonBracket s).IsJacobiBracket :=
+  gpwb_isJacobiBracket_of_finrank_le_three (by simp)
+    EuclideanSpace.isPoissonBracket_so3LiePoissonBracket s
+
+/-- Non-vacuity witness for the worked 3D example (**Section 3.1**, `main.tex:277-318`) at
+`x₀ = (1, 1, 1)` with smooth logarithmic potential `s = Real.log (x₀² + x₁² + x₂²)`, yielding
+nonzero `w(1, 1, 1) = -8 / 3`, `c₀(1, 1, 1) = 2`, `c₁(1, 1, 1) = 2 / 3`, and
+`c₂(1, 1, 1) = -8 / 3`. -/
+theorem ex3_log_potential_witness :
+    let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+    let d (i : Fin 3) := TauCeti.lineDerivation ℝ (b i)
+    let x₀ : EuclideanSpace ℝ (Fin 3) := b 0 + b 1 + b 2
+    ∃ s : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 3)), EuclideanSpace ℝ (Fin 3); ℝ⟯,
+      wDynamics isPoissonBracket_ex3PoissonBracket s ex3Hamiltonian x₀ = -(8 / 3) ∧
+      wDynamics isPoissonBracket_ex3PoissonBracket s ex3Hamiltonian x₀ ≠ 0 ∧
+      structuralCoeffC ex3StructMatrix d s 0 x₀ = 2 ∧
+      structuralCoeffC ex3StructMatrix d s 1 x₀ = 2 / 3 ∧
+      structuralCoeffC ex3StructMatrix d s 2 x₀ = -(8 / 3) := by
+  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+  let x₀ : EuclideanSpace ℝ (Fin 3) := b 0 + b 1 + b 2
+  have hx0 : x₀ 0 = 1 := by simp [x₀, b, EuclideanSpace.basisFun_apply]
+  have hx1 : x₀ 1 = 1 := by simp [x₀, b, EuclideanSpace.basisFun_apply]
+  have hx2 : x₀ 2 = 1 := by simp [x₀, b, EuclideanSpace.basisFun_apply]
+  have hx_ne : x₀ ≠ 0 := fun h ↦ by
+    have h0 := congrArg (· 0) h
+    simp [hx0] at h0
+  obtain ⟨s, hs⟩ := exists_smooth_ex3_log_potential hx_ne
+  obtain ⟨_, hc0, hc1, hc2, hw⟩ := ex3_log_potential_eval hx_ne s hs
+  refine ⟨s, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hw, hx0, hx1, hx2]
+    norm_num
+  · rw [hw, hx0, hx1, hx2]
+    norm_num
+  · rw [hc0, hx0, hx1, hx2]
+    norm_num
+  · rw [hc1, hx0, hx1, hx2]
+    norm_num
+  · rw [hc2, hx0, hx1, hx2]
+    norm_num
+
+end NonVacuityWitnesses
+
+/-! ### Coupled Counterexamples to Source Discrepancies in `.source/main.tex` -/
+
+section SourceDiscrepancyCounterexamples
+
+/-- Counterexample on `EuclideanSpace ℝ (Fin 4)` equipped with the standard 4D Darboux Poisson
+bracket showing that the generalized structural Poisson bracket fails the cyclic Jacobi identity
+and is not a Jacobi bracket in dimension 4 (**Theorem 2** item 3, `main.tex:158`). -/
+theorem gpwb_jacobi_dim4_counterexample :
+    ∃ (B : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
+        C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
+        C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯)
+      (hB : B.IsPoissonBracket)
+      (s f g h : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯),
+      gpwb hB s f (gpwb hB s g h) + gpwb hB s g (gpwb hB s h f) +
+        gpwb hB s h (gpwb hB s f g) ≠ 0 ∧
+      ¬ (gpwb hB s).IsJacobiBracket := by
+  let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
+  let d (i : Fin 4) := TauCeti.lineDerivation ℝ (b i)
+  let B := LinearMap.wedgeBiderivation (d 1) (d 0) + LinearMap.wedgeBiderivation (d 3) (d 2)
+  have hB : B.IsPoissonBracket := isPoissonBracket_sum_wedge b 1 0 3 2
+  let s := b.smoothCoord 3
+  let f := b.smoothCoord 0
+  let g := b.smoothCoord 1
+  let h := b.smoothCoord 2
+  have hpl : B f g * B s h + B g h * B s f + B h f * B s g = -1 := by
+    simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, d, s, f, g, h,
+      b.lineDerivation_smoothCoord]
+    norm_num
+  refine ⟨B, hB, s, f, g, h, ?_, fun hjac ↦ ?_⟩
+  · rw [gpwb_jacobiator_eq, hpl]
+    exact ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 4)) (by simp)
+  · have h0 := (gpwb_isJacobiBracket_iff hB s).mp hjac f g h
+    rw [hpl] at h0
+    have h00 := congrArg (· (0 : EuclideanSpace ℝ (Fin 4))) h0
+    simp at h00
+
+/-- Coupled counterexamples for **Theorem 3** (`main.tex:233-249`) with
+`dt = nghsTimeDeriv hB s H` and `w = wDynamics hB s H`:
+1. On 2D Darboux `(ℝ², darbouxPoissonBracket)` (where `m = 2` and `A ⋅ v = w = 1` holds),
+   `∑ k, D_k (D_t x_k) = ∇ ⋅ v + (x ⋅ D + 3) w ≠ ∇ ⋅ v + (x ⋅ D + 2) w`.
+2. On 3D Lie–Poisson `(ℝ³, so3LiePoissonBracket)`, `∑ k, D_k (D_t x_k)` differs from both
+   `∇ ⋅ v + (x ⋅ D + 2) w` and `∇ ⋅ v + A ⋅ v + (x ⋅ D + 2) w` because the dimension trace is
+   `3 * w` rather than `2 * w` (with `A ⋅ v = w = x₂ ≠ 0`). -/
+theorem covariantDivergence_dim_and_connection_counterexample :
+    (let b2 := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+    let X2 := fun i : Fin 2 ↦ TauCeti.lineDerivation ℝ (b2 i)
+    let hB2 := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
+    ∃ s2 H2 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯,
+      let dt2 := nghsTimeDeriv hB2 s2 H2
+      let w2 := wDynamics hB2 s2 H2
+      (∑ k : Fin 2, structuralDeriv X2 s2 k * dt2 (b2.smoothCoord k)) = w2 ∧
+      ∑ k : Fin 2, covariantDerivOp X2 s2 k (covariantTimeOp dt2 w2 (b2.smoothCoord k)) ≠
+        (∑ k : Fin 2, X2 k (dt2 (b2.smoothCoord k))) +
+          (∑ k : Fin 2, b2.smoothCoord k * covariantDerivOp X2 s2 k w2) + 2 * w2) ∧
+    (let b3 := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+    let X3 := fun i : Fin 3 ↦ TauCeti.lineDerivation ℝ (b3 i)
+    let hB3 := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
+    ∃ s3 H3 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 3)), EuclideanSpace ℝ (Fin 3); ℝ⟯,
+      let dt3 := nghsTimeDeriv hB3 s3 H3
+      let w3 := wDynamics hB3 s3 H3
+      (∑ k : Fin 3, structuralDeriv X3 s3 k * dt3 (b3.smoothCoord k)) = w3 ∧
+      ∑ k : Fin 3, covariantDerivOp X3 s3 k (covariantTimeOp dt3 w3 (b3.smoothCoord k)) ≠
+        (∑ k : Fin 3, X3 k (dt3 (b3.smoothCoord k))) +
+          (∑ k : Fin 3, b3.smoothCoord k * covariantDerivOp X3 s3 k w3) + 2 * w3 ∧
+      ∑ k : Fin 3, covariantDerivOp X3 s3 k (covariantTimeOp dt3 w3 (b3.smoothCoord k)) ≠
+        (∑ k : Fin 3, X3 k (dt3 (b3.smoothCoord k))) +
+          (∑ k : Fin 3, structuralDeriv X3 s3 k * dt3 (b3.smoothCoord k)) +
+          (∑ k : Fin 3, b3.smoothCoord k * covariantDerivOp X3 s3 k w3) + 2 * w3) := by
+  dsimp only
+  refine ⟨?_, ?_⟩
+  · let b2 := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
+    let X2 := fun i : Fin 2 ↦ TauCeti.lineDerivation ℝ (b2 i)
+    let hB2 := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
+    let s2 := b2.smoothCoord 0
+    let H2 := b2.smoothCoord 1
+    let dt2 := nghsTimeDeriv hB2 s2 H2
+    let w2 := wDynamics hB2 s2 H2
+    have hx2 : ∀ l k : Fin 2, X2 l (b2.smoothCoord k) = if l = k then 1 else 0 :=
+      fun l k ↦ by simpa only [eq_comm] using b2.lineDerivation_smoothCoord l k
+    have hB01 : EuclideanSpace.darbouxPoissonBracket s2 H2 = 1 := by
+      rw [EuclideanSpace.darbouxPoissonBracket_def s2 H2]
+      change TauCeti.lineDerivation ℝ (b2 0) (b2.smoothCoord 0) *
+          TauCeti.lineDerivation ℝ (b2 1) (b2.smoothCoord 1) -
+        TauCeti.lineDerivation ℝ (b2 1) (b2.smoothCoord 0) *
+          TauCeti.lineDerivation ℝ (b2 0) (b2.smoothCoord 1) = 1
+      rw [lineDerivation_smoothCoord_self, lineDerivation_smoothCoord_self,
+        lineDerivation_smoothCoord_ne b2 (by decide), lineDerivation_smoothCoord_ne b2 (by decide)]
+      ring
+    have hw2 : w2 = 1 := by
+      dsimp only [w2]
+      rw [wDynamics_eq_bracket_s]
+      exact hB01
+    have hdt20 : dt2 s2 = 1 := by
+      rw [nghsTimeDeriv_apply, hB01, hB2.apply_self, mul_zero, sub_zero]
+    have hpair2 : (∑ k : Fin 2, structuralDeriv X2 s2 k * dt2 (b2.smoothCoord k)) = w2 := by
+      rw [Fin.sum_univ_two, structuralDeriv_apply, structuralDeriv_apply]
+      change X2 0 s2 * dt2 s2 + X2 1 s2 * dt2 H2 = w2
+      rw [hx2 0 0, hx2 1 0, hdt20, hw2]
+      simp
+    refine ⟨s2, H2, hpair2, fun heq ↦ ?_⟩
+    have hsum2 := sum_covariantDerivOp_covariantTimeOp_coord_two X2 s2 dt2 w2 b2.smoothCoord hx2
+    rw [hpair2] at hsum2
+    have hw0 : w2 = 0 := by
+      linear_combination hsum2.symm.trans heq
+    rw [hw2] at hw0
+    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hw0
+    simp at h0
+  · let b3 := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
+    let X3 := fun i : Fin 3 ↦ TauCeti.lineDerivation ℝ (b3 i)
+    let hB3 := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
+    let s3 := b3.smoothCoord 0
+    let H3 := b3.smoothCoord 1
+    let dt3 := nghsTimeDeriv hB3 s3 H3
+    let w3 := wDynamics hB3 s3 H3
+    have hx3 : ∀ l k : Fin 3, X3 l (b3.smoothCoord k) = if l = k then 1 else 0 :=
+      fun l k ↦ by simpa only [eq_comm] using b3.lineDerivation_smoothCoord l k
+    have hw3 : w3 = b3.smoothCoord 2 := by
+      dsimp only [w3]
+      rw [wDynamics_eq_bracket_s]
+      exact so3LiePoissonBracket_zero_one
+    have hdt30 : dt3 s3 = b3.smoothCoord 2 := by
+      rw [nghsTimeDeriv_apply, so3LiePoissonBracket_zero_one, hB3.apply_self, mul_zero, sub_zero]
+    have hpair3 : (∑ k : Fin 3, structuralDeriv X3 s3 k * dt3 (b3.smoothCoord k)) = w3 := by
+      rw [Fin.sum_univ_three, structuralDeriv_apply, structuralDeriv_apply, structuralDeriv_apply]
+      change X3 0 s3 * dt3 s3 + X3 1 s3 * dt3 H3 + X3 2 s3 * dt3 (b3.smoothCoord 2) = w3
+      rw [hx3 0 0, hx3 1 0, hx3 2 0, hdt30, hw3]
+      simp [Fin.isValue]
+    have hsum3 := sum_covariantDerivOp_covariantTimeOp_coord 3 X3 s3 dt3 w3 b3.smoothCoord hx3
+    rw [Algebra.smul_def, map_natCast, Nat.cast_ofNat] at hsum3
+    have hb32 : b3.smoothCoord 2 (b3 2) = 1 := by
+      rw [b3.smoothCoord_apply, b3.coord_apply, b3.repr_self]
+      simp
+    refine ⟨s3, H3, hpair3, fun heq1 ↦ ?_, fun heq2 ↦ ?_⟩
+    · rw [hpair3] at hsum3
+      have hdiff1 : 2 * w3 = 0 := by
+        linear_combination hsum3.symm.trans heq1
+      rw [hw3] at hdiff1
+      have hpt := congrArg (· (b3 2)) hdiff1
+      simp only [ContMDiffMap.coe_mul, ContMDiffMap.coe_zero, Pi.mul_apply, Pi.zero_apply,
+        hb32] at hpt
+      erw [contMDiffMap_ofNat_apply] at hpt
+      norm_num at hpt
+    · have hdiff2 : w3 = 0 := by
+        linear_combination hsum3.symm.trans heq2
+      rw [hw3] at hdiff2
+      have hpt := congrArg (· (b3 2)) hdiff2
+      simp only [ContMDiffMap.coe_zero, Pi.zero_apply, hb32] at hpt
+      norm_num at hpt
+
+end SourceDiscrepancyCounterexamples
+
+/-! ### Supplementary Preserved Witnesses and Counterexamples -/
+
+section PreservedWitnessesAndCounterexamples
+
+private lemma linearMap_ne_zero_of_apply_ne {R M₁ M₂ : Type*} [Semiring R] [AddCommMonoid M₁]
+    [AddCommMonoid M₂] [Module R M₁] [Module R M₂] {T : M₁ →ₗ[R] M₂} (x : M₁)
+    (hx : T x ≠ 0) : T ≠ 0 :=
+  fun h ↦ hx (by rw [h, LinearMap.zero_apply])
+
+private lemma derivation_ne_zero_of_apply_ne {R A : Type*} [CommSemiring R] [CommRing A]
+    [Algebra R A] {D : Derivation R A A} (a : A) (ha : D a ≠ 0) : D ≠ 0 :=
+  fun h ↦ ha (by rw [h, zero_apply])
 
 private noncomputable def heis3Frame :
     Fin 3 →
@@ -257,21 +605,6 @@ private lemma heis3Frame_lie_eq_sum :
     · simp [heis3StructConst, h21]
     · simp [heis3StructConst]
 
-private lemma so3LiePoissonBracket_one_zero :
-    EuclideanSpace.so3LiePoissonBracket
-      ((EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 1)
-      ((EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 0) =
-    -(EuclideanSpace.basisFun (Fin 3) ℝ).toBasis.smoothCoord 2 := by
-  let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
-  have hb := b.lineDerivation_smoothCoord
-  rw [EuclideanSpace.so3LiePoissonBracket_def]
-  dsimp only
-  rw [show (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis = b from rfl,
-    hb 0 1, hb 1 0, hb 0 0, hb 1 1, hb 2 1, hb 2 0]
-  simp only [↓reduceIte, Fin.isValue, Fin.zero_ne_one, one_ne_zero,
-    show (0 : Fin 3) ≠ 2 by decide, show (1 : Fin 3) ≠ 2 by decide]
-  ring
-
 private lemma heis3Frame_so3_curv_and_sum :
     let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
     let hB := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
@@ -279,9 +612,9 @@ private lemma heis3Frame_so3_curv_and_sum :
     let H := b.smoothCoord 1
     let dt := nghsTimeDeriv hB χ H
     let w := wDynamics hB χ H
-    curvatureOp heis3Frame χ 0 1 (covariantTimeOp dt w χ) = -(1 + χ) ∧
+    curvatureOp heis3Frame χ 0 1 (covariantTimeOp dt w χ) = 1 + χ ∧
       (∑ i : Fin 3, curvatureOp heis3Frame χ i 1 (covariantTimeOp dt w (b.smoothCoord i))) =
-        -(1 + χ) := by
+        1 + χ := by
   dsimp only
   let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
   let hB := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
@@ -289,27 +622,26 @@ private lemma heis3Frame_so3_curv_and_sum :
   let H := b.smoothCoord 1
   let dt := nghsTimeDeriv hB χ H
   let w := wDynamics hB χ H
-  have hw : w = -b.smoothCoord 2 := by
+  have hw : w = b.smoothCoord 2 := by
     dsimp only [w]
     rw [wDynamics_eq_bracket_chi]
-    exact so3LiePoissonBracket_one_zero
-  have hdt0 : dt χ = -b.smoothCoord 2 := by
-    rw [nghsTimeDeriv_apply, so3LiePoissonBracket_one_zero, hB.apply_self, mul_zero, add_zero]
-  have hcovt0 : covariantTimeOp dt w χ = -(1 + χ) * b.smoothCoord 2 := by
+    exact so3LiePoissonBracket_zero_one
+  have hdt0 : dt χ = b.smoothCoord 2 := by
+    rw [nghsTimeDeriv_apply, so3LiePoissonBracket_zero_one, hB.apply_self, mul_zero, sub_zero]
+  have hcovt0 : covariantTimeOp dt w χ = (1 + χ) * b.smoothCoord 2 := by
     rw [covariantTimeOp_apply, hdt0, hw]
     ring
-  have h01 : curvatureOp heis3Frame χ 0 1 (covariantTimeOp dt w χ) = -(1 + χ) := by
+  have h01 : curvatureOp heis3Frame χ 0 1 (covariantTimeOp dt w χ) = 1 + χ := by
     rw [curvatureOp_eq_sum heis3Frame χ heis3StructConst heis3Frame_lie_eq_sum 0 1,
       LinearMap.sum_apply, Fin.sum_univ_three]
     simp only [heis3StructConst, Fin.isValue, Fin.reduceEq, and_false, ↓reduceIte, zero_smul,
       LinearMap.zero_apply, zero_add, and_self, one_smul, covariantDerivOp_apply, hcovt0]
-    change TauCeti.lineDerivation ℝ (b 2) (-(1 + χ) * b.smoothCoord 2) +
-        TauCeti.lineDerivation ℝ (b 2) (b.smoothCoord 0) * (-(1 + χ) * b.smoothCoord 2) =
-      -(1 + χ)
-    have hd20 : TauCeti.lineDerivation ℝ (b 2) (-(1 + χ)) = 0 := by
-      rw [map_neg, map_add, Derivation.map_one_eq_zero]
-      change -(0 + TauCeti.lineDerivation ℝ (b 2) (b.smoothCoord 0)) = 0
-      rw [lineDerivation_smoothCoord_ne b (by decide), add_zero, neg_zero]
+    change TauCeti.lineDerivation ℝ (b 2) ((1 + χ) * b.smoothCoord 2) +
+        TauCeti.lineDerivation ℝ (b 2) (b.smoothCoord 0) * ((1 + χ) * b.smoothCoord 2) = 1 + χ
+    have hd20 : TauCeti.lineDerivation ℝ (b 2) (1 + χ) = 0 := by
+      rw [map_add, Derivation.map_one_eq_zero]
+      change 0 + TauCeti.lineDerivation ℝ (b 2) (b.smoothCoord 0) = 0
+      rw [lineDerivation_smoothCoord_ne b (by decide), add_zero]
     rw [Derivation.leibniz, hd20, lineDerivation_smoothCoord_self b 2,
       lineDerivation_smoothCoord_ne b (by decide), smul_eq_mul, smul_eq_mul]
     ring
@@ -323,7 +655,7 @@ private lemma heis3Frame_so3_curv_and_sum :
   rw [Fin.sum_univ_three]
   change curvatureOp heis3Frame χ 0 1 (covariantTimeOp dt w χ) +
       curvatureOp heis3Frame χ 1 1 (covariantTimeOp dt w H) +
-      curvatureOp heis3Frame χ 2 1 (covariantTimeOp dt w (b.smoothCoord 2)) = -(1 + χ)
+      curvatureOp heis3Frame χ 2 1 (covariantTimeOp dt w (b.smoothCoord 2)) = 1 + χ
   rw [h01, h11, h21, add_zero, add_zero]
 
 private lemma lineDerivation_zero_expCoord {m : ℕ} [NeZero m]
@@ -351,160 +683,8 @@ private lemma lineDerivation_zero_expCoord {m : ℕ} [NeZero m]
   change Real.exp (b.coord 0 p) = Real.exp (b.smoothCoord 0 p)
   rw [Module.Basis.smoothCoord_apply]
 
-end PrivateHelpers
-
-/-! ### Joint Intended-Domain Non-Vacuity Witnesses -/
-
-section NonVacuityWitnesses
-
-/-- The 3D Heisenberg Lie algebra `TauCeti.heisenberg ℝ` satisfies `IsLieAlgebraDe1` and has
-structure constants `c_{01}^2 = 1` and `c_{10}^2 = -1` in `TauCeti.heisenbergBasis ℝ`. -/
-theorem heisenberg_isLieAlgebraDe1_and_structureConstants :
-    IsLieAlgebraDe1 ℝ (TauCeti.heisenberg ℝ) ∧
-      structureConstants (TauCeti.heisenbergBasis ℝ) 0 1 2 = 1 ∧
-      structureConstants (TauCeti.heisenbergBasis ℝ) 1 0 2 = -1 := by
-  refine ⟨isLieAlgebraDe1_of_lieAlgebra, ?_, ?_⟩
-  · rw [structureConstants_apply, TauCeti.heisenbergBasis_zero, TauCeti.heisenbergBasis_one,
-      TauCeti.lie_heisenbergX_heisenbergY, ← TauCeti.heisenbergBasis_two,
-      Module.Basis.repr_self, Finsupp.single_eq_same]
-  · have h := structureConstants_antisymm (TauCeti.heisenbergBasis ℝ) 0 1 2
-    rw [structureConstants_apply, TauCeti.heisenbergBasis_zero, TauCeti.heisenbergBasis_one,
-      TauCeti.lie_heisenbergX_heisenbergY, ← TauCeti.heisenbergBasis_two,
-      Module.Basis.repr_self, Finsupp.single_eq_same] at h
-    linarith
-
-/-- The 3×3 real upper-unitriangular group `TauCeti.upperUnitriangularGroup (Fin 3) ℝ` is
-non-Abelian, witnessed by `I + E₀₁` and `I + E₁₂`. -/
-theorem upperUnitriangularGroup_nonAbelian_witness :
-    ∃ a b : TauCeti.upperUnitriangularGroup (Fin 3) ℝ, a * b ≠ b * a := by
-  let M₁ : Matrix (Fin 3) (Fin 3) ℝ := 1 + Matrix.single 0 1 1
-  let M₂ : Matrix (Fin 3) (Fin 3) ℝ := 1 + Matrix.single 1 2 1
-  have hU (r s : Fin 3) (hrs : r < s) : (1 + Matrix.single r s (1 : ℝ)).IsUpperUnitriangular :=
-    (Matrix.isUpperUnitriangular_def _).mpr
-      ⟨fun i j hij ↦ by
-        have hne : i ≠ j := ne_of_gt hij
-        simp only [Matrix.add_apply, Matrix.one_apply_ne hne, zero_add, Matrix.single_apply]
-        split_ifs with h
-        · obtain ⟨rfl, rfl⟩ := h
-          exact (lt_asymm hrs hij).elim
-        · rfl,
-       fun i ↦ by
-        simp only [Matrix.add_apply, Matrix.one_apply_eq, Matrix.single_apply]
-        split_ifs with h
-        · exact absurd (h.1.trans h.2.symm) (ne_of_lt hrs)
-        · exact add_zero 1⟩
-  have hM₁ : M₁.IsUpperUnitriangular := hU 0 1 (by decide)
-  have hM₂ : M₂.IsUpperUnitriangular := hU 1 2 (by decide)
-  refine ⟨⟨hM₁.toGL, TauCeti.UpperUnitriangularGroup.toGL_mem_upperUnitriangularGroup hM₁⟩,
-    ⟨hM₂.toGL, TauCeti.UpperUnitriangularGroup.toGL_mem_upperUnitriangularGroup hM₂⟩, fun h ↦ ?_⟩
-  have h02 := congrArg
-    (fun g : TauCeti.upperUnitriangularGroup (Fin 3) ℝ ↦
-      ((g : GL (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ) 0 2) h
-  simp only [Subgroup.coe_mul, Units.val_mul, hM₁.coe_toGL, hM₂.coe_toGL, Matrix.mul_apply,
-    Fin.sum_univ_three, M₁, M₂] at h02
-  norm_num at h02
-
-/-- Non-vacuity witness for a 2D Poisson-W manifold on `EuclideanSpace ℝ (Fin 2)` equipped with
-`EuclideanSpace.darbouxPoissonBracket`, with explicit nonconstant `χ = q^2 + p` and
-`H = (1 / 2) • (q^2 + p^2)`. -/
-theorem darboux2D_poissonW_witness :
-    ∃ χ H : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯,
-      χ ∉ Set.range (algebraMap ℝ _) ∧
-      H ∉ Set.range (algebraMap ℝ _) ∧
-      (gpwb EuclideanSpace.isPoissonBracket_darbouxPoissonBracket χ).IsJacobiBracket ∧
-      wDynamics EuclideanSpace.isPoissonBracket_darbouxPoissonBracket χ H ≠ 0 ∧
-      covariantTimeDeriv EuclideanSpace.isPoissonBracket_darbouxPoissonBracket χ H H = 0 ∧
-      (canonicalCotangentSymplecticForm 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
-        (EuclideanSpace ℝ (Fin 2))).IsSymplectic := by
-  let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-  let q := b.smoothCoord 0
-  let p := b.smoothCoord 1
-  let χ : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯ := q ^ 2 + p
-  let H : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯ :=
-    (1 / 2 : ℝ) • (q ^ 2 + p ^ 2)
-  let hB := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
-  refine ⟨χ, H, ?_, ?_, ?_, ?_, covariantTimeDeriv_self hB χ H,
-    isSymplectic_canonicalCotangentSymplecticForm 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
-      (EuclideanSpace ℝ (Fin 2))⟩
-  · rintro ⟨r, hr⟩
-    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hr
-    have h1 := congrArg (· (b 1)) hr
-    simp only [χ, q, p, ContMDiffMap.coe_add, ContMDiffMap.coe_pow, Pi.add_apply, Pi.pow_apply,
-      Module.Basis.smoothCoord_apply, map_zero, Module.Basis.coord_apply, Module.Basis.repr_self,
-      Finsupp.single_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-      ContMDiffMap.algebraMap_apply, Algebra.algebraMap_self, RingHom.id_apply] at h0 h1
-    linarith
-  · rintro ⟨r, hr⟩
-    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hr
-    have h1 := congrArg (· (b 0)) hr
-    simp only [H, q, p, ContMDiffMap.coe_smul, ContMDiffMap.coe_add, ContMDiffMap.coe_pow,
-      Pi.smul_apply, Pi.add_apply, Pi.pow_apply, smul_eq_mul, Module.Basis.smoothCoord_apply,
-      map_zero, Module.Basis.coord_apply, Module.Basis.repr_self, Finsupp.single_apply,
-      Fin.isValue, ↓reduceIte, Fin.reduceEq, ContMDiffMap.algebraMap_apply,
-      Algebra.algebraMap_self, RingHom.id_apply] at h0 h1
-    linarith
-  · exact gpwb_isJacobiBracket_of_finrank_eq_two finrank_euclideanSpace_fin hB χ
-  · rw [wDynamics_eq_bracket_chi]
-    refine ne_of_apply_ne (b 0) ?_
-    rw [EuclideanSpace.darbouxPoissonBracket_def H χ]
-    have hd0q : TauCeti.lineDerivation ℝ (b 0) (q ^ 2) = 2 * q := by
-      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 0 0, smul_eq_mul]
-      simp [q]
-      ring
-    have hd0p : TauCeti.lineDerivation ℝ (b 0) (p ^ 2) = 0 := by
-      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 0 1, smul_eq_mul]
-      simp [p]
-    have hd1q : TauCeti.lineDerivation ℝ (b 1) (q ^ 2) = 0 := by
-      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 1 0, smul_eq_mul]
-      simp [q]
-    have hd1p : TauCeti.lineDerivation ℝ (b 1) (p ^ 2) = 2 * p := by
-      rw [sq, Derivation.leibniz, b.lineDerivation_smoothCoord 1 1, smul_eq_mul]
-      simp [p]
-      ring
-    have hH0 : TauCeti.lineDerivation ℝ (b 0) H = q := by
-      change TauCeti.lineDerivation ℝ (b 0) ((1 / 2 : ℝ) • (q ^ 2 + p ^ 2)) = q
-      rw [Derivation.map_smul, map_add, hd0q, hd0p, add_zero]
-      ext pt
-      simp only [ContMDiffMap.coe_smul, ContMDiffMap.coe_mul, Pi.smul_apply, Pi.mul_apply,
-        smul_eq_mul]
-      erw [contMDiffMap_ofNat_apply]
-      ring
-    have hH1 : TauCeti.lineDerivation ℝ (b 1) H = p := by
-      change TauCeti.lineDerivation ℝ (b 1) ((1 / 2 : ℝ) • (q ^ 2 + p ^ 2)) = p
-      rw [Derivation.map_smul, map_add, hd1q, hd1p, zero_add]
-      ext pt
-      simp only [ContMDiffMap.coe_smul, ContMDiffMap.coe_mul, Pi.smul_apply, Pi.mul_apply,
-        smul_eq_mul]
-      erw [contMDiffMap_ofNat_apply]
-      ring
-    have hχ0 : TauCeti.lineDerivation ℝ (b 0) χ = 2 * q := by
-      change TauCeti.lineDerivation ℝ (b 0) (q ^ 2 + p) = 2 * q
-      rw [map_add, hd0q, b.lineDerivation_smoothCoord 0 1]
-      simp
-    have hχ1 : TauCeti.lineDerivation ℝ (b 1) χ = 1 := by
-      change TauCeti.lineDerivation ℝ (b 1) (q ^ 2 + p) = 1
-      rw [map_add, hd1q, b.lineDerivation_smoothCoord 1 1]
-      simp
-    change (TauCeti.lineDerivation ℝ (b 0) H * TauCeti.lineDerivation ℝ (b 1) χ -
-      TauCeti.lineDerivation ℝ (b 1) H * TauCeti.lineDerivation ℝ (b 0) χ) (b 0) ≠ (0 : ℝ)
-    rw [hH0, hχ1, hH1, hχ0]
-    simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_mul, ContMDiffMap.coe_one, Pi.sub_apply,
-      Pi.mul_apply, Pi.one_apply, q, p, Module.Basis.smoothCoord_apply, Module.Basis.coord_apply,
-      Module.Basis.repr_self, Finsupp.single_apply, Fin.isValue, ↓reduceIte, Fin.reduceEq]
-    norm_num
-
-/-- On `EuclideanSpace ℝ (Fin 3)` equipped with the non-symplectic linear `𝔰𝔬(3)*` Lie–Poisson
-bracket `EuclideanSpace.so3LiePoissonBracket`, the generalized Poisson-W bracket is an algebraic
-Jacobi bracket for every smooth structural function `χ`. -/
-theorem so3_gpwb_isJacobiBracket
-    (χ : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 3)), EuclideanSpace ℝ (Fin 3); ℝ⟯) :
-    (gpwb EuclideanSpace.isPoissonBracket_so3LiePoissonBracket χ).IsJacobiBracket :=
-  gpwb_isJacobiBracket_of_finrank_le_three (by simp)
-    EuclideanSpace.isPoissonBracket_so3LiePoissonBracket χ
-
-/-- Non-vacuity witness for a non-Abelian 3D Heisenberg frame of smooth derivations on
-`EuclideanSpace ℝ (Fin 3)` with nontrivial curvature, Qsu operator, covariant force curl, and
-reciprocal force equations (Theorem 6). -/
+/-- Supplementary witness for a non-Abelian 3D Heisenberg frame of smooth derivations on
+`EuclideanSpace ℝ (Fin 3)` with nontrivial curvature, Qsu operator, and covariant force curl. -/
 theorem heisenbergFrame_gauge_witness :
     (let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
     let X : Fin 3 → Derivation ℝ
@@ -582,10 +762,8 @@ theorem heisenbergFrame_gauge_witness :
       exact hH1),
     (reciprocalForce_theorem heis3Frame χ heis3StructConst v H hX 0 1).1⟩
 
-/-- Coupled non-vacuity witness for **Theorem 8** (`curvatureOp_covariantTimeOp_coord`,
-`curvatureOp_covariantTimeOp_coord_self`, and `sum_curvatureOp_covariantTimeOp_coord`) on
-`EuclideanSpace ℝ (Fin 3)` equipped with `EuclideanSpace.so3LiePoissonBracket` and the non-Abelian
-3D Heisenberg derivation frame, where both `[D_0, D_1](D_t x_0)` and
+/-- Coupled witness on `EuclideanSpace ℝ (Fin 3)` with `EuclideanSpace.so3LiePoissonBracket`
+and the non-Abelian 3D Heisenberg derivation frame, where both `[D_0, D_1](D_t x_0)` and
 `∑ i, [D_i, D_1](D_t x_i)` are nonzero. -/
 theorem heisenbergFrame_covariantTimeOp_witness :
     (let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
@@ -606,24 +784,17 @@ theorem heisenbergFrame_covariantTimeOp_witness :
   let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
   let χ := b.smoothCoord 0
   obtain ⟨h01, hsum⟩ := heis3Frame_so3_curv_and_sum
-  have hne : -(1 + χ) ≠ 0 := by
+  have hne : 1 + χ ≠ 0 := by
     refine ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 3)) ?_
-    simp only [χ, ContMDiffMap.coe_neg, ContMDiffMap.coe_add, ContMDiffMap.coe_one,
-      ContMDiffMap.coe_zero, Pi.neg_apply, Pi.add_apply, Pi.one_apply, Pi.zero_apply,
-      Module.Basis.smoothCoord_apply, map_zero]
+    simp only [χ, ContMDiffMap.coe_add, ContMDiffMap.coe_one, ContMDiffMap.coe_zero,
+      Pi.add_apply, Pi.one_apply, Pi.zero_apply, Module.Basis.smoothCoord_apply, map_zero]
     norm_num
   refine ⟨?_, ?_⟩
   · exact h01.symm ▸ hne
   · exact hsum.symm ▸ hne
 
-end NonVacuityWitnesses
-
-/-! ### Coupled Counterexamples to Compiled-Source Discrepancies in `arXiv:1711.04629v4` -/
-
-section SourceDiscrepancyCounterexamples
-
-/-- Counterexample on `T*ℝ` showing that `i_{X_f^M} Ω = -(df + f dχ)` is a nonzero 1-form even
-when `f = 1` and `χ(q, p) = q` make the 2-form `-df ∧ dχ` vanish identically. -/
+/-- Supplementary example on `T*ℝ` showing that `i_{X_f^M} Ω = -(df + f dχ)` is a nonzero
+1-form even when `f = 1` and `χ(q, p) = q` make `-df ∧ dχ` vanish identically. -/
 theorem interior_vs_wedge_counterexample :
     (canonicalCotangentSymplecticForm 𝓘(ℝ, ℝ) ℝ).interior
         (nonSymplecticVectorField
@@ -685,40 +856,8 @@ theorem interior_vs_wedge_counterexample :
         (LinearMap.zero_apply _)
     rw [hwedge, neg_zero]
 
-/-- Counterexample on `EuclideanSpace ℝ (Fin 4)` equipped with the standard 4D Darboux Poisson
-bracket showing that the generalized Poisson-W bracket fails the cyclic Jacobi identity and
-is not a Jacobi bracket in dimension 4. -/
-theorem gpwb_jacobi_dim4_counterexample :
-    ∃ (B : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
-        C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
-        C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯)
-      (hB : B.IsPoissonBracket)
-      (χ f g h : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯),
-      gpwb hB χ f (gpwb hB χ g h) + gpwb hB χ g (gpwb hB χ h f) +
-        gpwb hB χ h (gpwb hB χ f g) ≠ 0 ∧
-      ¬ (gpwb hB χ).IsJacobiBracket := by
-  let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
-  let d (i : Fin 4) := TauCeti.lineDerivation ℝ (b i)
-  let B := LinearMap.wedgeBiderivation (d 1) (d 0) + LinearMap.wedgeBiderivation (d 3) (d 2)
-  have hB : B.IsPoissonBracket := isPoissonBracket_sum_wedge b 1 0 3 2
-  let χ := b.smoothCoord 3
-  let f := b.smoothCoord 0
-  let g := b.smoothCoord 1
-  let h := b.smoothCoord 2
-  have hpl : B f g * B χ h + B g h * B χ f + B h f * B χ g = -1 := by
-    simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, d, χ, f, g, h,
-      b.lineDerivation_smoothCoord]
-    norm_num
-  refine ⟨B, hB, χ, f, g, h, ?_, fun hjac ↦ ?_⟩
-  · rw [gpwb_jacobiator_eq, hpl]
-    exact ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 4)) (by simp)
-  · have h0 := (gpwb_isJacobiBracket_iff hB χ).mp hjac f g h
-    rw [hpl] at h0
-    have h00 := congrArg (· (0 : EuclideanSpace ℝ (Fin 4))) h0
-    simp at h00
-
-/-- Counterexample on `EuclideanSpace ℝ (Fin 2)` with `darbouxPoissonBracket` showing the sign
-discrepancy in `[X_f^M, X_g^M] H - [X_f, X_g] H`. -/
+/-- Supplementary example on `EuclideanSpace ℝ (Fin 2)` with `darbouxPoissonBracket` showing
+non-vanishing of `[X_f^M, X_g^M] H - [X_f, X_g] H` against the sign-flipped combination. -/
 theorem hamiltonianBracket_sign_counterexample :
     (let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
     let hB := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
@@ -734,8 +873,8 @@ theorem hamiltonianBracket_sign_counterexample :
         ((TauCeti.LieAlgebroid.tangent 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
           (EuclideanSpace ℝ (Fin 2))).bracket
           (hB.hamiltonianVectorField f) (hB.hamiltonianVectorField g)) H ≠
-      2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g +
-        fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (wDynamics hB χ H) f g) := by
+      2 • (-wDynamics hB χ H) * EuclideanSpace.darbouxPoissonBracket f g +
+        fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (-wDynamics hB χ H) f g) := by
   dsimp only
   let b := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
   let hB := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
@@ -745,24 +884,24 @@ theorem hamiltonianBracket_sign_counterexample :
   let g := b.smoothCoord 1
   intro heq
   have hbr := mlieBracket_nonSymplecticVectorField_apply_hamiltonian hB χ f g H
-  have hrhs : (2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g +
-      fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (wDynamics hB χ H) f g) +
-      (2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g +
-      fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (wDynamics hB χ H) f g) = 0 := by
-    calc _ = (TauCeti.vectorFieldDerivation
+  have hdiff : (2 • (-wDynamics hB χ H) * EuclideanSpace.darbouxPoissonBracket f g +
+      fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (-wDynamics hB χ H) f g) -
+      (2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g -
+      fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (-wDynamics hB χ H) f g) = 0 := by
+    have heq' :
+        TauCeti.vectorFieldDerivation
             ((TauCeti.LieAlgebroid.tangent 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
               (EuclideanSpace ℝ (Fin 2))).bracket
               (nonSymplecticVectorField hB χ f) (nonSymplecticVectorField hB χ g)) H -
           TauCeti.vectorFieldDerivation
             ((TauCeti.LieAlgebroid.tangent 𝓘(ℝ, EuclideanSpace ℝ (Fin 2))
               (EuclideanSpace ℝ (Fin 2))).bracket
-              (hB.hamiltonianVectorField f) (hB.hamiltonianVectorField g)) H) +
-          (2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g +
-            fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (wDynamics hB χ H) f g) := by
-          rw [← heq]
-      _ = 0 := by
-          rw [hbr, nsmul_eq_mul]
-          ring
+              (hB.hamiltonianVectorField f) (hB.hamiltonianVectorField g)) H =
+          2 • wDynamics hB χ H * EuclideanSpace.darbouxPoissonBracket f g -
+            fHatPairing EuclideanSpace.darbouxPoissonBracket χ H (-wDynamics hB χ H) f g := by
+      rw [hbr]
+      ring
+    linear_combination heq.symm.trans heq'
   have hBfg : EuclideanSpace.darbouxPoissonBracket f g = 1 := by
     rw [EuclideanSpace.darbouxPoissonBracket_def f g]
     change TauCeti.lineDerivation ℝ (b 0) (b.smoothCoord 0) *
@@ -772,9 +911,10 @@ theorem hamiltonianBracket_sign_counterexample :
     rw [lineDerivation_smoothCoord_self, lineDerivation_smoothCoord_self,
       lineDerivation_smoothCoord_ne b (by decide), lineDerivation_smoothCoord_ne b (by decide)]
     ring
-  have hw : wDynamics hB χ H = 1 := by
-    rw [wDynamics_eq_bracket_chi]
-    exact hBfg
+  have hw : wDynamics hB χ H = -1 := by
+    rw [wDynamics_eq_bracket_chi, hB.skew χ H, hBfg]
+  have hnegw : -wDynamics hB χ H = 1 := by
+    rw [hw, neg_neg]
   have hfhat : fHatPairing EuclideanSpace.darbouxPoissonBracket χ H 1 f g = χ := by
     rw [fHatPairing_apply, fHatOperator_apply, fHatOperator_apply]
     have hB1g : EuclideanSpace.darbouxPoissonBracket 1 g = 0 := hB.apply_one_left g
@@ -788,17 +928,17 @@ theorem hamiltonianBracket_sign_counterexample :
     have hBχ0 : EuclideanSpace.darbouxPoissonBracket χ 0 = 0 := map_zero _
     rw [hBχg, hB1g, hBHg, hBχ1, hBχf, hB1f, hBHf, hBχ0]
     ring
-  rw [hw, hBfg, hfhat, nsmul_eq_mul] at hrhs
-  have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hrhs
-  simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_mul, ContMDiffMap.coe_one,
-    ContMDiffMap.coe_zero, Pi.add_apply, Pi.mul_apply, Pi.one_apply, Pi.zero_apply,
-    χ, Module.Basis.smoothCoord_apply, map_zero, add_zero] at h0
+  rw [hnegw, hw, hBfg, hfhat, nsmul_eq_mul, nsmul_eq_mul] at hdiff
+  have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hdiff
+  simp only [ContMDiffMap.coe_sub, ContMDiffMap.coe_add, ContMDiffMap.coe_mul,
+    ContMDiffMap.coe_neg, ContMDiffMap.coe_one, ContMDiffMap.coe_zero,
+    Pi.sub_apply, Pi.add_apply, Pi.mul_apply, Pi.neg_apply, Pi.one_apply, Pi.zero_apply,
+    χ, Module.Basis.smoothCoord_apply, map_zero, add_zero, sub_zero] at h0
   erw [contMDiffMap_ofNat_apply] at h0
   norm_num at h0
 
-/-- Counterexample on `EuclideanSpace ℝ (Fin 3)` showing that coordinate partial derivations
-`TauCeti.lineDerivation ℝ (b i)` commute and have zero curvature and Qsu operators, whereas a
-non-Abelian smooth derivation frame has nonzero commutator and curvature. -/
+/-- Supplementary example on `EuclideanSpace ℝ (Fin 3)` showing that coordinate partial
+derivations commute and have zero curvature and Qsu operators, unlike `heis3Frame`. -/
 theorem coord_deriv_abelian_counterexample :
     ((∀ i j : Fin 3,
         ⁅TauCeti.lineDerivation ℝ ((EuclideanSpace.basisFun (Fin 3) ℝ).toBasis i),
@@ -835,9 +975,8 @@ theorem coord_deriv_abelian_counterexample :
     rw [lineDerivation_smoothCoord_self]
     exact ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 3)) (by simp)
 
-/-- Counterexample on `C^∞(ℝ², ℝ)` with `X 0 = ∂_x`, `X 1 = e^x ∂_y` and nonconstant `χ = x`,
-`H = y` witnessing the sign and index conventions `u_{01} = -∑ k, c_{01}^k F_k`,
-`u_{01} ≠ ∑ k, c_{01}^k F_k`, and `F_{01} H ≠ u_{10}` in Corollary 3 and Theorem 6. -/
+/-- Supplementary example on `C^∞(ℝ², ℝ)` with `X 0 = ∂_x`, `X 1 = e^x ∂_y` witnessing
+`u_{01} = -∑ k, c_{01}^k F_k`, `u_{01} ≠ ∑ k, c_{01}^k F_k`, and `F_{01} H ≠ u_{10}`. -/
 theorem reciprocalForce_sign_counterexample :
     ∃ (X : Fin 2 →
         Derivation ℝ
@@ -916,115 +1055,10 @@ theorem reciprocalForce_sign_counterexample :
     simp only [ContMDiffMap.coe_neg, Pi.neg_apply, hexp0] at h0
     norm_num at h0
 
-/-- Coupled counterexamples for **Theorem 7** with `dt = nghsTimeDeriv hB χ H` and
-`w = wDynamics hB χ H`:
-1. On 2D Darboux `(ℝ², darbouxPoissonBracket)` (where the manifold dimension `m = 2` matches the
-   constant `2`), `∑ k, D_k (D_t x_k)` differs from `∇ ⋅ v + (x ⋅ D + 2) w` because the
-   connection-velocity inner product `∑ k, A_k * dt x_k` is nonzero.
-2. On 3D Lie–Poisson `(ℝ³, so3LiePoissonBracket)`, `∑ k, D_k (D_t x_k)` differs from both the
-   printed `∇ ⋅ v + (x ⋅ D + 2) w` and `∇ ⋅ v + A ⋅ v + (x ⋅ D + 2) w` because the dimension trace
-   term is `3 * w` rather than `2 * w` for nonzero `w = B H χ`. -/
-theorem covariantDivergence_dim_and_connection_counterexample :
-    (let b2 := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-    let X2 := fun i : Fin 2 ↦ TauCeti.lineDerivation ℝ (b2 i)
-    let hB2 := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
-    ∃ χ2 H2 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 2)), EuclideanSpace ℝ (Fin 2); ℝ⟯,
-      let dt2 := nghsTimeDeriv hB2 χ2 H2
-      let w2 := wDynamics hB2 χ2 H2
-      ∑ k : Fin 2, covariantDerivOp X2 χ2 k (covariantTimeOp dt2 w2 (b2.smoothCoord k)) ≠
-        (∑ k : Fin 2, X2 k (dt2 (b2.smoothCoord k))) +
-          (∑ k : Fin 2, b2.smoothCoord k * covariantDerivOp X2 χ2 k w2) + 2 * w2) ∧
-    (let b3 := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
-    let X3 := fun i : Fin 3 ↦ TauCeti.lineDerivation ℝ (b3 i)
-    let hB3 := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
-    ∃ χ3 H3 : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 3)), EuclideanSpace ℝ (Fin 3); ℝ⟯,
-      let dt3 := nghsTimeDeriv hB3 χ3 H3
-      let w3 := wDynamics hB3 χ3 H3
-      ∑ k : Fin 3, covariantDerivOp X3 χ3 k (covariantTimeOp dt3 w3 (b3.smoothCoord k)) ≠
-        (∑ k : Fin 3, X3 k (dt3 (b3.smoothCoord k))) +
-          (∑ k : Fin 3, b3.smoothCoord k * covariantDerivOp X3 χ3 k w3) + 2 * w3 ∧
-      ∑ k : Fin 3, covariantDerivOp X3 χ3 k (covariantTimeOp dt3 w3 (b3.smoothCoord k)) ≠
-        (∑ k : Fin 3, X3 k (dt3 (b3.smoothCoord k))) +
-          (∑ k : Fin 3, structuralDeriv X3 χ3 k * dt3 (b3.smoothCoord k)) +
-          (∑ k : Fin 3, b3.smoothCoord k * covariantDerivOp X3 χ3 k w3) + 2 * w3) := by
-  dsimp only
-  refine ⟨?_, ?_⟩
-  · let b2 := (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis
-    let X2 := fun i : Fin 2 ↦ TauCeti.lineDerivation ℝ (b2 i)
-    let hB2 := EuclideanSpace.isPoissonBracket_darbouxPoissonBracket
-    let χ2 := b2.smoothCoord 0
-    let H2 := b2.smoothCoord 1
-    let dt2 := nghsTimeDeriv hB2 χ2 H2
-    let w2 := wDynamics hB2 χ2 H2
-    have hx2 : ∀ l k : Fin 2, X2 l (b2.smoothCoord k) = if l = k then 1 else 0 :=
-      fun l k ↦ by simpa only [eq_comm] using b2.lineDerivation_smoothCoord l k
-    refine ⟨χ2, H2, fun heq ↦ ?_⟩
-    have hsum2 := sum_covariantDerivOp_covariantTimeOp_coord_two X2 χ2 dt2 w2 b2.smoothCoord hx2
-    have hconn0 : (∑ k : Fin 2, structuralDeriv X2 χ2 k * dt2 (b2.smoothCoord k)) = 0 := by
-      linear_combination hsum2.symm.trans heq
-    have hdt20 : dt2 χ2 = -1 := by
-      rw [nghsTimeDeriv_apply, hB2.apply_self, mul_zero, add_zero, hB2.skew H2 χ2,
-        EuclideanSpace.darbouxPoissonBracket_def χ2 H2]
-      change -(TauCeti.lineDerivation ℝ (b2 0) (b2.smoothCoord 0) *
-          TauCeti.lineDerivation ℝ (b2 1) (b2.smoothCoord 1) -
-        TauCeti.lineDerivation ℝ (b2 1) (b2.smoothCoord 0) *
-          TauCeti.lineDerivation ℝ (b2 0) (b2.smoothCoord 1)) = -1
-      rw [lineDerivation_smoothCoord_self, lineDerivation_smoothCoord_self,
-        lineDerivation_smoothCoord_ne b2 (by decide), lineDerivation_smoothCoord_ne b2 (by decide)]
-      ring
-    rw [Fin.sum_univ_two, structuralDeriv_apply, structuralDeriv_apply] at hconn0
-    change X2 0 χ2 * dt2 χ2 + X2 1 χ2 * dt2 H2 = 0 at hconn0
-    rw [hx2 0 0, hx2 1 0, hdt20] at hconn0
-    simp only [↓reduceIte, Fin.isValue, one_ne_zero, one_mul, zero_mul, add_zero] at hconn0
-    have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 2))) hconn0
-    simp at h0
-  · let b3 := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
-    let X3 := fun i : Fin 3 ↦ TauCeti.lineDerivation ℝ (b3 i)
-    let hB3 := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
-    let χ3 := b3.smoothCoord 0
-    let H3 := b3.smoothCoord 1
-    let dt3 := nghsTimeDeriv hB3 χ3 H3
-    let w3 := wDynamics hB3 χ3 H3
-    have hx3 : ∀ l k : Fin 3, X3 l (b3.smoothCoord k) = if l = k then 1 else 0 :=
-      fun l k ↦ by simpa only [eq_comm] using b3.lineDerivation_smoothCoord l k
-    have hw3 : w3 = -b3.smoothCoord 2 := by
-      dsimp only [w3]
-      rw [wDynamics_eq_bracket_chi]
-      exact so3LiePoissonBracket_one_zero
-    have hdt30 : dt3 χ3 = -b3.smoothCoord 2 := by
-      rw [nghsTimeDeriv_apply, so3LiePoissonBracket_one_zero, hB3.apply_self, mul_zero, add_zero]
-    have hsum3 := sum_covariantDerivOp_covariantTimeOp_coord 3 X3 χ3 dt3 w3 b3.smoothCoord hx3
-    rw [Algebra.smul_def, map_natCast, Nat.cast_ofNat] at hsum3
-    have hb32 : b3.smoothCoord 2 (b3 2) = 1 := by
-      rw [b3.smoothCoord_apply, b3.coord_apply, b3.repr_self]
-      simp
-    refine ⟨χ3, H3, fun heq1 ↦ ?_, fun heq2 ↦ ?_⟩
-    · have hdiff1 : (∑ k : Fin 3, structuralDeriv X3 χ3 k * dt3 (b3.smoothCoord k)) + w3 = 0 := by
-        linear_combination hsum3.symm.trans heq1
-      rw [Fin.sum_univ_three, structuralDeriv_apply, structuralDeriv_apply,
-        structuralDeriv_apply] at hdiff1
-      change (X3 0 χ3 * dt3 χ3 + X3 1 χ3 * dt3 H3 + X3 2 χ3 * dt3 (b3.smoothCoord 2)) + w3 = 0
-        at hdiff1
-      rw [hx3 0 0, hx3 1 0, hx3 2 0, hdt30, hw3] at hdiff1
-      simp only [↓reduceIte, Fin.isValue, one_ne_zero, show (2 : Fin 3) ≠ 0 by decide,
-        one_mul, zero_mul, add_zero] at hdiff1
-      have hpt := congrArg (· (b3 2)) hdiff1
-      simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_neg, ContMDiffMap.coe_zero,
-        Pi.add_apply, Pi.neg_apply, Pi.zero_apply, hb32] at hpt
-      norm_num at hpt
-    · have hdiff2 : w3 = 0 := by
-        linear_combination hsum3.symm.trans heq2
-      rw [hw3] at hdiff2
-      have hpt := congrArg (· (b3 2)) hdiff2
-      simp only [ContMDiffMap.coe_neg, ContMDiffMap.coe_zero, Pi.neg_apply, Pi.zero_apply,
-        hb32] at hpt
-      norm_num at hpt
-
-/-- Coupled counterexample for **Corollary 4** on `EuclideanSpace ℝ (Fin 4)`
-equipped with the standard 4D Darboux Poisson bracket `B`, `dt = nghsTimeDeriv hB χ H`,
-`w = wDynamics hB χ H = 1`, and Darboux tensor `W` satisfying
-`dt x_k = ∑ j, W_{kj} F_j`, showing that neither `∑ k j, anticommutatorForceOp X χ H k j (W j k)`
-nor `∑ k, D_k (D_t x_k)` equals `(∑ k, X_k (dt x_k)) + (∑ k, x_k D_k w) + 3 * w`. -/
+/-- Coupled example on `EuclideanSpace ℝ (Fin 4)` equipped with the 4D Darboux Poisson bracket
+`B`, `dt = nghsTimeDeriv hB χ H`, `w = wDynamics hB χ H = -1`, and tensor `W` satisfying
+`dt x_k = ∑ j, W_{kj} F_j`, showing `∑ k j, anticommutatorForceOp X χ H k j (W j k)` and
+`∑ k, D_k (D_t x_k)` differ from `(∑ k, X_k (dt x_k)) + (∑ k, x_k D_k w) + 3 * w`. -/
 theorem anticommutatorForce_divergence_counterexample :
     (let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
     let X := fun i : Fin 4 ↦ TauCeti.lineDerivation ℝ (b i)
@@ -1055,10 +1089,10 @@ theorem anticommutatorForce_divergence_counterexample :
   let w := wDynamics hB χ H
   let W : Fin 4 → Fin 4 → C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ :=
     fun k j ↦
-      if k = 0 ∧ j = 1 then 1
-      else if k = 1 ∧ j = 0 then -1
-      else if k = 2 ∧ j = 3 then 1
-      else if k = 3 ∧ j = 2 then -1
+      if k = 0 ∧ j = 1 then -1
+      else if k = 1 ∧ j = 0 then 1
+      else if k = 2 ∧ j = 3 then -1
+      else if k = 3 ∧ j = 2 then 1
       else 0
   have hx : ∀ l k : Fin 4, X l (b.smoothCoord k) = if l = k then 1 else 0 :=
     fun l k ↦ by simpa only [eq_comm] using b.lineDerivation_smoothCoord l k
@@ -1074,12 +1108,12 @@ theorem anticommutatorForce_divergence_counterexample :
   have hF3 : generalizedForce X χ H 3 = 0 := by
     rw [generalizedForce_def, covariantDerivOp_apply, hx 3 0, hx 3 1]
     simp
-  have hdt0 : dt (b.smoothCoord 0) = -H := by
+  have hdt0 : dt (b.smoothCoord 0) = H := by
     rw [nghsTimeDeriv_apply]
     simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, χ, H, hx]
     simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
     ring
-  have hdt1 : dt (b.smoothCoord 1) = 1 := by
+  have hdt1 : dt (b.smoothCoord 1) = -1 := by
     rw [nghsTimeDeriv_apply]
     simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, χ, H, hx]
     simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
@@ -1094,13 +1128,13 @@ theorem anticommutatorForce_divergence_counterexample :
     simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, χ, H, hx]
     simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
     ring
-  have hw : w = 1 := by
+  have hw : w = -1 := by
     dsimp only [w]
     rw [wDynamics_eq_bracket_chi]
     simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, χ, H, hx]
     simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
     ring
-  have hdiv : (∑ k : Fin 4, X k (dt (b.smoothCoord k))) = -1 := by
+  have hdiv : (∑ k : Fin 4, X k (dt (b.smoothCoord k))) = 1 := by
     rw [Fin.sum_univ_four, hdt0, hdt1, hdt2, hdt3, map_neg, hx 0 0,
       Derivation.map_one_eq_zero (X 1), map_zero, map_zero]
     simp
@@ -1123,7 +1157,7 @@ theorem anticommutatorForce_divergence_counterexample :
     rw [hw]
     exact ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 4)) (by simp)
   refine ⟨B, hB, χ, H, W, hw_ne, hW, fun heq_anti ↦ ?_, fun heq_cov ↦ ?_⟩
-  · have hanti : (∑ k : Fin 4, ∑ j : Fin 4, anticommutatorForceOp X χ H k j (W j k)) = -1 := by
+  · have hanti : (∑ k : Fin 4, ∑ j : Fin 4, anticommutatorForceOp X χ H k j (W j k)) = 1 := by
       simp_rw [Fin.sum_univ_four, anticommutatorForceOp_apply_eq, hF0, hF1, hF2, hF3]
       simp only [W, Fin.isValue, Fin.reduceEq, and_false, false_and, and_self, ↓reduceIte,
         mul_zero, zero_mul, add_zero, zero_add, covariantDerivOp_apply, map_neg, map_zero,
@@ -1133,7 +1167,7 @@ theorem anticommutatorForce_divergence_counterexample :
       ring
     have hrhs0 : (((∑ k : Fin 4, X k (dt (b.smoothCoord k))) +
         (∑ k : Fin 4, b.smoothCoord k * covariantDerivOp X χ k w) + 3 * w)
-          (0 : EuclideanSpace ℝ (Fin 4))) = 2 := by
+          (0 : EuclideanSpace ℝ (Fin 4))) = -2 := by
       rw [hdiv, hw, Fin.sum_univ_four]
       simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_neg, ContMDiffMap.coe_mul,
         ContMDiffMap.coe_one, Pi.add_apply, Pi.neg_apply, Pi.mul_apply, Pi.one_apply,
@@ -1141,7 +1175,7 @@ theorem anticommutatorForce_divergence_counterexample :
       erw [contMDiffMap_ofNat_apply]
       norm_num
     have hlhs0 : ((∑ k : Fin 4, ∑ j : Fin 4, anticommutatorForceOp X χ H k j (W j k))
-        (0 : EuclideanSpace ℝ (Fin 4))) = -1 := by
+        (0 : EuclideanSpace ℝ (Fin 4))) = 1 := by
       rw [hanti]
       simp
     have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 4))) heq_anti
@@ -1156,17 +1190,13 @@ theorem anticommutatorForce_divergence_counterexample :
     simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte, zero_mul, one_mul, zero_add,
       add_zero] at hdiff
     have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 4))) hdiff
-    simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_one, ContMDiffMap.coe_zero,
-      Pi.add_apply, Pi.one_apply, Pi.zero_apply] at h0
+    simp only [ContMDiffMap.coe_add, ContMDiffMap.coe_neg, ContMDiffMap.coe_one,
+      ContMDiffMap.coe_zero, Pi.add_apply, Pi.neg_apply, Pi.one_apply, Pi.zero_apply] at h0
     norm_num at h0
 
-/-- Coupled counterexample for **Theorem 8** and `main.tex` line 349 on
-`EuclideanSpace ℝ (Fin 3)` equipped with `EuclideanSpace.so3LiePoissonBracket`, the non-Abelian 3D
-Heisenberg derivation frame, `dt = nghsTimeDeriv hB χ H`, and `w = wDynamics hB χ H`, showing:
-1. `[D_0, D_1](D_t f) = F_{01}(D_t f)` does not acquire the spurious extra operator term
-   `+ ∑ k, w * c_{01}^k * X_k f` claimed in line 349;
-2. `∑ i, [D_i, D_1](D_t x_i)` does not equal the dual-coordinate-collapsed expression in
-   Theorem 8 (`main.tex` line 333). -/
+/-- Coupled example on `EuclideanSpace ℝ (Fin 3)` with `EuclideanSpace.so3LiePoissonBracket`,
+the non-Abelian 3D Heisenberg frame, `dt = nghsTimeDeriv hB χ H`, and `w = wDynamics hB χ H`,
+showing non-vanishing of the extra operator term and dual-coordinate discrepancy. -/
 theorem curvatureOp_covariantTimeOp_extra_term_counterexample :
     (let b := (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis
     let hB := EuclideanSpace.isPoissonBracket_so3LiePoissonBracket
@@ -1199,10 +1229,10 @@ theorem curvatureOp_covariantTimeOp_extra_term_counterexample :
   let f := b.smoothCoord 2
   let dt := nghsTimeDeriv hB χ H
   let w := wDynamics hB χ H
-  have hw : w = -b.smoothCoord 2 := by
+  have hw : w = b.smoothCoord 2 := by
     dsimp only [w]
     rw [wDynamics_eq_bracket_chi]
-    exact so3LiePoissonBracket_one_zero
+    exact so3LiePoissonBracket_zero_one
   have hb2 : b.smoothCoord 2 (b 2) = 1 := by
     rw [b.smoothCoord_apply, b.coord_apply, b.repr_self]
     simp
@@ -1232,7 +1262,7 @@ theorem curvatureOp_covariantTimeOp_extra_term_counterexample :
         structuralDeriv heis3Frame χ k) at heq_coord
     have hlhs :
         (∑ i : Fin 3, curvatureOp heis3Frame χ i 1 (covariantTimeOp dt w (b.smoothCoord i))) =
-          -(1 + χ) :=
+          1 + χ :=
       heis3Frame_so3_curv_and_sum.2
     have htrace : (∑ i : Fin 3, heis3StructConst i 1 i) = 0 := by
       rw [Fin.sum_univ_three]
@@ -1251,18 +1281,15 @@ theorem curvatureOp_covariantTimeOp_extra_term_counterexample :
       rw [hq0, hq1, hA2, zero_mul, zero_mul, mul_zero, add_zero, add_zero]
     rw [hlhs, htrace, zero_mul, zero_add, hqsu_zero, add_zero] at heq_coord
     have h0 := congrArg (· (0 : EuclideanSpace ℝ (Fin 3))) heq_coord
-    simp only [Fin.sum_univ_three, χ, ContMDiffMap.coe_neg, ContMDiffMap.coe_add,
-      ContMDiffMap.coe_mul, ContMDiffMap.coe_one, Pi.neg_apply, Pi.add_apply, Pi.mul_apply,
-      Pi.one_apply, Module.Basis.smoothCoord_apply, map_zero, zero_mul, add_zero] at h0
+    simp only [Fin.sum_univ_three, χ, ContMDiffMap.coe_add, ContMDiffMap.coe_mul,
+      ContMDiffMap.coe_one, Pi.add_apply, Pi.mul_apply, Pi.one_apply,
+      Module.Basis.smoothCoord_apply, map_zero, zero_mul, add_zero] at h0
     norm_num at h0
 
-/-- Coupled non-Abelian counterexample for **Theorem 9** (`main.tex` lines 351–373, reciprocal
-tensor) on `EuclideanSpace ℝ (Fin 4)` (`T*ℝ²`) equipped with canonical Darboux Poisson bracket
-`B`, non-Abelian configuration derivation frame `X = ![∂_{q_0}, e^{q_0} ∂_{q_1}]`
-(`⁅X_0, X_1⁆ = X_1 ≠ 0`), coupled `dt = nghsTimeDeriv hB χ H` and `w = wDynamics hB χ H ≠ 0`, and
-smooth momentum field `p` satisfying `dt p_r = generalizedForce X χ H r`, showing that
-`f_{01}` equals neither `u_{10} + (X_1 p_0 - X_0 p_1) w + L_{01}(w) + (L_{01} χ) w` (line 353)
-nor `u_{10} + L_{01}(w) + (L_{01} χ) w` (line 372), as `F_{01} H = u_{01} = -u_{10} ≠ u_{10}`. -/
+/-- Coupled non-Abelian example on `EuclideanSpace ℝ (Fin 4)` equipped with canonical Darboux
+Poisson bracket `B`, configuration frame `X = ![∂_{q_0}, e^{q_0} ∂_{q_1}]`,
+`dt = nghsTimeDeriv hB χ H`, `w = wDynamics hB χ H ≠ 0`, and `p` satisfying
+`dt p_r = generalizedForce X χ H r`, showing `f_{01}` differs from the index-flipped formulas. -/
 theorem reciprocalTensor_sign_counterexample :
     ∃ (B : C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
         C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ →ₗ[ℝ]
@@ -1340,12 +1367,12 @@ theorem reciprocalTensor_sign_counterexample :
   let χ := b.smoothCoord 3
   let H := b.smoothCoord 1
   let p : Fin 2 → C^∞⟮𝓘(ℝ, EuclideanSpace ℝ (Fin 4)), EuclideanSpace ℝ (Fin 4); ℝ⟯ :=
-    ![0, -(expQ0 * χ)]
+    ![0, expQ0 * χ]
   let dt := nghsTimeDeriv hB χ H
   let w := wDynamics hB χ H
   have hdcoord : ∀ l k : Fin 4, d l (b.smoothCoord k) = if l = k then 1 else 0 :=
     fun l k ↦ by simpa only [d, eq_comm] using b.lineDerivation_smoothCoord l k
-  have hw : w = 1 := by
+  have hw : w = -1 := by
     dsimp only [w]
     rw [wDynamics_eq_bracket_chi]
     simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, χ, H, hdcoord]
@@ -1358,22 +1385,20 @@ theorem reciprocalTensor_sign_counterexample :
       have hX0 : X 0 = d 0 := rfl
       rw [map_zero, generalizedForce_def, covariantDerivOp_apply, hX0, hdcoord 0 1, hdcoord 0 3]
       simp
-    · change dt (-(expQ0 * χ)) = generalizedForce X χ H 1
+    · change dt (expQ0 * χ) = generalizedForce X χ H 1
       have hX1 : X 1 = expQ0 • d 1 := rfl
-      have hBH : B H (-(expQ0 * χ)) = -expQ0 := by
-        rw [map_neg]
+      have hBH : B (expQ0 * χ) H = -expQ0 := by
         simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, Derivation.leibniz,
           smul_eq_mul, χ, H, hdcoord, hexp_ne 1 (by decide), hexp_ne 2 (by decide),
           hexp_ne 3 (by decide)]
         simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
         ring
-      have hBχ : B χ (-(expQ0 * χ)) = 0 := by
-        rw [map_neg]
+      have hBχ : B χ (expQ0 * χ) = 0 := by
         simp only [B, LinearMap.add_apply, LinearMap.wedgeBiderivation_apply, Derivation.leibniz,
           smul_eq_mul, χ, hdcoord, hexp_ne 1 (by decide), hexp_ne 2 (by decide)]
         simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq]
         ring
-      rw [nghsTimeDeriv_apply, hBH, hBχ, mul_zero, add_zero, generalizedForce_def,
+      rw [nghsTimeDeriv_apply, hBH, hBχ, mul_zero, sub_zero, generalizedForce_def,
         covariantDerivOp_apply, hX1, smul_apply, smul_apply, hdcoord 1 1, hdcoord 1 3]
       simp
   have hexp_at0 : expQ0 (0 : EuclideanSpace ℝ (Fin 4)) = 1 := by
@@ -1393,7 +1418,7 @@ theorem reciprocalTensor_sign_counterexample :
     refine derivation_ne_zero_of_apply_ne H ?_
     change (expQ0 * d 1 H) ≠ 0
     rw [hdcoord 1 1]
-    simp only [ ↓reduceIte, mul_one]
+    simp only [↓reduceIte, mul_one]
     exact ne_of_apply_ne (0 : EuclideanSpace ℝ (Fin 4)) (by simp [hexp_at0])
   have hw_ne : w ≠ 0 := by
     rw [hw]
@@ -1412,9 +1437,9 @@ theorem reciprocalTensor_sign_counterexample :
       linear_combination hrec.symm.trans heq2
     have hcomm0 : ((X 1 (p 0) - X 0 (p 1)) * w) (0 : EuclideanSpace ℝ (Fin 4)) = 0 := by
       have hp0 : X 1 (p 0) = 0 := map_zero (X 1)
-      have hp1 : X 0 (p 1) = -(expQ0 * χ) := by
-        change d 0 (-(expQ0 * χ)) = -(expQ0 * χ)
-        rw [map_neg, Derivation.leibniz, hexp0, hdcoord 0 3, smul_eq_mul, smul_eq_mul]
+      have hp1 : X 0 (p 1) = expQ0 * χ := by
+        change d 0 (expQ0 * χ) = expQ0 * χ
+        rw [Derivation.leibniz, hexp0, hdcoord 0 3, smul_eq_mul, smul_eq_mul]
         simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte]
         ring
       rw [hp0, hp1]
@@ -1425,7 +1450,7 @@ theorem reciprocalTensor_sign_counterexample :
       hexp_at0, hcomm0, add_zero] at h0
     norm_num at h0
 
-end SourceDiscrepancyCounterexamples
+end PreservedWitnessesAndCounterexamples
 
 end Papers.arxiv_1711_04629
 

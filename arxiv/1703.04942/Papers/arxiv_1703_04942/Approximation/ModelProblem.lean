@@ -33,10 +33,10 @@ Completes Section 3.3 (`L1606–L1622`) of Chen–Shen–Wang (`arXiv:1703.04942
   `tendsto_iteratedDeriv_temperedPrimitiveLeft_temperedModelExactSol`,
   `glfCoeff_temperedDerivLeft_temperedModelExactSol_eq`, and
   `glfCoeff_shiftedDerivLeft_eq_of_contDiffOn`.
-* Theorem 3.5 (`\label{ThmAppRight}`, `\label{Thm11}`): `thm_app_right_exact` and
+* Theorem 3.5 (Eq. `(3.36)`): `thm_app_right_exact` and
   `thm_app_right_asymptotic`, proved directly from smooth source data via `thm_app_I_exact_zero`
   and `thm_app_I_asymptotic_zero`.
-* Model benchmark (`L1617–L1620`, Figure `\label{InitialP}`): binomial shifted-derivative rule
+* Model benchmark (`L1617–L1620`, Figure 3.1): binomial shifted-derivative rule
   `shiftedDerivLeft_eq_sum_choose` and verification of `benchmarkModelF x = e^{-x} sin x`
   (`glfCoeff_shiftedDerivLeft_benchmarkModelF`, `benchmarkModel_thm_app_right`).
 
@@ -56,7 +56,7 @@ Completes Section 3.3 (`L1606–L1622`) of Chen–Shen–Wang (`arXiv:1703.04942
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 3.3 (`L1606–L1622`, Theorem `\label{ThmAppRight}`, eq. `\label{Thm11}`):
+* Section 3.3 (`L1606–L1622`, Theorem 3.5, Eq. `(3.36)`):
   `temperedDerivLeft_temperedModelExactSol_add_nat`, `seminormANuLam_temperedModelExactSol`,
   `memANuLam_temperedModelExactSol`, `locallyTemperedSmoothLeft_temperedModelExactSol`,
   `tendsto_iteratedDeriv_temperedPrimitiveLeft_temperedModelExactSol`,
@@ -494,8 +494,8 @@ end ModelRegularityAndBoundary
 
 section Theorem35AndBenchmark
 
-/-- **Theorem 3.5 (Exact Gamma-ratio form, `\label{ThmAppRight}`, `\label{Thm11}`)**: if $u$ and
-$u_N$ solve `\label{problemoriginal}` and `\label{GP-initial}`, and $f \in C^m([0, \infty))$ has
+/-- **Theorem 3.5 (Exact Gamma-ratio form, Eq. (3.36), `final_submitted.tex:1607–1612`)**: if $u$
+and $u_N$ solve Eqs. `(3.30)` and `(3.32)–(3.33)`, and $f \in C^m([0, \infty))$ has
 $(D + \lambda)^k f \in L^2_{\omega^k}(\mathbb{R}^+)$ ($k \le m$), then for all $m \le N + 1$,
 $|u|_{A_{s, \lambda}^m} = \|{}_0\mathrm{D}_x^{m, \lambda} f\|_{\omega^m}$ and
 $\|u - u_N\|_{\omega^{-s}} \le \big(\frac{\Gamma(N + 2 - m)}{(2\lambda)^{s + m}
@@ -546,11 +546,11 @@ theorem thm_app_right_exact {s lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) {m N : �
     (locallyTemperedSmoothLeft_temperedModelExactSol hs lam hf_cd)
     (tendsto_iteratedDeriv_temperedPrimitiveLeft_temperedModelExactSol hs hf_cont)
 
-/-- **Theorem 3.5 (Asymptotic form, `\label{ThmAppRight}`, `\label{Thm11}`)**: for every
+/-- **Theorem 3.5 (Asymptotic form, Eq. (3.36), `final_submitted.tex:1607–1612`)**: for every
 $s, \lambda > 0$, $m \in \mathbb{N}$, and $c > 1$, there exists $N_0 \in \mathbb{N}$ such that
 for all $N \ge N_0$ with $m \le N + 1$ and all $f \in C^m([0, \infty))$ with
 $(D + \lambda)^k f \in L^2_{\omega^k}(\mathbb{R}^+)$ ($k \le m$), any solution `u_N` of
-`\label{GP-initial}` satisfies
+Eqs. `(3.32)–(3.33)` satisfies
 $\|u - u_N\|_{\omega^{-s}} \le c (2\lambda N)^{-(s + m)/2}
 \|{}_0\mathrm{D}_x^{m, \lambda} f\|_{\omega^m}$. -/
 theorem thm_app_right_asymptotic {s lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (m : ℕ)
@@ -607,7 +607,7 @@ theorem shiftedDerivLeft_eq_sum_choose (m : ℕ) (lam : ℝ) {f : ℝ → ℝ} {
   simpa only [smul_eq_mul] using shiftedDerivLeft_eq_sum m lam hf
 
 /-- Smooth benchmark source function $f(x) = e^{-x} \sin x$ from Section 3.3 (`L1617`,
-Figure `\label{InitialP}`). -/
+Figure 3.1). -/
 def benchmarkModelF (x : ℝ) : ℝ := Real.exp (-x) * Real.sin x
 
 /-- Unapplied definitional expansion of `benchmarkModelF`. -/
@@ -769,7 +769,7 @@ theorem glfCoeff_shiftedDerivLeft_benchmarkModelF {lam : ℝ} (hlam : 0 < lam)
     fun j _ ↦ memLp_shiftedDerivLeft_benchmarkModelF hlam j
 
 /-- Application of Theorem 3.5 (`thm_app_right_asymptotic`) to the Section 3.3 benchmark
-$f(x) = e^{-x} \sin x$ (`L1617`, Figure `\label{InitialP}`): the Petrov–Galerkin error converges at
+$f(x) = e^{-x} \sin x$ (`L1617`, Figure 3.1): the Petrov–Galerkin error converges at
 spectral rate $O(N^{-(s + m)/2})$ for every $m \in \mathbb{N}$ and $\lambda > 0$. -/
 theorem benchmarkModel_thm_app_right {s lam : ℝ} (hs : 0 < s) (hlam : 0 < lam) (m : ℕ)
     {c : ℝ} (hc : 1 < c) :

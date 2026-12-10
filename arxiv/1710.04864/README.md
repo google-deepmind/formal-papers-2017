@@ -39,7 +39,6 @@ counterparts to the continuity theorem—are proved in full.
 - `PaperLib/Analysis/HarmonicAnalysis/BoehmianSpace.lean`: abstract Mikusiński Boehmian space
   `HarmonicAnalysis.Boehmian G Δ`, semigroup-action/delta-family typeclasses, canonical embedding,
   $\delta$/$\Delta$-convergence, and functorial lifting `Boehmian.map`.
-- `Papers/arxiv_1710_04864.lean`: root umbrella importing all paper modules below.
 - `Papers/arxiv_1710_04864/LCT.lean`: $\mathrm{SL}(2, \mathbb{R})$ accessors, pointwise LCT
   `lctFun`, regular distributions, chirped convolution $*^A$, New Convolution Theorem (Theorem 1.1),
   and $L^1 *^A L^2 \subseteq L^2$ (Lemma 2.1).
@@ -61,6 +60,48 @@ counterparts to the continuity theorem—are proved in full.
   $L^1$-$\delta$-continuity.
 - `Papers/arxiv_1710_04864/ErrataBasic.lean`, `ErrataDeltaOps.lean`, `ErrataDerivAndMod.lean`,
   `ErrataRefutations.lean`: joint non-vacuity witness, counterexamples, and formal refutations.
+
+## Source Correspondence
+
+Every compiled item of `main.tex` (`arXiv:1710.04864v1`) maps to declarations in
+`namespace Papers.arxiv_1710_04864` (reusing `PaperLib.Analysis.HarmonicAnalysis.BoehmianSpace`
+and `PaperLib.Analysis.LinearCanonicalTransform.OneDim`) as follows:
+
+| Paper Item | Source (`main.tex`) | Lean 4 Declaration(s) | Module |
+| :--- | :--- | :--- | :--- |
+| Eq. (1.1), $A^{-1}$, FRFT/FT | `main.tex:55–61` | `lctFun`, `inv_params`, `frftSL`, `fourierSL`, `lctFun_fourierSL`, `lctFun_frftSL` | `LCT.lean`, `Theorems.lean` |
+| Definition 1.1 | `main.tex:64–65` | `IsRegularDistribution`, `regularDistributionPairing` | `LCT.lean` |
+| Definition 1.2 (Eq. (1.2)) | `main.tex:67–71` | `lctWeight`, `lctConvFun` | `LCT.lean` |
+| Theorem 1.1 (Eq. (1.3)) | `main.tex:72–77` | `lctFun_lctConvFun` | `LCT.lean` |
+| Lemma 2.1 | `main.tex:80–82` | `memLp_lctConvFun_two`, `lctConvLpTwo` | `LCT.lean`, `L12Space.lean` |
+| Lemma 2.2 | `main.tex:83–85` | `L12.commSemigroup`, `L12.nonUnitalCommRing` | `L12Space.lean` |
+| Theorem 2.1 (Plancherel) | `main.tex:86–87` | `plancherel_lct_tendsto`, `coeFn_lct1DLIE_of_l12` | `L12Space.lean` |
+| Definition 2.1 | `main.tex:88–90` | `MeasureTheory.lct1DLIE`, `exists_l12_tendsto_lpTwo` | `L12Space.lean`, `Theorems.lean` |
+| Delta family $\bigtriangledown$ | `main.tex:91–95` | `IsDeltaSeq`, `deltaSeqSet` (repaired; counterexamples in `ErrataBasic.lean`, `ErrataDeltaOps.lean`) | `DeltaSequences.lean` |
+| Example 2.1 | `main.tex:96–103` | `repairedExampleDeltaSeq`, `repairedExampleDeltaSeq_mem_deltaSeqSet` (repaired; counterexamples in `ErrataBasic.lean`) | `DeltaSequences.lean` |
+| Lemma 2.3 | `main.tex:104–106` | `IsDeltaSeq.lctConv` | `DeltaSequences.lean` |
+| Lemma 2.4 | `main.tex:107–109` | `tendsto_lctConv_deltaSeq`, `tendsto_lctConvLpTwo_deltaSeq` | `DeltaSequences.lean` |
+| Boehmian space $\mathcal{B}_{\mathcal{L}^{1,2}}$ | `main.tex:110–111` | `BoehmianL12`, `embedL12` | `BoehmianLCT.lean` |
+| Definition 3.1 ($\Delta$-conv.) | `main.tex:112–114` | `HarmonicAnalysis.Boehmian.IsCapDeltaConvergent` (on `BoehmianL12`) | `BoehmianLCT.lean` |
+| Definition 3.2 ($\delta$-conv.) | `main.tex:115–117` | `HarmonicAnalysis.Boehmian.IsDeltaConvergent` (on `BoehmianL12`) | `BoehmianLCT.lean` |
+| Lemma 3.1 | `main.tex:124–125` | `boehmianCovDeriv_isCapDeltaConvergent`, `boehmianCovDeriv_isDeltaConvergent` (repaired; counterexample `ordinary_deriv_not_boehmianPair`) | `CovariantDeriv.lean` |
+| Range space $\mathcal{B}_{\bigtriangledown}$ | `main.tex:127` | `C0L2`, `C0L2With`, `deltaRangeSeqSet`, `BoehmianRange` | `BoehmianLCT.lean` |
+| Lemma 3.2 | `main.tex:128–129` | `c0MulLpTwo`, `c0MulLpTwo_add_left`, `c0MulLpTwo_smul_left`, `c0MulLpTwo_mul`, `chirpMulLpTwo` | `BoehmianLCT.lean` |
+| Lemma 3.3 | `main.tex:130–131` | `tendsto_c0MulLpTwo` | `BoehmianLCT.lean` |
+| Lemma 3.4 | `main.tex:132–134` | `tendstoUniformlyOn_lctChi_mul_lctFun_deltaSeq` (repaired; counterexample `literal_lemma37_fails`) | `DeltaSequences.lean` |
+| Lemma 3.5 | `main.tex:135–136` | `tendsto_chirpMulLpTwo_deltaRange` (repaired; counterexample `literal_lemma35_fails`) | `BoehmianLCT.lean` |
+| Lemma 3.6 | `main.tex:137–140` | `deltaRangeSeqSet_mul_mem` (repaired; counterexample `literal_lemma36_fails`) | `BoehmianLCT.lean` |
+| Definition 3.3 | `main.tex:141–147` | `lctBoehmian` | `BoehmianLCT.lean` |
+| Lemma 3.7 | `main.tex:148–154` | `tendstoUniformlyOn_lctBoehmianCont` | `BoehmianLCT.lean` |
+| Definition 3.4 | `main.tex:155–159` | `lctBoehmianCont` | `BoehmianLCT.lean` |
+| Theorem 3.1 | `main.tex:160–162` | `lctBoehmian_consistency`, `lctBoehmian_embed`, `lctBoehmianCont_embed` (on embedded `L12`) | `Theorems.lean`, `BoehmianLCT.lean` |
+| Theorem 3.2 | `main.tex:163–165` | `lctBoehmian_injective`, `lctBoehmianCont_injective`; surjectivity disproved in `lctBoehmian_not_surjective` | `BoehmianLCT.lean`, `Theorems.lean`, `ErrataRefutations.lean` |
+| Theorem 3.3(a) | `main.tex:169` | `lctBoehmian`, `lctBoehmianContLinear`, `lctBoehmianCont_add`, `lctBoehmianCont_smul` | `BoehmianLCT.lean`, `Theorems.lean` |
+| Theorem 3.3(b) | `main.tex:170` | `lctBoehmian_mod`, `lctBoehmianCont_mod` (repaired; counterexamples `literal_thm3b_fails`, `literal_thm3b_boehmian_fails`) | `Theorems.lean` |
+| Theorem 3.3(c) | `main.tex:171` | `lctBoehmian_shift`, `lctBoehmianCont_shift` | `Theorems.lean` |
+| Theorem 3.3(d) | `main.tex:172` | `lctBoehmianCont_covDeriv`, `lctBoehmianCont_covDeriv_two`, `lctFun_iteratedDeriv_two_schwartz` (repaired; counterexample `literal_thm3d_fails`) | `CovariantDeriv.lean` |
+| Theorem 3.4 | `main.tex:175–177` | `lctBoehmianC0L2`, `lctBoehmianCont_mul` (repaired; counterexample `literal_thm4_fails`) | `Theorems.lean` |
+| Theorem 3.5 | `main.tex:178–181` | Disproved as stated in `lctBoehmianCont_not_continuous_of_isDeltaConvergent`; positive counterparts `lctBoehmian_isDeltaConvergent`, `lctBoehmian_isCapDeltaConvergent`, `tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent` | `ErrataRefutations.lean`, `Theorems.lean` |
 
 ## Formalization Notes
 
@@ -91,7 +132,7 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
 
 2. **Failure of continuity under $\delta$-convergence to uniform convergence on compact sets**
    (`Theorem 3.5`, `main.tex:178–181`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: The paper claims that $\delta\text{-}\lim F_n = F$ in $\mathcal{B}_{\mathcal{L}^{1,2}}$ (defined on `main.tex:115–117` using the $L^2(\mathbb{R})$ norm $\|(F_n - F) *^A \delta_k\|_2 \to 0$) implies $\mathcal{L}_A(F_n) \to \mathcal{L}_A(F)$ uniformly on compact subsets of $\mathbb{R}$. For $f_n(t) = e^{-i\frac{a}{2b}t^2}(n+1)^{-2}\phi(t/(n+1)^3)$ with $\phi \in C_c^\infty(\mathbb{R})$ satisfying $\int \phi = 1$, the embedded Boehmians $F_n = \mathrm{embed}(f_n)$ satisfy $\|f_n\|_{L^2} \lesssim (n+1)^{-1/2} \to 0$ (hence $\delta\text{-}\lim F_n = 0$), whereas $|\mathcal{L}_A^{\mathrm{cont}}[F_n](0)| = |\sqrt{1/(2\pi i b)}|(n+1) \to \infty$ and `lctBoehmianCont A hb (F n)` fails to converge uniformly on $[-1, 1]$. (The proof sketch on `main.tex:181` also treats complex-valued $\mathcal{L}_A(\delta_m)$ as positive real functions and conflates pointwise multiplication with $*^A$ and $L^2$ convergence with uniform convergence.)
+   - **Discrepancy**: The paper claims that $\delta\text{-}\lim F_n = F$ in $\mathcal{B}_{\mathcal{L}^{1,2}}$ (defined on `main.tex:115–117` using the $L^2(\mathbb{R})$ norm $\|(F_n - F) *^A \delta_k\|_2 \to 0$) implies $\mathcal{L}_A(F_n) \to \mathcal{L}_A(F)$ uniformly on compact subsets of $\mathbb{R}$. For $f_n(t) = e^{-i\frac{a}{2b}t^2}(n+1)^{-2}\phi(t/(n+1)^3)$ with $\phi \in C_c^\infty(\mathbb{R})$ satisfying $\int \phi = 1$, the embedded Boehmians $F_n = \mathrm{embed}(f_n)$ satisfy $\|f_n\|_{L^2} \lesssim (n+1)^{-1/2} \to 0$ (hence $\delta\text{-}\lim F_n = 0$), whereas $|\mathcal{L}_A^{\mathrm{cont}}(F_n)(0)| = |\sqrt{1/(2\pi i b)}|(n+1) \to \infty$ and `lctBoehmianCont A hb (F n)` fails to converge uniformly on $[-1, 1]$. (The proof sketch on `main.tex:181` also treats complex-valued $\mathcal{L}_A(\delta_m)$ as positive real functions and conflates pointwise multiplication with $*^A$ and $L^2$ convergence with uniform convergence.)
    - **Disproof**: `Papers.arxiv_1710_04864.lctBoehmianCont_not_continuous_of_isDeltaConvergent`
      (`Papers/arxiv_1710_04864/ErrataRefutations.lean`).
    - **Sound counterparts**: In the range Boehmian space $\mathcal{B}_{\bigtriangledown}$, `lctBoehmian` preserves both $\delta$-convergence (`lctBoehmian_isDeltaConvergent`) and $\Delta$-convergence (`lctBoehmian_isCapDeltaConvergent`). Furthermore, replacing $L^2$-$\delta$-convergence by $L^1$-$\delta$-convergence (`IsL1DeltaConvergent`) yields uniform convergence of `lctBoehmianCont` on every compact subset of $\mathbb{R}$ (`tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent`), proved in `Papers/arxiv_1710_04864/Theorems.lean`.
@@ -101,7 +142,7 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
 
 1. **LCT does not map $\mathcal{L}^{1,2}(\mathbb{R})$ into $\mathcal{L}^{1,2}(\mathbb{R})$**
    (`main.tex:66`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: Line 66 asserts that $f \in \mathcal{L}^{1,2}(\mathbb{R})$ implies $\mathcal{L}_A(f), \mathcal{L}_{A^{-1}}(f) \in \mathcal{L}^{1,2}(\mathbb{R})$. While $\mathcal{L}_A(f) \in L^2(\mathbb{R}) \cap C_0(\mathbb{R})$, $L^1$-integrability fails in general (for instance $f(t) = e^{-i\frac{a}{2b}t^2}e^{-t}\mathbf{1}_{[0,\infty)}(t)$ has $\mathcal{L}_A[f](u) \propto (1 + iu/b)^{-1} \notin L^1(\mathbb{R})$).
+   - **Discrepancy**: Line 66 asserts that $f \in \mathcal{L}^{1,2}(\mathbb{R})$ implies $\mathcal{L}_A(f), \mathcal{L}_{A^{-1}}(f) \in \mathcal{L}^{1,2}(\mathbb{R})$. While $\mathcal{L}_A(f) \in L^2(\mathbb{R}) \cap C_0(\mathbb{R})$, $L^1$-integrability fails in general (for instance $f(t) = e^{-i\frac{a}{2b}t^2}e^{-t}\mathbf{1}_{[0,\infty)}(t)$ has $\mathcal{L}_A(f)(u) \propto (1 + iu/b)^{-1} \notin L^1(\mathbb{R})$).
    - **Counterexample**: `Papers.arxiv_1710_04864.lctFun_not_integrable_of_l12`
      (`Papers/arxiv_1710_04864/ErrataBasic.lean`).
    - **Resolution**: Range objects use the sound carrier $C_0(\mathbb{R}) \cap L^2(\mathbb{R})$ (`C0L2` and `lctC0L2` in `BoehmianLCT.lean`), which suffices for the construction of $\mathcal{B}_{\bigtriangledown}$ and `lctBoehmian`.
@@ -118,11 +159,10 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
 
 3. **Example delta sequence formula**
    (`Example 2.1`, `main.tex:96–103`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: The first branch literally omits the $n^2$ factor ($e^{-i\frac{a}{2b}t^2}t$ instead of $e^{-i\frac{a}{2b}t^2}n^2 t$ on $[0, 1/n]$) and starts at $n \in \mathbb{N}$ without avoiding $n = 0$. Consequently, the literal formula is discontinuous at $t = 1/n$ for every $n \ge 2$ and fails $\int e^{i\frac{a}{2b}t^2}\delta_n(t)\,dt = 1$ for every $n \neq 1$.
+   - **Discrepancy**: For $b \neq 0$ and $n \ge 1$, the first branch literally omits the $n^2$ factor ($e^{-i\frac{a}{2b}t^2}t$ instead of $e^{-i\frac{a}{2b}t^2}n^2 t$ on $[0, 1/n]$). Consequently, for every $n \ge 2$, the literal formula is discontinuous at $t = 1/n$ and has chirped integral $\frac{1}{2n^2} + \frac{1}{2} \neq 1$.
    - **Counterexamples**: `literalExampleFun_discontinuous`, `literalExampleFun_chirped_integral_eq`,
-     `literalExampleFun_chirped_integral_zero`, `literalExampleFun_chirped_integral_ne_one`
-     (`ErrataBasic.lean`).
-   - **Repair**: `repairedExampleDeltaSeq` (`DeltaSequences.lean`) replaces $n$ by $n+1$ and uses slope $(n+1)^2$ on both $[0, 1/(n+1)]$ and $[1/(n+1), 2/(n+1)]$, verified in `repairedExampleDeltaSeq_mem_deltaSeqSet`.
+     `literalExampleFun_chirped_integral_ne_one` (`ErrataBasic.lean`).
+   - **Repair**: `repairedExampleDeltaSeq` (`DeltaSequences.lean`) indexes over Lean's $0$-based `ℕ` via $n \mapsto n + 1$ and uses slope $(n+1)^2$ on both $[0, 1/(n+1)]$ and $[1/(n+1), 2/(n+1)]$, verified in `repairedExampleDeltaSeq_mem_deltaSeqSet`.
 
 4. **Boehmian derivatives and $\Delta$-convergence preservation**
    (`main.tex:118–125`, `Lemma 3.1`, `main.tex:124–125`, `arXiv:1710.04864v1`)
@@ -142,15 +182,15 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
 
 6. **Sign error in modulation formula (`Theorem 3.3(b)`)**
    (`main.tex:170`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: Line 170 writes $e^{\frac{-idk(2u-bk)}{2}}\mathcal{L}_A[F](u-bk)$ instead of $e^{\frac{+idk(2u-bk)}{2}}\mathcal{L}_A[F](u-bk)$. Additionally, defining modulation on Boehmians requires multiplying the denominator delta sequence by $e^{ikt}$ with tail re-indexing and scalar normalization so its chirped integral stays $1$.
+   - **Discrepancy**: Line 170 writes $e^{\frac{-idk(2u-bk)}{2}}\mathcal{L}_A(F)(u-bk)$ instead of $e^{\frac{+idk(2u-bk)}{2}}\mathcal{L}_A(F)(u-bk)$. Additionally, defining modulation on Boehmians requires multiplying the denominator delta sequence by $e^{ikt}$ with tail re-indexing and scalar normalization so its chirped integral stays $1$.
    - **Counterexamples**: `literal_thm3b_fails`, `literal_thm3b_boehmian_fails` (`ErrataDerivAndMod.lean`).
    - **Repair**: `lctFun_expMulFun`, `lctMod`, `lctBoehmian_mod`, `lctBoehmianCont_mod` (`Theorems.lean`).
 
 7. **Second-derivative LCT identity (`Theorem 3.3(d)`)**
    (`main.tex:172`, `arXiv:1710.04864v1`)
-   - **Discrepancy**: Line 172 asserts $\mathcal{L}_A[F^{(2)}](u) = [(iu/b)^2 + ia/b]\mathcal{L}_A[F(t)](u)$. For $a \neq 0, b \neq 0$, ordinary second derivatives of smooth functions satisfy a different formula containing extra $t\varphi(t)$ and $t^2\varphi(t)$ terms (`lctFun_iteratedDeriv_two_schwartz`), so the literal constant $+ia/b$ shift fails even on Gaussian chirp test functions.
+   - **Discrepancy**: Line 172 asserts $\mathcal{L}_A(F^{(2)})(u) = [(iu/b)^2 + ia/b]\mathcal{L}_A(F(t))(u)$. For $a \neq 0, b \neq 0$, ordinary second derivatives of smooth functions satisfy a different formula containing extra $t\varphi(t)$ and $t^2\varphi(t)$ terms (`lctFun_iteratedDeriv_two_schwartz`), so the literal constant $+ia/b$ shift fails even on Gaussian chirp test functions.
    - **Counterexample**: `Papers.arxiv_1710_04864.literal_thm3d_fails` (`ErrataDerivAndMod.lean`).
-   - **Repair**: Using the chirp-covariant derivative $\mathcal{D}_A$, the Boehmian operational identity holds cleanly without the $+ia/b$ term: $\mathcal{L}_A^{\mathrm{cont}}[\mathcal{D}_A^2 F](u) = (iu/b)^2 \mathcal{L}_A^{\mathrm{cont}}[F](u)$ (`lctBoehmianCont_covDeriv`, `lctBoehmianCont_covDeriv_two` in `CovariantDeriv.lean`), paired with exact Schwartz ordinary-derivative identities (`lctFun_deriv_schwartz`, `lctFun_iteratedDeriv_two_schwartz`).
+   - **Repair**: Using the chirp-covariant derivative $\mathcal{D}_A$, the Boehmian operational identity holds cleanly without the $+ia/b$ term: $\mathcal{L}_A^{\mathrm{cont}}(\mathcal{D}_A^2 F)(u) = (iu/b)^2 \mathcal{L}_A^{\mathrm{cont}}(F)(u)$ (`lctBoehmianCont_covDeriv`, `lctBoehmianCont_covDeriv_two` in `CovariantDeriv.lean`), paired with exact Schwartz ordinary-derivative identities (`lctFun_deriv_schwartz`, `lctFun_iteratedDeriv_two_schwartz`).
 
 ### Minor Notation and Typographical Notes
 
@@ -160,3 +200,4 @@ are formalized with zero `sorry`s strictly under standard Lean axioms (`propext`
 - **Range Boehmian space notation (`main.tex:127`)**: Describes $\bigtriangledown_0$ as "the space of complex valued functions" and writes numerators $\mathcal{L}_A(f_n)$ with $\{f_n\} \in \mathcal{L}^{1,2}(\mathbb{R})$; as defined by the ambient quadruple $(\mathcal{L}^2(\mathbb{R}), C_0(\mathbb{R}) \cap \mathcal{L}^2(\mathbb{R}), \odot_A, \bigtriangledown_0)$, numerators of general elements in $\mathcal{B}_{\bigtriangledown}$ lie in $L^2(\mathbb{R})$.
 - **Lemma 3.2 typos (`main.tex:128`)**: Part (ii) prints $f\cdot\varphi + f\cdot\varphi$ (intended $f\cdot\varphi + g\cdot\varphi$) and part (iii) prints $\alpha(f\cdot\varphi)$ (intended $\lambda(f\cdot\varphi)$); formalized cleanly in `c0MulLpTwo_add_left`, `c0MulLpTwo_smul_left`, and `chirpMulLpTwo_*`.
 - **Shift compatibility (`main.tex:171`, `Theorem 3.3(c)`)**: The target identity holds as printed, while defining the shift operator on $\mathcal{B}_{\mathcal{L}^{1,2}}$ requires shifting the numerator by $\tau$ alongside modulating, tail-shifting, and normalizing the denominator delta sequence (`lctShift`, `lctBoehmian_shift`, `lctBoehmianCont_shift`).
+- **Theorem 3.1 domain scope (`main.tex:111, 160–162`)**: Theorem 3.1 states that $\mathcal{L}_A : \mathcal{B}_{\mathcal{L}^{1,2}} \to \mathcal{B}_{\bigtriangledown}$ is consistent with $\mathcal{L}_A : \mathcal{L}^2(\mathbb{R}) \to \mathcal{L}^2(\mathbb{R})$. Because `main.tex:111` only defines the canonical embedding into $\mathcal{B}_{\mathcal{L}^{1,2}}$ on $\mathcal{L}^{1,2}(\mathbb{R})$—and general functions in $L^2(\mathbb{R}) \setminus L^1(\mathbb{R})$ neither embed into $\mathcal{B}_{\mathcal{L}^{1,2}}$ nor lie in the image of `lctBoehmian` (`lctBoehmian_not_surjective`)—`lctBoehmian_consistency` (`Theorems.lean`) formalizes consistency on the canonical embedded domain $\mathcal{L}^{1,2}(\mathbb{R}) \subseteq \mathcal{L}^2(\mathbb{R})$.

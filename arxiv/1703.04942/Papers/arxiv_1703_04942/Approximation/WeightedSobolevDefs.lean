@@ -41,10 +41,10 @@ integration-by-parts helpers for Section 3.2 (`L1321–L1513`) of Chen–Shen–
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
 * Section 3.2.1 (`L1322–L1460`):
-  - `\label{Soblev Sp1}` (`L1343–L1350`): `MemANuLam`, `seminormANuLam`, `normANuLam`.
-  - `\label{stirlingfor}` (`L1439–L1443`): `stirling_robbins_formula`.
+  - Eqs. `(3.17)–(3.18)` (`L1343–L1350`): `MemANuLam`, `seminormANuLam`, `normANuLam`.
+  - Eq. `(3.23)` (`L1439–L1443`): `stirling_robbins_formula`.
 * Section 3.2.2 (`L1461–L1513`):
-  - `\label{Soblev Sp2}` (`L1463–L1469`): `MemBNuLam`, `seminormBNuLam`, `normBNuLam`.
+  - Eqs. `(3.26)–(3.27)` (`L1463–L1469`): `MemBNuLam`, `seminormBNuLam`, `normBNuLam`.
 
 ## Formalization notes
 

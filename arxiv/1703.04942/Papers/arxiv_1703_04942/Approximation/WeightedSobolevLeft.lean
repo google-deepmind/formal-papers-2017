@@ -20,8 +20,8 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Left-Sided Generalized Laguerre Approximation Theorems (`arXiv:1703.04942`, §3.2.1)
 
-Formalizes the repaired left-sided approximation theorems (`\label{ThmAppI}`, eqs. `\label{Thm31}`–
-`\label{Thm32}`, Section 3.2.1 `L1322–L1460`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
+Formalizes the repaired left-sided approximation theorems (Theorem 3.3, Eqs. `(3.21)–(3.22)`,
+Section 3.2.1 `L1322–L1460`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
 
 * Automatic origin-vanishing of `temperedPrimitiveLeft ν lam u` for $0 < \nu < 1$
   (`tendsto_temperedPrimitiveLeft_of_lt_one`).
@@ -39,7 +39,7 @@ Formalizes the repaired left-sided approximation theorems (`\label{ThmAppI}`, eq
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 3.2.1 (`L1392–L1460`, Theorem `\label{ThmAppI}`, `\label{Thm31}`, `\label{Thm32}`):
+* Section 3.2.1 (`L1392–L1460`, Theorem 3.3, Eqs. `(3.21)–(3.22)`):
   `thm_app_I_exact_zero`, `thm_app_I_exact_deriv`, `thm_app_I_asymptotic_zero`,
   `thm_app_I_asymptotic_deriv`.
 
@@ -601,7 +601,8 @@ private lemma thm_app_I_tail_sq_le {ν lam : ℝ} (hlam : 0 < lam) {m N : ℕ} (
       (laguerreNormConst_pos (by linarith [Nat.cast_nonneg (α := ℝ) m]) hlam j).le
   have h1 := hasSum_le hle htail (htail_rhs.mul_left R); nlinarith
 
-/-- **Repaired Left-Sided GLF Approximation Theorem — Exact $L^2_{\omega^{-\nu}}$ Estimate**:
+/-- **Theorem 3.3 (Repaired Left-Sided GLF Approximation Theorem — Exact $L^2_{\omega^{-\nu}}$
+Estimate, Eq. (3.21), `final_submitted.tex:1392–1403`)**:
 for $\lambda, \nu > 0$, $m \le N + 1$, and any `u ∈ MemANuLam ν lam m u` satisfying
 `LocallyTemperedSmoothLeft ν lam m u` and origin-vanishing of `iteratedDeriv r
 (temperedPrimitiveLeft ν lam u)` ($r < \lfloor \nu \rfloor_+ + 1$),
@@ -652,7 +653,8 @@ theorem thm_app_I_exact_zero {ν lam : ℝ} (hν : 0 < ν) (hlam : 0 < lam) {m N
   refine (Real.le_sqrt_of_sq_le hsq).trans_eq ?_
   rw [Real.sqrt_mul hR_nn, seminormANuLam_apply, Real.sqrt_sq (weightedL2Norm_nonneg _ _)]
 
-/-- **Left-Sided GLF Approximation Theorem — Unguarded $0 < \nu < 1$ Specialization**:
+/-- **Theorem 3.3 (Left-Sided GLF Approximation Theorem — Unguarded $0 < \nu < 1$ Specialization,
+Eq. (3.21), `final_submitted.tex:1392–1403`)**:
 when $0 < \nu < 1$, `MemANuLam ν lam m u` and `LocallyTemperedSmoothLeft ν lam m u` alone imply
 the exact $L^2_{\omega^{-\nu}}$ estimate without any boundary vanishing assumption. -/
 theorem thm_app_I_exact_zero_of_lt_one {ν lam : ℝ} (hν0 : 0 < ν) (hν1 : ν < 1) (hlam : 0 < lam)
@@ -756,7 +758,8 @@ private lemma glfOrthogonalProj_left_deriv_eq {ν lam : ℝ} (hν : 0 < ν) (hla
     rw [glfCoeff_real_eq_inner, glfCoeff_real_eq_inner, div_left_inj₀ hγ.ne'] at heq_c
     rw [inner_sub_left, heq_c, sub_self]
 
-/-- **Repaired Left-Sided GLF Approximation Theorem — Exact Derivative Estimate**:
+/-- **Theorem 3.3 (Repaired Left-Sided GLF Approximation Theorem — Exact Derivative Estimate,
+Eq. (3.22), `final_submitted.tex:1392–1403`)**:
 for $\lambda, \nu > 0$, $k \le m \le N + 1$, and `u ∈ MemANuLam ν lam m u` satisfying
 `LocallyTemperedSmoothLeft ν lam m u` and origin-vanishing of `iteratedDeriv r
 (temperedPrimitiveLeft ν lam u)` ($r < \lfloor \nu \rfloor_+ + 1$),
@@ -860,7 +863,8 @@ theorem thm_app_I_exact_deriv {ν lam : ℝ} (hν : 0 < ν) (hlam : 0 < lam) {k 
     refine (Real.le_sqrt_of_sq_le hsq).trans_eq ?_
     rw [Real.sqrt_mul hR_nn, seminormANuLam_apply, Real.sqrt_sq (weightedL2Norm_nonneg _ _)]
 
-/-- **Repaired Left-Sided GLF Approximation Theorem — Asymptotic $L^2_{\omega^{-\nu}}$ Estimate**:
+/-- **Theorem 3.3 (Repaired Left-Sided GLF Approximation Theorem — Asymptotic $L^2_{\omega^{-\nu}}$
+Estimate, Eq. (3.21), `final_submitted.tex:1392–1403`)**:
 for every $\lambda, \nu > 0$, $m \in \mathbb{N}$, and $c > 1$, there exists $N_0 \in \mathbb{N}$
 such that for all $N \ge \max(N_0, 1)$ with $m \le N + 1$ and any `u ∈ MemANuLam ν lam m u`
 satisfying `LocallyTemperedSmoothLeft ν lam m u` and origin-vanishing of `iteratedDeriv r
@@ -910,7 +914,8 @@ theorem thm_app_I_asymptotic_zero_of_lt_one {ν lam : ℝ} (hν0 : 0 < ν) (hν1
   exact ⟨N₀, fun N hN hmN {u} hu hsmooth ↦ hN₀ N hN hmN hu hsmooth
     (tendsto_temperedPrimitiveLeft_of_lt_one hν0 hν1 hlam hu hsmooth)⟩
 
-/-- **Repaired Left-Sided GLF Approximation Theorem — Asymptotic Derivative Estimate**:
+/-- **Theorem 3.3 (Repaired Left-Sided GLF Approximation Theorem — Asymptotic Derivative Estimate,
+Eq. (3.22), `final_submitted.tex:1392–1403`)**:
 for every $\lambda, \nu > 0$, $k \le m$, and $c > 1$, there exists $N_0 \in \mathbb{N}$ such that
 for all $N \ge N_0$ with $m \le N + 1$ and any `u ∈ MemANuLam ν lam m u` satisfying
 `LocallyTemperedSmoothLeft ν lam m u` and origin-vanishing of `iteratedDeriv r

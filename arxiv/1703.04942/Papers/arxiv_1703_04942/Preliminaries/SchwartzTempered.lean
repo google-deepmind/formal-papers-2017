@@ -42,12 +42,13 @@ coincidences for whole-line tempered fractional integrals and derivatives from S
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Proposition `\label{newcoms}` (`L385–L444`): `temperedDerivLeftInfLp_schwartz_eq_integral_diff`,
+* Proposition 2.1 (Eqs. `(2.24)–(2.25)`, `L385–L444`):
+  `temperedDerivLeftInfLp_schwartz_eq_integral_diff`,
   `coeFn_temperedDerivLeftInfLp_schwartz_eq_weyl`,
   `coeFn_temperedDerivRightInfLp_schwartz_eq_weyl`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +69,7 @@ def temperedDiffRightCLM (lam : ℝ) : 𝓢(ℝ, ℂ) →L[ℂ] 𝓢(ℝ, ℂ) :
 
 @[simp]
 lemma temperedDiffLeftCLM_apply (lam : ℝ) (g : 𝓢(ℝ, ℂ)) (x : ℝ) :
-    temperedDiffLeftCLM lam g x = deriv g x + (lam : ℂ) * g x := rfl
+    temperedDiffLeftCLM lam g x = deriv g x + (lam : ℂ) * g x := by rfl
 
 @[simp]
 lemma temperedDiffRightCLM_apply (lam : ℝ) (g : 𝓢(ℝ, ℂ)) (x : ℝ) :
@@ -512,8 +513,9 @@ theorem temperedDerivRightInfLp_schwartz_eq_integral_diff {k : ℕ} {μ lam : �
     ← Complex.cpow_add _ _ hz,
     show -(((k : ℝ) - μ : ℝ) : ℂ) + (k : ℂ) = (μ : ℂ) by push_cast; ring]
 
-/-- Pointwise Weyl/Riemann–Liouville coincidence for left-sided tempered fractional derivatives on
-`𝓢(ℝ, ℂ)` when $\mu < k$ and $\lambda > 0$ (Proposition 2.1, Eq. (2.24)):
+/-- **Proposition 2.1 (Eq. (2.24), `final_submitted.tex:385–399`)**: pointwise Weyl /
+Riemann–Liouville coincidence for left-sided tempered fractional derivatives on `𝓢(ℝ, ℂ)` when
+$\mu < k$ and $\lambda > 0$:
 $({}_{-\infty}\mathrm{D}_x^{\mu, \lambda} g)(x) =
 e^{-\lambda x} \frac{d^k}{dx^k} \left[
 ({}_{-\infty}\mathrm{I}_x^{k - \mu} (e^{\lambda \cdot} g))(x)\right]$ a.e. -/
@@ -548,8 +550,9 @@ theorem coeFn_temperedDerivLeftInfLp_schwartz_eq_weyl {k : ℕ} {μ lam : ℝ}
       fun z : ℝ ↦ Complex.exp ((lam : ℂ) * (z : ℂ)) * g z from funext fun z ↦ by
         rw [Complex.real_smul, Complex.ofReal_exp, Complex.ofReal_mul]]
 
-/-- Pointwise Weyl/Riemann–Liouville coincidence for right-sided tempered fractional derivatives on
-`𝓢(ℝ, ℂ)` when $\mu < k$ and $\lambda > 0$ (Proposition 2.1, Eq. (2.24)):
+/-- **Proposition 2.1 (Eq. (2.24), `final_submitted.tex:385–399`)**: pointwise Weyl /
+Riemann–Liouville coincidence for right-sided tempered fractional derivatives on `𝓢(ℝ, ℂ)` when
+$\mu < k$ and $\lambda > 0$:
 $({}_x\mathrm{D}_\infty^{\mu, \lambda} g)(x) =
 (-1)^k e^{\lambda x} \frac{d^k}{dx^k} \left[
 ({}_x\mathrm{I}_\infty^{k - \mu} (e^{-\lambda \cdot} g))(x)\right]$ a.e. -/

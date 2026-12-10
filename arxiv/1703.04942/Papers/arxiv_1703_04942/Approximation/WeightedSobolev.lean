@@ -22,20 +22,20 @@ public import Papers.arxiv_1703_04942.Approximation.WeightedSobolevRight
 Re-exports the four formalization modules covering Section 3.2 (`L1321–L1513`) of Chen–Shen–Wang
 (`arXiv:1703.04942v1`):
 
-* `WeightedSobolevDefs`: Robbins–Stirling formula (`\label{stirlingfor}`), Gamma-ratio bounds,
-  weighted Sobolev spaces $A_{\nu,\lambda}^m(\mathbb{R}^+)$ (`\label{Soblev Sp1}`) and
-  $B_{\nu,\lambda}^r(\mathbb{R}^+)$ (`\label{Soblev Sp2}`), GLF projections `glfProjNegFun` /
+* `WeightedSobolevDefs`: Robbins–Stirling formula (Eq. `(3.23)`), Gamma-ratio bounds,
+  weighted Sobolev spaces $A_{\nu,\lambda}^m(\mathbb{R}^+)$ (Eqs. `(3.17)–(3.18)`) and
+  $B_{\nu,\lambda}^r(\mathbb{R}^+)$ (Eqs. `(3.26)–(3.27)`), GLF projections `glfProjNegFun` /
   `glfProjPosFun`, and local-smoothness predicates `LocallyTemperedSmoothLeft` /
   `LocallyTemperedSmoothRight`.
 * `WeightedSobolevLeftCoeff`: termwise left-sided differentiation, unconditional verification of
   `LocallyTemperedSmoothLeft` on finite GLF subspaces, and direct IBP/Fubini derivation of
   `glfCoeff_temperedDerivLeft_eq`.
 * `WeightedSobolevLeft`: automatic origin vanishing for $0 < \nu < 1$, exact and asymptotic
-  left-sided approximation theorems (`\label{ThmAppI}`, `\label{Thm31}`, `\label{Thm32}`), and
+  left-sided approximation theorems (Theorem 3.3, Eqs. `(3.21)–(3.22)`), and
   non-vacuity witness `witness_thm_app_I`.
 * `WeightedSobolevRight`: direct IBP/Fubini derivation of `glfCoeff_temperedDerivRightInf_eq`, exact
-  and asymptotic right-sided approximation theorems (`\label{ThmAppII}`, `\label{Thm21}`), and
+  and asymptotic right-sided approximation theorems (Theorem 3.4, Eq. `(3.29)`), and
   non-vacuity witness `witness_thm_app_II`.
 -/
 
-@[expose] public section
+public section

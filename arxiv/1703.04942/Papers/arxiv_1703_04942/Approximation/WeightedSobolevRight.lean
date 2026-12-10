@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Right-Sided Generalized Laguerre Approximation Theorems (`arXiv:1703.04942`, §3.2.2)
 
-Formalizes the right-sided approximation theorems (`\label{ThmAppII}`, eq. `\label{Thm21}`,
+Formalizes the right-sided approximation theorems (Theorem 3.4, Eq. `(3.29)`,
 Section 3.2.2 `L1461–L1513`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
 
 * Direct derivation of the spectral differentiation coefficient identity
@@ -35,7 +35,7 @@ Section 3.2.2 `L1461–L1513`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 3.2.2 (`L1477–L1513`, Theorem `\label{ThmAppII}`, `\label{Thm21}`): `thm_app_II_exact`,
+* Section 3.2.2 (`L1477–L1513`, Theorem 3.4, Eq. `(3.29)`): `thm_app_II_exact`,
   `thm_app_II_asymptotic`.
 -/
 
@@ -1128,7 +1128,8 @@ private lemma memLp_temperedDerivRightInf_glfProjPosFun {ν lam s : ℝ} (hν : 
   rw [temperedDerivRightInf_sum_genLaguerreFun (⌊s⌋₊ + 1) hs hs_lt hν.le hlam]
   exact Finset.sum_congr rfl fun n _ ↦ by ring
 
-/-- **Right-Sided GLF Approximation Theorem — Exact Gamma-Ratio Estimate**:
+/-- **Theorem 3.4 (Right-Sided GLF Approximation Theorem — Exact Gamma-Ratio Estimate,
+Eq. (3.29), `final_submitted.tex:1477–1484`)**:
 for $\nu > 0$, $\lambda > 0$, $0 \le s \le r$, $N \in \mathbb{N}$, and any $u \in
 B_{\nu, \lambda}^r(\mathbb{R}^+)$ satisfying `LocallyTemperedSmoothRight lam s u` and
 `LocallyTemperedSmoothRight lam r u`,
@@ -1180,7 +1181,8 @@ theorem thm_app_II_exact {ν lam s r : ℝ} (hν : 0 < ν) (hlam : 0 < lam) (hs 
   rw [hnorm_lhs]; refine (Real.le_sqrt_of_sq_le hsq).trans_eq ?_
   rw [Real.sqrt_mul hR_nn, seminormBNuLam_apply, Real.sqrt_sq (weightedL2Norm_nonneg _ _)]
 
-/-- **Right-Sided GLF Approximation Theorem — Asymptotic Estimate**:
+/-- **Theorem 3.4 (Right-Sided GLF Approximation Theorem — Asymptotic Estimate,
+Eq. (3.29), `final_submitted.tex:1477–1484`)**:
 for $\nu > 0$, $\lambda > 0$, $0 \le s \le r$, and every $c > 1$, there exists $N_0 \in \mathbb{N}$
 such that for all $N \ge N_0$ and any $u \in B_{\nu, \lambda}^r(\mathbb{R}^+)$ satisfying
 `LocallyTemperedSmoothRight lam s u` and `LocallyTemperedSmoothRight lam r u`,

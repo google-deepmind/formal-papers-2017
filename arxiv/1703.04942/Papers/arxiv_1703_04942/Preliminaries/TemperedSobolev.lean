@@ -35,25 +35,25 @@ integrals and derivatives from Section 2.2 (`L342–L475`) of Chen–Shen–Wang
   `TemperedDistribution.MemSobolev`, submodules `temperedSobolevSubmodule` and
   `realTemperedSobolevSubmodule`, and derivative operators `temperedDerivLeftInfLp` /
   `temperedDerivRightInfLp`.
-* Fundamental $L^2$ inversions (`\label{newidentiy}`), explicit integer-order reductions
-  (`\label{newcoms}`), semigroup laws and $L^2$-adjointness (`\label{temperedProperty}`), and
-  reflection dualities (`\label{rela+-}`, `\label{rela+-D}`).
+* Fundamental $L^2$ inversions (Eq. `(2.23)`), explicit integer-order reductions
+  (Proposition 2.1, Eqs. `(2.24)–(2.25)`), semigroup laws and $L^2$-adjointness (Lemma 2.1,
+  Eqs. `(2.27)–(2.30)`), and reflection dualities (Remark 2.1, Eqs. `(2.31)–(2.32)`).
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Definition `\label{temperedDeri}` (`L343–L355`): `temperedDerivLeftInfLp`,
+* Definition 2.3 (Eqs. `(2.20)–(2.21)`, `L343–L355`): `temperedDerivLeftInfLp`,
   `temperedDerivRightInfLp`.
-* Space `\label{Wlambda}` & inversions `\label{newidentiy}` (`L360–L368`):
+* Space $W_\lambda^{\mu, 2}(\mathbb{R})$ (Eq. `(2.22)`) & inversions (Eq. `(2.23)`, `L360–L368`):
   `MemTemperedSobolev`, `memTemperedSobolev_iff_integrable`,
   `temperedDerivLeftInfLp_temperedIntegralLeftInfLp` and its right/reverse counterparts.
-* Proposition `\label{newcoms}` (`L385–L444`): `temperedDerivLeftInfLp_eq_nat_comp_integral`,
-  `temperedDerivRightInfLp_eq_nat_comp_integral` (with Schwartz pointwise identities in
-  `Preliminaries/SchwartzTempered.lean`).
-* Lemma `\label{temperedProperty}` (`L448–L461`): `temperedIntegralLeftInfLp_comp`,
+* Proposition 2.1 (Eqs. `(2.24)–(2.25)`, `L385–L444`):
+  `temperedDerivLeftInfLp_eq_nat_comp_integral`, `temperedDerivRightInfLp_eq_nat_comp_integral`
+  (with Schwartz pointwise identities in `Preliminaries/SchwartzTempered.lean`).
+* Lemma 2.1 (Eqs. `(2.27)–(2.30)`, `L448–L461`): `temperedIntegralLeftInfLp_comp`,
   `temperedIntegralRightInfLp_comp`, `temperedDerivLeftInfLp_comp`,
   `temperedDerivRightInfLp_comp`, `integral_temperedDerivLeftInfLp_mul_conj`,
   `integral_re_temperedDerivLeftInfLp_mul_real`.
-* Remark (`L462–L475`): `temperedIntegralRightInfLp_eq_dilate_neg`,
+* Remark 2.1 (`L462–L475`): `temperedIntegralRightInfLp_eq_dilate_neg`,
   `temperedDerivRightInfLp_eq_dilate_neg`.
 
 ## Formalization notes
@@ -65,7 +65,7 @@ integrals and derivatives from Section 2.2 (`L342–L475`) of Chen–Shen–Wang
   repaired statement using `temperedIntegralRightInfLp` and the symbol $(\lambda - i\omega)^k$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -138,8 +138,10 @@ private lemma coeFn_angularFourierLp_fourierMultiplierCLM (m_ang : ℝ → ℂ)
   rw [smul_eq_mul, ← div_eq_inv_mul] at hω3
   rw [hω1, hω2, hω3, mul_div_cancel₀ ω hpi0]
 
-/-- Bounded $L^2(\mathbb{R}, \mathbb{C})$ left-sided whole-line tempered fractional integral
-operator for $\mu \ge 0$ and $\lambda > 0$ (zero outside that parameter range). -/
+/-- **Definition 2.2 (Tempered fractional integrals, Eq. (2.11),
+`final_submitted.tex:276–287`)**: bounded $L^2(\mathbb{R}, \mathbb{C})$ left-sided whole-line
+tempered fractional integral operator for $\mu \ge 0$ and $\lambda > 0$ (zero outside that
+parameter range). -/
 def temperedIntegralLeftInfLp (μ lam : ℝ) :
     Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   if h : 0 ≤ μ ∧ 0 < lam then
@@ -154,8 +156,10 @@ lemma temperedIntegralLeftInfLp_def {μ lam : ℝ} (hμ : 0 ≤ μ) (hlam : 0 < 
   · rfl
   · exact absurd ⟨hμ, hlam⟩ h'
 
-/-- Bounded $L^2(\mathbb{R}, \mathbb{C})$ right-sided whole-line tempered fractional integral
-operator for $\mu \ge 0$ and $\lambda > 0$ (zero outside that parameter range). -/
+/-- **Definition 2.2 (Tempered fractional integrals, Eq. (2.12),
+`final_submitted.tex:276–287`)**: bounded $L^2(\mathbb{R}, \mathbb{C})$ right-sided whole-line
+tempered fractional integral operator for $\mu \ge 0$ and $\lambda > 0$ (zero outside that
+parameter range). -/
 def temperedIntegralRightInfLp (μ lam : ℝ) :
     Lp ℂ 2 (volume : Measure ℝ) →L[ℂ] Lp ℂ 2 (volume : Measure ℝ) :=
   if h : 0 ≤ μ ∧ 0 < lam then
@@ -733,6 +737,32 @@ def temperedSobolevSubmodule (μ lam : ℝ) : Submodule ℂ (Lp ℂ 2 (volume : 
     filter_upwards [Lp.coeFn_smul c (𝓕 u)] with ξ hξ
     simp only [Pi.smul_apply, hξ, smul_eq_mul]; ring
 
+/-- Membership characterization for `temperedSobolevSubmodule`. -/
+@[simp]
+theorem mem_temperedSobolevSubmodule_iff (μ lam : ℝ) (u : Lp ℂ 2 (volume : Measure ℝ)) :
+    u ∈ temperedSobolevSubmodule μ lam ↔ MemTemperedSobolev μ lam u := by rfl
+
+/-- Zero belongs to $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
+theorem zero_mem_temperedSobolev (μ lam : ℝ) : MemTemperedSobolev μ lam 0 :=
+  (temperedSobolevSubmodule μ lam).zero_mem
+
+/-- Addition closure of $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
+theorem MemTemperedSobolev.add {μ lam : ℝ} {u v : Lp ℂ 2 (volume : Measure ℝ)}
+    (hu : MemTemperedSobolev μ lam u) (hv : MemTemperedSobolev μ lam v) :
+    MemTemperedSobolev μ lam (u + v) :=
+  (temperedSobolevSubmodule μ lam).add_mem hu hv
+
+/-- Scalar multiplication closure of $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
+theorem MemTemperedSobolev.smul {μ lam : ℝ} (c : ℂ) {u : Lp ℂ 2 (volume : Measure ℝ)}
+    (hu : MemTemperedSobolev μ lam u) : MemTemperedSobolev μ lam (c • u) :=
+  (temperedSobolevSubmodule μ lam).smul_mem c hu
+
+/-- Finite-sum closure of $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
+theorem memTemperedSobolev_sum {ι : Type*} {μ lam : ℝ} (s : Finset ι)
+    (f : ι → Lp ℂ 2 (volume : Measure ℝ)) (hf : ∀ i ∈ s, MemTemperedSobolev μ lam (f i)) :
+    MemTemperedSobolev μ lam (∑ i ∈ s, f i) :=
+  (temperedSobolevSubmodule μ lam).sum_mem hf
+
 /-- Submodule of real $L^2(\mathbb{R}, \mathbb{R})$ functions whose complexification lies in
 $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
 def realTemperedSobolevSubmodule (μ lam : ℝ) : Submodule ℝ (Lp ℝ 2 (volume : Measure ℝ)) where
@@ -746,7 +776,7 @@ def realTemperedSobolevSubmodule (μ lam : ℝ) : Submodule ℝ (Lp ℝ 2 (volum
         Lp.coeFn_zero (E := ℂ) (p := 2) (μ := volume)] with x h1 h2 h3
       simp only [h1, h2, h3, Pi.zero_apply, Complex.ofRealCLM_apply, Complex.ofReal_zero]
     rw [h0]
-    exact (temperedSobolevSubmodule μ lam).zero_mem
+    exact zero_mem_temperedSobolev μ lam
   add_mem' := by
     intro u v hu hv
     change MemTemperedSobolev μ lam (Complex.ofRealCLM.compLp u) at hu
@@ -761,7 +791,7 @@ def realTemperedSobolevSubmodule (μ lam : ℝ) : Submodule ℝ (Lp ℝ 2 (volum
           (Complex.ofRealCLM.compLp v)] with x h1 h2 h3 h4 h5
       simp only [h1, h2, h3, h4, h5, Pi.add_apply, Complex.ofRealCLM_apply, Complex.ofReal_add]
     rw [ha]
-    exact (temperedSobolevSubmodule μ lam).add_mem hu hv
+    exact hu.add hv
   smul_mem' := by
     intro c u hu
     change MemTemperedSobolev μ lam (Complex.ofRealCLM.compLp u) at hu
@@ -775,7 +805,13 @@ def realTemperedSobolevSubmodule (μ lam : ℝ) : Submodule ℝ (Lp ℝ 2 (volum
       simp only [h1, h2, h3, h4, Pi.smul_apply, smul_eq_mul, Complex.ofRealCLM_apply,
         Complex.ofReal_mul]
     rw [hs]
-    exact (temperedSobolevSubmodule μ lam).smul_mem (c : ℂ) hu
+    exact hu.smul (c : ℂ)
+
+/-- Membership characterization for `realTemperedSobolevSubmodule`. -/
+@[simp]
+theorem mem_realTemperedSobolevSubmodule_iff (μ lam : ℝ) (u : Lp ℝ 2 (volume : Measure ℝ)) :
+    u ∈ realTemperedSobolevSubmodule μ lam ↔
+      MemTemperedSobolev μ lam (Complex.ofRealCLM.compLp u) := by rfl
 
 private lemma norm_cpow_add_I_eq_sub {lam μ a : ℝ} :
     ‖((lam : ℂ) + Complex.I * (a : ℂ)) ^ (μ : ℂ)‖ =
@@ -841,15 +877,19 @@ private lemma memTemperedSobolev_iff_angularFourierLp_right {μ lam : ℝ} (hlam
     fun h ↦ h.congr_norm (hcont'.aestronglyMeasurable.mul (Lp.aestronglyMeasurable _))
       (.of_forall fun ω ↦ by rw [norm_mul, norm_mul, norm_cpow_add_I_eq_sub])⟩
 
-/-- Left-sided $L^2(\mathbb{R}, \mathbb{C})$ tempered fractional derivative operator
-${}_{-\infty}\mathrm{D}_x^{\mu, \lambda}$ on $W_\lambda^{\mu, 2}(\mathbb{R})$ (0 outside). -/
+/-- **Definition 2.3 (Tempered fractional derivatives, Eqs. (2.20)–(2.21),
+`final_submitted.tex:343–355`)**: left-sided $L^2(\mathbb{R}, \mathbb{C})$ tempered fractional
+derivative operator ${}_{-\infty}\mathrm{D}_x^{\mu, \lambda}$ on $W_\lambda^{\mu, 2}(\mathbb{R})$
+(0 outside). -/
 def temperedDerivLeftInfLp (μ lam : ℝ) (u : Lp ℂ 2 (volume : Measure ℝ)) :
     Lp ℂ 2 (volume : Measure ℝ) := by
   classical
   exact if h : MemTemperedSobolev μ lam u then 𝓕⁻ (h.toLp _) else 0
 
-/-- Right-sided $L^2(\mathbb{R}, \mathbb{C})$ tempered fractional derivative operator
-${}_x\mathrm{D}_\infty^{\mu, \lambda}$ on $W_\lambda^{\mu, 2}(\mathbb{R})$ (0 outside). -/
+/-- **Definition 2.3 (Tempered fractional derivatives, Eqs. (2.20)–(2.21),
+`final_submitted.tex:343–355`)**: right-sided $L^2(\mathbb{R}, \mathbb{C})$ tempered fractional
+derivative operator ${}_x\mathrm{D}_\infty^{\mu, \lambda}$ on $W_\lambda^{\mu, 2}(\mathbb{R})$
+(0 outside). -/
 def temperedDerivRightInfLp (μ lam : ℝ) (u : Lp ℂ 2 (volume : Measure ℝ)) :
     Lp ℂ 2 (volume : Measure ℝ) := by
   classical
@@ -1045,8 +1085,9 @@ theorem temperedIntegralRightInfLp_temperedDerivRightInfLp {μ lam : ℝ} (hμ :
     intro h0; have := congrArg Complex.re h0; simp at this; linarith
   rw [← Complex.cpow_add _ _ hz, neg_add_cancel, Complex.cpow_zero, one_mul]
 
-/-- Integer-order reduction in $L^2(\mathbb{R})$ for left-sided tempered derivatives:
-for $k \in \mathbb{N}$, $\mu \le k$, $\lambda > 0$, and $u \in W_\lambda^{\mu, 2}(\mathbb{R})$,
+/-- **Proposition 2.1 (Eq. (2.25), `final_submitted.tex:385–399`)**: integer-order reduction in
+$L^2(\mathbb{R})$ for left-sided tempered derivatives. For $k \in \mathbb{N}$, $\mu \le k$,
+$\lambda > 0$, and $u \in W_\lambda^{\mu, 2}(\mathbb{R})$,
 ${}_{-\infty}\mathrm{I}_x^{k - \mu, \lambda} u \in W_\lambda^{k, 2}(\mathbb{R})$ and
 ${}_{-\infty}\mathrm{D}_x^{\mu, \lambda} u =
 {}_{-\infty}\mathrm{D}_x^{k, \lambda} ({}_{-\infty}\mathrm{I}_x^{k-\mu, \lambda} u)$. -/
@@ -1077,8 +1118,9 @@ theorem temperedDerivLeftInfLp_eq_nat_comp_integral {k : ℕ} {μ lam : ℝ}
   rw [← Complex.cpow_add _ _ hz,
     show ((k : ℝ) : ℂ) + -(((k : ℝ) - μ : ℝ) : ℂ) = (μ : ℂ) by push_cast; ring]
 
-/-- Integer-order reduction in $L^2(\mathbb{R})$ for right-sided tempered derivatives (repaired
-with tempered integral and $(-1)^k (D - \lambda)^k$ symbol $(\lambda - i\omega)^k$). -/
+/-- **Proposition 2.1 (Eq. (2.25) repaired, `final_submitted.tex:385–399`)**: integer-order
+reduction in $L^2(\mathbb{R})$ for right-sided tempered derivatives (repaired with tempered
+integral and $(-1)^k (D - \lambda)^k$ symbol $(\lambda - i\omega)^k$). -/
 theorem temperedDerivRightInfLp_eq_nat_comp_integral {k : ℕ} {μ lam : ℝ}
     (hμk : μ ≤ (k : ℝ)) (hlam : 0 < lam) {u : Lp ℂ 2 (volume : Measure ℝ)}
     (hu : MemTemperedSobolev μ lam u) :
@@ -1106,7 +1148,8 @@ theorem temperedDerivRightInfLp_eq_nat_comp_integral {k : ℕ} {μ lam : ℝ}
   rw [← Complex.cpow_add _ _ hz,
     show ((k : ℝ) : ℂ) + -(((k : ℝ) - μ : ℝ) : ℂ) = (μ : ℂ) by push_cast; ring]
 
-/-- Semigroup law for left-sided $L^2(\mathbb{R})$ tempered fractional integrals. -/
+/-- **Lemma 2.1 (Eq. (2.28), `final_submitted.tex:448–461`)**: semigroup law for left-sided
+$L^2(\mathbb{R})$ tempered fractional integrals. -/
 theorem temperedIntegralLeftInfLp_comp {μ ν lam : ℝ} (hμ : 0 ≤ μ) (hν : 0 ≤ ν) (hlam : 0 < lam)
     (u : Lp ℂ 2 (volume : Measure ℝ)) :
     temperedIntegralLeftInfLp μ lam (temperedIntegralLeftInfLp ν lam u) =
@@ -1121,7 +1164,8 @@ theorem temperedIntegralLeftInfLp_comp {μ ν lam : ℝ} (hμ : 0 ≤ μ) (hν :
     intro h0; have := congrArg Complex.re h0; simp at this; linarith
   rw [← Complex.cpow_add _ _ hz, Complex.ofReal_add, neg_add]
 
-/-- Semigroup law for right-sided $L^2(\mathbb{R})$ tempered fractional integrals. -/
+/-- **Lemma 2.1 (Eq. (2.28), `final_submitted.tex:448–461`)**: semigroup law for right-sided
+$L^2(\mathbb{R})$ tempered fractional integrals. -/
 theorem temperedIntegralRightInfLp_comp {μ ν lam : ℝ} (hμ : 0 ≤ μ) (hν : 0 ≤ ν) (hlam : 0 < lam)
     (u : Lp ℂ 2 (volume : Measure ℝ)) :
     temperedIntegralRightInfLp μ lam (temperedIntegralRightInfLp ν lam u) =
@@ -1136,7 +1180,8 @@ theorem temperedIntegralRightInfLp_comp {μ ν lam : ℝ} (hμ : 0 ≤ μ) (hν 
     intro h0; have := congrArg Complex.re h0; simp at this; linarith
   rw [← Complex.cpow_add _ _ hz, Complex.ofReal_add, neg_add]
 
-/-- Semigroup law for left-sided $L^2(\mathbb{R})$ tempered fractional derivatives. -/
+/-- **Lemma 2.1 (Eq. (2.29), `final_submitted.tex:448–461`)**: semigroup law for left-sided
+$L^2(\mathbb{R})$ tempered fractional derivatives. -/
 theorem temperedDerivLeftInfLp_comp {μ ν lam : ℝ} (hlam : 0 < lam)
     {u : Lp ℂ 2 (volume : Measure ℝ)}
     (hμν : MemTemperedSobolev (μ + ν) lam u) (hν : MemTemperedSobolev ν lam u) :
@@ -1159,7 +1204,8 @@ theorem temperedDerivLeftInfLp_comp {μ ν lam : ℝ} (hlam : 0 < lam)
     intro h0; have := congrArg Complex.re h0; simp at this; linarith
   rw [← Complex.cpow_add _ _ hz, Complex.ofReal_add]
 
-/-- Semigroup law for right-sided $L^2(\mathbb{R})$ tempered fractional derivatives. -/
+/-- **Lemma 2.1 (Eq. (2.29), `final_submitted.tex:448–461`)**: semigroup law for right-sided
+$L^2(\mathbb{R})$ tempered fractional derivatives. -/
 theorem temperedDerivRightInfLp_comp {μ ν lam : ℝ} (hlam : 0 < lam)
     {u : Lp ℂ 2 (volume : Measure ℝ)}
     (hμν : MemTemperedSobolev (μ + ν) lam u) (hν : MemTemperedSobolev ν lam u) :
@@ -1182,8 +1228,8 @@ theorem temperedDerivRightInfLp_comp {μ ν lam : ℝ} (hlam : 0 < lam)
     intro h0; have := congrArg Complex.re h0; simp at this; linarith
   rw [← Complex.cpow_add _ _ hz, Complex.ofReal_add]
 
-/-- Fractional integration by parts in $L^2(\mathbb{R}, \mathbb{C})$:
-for $\lambda > 0$ and $u, v \in W_\lambda^{\mu, 2}(\mathbb{R})$,
+/-- **Lemma 2.1 (Eq. (2.30), `final_submitted.tex:448–461`)**: fractional integration by parts in
+$L^2(\mathbb{R}, \mathbb{C})$. For $\lambda > 0$ and $u, v \in W_\lambda^{\mu, 2}(\mathbb{R})$,
 $\int_{\mathbb{R}} ({}_{-\infty}\mathrm{D}_x^{\mu, \lambda} u)(x) \overline{v(x)}\,dx =
 \int_{\mathbb{R}} u(x) \overline{({}_x\mathrm{D}_\infty^{\mu, \lambda} v)(x)}\,dx$. -/
 theorem integral_temperedDerivLeftInfLp_mul_conj {μ lam : ℝ} (hlam : 0 < lam)
@@ -1207,7 +1253,8 @@ theorem integral_temperedDerivLeftInfLp_mul_conj {μ lam : ℝ} (hlam : 0 < lam)
     rw [Complex.conj_ofReal, hbase] at hcp; exact hcp.symm
   rw [← RCLike.star_def, RCLike.star_def, hconj]; ring
 
-/-- Dual fractional integration by parts in $L^2(\mathbb{R}, \mathbb{C})$:
+/-- **Lemma 2.1 (Eq. (2.30), `final_submitted.tex:448–461`)**: dual fractional integration by parts
+in $L^2(\mathbb{R}, \mathbb{C})$,
 $\int_{\mathbb{R}} ({}_x\mathrm{D}_\infty^{\mu, \lambda} u)(x) \overline{v(x)}\,dx =
 \int_{\mathbb{R}} u(x) \overline{({}_{-\infty}\mathrm{D}_x^{\mu, \lambda} v)(x)}\,dx$. -/
 theorem integral_temperedDerivRightInfLp_mul_conj {μ lam : ℝ} (hlam : 0 < lam)

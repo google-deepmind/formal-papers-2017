@@ -165,7 +165,8 @@ private theorem lctFun_mul_with {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} (hb 
   rw [L12With.toL12_mul, lctFun_congr_ae hb (L12.coeFn_lctConv A _ _) u,
     lctFun_lctConvFun hb f.toL12.integrable g.toL12.integrable u]
 
-/-- Consistency of `lctBoehmian` and `lctBoehmianCont` on embedded `L12` functions. -/
+/-- Theorem 3.1 (lines 160–162): consistency of `lctBoehmian` and `lctBoehmianCont` with
+`lct1DLIE` and `lctFun` on embedded `L12` functions. -/
 theorem lctBoehmian_consistency (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (hb : paramB A ≠ 0)
     (f : L12) :
     lctBoehmian A hb (embedL12 A hb f) = Boehmian.embed (MeasureTheory.lct1DLIE A f.toLpTwo) ∧
@@ -213,7 +214,8 @@ theorem lctBoehmianCont_smul {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : p
     from funext fun n ↦ by rw [L12With.toL12_smul, lctFun_smul_l12 hb]]
   exact tendsto_const_nhds.mul (lctBoehmianCont_tendsto hb p u)
 
-/-- The continuous Boehmian LCT as a `ℂ`-linear map `BoehmianL12 A hb →ₗ[ℂ] C(ℝ, ℂ)`. -/
+/-- Theorem 3.3(a) (line 169): the continuous Boehmian LCT as a `ℂ`-linear map
+`BoehmianL12 A hb →ₗ[ℂ] C(ℝ, ℂ)`. -/
 def lctBoehmianContLinear (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (hb : paramB A ≠ 0) :
     BoehmianL12 A hb →ₗ[ℂ] C(ℝ, ℂ) where
   toFun := lctBoehmianCont A hb; map_add' := lctBoehmianCont_add; map_smul' := lctBoehmianCont_smul
@@ -256,7 +258,8 @@ theorem lctBoehmianCont_eq_zero_iff {A : Matrix.SpecialLinearGroup (Fin 2) ℝ}
       exact L12With.ext (L12.toLpTwoLinearMap_injective ((MeasureTheory.lct1DLIE A).injective hlp))
     rw [← Boehmian.mk_zero p.den p.den_mem]; exact Boehmian.sound fun m n ↦ by simp [hnum]
 
-/-- Injectivity of the continuous Boehmian LCT `lctBoehmianCont A hb`. -/
+/-- Theorem 3.2 (injectivity part, lines 163–165):
+injectivity of the continuous Boehmian LCT `lctBoehmianCont A hb`. -/
 theorem lctBoehmianCont_injective (A : Matrix.SpecialLinearGroup (Fin 2) ℝ)
     (hb : paramB A ≠ 0) : Function.Injective (lctBoehmianCont A hb) := fun F G hFG ↦ by
   rw [← sub_eq_zero, ← lctBoehmianCont_eq_zero_iff (A := A) (hb := hb),
@@ -890,7 +893,7 @@ theorem lctBoehmian_mod {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : paramB
     ← smul_comm _ (rangeModChirpC0L2 A hb k _), ← smul_comm _ (rangeModChirpC0L2 A hb k _),
     smul_smul, smul_smul, ← rangeModChirp_smul, ← rangeModChirp_smul, hc, hc, p.compat, mul_comm]
 
-/-- Repaired modulation theorem:
+/-- Repaired Theorem 3.3(b) (modulation, line 170):
 `lctBoehmianCont A hb (lctMod A hb k F) u = modRangePhase A k u * lctBoehmianCont A hb F (u - bk)`.
 -/
 theorem lctBoehmianCont_mod {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : paramB A ≠ 0}
@@ -1085,7 +1088,7 @@ theorem lctBoehmian_shift {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : para
   dsimp only [q, tailScaledPair, l12WithLift, LinearMap.coe_mk, AddHom.coe_mk, k] at hc ⊢
   simpa only [L12With.toL12_smul, L12With.toL12_ofL12] using hc
 
-/-- Exact shift formula for `lctBoehmianCont`. -/
+/-- Theorem 3.3(c) (shift, line 171): exact shift formula for `lctBoehmianCont`. -/
 theorem lctBoehmianCont_shift {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : paramB A ≠ 0}
     (τ : ℝ) (F : BoehmianL12 A hb) (u : ℝ) :
     lctBoehmianCont A hb (lctShift A hb τ F) u =
@@ -1169,7 +1172,7 @@ def lctBoehmianC0L2 (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (hb : paramB A �
     simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk, smul_eq_mul, map_mul] at hp hq ⊢
     rw [mul_mul_mul_comm, hp, hq, mul_mul_mul_comm]
 
-/-- Repaired convolution theorem:
+/-- Repaired Theorem 3.4 (convolution theorem, lines 175–177):
 `lctBoehmianCont A hb (F * G) u = lctChi A u * lctBoehmianCont A hb F u * lctBoehmianCont A hb G u`.
 -/
 theorem lctBoehmianCont_mul {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : paramB A ≠ 0}
@@ -1291,8 +1294,9 @@ theorem isL1DeltaConvergent_embed {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} (h
   refine squeeze_zero (fun _ ↦ norm_nonneg _) hle ?_
   simpa only [mul_zero] using (tendsto_const_nhds (x := ‖(smoothDeltaSeq A k).toLpOne‖)).mul hf
 
-/-- Repaired continuity theorem: under `IsL1DeltaConvergent A hb F L`, `lctBoehmianCont A hb (F n)`
-converges uniformly on every compact set `K ⊆ ℝ` to `lctBoehmianCont A hb L`. -/
+/-- Repaired Theorem 3.5 ($L^1$-$\delta$-continuity counterpart, lines 178–181): under
+`IsL1DeltaConvergent A hb F L`, `lctBoehmianCont A hb (F n)` converges uniformly on every
+compact set `K ⊆ ℝ` to `lctBoehmianCont A hb L`. -/
 theorem tendstoUniformlyOn_lctBoehmianCont_of_l1DeltaConvergent
     {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} (hb : paramB A ≠ 0)
     {F : ℕ → BoehmianL12 A hb} {L : BoehmianL12 A hb}

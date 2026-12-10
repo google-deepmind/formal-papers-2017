@@ -56,14 +56,13 @@ functions for Section 3.1–3.2 (`L1080–L1490`) of Chen–Shen–Wang (`arXiv:
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 3.1 (`\label{Temp-orth}`): `genLaguerreFunLp`, `inner_genLaguerreFunLp`,
+* Section 3.1 (Eq. `(3.3)`, `L1119–L1123`): `genLaguerreFunLp`, `inner_genLaguerreFunLp`,
   `norm_sq_genLaguerreFunLp`, `glfHilbertBasis`.
-* Section 3.2 (`\label{SpaceGLF1}`, `\label{Projection1L2}`, `\label{expanform}`, `L1421`,
-  `\label{Projection2L2}`, `L1488`): `glfSubspace`, `mem_glfSubspace_neg_iff`,
-  `mem_glfSubspace_of_nonneg_iff`, `finrank_glfSubspace`, `glfCoeff`, `glfOrthogonalProj`,
-  `glfProjNeg`, `glfProjPos`, `inner_glfOrthogonalProj_sub_self`,
-  `eq_glfOrthogonalProj_of_mem_of_inner_eq_zero`, `glfOrthogonalProj_eq_sum`,
-  `hasSum_norm_glfCoeff_sq`, `hasSum_norm_glfCoeff_sq_tail`.
+* Section 3.2 (Eqs. `(3.15)`, `(3.19)–(3.20)`, `(3.28)`, `L1339–L1354`, `L1421`, `L1488`):
+  `glfSubspace`, `mem_glfSubspace_neg_iff`, `mem_glfSubspace_of_nonneg_iff`,
+  `finrank_glfSubspace`, `glfCoeff`, `glfOrthogonalProj`, `glfProjNeg`, `glfProjPos`,
+  `inner_glfOrthogonalProj_sub_self`, `eq_glfOrthogonalProj_of_mem_of_inner_eq_zero`,
+  `glfOrthogonalProj_eq_sum`, `hasSum_norm_glfCoeff_sq`, `hasSum_norm_glfCoeff_sq_tail`.
 -/
 
 public section

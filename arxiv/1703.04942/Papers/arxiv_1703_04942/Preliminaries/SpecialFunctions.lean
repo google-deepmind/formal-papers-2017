@@ -14,10 +14,10 @@ module
 public import PaperLib.Analysis.OrthogonalPolynomials.Laguerre.Fractional
 public import PaperLib.Analysis.OrthogonalPolynomials.Laguerre.HilbertBasis
 public import PaperLib.Analysis.SpecialFunctions.Hypergeometric.KummerSpecial
-public import Papers.arxiv_1703_04942.Preliminaries.ClassicalAndTempered
 public import Papers.arxiv_1703_04942.Preliminaries.SchwartzTempered
 public import Papers.arxiv_1703_04942.Preliminaries.TemperedSobolev
 
+import Papers.arxiv_1703_04942.Preliminaries.ClassicalAndTempered
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
 
@@ -70,7 +70,7 @@ spectral error estimates of Section 3 (Eqs. `(3.23)–(3.25)`) and concrete non-
   `gautschi_gamma_ratio_le`, `tendsto_gamma_ratio_div_rpow`, `exists_gamma_ratio_le_rpow`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,7 +112,7 @@ def hnab (a b : ℝ) (n : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `hnab`. -/
 lemma hnab_def (a b : ℝ) (n : ℕ) :
-    hnab a b n = Real.Gamma ((n : ℝ) + 1 + a) / Real.Gamma ((n : ℝ) + 1 + a - b) := rfl
+    hnab a b n = Real.Gamma ((n : ℝ) + 1 + a) / Real.Gamma ((n : ℝ) + 1 + a - b) := by rfl
 
 @[simp]
 lemma hnab_zero (a : ℝ) (n : ℕ) : hnab a 0 n =
@@ -136,7 +136,7 @@ def laguerreNormConst (a lam : ℝ) (n : ℕ) : ℝ :=
 /-- Definitional unfolding of `laguerreNormConst`. -/
 lemma laguerreNormConst_def (a lam : ℝ) (n : ℕ) :
     laguerreNormConst a lam n =
-      Real.Gamma ((n : ℝ) + a + 1) / ((2 * lam) ^ (a + 1) * (n ! : ℝ)) := rfl
+      Real.Gamma ((n : ℝ) + a + 1) / ((2 * lam) ^ (a + 1) * (n ! : ℝ)) := by rfl
 
 /-- Sum formula for the derivative of generalized Laguerre polynomials (second equality in
 Eq. `(2.41)`): $\frac{d}{dx} L_n^{(\alpha)}(x) = -\sum_{k=0}^{n-1} L_k^{(\alpha)}(x)$. -/
@@ -521,11 +521,21 @@ section BenchmarkWitnesses
 def benchmarkBump : ContDiffBump (0 : ℝ) :=
   ⟨1, 2, zero_lt_one, one_lt_two⟩
 
+/-- Inner radius of `benchmarkBump`. -/
+lemma benchmarkBump_rIn : benchmarkBump.rIn = 1 := by rfl
+
+/-- Outer radius of `benchmarkBump`. -/
+lemma benchmarkBump_rOut : benchmarkBump.rOut = 2 := by rfl
+
 /-- Explicit nonzero Schwartz test function witnessing `𝓢(ℝ, ℂ)` and
 $W_\lambda^{\mu, 2}(\mathbb{R})$. -/
 def benchmarkSchwartz : 𝓢(ℝ, ℂ) :=
   (benchmarkBump.hasCompactSupport.comp_left Complex.ofReal_zero).toSchwartzMap
     ((Complex.ofRealCLM.contDiff).comp benchmarkBump.contDiff)
+
+/-- Pointwise evaluation of `benchmarkSchwartz`. -/
+lemma benchmarkSchwartz_apply (x : ℝ) :
+    benchmarkSchwartz x = Complex.ofRealCLM (benchmarkBump x) := by rfl
 
 @[simp]
 lemma benchmarkSchwartz_zero : benchmarkSchwartz 0 = 1 := by

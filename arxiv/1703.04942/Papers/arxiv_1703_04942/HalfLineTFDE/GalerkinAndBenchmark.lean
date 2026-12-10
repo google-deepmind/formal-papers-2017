@@ -51,7 +51,7 @@ well-posedness, $L^2$ energy dissipation, and analytical benchmark from Sections
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* §4.2 (`L3306–L3364`, `\label{Galerkinscheme_half}`, `\label{MatrixSystem}`):
+* §4.2 (`L3306–L3364`, Eqs. `(4.4)–(4.8)`):
   `HalfLineGalerkinSol`, `halfLineMassMatrix`, `halfLineMassMatrix_posDef`, `halfLineStiffMatrix`,
   `halfLineStiffMatrix_dotProduct_pos`, `halfLineGalerkinSol_iff_matrixODE`,
   `existsUnique_halfLineGalerkinSol`, `hasDerivWithinAt_norm_sq_halfLineGalerkinSol`,
@@ -201,8 +201,8 @@ private lemma temperedDerivLeftInfLp_finset_sum {ι : Type*} {μ lam : ℝ} (s :
   | empty => simp [temperedDerivLeftInfLp_zero_fun]
   | insert a u ha ih =>
     have ha_mem := hf a (Finset.mem_insert_self a u)
-    have hu_mem : (∑ i ∈ u, f i) ∈ temperedSobolevSubmodule μ lam :=
-      (temperedSobolevSubmodule μ lam).sum_mem fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+    have hu_mem : MemTemperedSobolev μ lam (∑ i ∈ u, f i) :=
+      memTemperedSobolev_sum u f fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     rw [Finset.sum_insert ha, Finset.sum_insert ha, temperedDerivLeftInfLp_add ha_mem hu_mem,
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
 
@@ -226,8 +226,7 @@ private lemma halfLineBilinearForm_combo_left {μ ν lam : ℝ} (hμ0 : 0 < μ) 
     have hmem_fn : ∀ n ∈ Finset.univ, MemTemperedSobolev μ lam
         ((c n : ℂ) • halfLineZeroExtLp (halfLineBasisLp hν0 hlam n.1)) := fun n _ ↦ by
       rw [← genLaguerreFunHalfZeroExtLp_apply hν0 hlam n.1]
-      exact (temperedSobolevSubmodule μ lam).smul_mem _
-        (memTemperedSobolev_genLaguerreFunHalfZeroExtLp hμ0 hμ1 hlam hν n.1)
+      exact (memTemperedSobolev_genLaguerreFunHalfZeroExtLp hμ0 hμ1 hlam hν n.1).smul _
     rw [hu_eq, temperedDerivLeftInfLp_finset_sum Finset.univ _ hmem_fn]
     exact Finset.sum_congr rfl fun n _ ↦ by
       rw [← genLaguerreFunHalfZeroExtLp_apply hν0 hlam n.1]

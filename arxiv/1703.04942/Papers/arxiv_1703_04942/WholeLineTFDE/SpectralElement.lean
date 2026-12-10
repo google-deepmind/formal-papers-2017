@@ -36,8 +36,8 @@ dissipation.
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 5.2 (`L3570–L3575`, `L3726–L3789`, `\label{Galerkinscheme}`, `\label{MatrixSystem}`,
-  `\label{Matrixsys}`): `twoDomainCombo`, `existsUnique_twoDomainCombo`, `twoDomainMassMatrix`,
+* Section 5.2 (`L3570–L3575`, `L3726–L3789`, Eqs. `(5.7)`, `(5.9)`, `(5.11)–(5.12)`):
+  `twoDomainCombo`, `existsUnique_twoDomainCombo`, `twoDomainMassMatrix`,
   `twoDomainStiffMatrix`, `twoDomainLoadVec`, `twoDomainMassMatrix_isHermitian`,
   `twoDomainMassMatrix_posDef`, `twoDomainStiffMatrix_re_pos`,
   `twoDomainStiffMatrix_hermitianPart_posDef`, `TwoDomainGalerkinSol`,
@@ -195,7 +195,7 @@ theorem twoDomainMassMatrix_posDef {lam : ℝ} (hlam : 0 < lam) (N₁ N₂ : ℕ
 private lemma temperedDerivLeftInfLp_zero_fun (r lam : ℝ) :
     temperedDerivLeftInfLp r lam 0 = 0 := by
   have h0 : MemTemperedSobolev r lam (0 : Lp ℂ 2 (volume : Measure ℝ)) :=
-    (temperedSobolevSubmodule r lam).zero_mem
+    zero_mem_temperedSobolev r lam
   apply angularFourierLp.injective; apply Lp.ext; rw [map_zero]
   filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp h0,
     Lp.coeFn_zero (E := ℂ) (p := 2) (μ := volume)] with ω h1 h2
@@ -205,7 +205,7 @@ private lemma temperedDerivLeftInfLp_add {r lam : ℝ} {u v : Lp ℂ 2 (volume :
     (hu : MemTemperedSobolev r lam u) (hv : MemTemperedSobolev r lam v) :
     temperedDerivLeftInfLp r lam (u + v) =
       temperedDerivLeftInfLp r lam u + temperedDerivLeftInfLp r lam v := by
-  have huv : MemTemperedSobolev r lam (u + v) := (temperedSobolevSubmodule r lam).add_mem hu hv
+  have huv : MemTemperedSobolev r lam (u + v) := hu.add hv
   apply angularFourierLp.injective; apply Lp.ext; rw [map_add]
   filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp huv,
     Lp.coeFn_add (angularFourierLp (temperedDerivLeftInfLp r lam u))
@@ -218,7 +218,7 @@ private lemma temperedDerivLeftInfLp_add {r lam : ℝ} {u v : Lp ℂ 2 (volume :
 private lemma temperedDerivLeftInfLp_smul {r lam : ℝ} (c : ℂ)
     {u : Lp ℂ 2 (volume : Measure ℝ)} (hu : MemTemperedSobolev r lam u) :
     temperedDerivLeftInfLp r lam (c • u) = c • temperedDerivLeftInfLp r lam u := by
-  have hcu : MemTemperedSobolev r lam (c • u) := (temperedSobolevSubmodule r lam).smul_mem c hu
+  have hcu : MemTemperedSobolev r lam (c • u) := hu.smul c
   apply angularFourierLp.injective; apply Lp.ext; rw [map_smul]
   filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp hcu,
     Lp.coeFn_smul c (angularFourierLp (temperedDerivLeftInfLp r lam u)),
@@ -230,7 +230,7 @@ private lemma temperedDerivLeftInfLp_smul {r lam : ℝ} (c : ℂ)
 private lemma temperedDerivRightInfLp_zero_fun {lam : ℝ} (hlam : 0 < lam) (r : ℝ) :
     temperedDerivRightInfLp r lam 0 = 0 := by
   have h0 : MemTemperedSobolev r lam (0 : Lp ℂ 2 (volume : Measure ℝ)) :=
-    (temperedSobolevSubmodule r lam).zero_mem
+    zero_mem_temperedSobolev r lam
   apply angularFourierLp.injective; apply Lp.ext; rw [map_zero]
   filter_upwards [coeFn_angularFourierLp_temperedDerivRightInfLp hlam h0,
     Lp.coeFn_zero (E := ℂ) (p := 2) (μ := volume)] with ω h1 h2
@@ -241,7 +241,7 @@ private lemma temperedDerivRightInfLp_add {r lam : ℝ} (hlam : 0 < lam)
     (hv : MemTemperedSobolev r lam v) :
     temperedDerivRightInfLp r lam (u + v) =
       temperedDerivRightInfLp r lam u + temperedDerivRightInfLp r lam v := by
-  have huv : MemTemperedSobolev r lam (u + v) := (temperedSobolevSubmodule r lam).add_mem hu hv
+  have huv : MemTemperedSobolev r lam (u + v) := hu.add hv
   apply angularFourierLp.injective; apply Lp.ext; rw [map_add]
   filter_upwards [coeFn_angularFourierLp_temperedDerivRightInfLp hlam huv,
     Lp.coeFn_add (angularFourierLp (temperedDerivRightInfLp r lam u))
@@ -254,7 +254,7 @@ private lemma temperedDerivRightInfLp_add {r lam : ℝ} (hlam : 0 < lam)
 private lemma temperedDerivRightInfLp_smul {r lam : ℝ} (hlam : 0 < lam) (c : ℂ)
     {u : Lp ℂ 2 (volume : Measure ℝ)} (hu : MemTemperedSobolev r lam u) :
     temperedDerivRightInfLp r lam (c • u) = c • temperedDerivRightInfLp r lam u := by
-  have hcu : MemTemperedSobolev r lam (c • u) := (temperedSobolevSubmodule r lam).smul_mem c hu
+  have hcu : MemTemperedSobolev r lam (c • u) := hu.smul c
   apply angularFourierLp.injective; apply Lp.ext; rw [map_smul]
   filter_upwards [coeFn_angularFourierLp_temperedDerivRightInfLp hlam hcu,
     Lp.coeFn_smul c (angularFourierLp (temperedDerivRightInfLp r lam u)),
@@ -424,8 +424,8 @@ private lemma wholeLineBilinearForm_sum_left {ι : Type*} {μ lam p q : ℝ} (h�
   | empty => simp [wholeLineBilinearForm_zero_left _ _ _ _ hlam]
   | insert a t ha ih =>
     have ha_mem := hf a (Finset.mem_insert_self a t)
-    have ht_mem : (∑ i ∈ t, f i) ∈ temperedSobolevSubmodule 1 lam :=
-      (temperedSobolevSubmodule 1 lam).sum_mem fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
+    have ht_mem : MemTemperedSobolev 1 lam (∑ i ∈ t, f i) :=
+      memTemperedSobolev_sum t f fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       wholeLineBilinearForm_add_left hμ hlam ha_mem ht_mem,
       ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi)]
@@ -441,8 +441,8 @@ private lemma wholeLineBilinearForm_sum_right {ι : Type*} {μ lam p q : ℝ} (h
   | empty => simp [wholeLineBilinearForm_zero_right _ _ _ _ hlam]
   | insert a t ha ih =>
     have ha_mem := hg a (Finset.mem_insert_self a t)
-    have ht_mem : (∑ i ∈ t, g i) ∈ temperedSobolevSubmodule 1 lam :=
-      (temperedSobolevSubmodule 1 lam).sum_mem fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)
+    have ht_mem : MemTemperedSobolev 1 lam (∑ i ∈ t, g i) :=
+      memTemperedSobolev_sum t g fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)
     rw [Finset.sum_insert ha, Finset.sum_insert ha,
       wholeLineBilinearForm_add_right hμ hlam u ha_mem ht_mem,
       ih fun i hi ↦ hg i (Finset.mem_insert_of_mem hi)]
@@ -454,12 +454,10 @@ private lemma wholeLineBilinearForm_combo {μ lam p q : ℝ} (hlam : 0 < lam) (N
         (twoDomainCombo hlam N₁ N₂ x) := by
   have hy_mem : ∀ j ∈ (Finset.univ : Finset (Fin (1 + N₁ + N₂))),
       MemTemperedSobolev 1 lam (y j • twoDomainBasisLp hlam N₁ N₂ j) := fun j _ ↦
-    (temperedSobolevSubmodule 1 lam).smul_mem (y j)
-      (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ j)
+    (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ j).smul (y j)
   have hx_mem : ∀ i ∈ (Finset.univ : Finset (Fin (1 + N₁ + N₂))),
       MemTemperedSobolev 1 lam (x i • twoDomainBasisLp hlam N₁ N₂ i) := fun i _ ↦
-    (temperedSobolevSubmodule 1 lam).smul_mem (x i)
-      (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ i)
+    (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ i).smul (x i)
   rw [twoDomainCombo_apply, twoDomainCombo_apply,
     wholeLineBilinearForm_sum_left hμ hlam _ _ hy_mem]
   simp only [wholeLineBilinearForm_sum_right hμ hlam _ _ _ hx_mem,
@@ -585,8 +583,7 @@ theorem twoDomainGalerkinSol_iff_matrixODE {μ lam p q : ℝ} (hlam : 0 < lam)
         twoDomainStiffMatrix μ hlam p q N₁ N₂ *ᵥ C t) m := fun t m ↦ by
     rw [twoDomainCombo_apply, inner_sum, twoDomainCombo_apply,
       wholeLineBilinearForm_sum_left hμ2 hlam _ _ fun j _ ↦
-        (temperedSobolevSubmodule 1 lam).smul_mem (C t j)
-          (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ j)]
+        (memTemperedSobolev_twoDomainBasisLp (by norm_num) hlam N₁ N₂ j).smul (C t j)]
     simp only [Pi.add_apply, Matrix.mulVec, dotProduct, twoDomainMassMatrix_apply,
       twoDomainStiffMatrix_apply, inner_smul_right, lp_inner_eq_integral,
       wholeLineBilinearForm_smul_left hμ2 hlam _

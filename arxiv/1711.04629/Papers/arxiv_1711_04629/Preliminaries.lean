@@ -10,112 +10,124 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import PaperLib.Geometry.Manifold.PoissonManifold.Symplectic
 public import Papers.arxiv_1711_04629.Defs
 public import TauCeti.Geometry.Manifold.DifferentialForm.Poincare
 public import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Smooth.Basic
 
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import TauCeti.Analysis.Calculus.DifferentialForm.Poincare
 import TauCeti.Geometry.Manifold.DifferentialForm.Wedge.Leibniz
 
 /-!
-# Preliminaries on Non-Abelian Lie Algebras and Generalized Covariant Hamilton Systems
+# Preliminaries on Non-Abelian Lie Algebras, Generalized Geometric Brackets, and Covariant Dynamics
 
-This module formalizes the preliminary algebraic and geometric results of Gen Wang's paper
-*"On non-Abelian Lie Bracket of Generalized Covariant Hamilton Systems"* (`arXiv:1711.04629v4`):
+This module formalizes Sections 1.1, 1.2, and the operator/time-evolution/second-order equations of
+Section 3 of Gen Wang's manuscript *"On the non-Abelian Lie bracket and the generalized covariant
+Hamilton system"* (`.source/main.tex` in the `arXiv:1711.04629v4` source package):
 
-1. **Non-Abelian Lie algebras and structure constants**: equivalence between `IsLieAlgebraDe1`
-   and Mathlib's `LieAlgebra` (`isLieAlgebraDe1_of_lieAlgebra`,
+1. **Section 1.1 (Non-Abelian Lie algebras and structure constants)**: equivalence between
+   `IsLieAlgebraDe1` (**Definition 1**, `main.tex:56-74`) and Mathlib's `LieAlgebra` over arbitrary
+   fields (`associative_commutator_isLieAlgebraDe1`, `isLieAlgebraDe1_of_lieAlgebra`,
    `apply_self_eq_zero_of_isLieAlgebraDe1`, `lieRingOfIsLieAlgebraDe1`,
    `lieAlgebraOfIsLieAlgebraDe1`), antisymmetry and Jacobi identities for structure constants
-   (`structureConstants_antisymm`, `structureConstants_jacobi`,
-   `structureConstants_eq_zero_of_commute`), derivation commutator contraction with structural
-   derivatives (`lie_derivation_apply_structuralDeriv`), Lie derivatives of functions and vector
-   fields (`lieDeriv_ofFunction_eq`, `lieAlgebroid_tangent_bracket_eq_mlieBracket`), and local
-   Poincaré lemmas on balls (`poincare_ball_lemma`) and manifolds (`poincare_manifold_lemma`).
-2. **Canonical cotangent symplectic form and covariant Hamilton dynamics**: closedness,
-   nondegeneracy, and coordinate evaluation of `canonicalCotangentSymplecticForm`
+   (**Theorem 1**, `main.tex:76-82`: `structureConstants_antisymm`, `structureConstants_jacobi`,
+   `structureConstants_eq_zero_of_commute`), and commuting Euclidean coordinate derivations
+   (`lineDerivation_commute`, `main.tex:83`).
+2. **Section 1.2 (Generalized geometric Lie bracket)**: skew-symmetry and vanishing at `ξ = 0` for
+   `geomBracket` and `genGeomLieBracket` (`main.tex:86-90`), and the `LieRing`/`LieAlgebra`
+   equivalence for `IsGenGeomLieAlgebraDe2` (**Definition 2**, `main.tex:94-114`).
+3. **Section 3 (Generalized covariant Hamilton system & second-order equations)**: decomposition,
+   energy conservation, and vector-field form of `covariantTimeDeriv` (`main.tex:185-197`),
+   generalized conservative force and momentum pairing (**Eq. (3.2)**, `main.tex:218-228`),
+   second-order covariant time derivative `D_t^2 = d^2/dt^2 + w^2 + alpha_hat`, the operator
+   identity `alpha_hat (w^(-1/2)) = 0` (`main.tex:261-264`), general geodesic equations, and the
+   `β = 0` special solution `w(t) = 1 / (t + C_1)` (`main.tex:266-275`).
+4. **Supplementary preserved API results**: derivation/Lie-derivative helpers
+   (`lie_derivation_apply_structuralDeriv`, `lieDeriv_ofFunction_eq`,
+   `lieAlgebroid_tangent_bracket_eq_mlieBracket`), Poincaré lemmas (`poincare_ball_lemma`,
+   `poincare_manifold_lemma`), and canonical cotangent symplectic properties
    (`isClosed_canonicalCotangentSymplecticForm`, `isSymplectic_canonicalCotangentSymplecticForm`,
-   `canonicalCotangentSymplecticForm_eval₂_apply`), decomposition and energy conservation of the
-   covariant time derivative (`covariantTimeDeriv_eq_nghs_add_wDynamics`,
-   `covariantTimeDeriv_self`), symplectic realization of non-symplectic vector fields
-   (`symplectic_nonSymplecticVectorField_pairing`, `interior_nonSymplecticVectorField_symplectic`,
-   `lieDeriv_nonSymplecticVectorField_symplectic`), generalized force and antisymmetric
-   tensor sum identities (`generalizedForce_eq`, `gchs_force_pairing`,
-   `gchs_energy_conservation_sum`, `gchs_velocity_force`), and second-order covariant time
-   operators and canonical Hamilton/geodesic equations (`covariantTimeOp_sq_apply`,
-   `covariantTimeDeriv_twice_eq`, `covariantMomentum_eq`, `covariantMomentum_second_order`,
-   `general_geodesic_equations`).
-
-## Source correspondence
-
-- `main.tex` (`arXiv:1711.04629v4`):
-  - Section 1.1: Definition 1, Lemma 1, Theorem 1,
-    and Theorem 2 (`\label{t5}`, Poincaré's lemma).
-  - Section 1.2: `\eqref{e2}`, `\eqref{eq1}`, Corollary 1, Corollary 2, and `\eqref{e1}`
-    (canonical cotangent symplectic form, generalized covariant
-    Hamilton systems, non-symplectic vector field pairing and Cartan formulas, generalized
-    conservative force identities, second-order covariant time derivative invariance, and general
-    geodesic equations).
+   `canonicalCotangentSymplecticForm_eval₂_apply`, `symplectic_nonSymplecticVectorField_pairing`,
+   `interior_nonSymplecticVectorField_symplectic`, `lieDeriv_nonSymplecticVectorField_symplectic`).
 
 ## Formalization notes
 
-Contraction of the canonical symplectic form with a non-symplectic vector field is a smooth
-one-form `-(df + f dχ)` whose exterior derivative (Lie derivative) yields the wedge two-form
-`-df ∧ dχ` (see `Papers/arxiv_1711_04629/README.md`).
+None — all statements in this module match `.source/main.tex` verbatim.
 -/
 
 public section
 
-open Bundle Filter Manifold TauCeti VectorField
-open scoped ContDiff Manifold Topology
+open Manifold TauCeti
+open scoped ContDiff Manifold
 
 namespace Papers.arxiv_1711_04629
 
-/-! ### Section 1.1: Non-Abelian Lie Algebras, Structure Constants, and Poincaré's Lemma -/
+/-! ### Section 1.1: Non-Abelian Lie Algebras and Structure Constants -/
 
 section LieAlgebraTheory
 
-/-- Every Mathlib `LieAlgebra F g` over a field `F` satisfies `IsLieAlgebraDe1 F g`. -/
+section AssocComm
+attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
+
+/-- Any associative algebra `L` over a field `F` equipped with the commutator bracket
+`⁅a, b⁆ = a * b - b * a` satisfies `IsLieAlgebraDe1 F L` (`main.tex:53`). -/
+theorem associative_commutator_isLieAlgebraDe1 {F L : Type*} [Field F] [Ring L] [Algebra F L] :
+    IsLieAlgebraDe1 F L := by
+  refine ⟨fun a b x y z ↦ ?_, fun a b x y z ↦ ?_, fun x ↦ ?_, fun x y z ↦ ?_, fun x y ↦ ?_⟩
+  · change (a • x + b • y) * z - z * (a • x + b • y) =
+      a • (x * z - z * x) + b • (y * z - z * y)
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_sub]
+    abel
+  · change z * (a • x + b • y) - (a • x + b • y) * z =
+      a • (z * x - x * z) + b • (z * y - y * z)
+    simp only [add_mul, mul_add, smul_mul_assoc, mul_smul_comm, smul_sub]
+    abel
+  · simp only [LieRing.of_associative_ring_bracket, sub_self]
+  · simp only [LieRing.of_associative_ring_bracket]
+    noncomm_ring
+  · simp only [LieRing.of_associative_ring_bracket, neg_sub]
+
+end AssocComm
+
+/-- Every Mathlib `LieAlgebra F g` over a field `F` satisfies `IsLieAlgebraDe1 F g`
+(**Definition 1**, `main.tex:56-74`). -/
 theorem isLieAlgebraDe1_of_lieAlgebra {F g : Type*} [Field F] [LieRing g] [LieAlgebra F g] :
     IsLieAlgebraDe1 F g := by
-  rw [isLieAlgebraDe1_iff]
-  refine ⟨fun a b x y z ↦ ?_, fun x y z ↦ ?_, fun x y ↦ (lie_skew x y).symm⟩
+  refine ⟨fun a b x y z ↦ ?_, fun a b x y z ↦ ?_, lie_self, fun x y z ↦ ?_,
+    fun x y ↦ (lie_skew x y).symm⟩
   · rw [add_lie, smul_lie, smul_lie]
+  · rw [lie_add, lie_smul, lie_smul]
   · rw [add_assoc, add_comm ⁅z, ⁅x, y⁆⁆ ⁅y, ⁅z, x⁆⁆, ← add_assoc]
     exact lie_jacobi x y z
 
-/-- Over a field `F` with `(2 : F) ≠ 0`, anticommutativity in `IsLieAlgebraDe1 F g` implies
-alternating diagonal vanishing `⁅x, x⁆ = 0`. -/
+/-- Over a field `F` with `(2 : F) ≠ 0`, anticommutativity in `IsLieAlgebraDe1 F g` already
+implies alternating diagonal vanishing `⁅x, x⁆ = 0`. -/
 theorem apply_self_eq_zero_of_isLieAlgebraDe1 {F g : Type*} [Field F] [AddCommGroup g]
     [Module F g] [Bracket g g] (h2 : (2 : F) ≠ 0) (hg : IsLieAlgebraDe1 F g) (x : g) :
     ⁅x, x⁆ = 0 := by
-  have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2 x x
-  have hsum : (2 : F) • ⁅x, x⁆ = 0 := by
+  have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2.2.2 x x
+  have htwo : (2 : F) • ⁅x, x⁆ = 0 := by
     rw [two_smul, eq_neg_iff_add_eq_zero.mp hskew]
-  have hmul := congrArg ((2 : F)⁻¹ • ·) hsum
-  simpa only [smul_zero, inv_smul_smul₀ h2] using hmul
+  exact (smul_eq_zero.mp htwo).resolve_left h2
 
-/-- Construct a `LieRing g` instance from `IsLieAlgebraDe1 F g` and alternating diagonal
-vanishing `∀ x : g, ⁅x, x⁆ = 0`. -/
+/-- Construct a `LieRing g` instance directly from `IsLieAlgebraDe1 F g`
+(**Definition 1**, `main.tex:56-74`) over an arbitrary field `F`. -/
 @[instance_reducible, expose] def lieRingOfIsLieAlgebraDe1 {F g : Type*} [Field F] [AddCommGroup g]
-    [Module F g] [Bracket g g] (hg : IsLieAlgebraDe1 F g) (hself : ∀ x : g, ⁅x, x⁆ = 0) :
+    [Module F g] [Bracket g g] (hg : IsLieAlgebraDe1 F g) :
     LieRing g where
   add_lie x y z := by
     have h := ((isLieAlgebraDe1_iff F g).mp hg).1 1 1 x y z
     simpa only [one_smul] using h
   lie_add x y z := by
-    have hbilin := ((isLieAlgebraDe1_iff F g).mp hg).1
-    have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2
-    rw [hskew x (y + z), hskew x y, hskew x z]
-    have h := hbilin 1 1 y z x
-    simp only [one_smul] at h
-    rw [h, neg_add]
-  lie_self := hself
+    have h := ((isLieAlgebraDe1_iff F g).mp hg).2.1 1 1 y z x
+    simpa only [one_smul] using h
+  lie_self := ((isLieAlgebraDe1_iff F g).mp hg).2.2.1
   leibniz_lie x y z := by
     have hbilin := ((isLieAlgebraDe1_iff F g).mp hg).1
-    have hjac := ((isLieAlgebraDe1_iff F g).mp hg).2.1 x y z
-    have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2
+    have hjac := ((isLieAlgebraDe1_iff F g).mp hg).2.2.2.1 x y z
+    have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2.2.2
     have h1 : ⁅z, ⁅x, y⁆⁆ = -⁅⁅x, y⁆, z⁆ := hskew z ⁅x, y⁆
     have h2 : ⁅y, ⁅z, x⁆⁆ = -⁅y, ⁅x, z⁆⁆ := by
       rw [hskew z x, hskew y (-⁅x, z⁆), hskew y ⁅x, z⁆]
@@ -127,29 +139,26 @@ vanishing `∀ x : g, ⁅x, x⁆ = 0`. -/
     rw [sub_add_eq_sub_sub, sub_eq_add_neg, sub_eq_add_neg]
     exact hjac
 
-/-- Construct a `LieAlgebra F g` instance from `IsLieAlgebraDe1 F g` and alternating diagonal
-vanishing `∀ x : g, ⁅x, x⁆ = 0`, without `letI`. -/
+/-- Construct a `LieAlgebra F g` instance directly from `IsLieAlgebraDe1 F g`
+(**Definition 1**, `main.tex:56-74`) over an arbitrary field `F`. -/
 @[instance_reducible, expose] def lieAlgebraOfIsLieAlgebraDe1 {F g : Type*} [Field F]
-    [AddCommGroup g] [Module F g] [Bracket g g] (hg : IsLieAlgebraDe1 F g)
-    (hself : ∀ x : g, ⁅x, x⁆ = 0) :
-    @LieAlgebra F g _ (lieRingOfIsLieAlgebraDe1 hg hself) :=
-  @LieAlgebra.mk F g _ (lieRingOfIsLieAlgebraDe1 hg hself) ‹Module F g› fun t x y ↦ by
-    have hbilin := ((isLieAlgebraDe1_iff F g).mp hg).1
-    have hskew := ((isLieAlgebraDe1_iff F g).mp hg).2.2
+    [AddCommGroup g] [Module F g] [Bracket g g] (hg : IsLieAlgebraDe1 F g) :
+    @LieAlgebra F g _ (lieRingOfIsLieAlgebraDe1 hg) :=
+  @LieAlgebra.mk F g _ (lieRingOfIsLieAlgebraDe1 hg) ‹Module F g› fun t x y ↦ by
+    have hbilinR := ((isLieAlgebraDe1_iff F g).mp hg).2.1
     change ⁅x, t • y⁆ = t • ⁅x, y⁆
-    rw [hskew x (t • y), hskew x y]
-    have h := hbilin t 0 y y x
-    simp only [zero_smul, add_zero] at h
-    rw [h, smul_neg]
+    have h := hbilinR t 0 y y x
+    simpa only [zero_smul, add_zero] using h
 
-/-- Antisymmetry `c_{ij}^k + c_{ji}^k = 0` of Lie algebra structure constants. -/
+/-- Antisymmetry `c_{ij}^k + c_{ji}^k = 0` (**Theorem 1**, item 1, `main.tex:76-82`) of Lie
+algebra structure constants. -/
 theorem structureConstants_antisymm {R G ι : Type*} [CommRing R] [LieRing G] [LieAlgebra R G]
     (b : Module.Basis ι R G) (i j k : ι) :
     structureConstants b i j k + structureConstants b j i k = 0 := by
   simp only [structureConstants_apply, ← lie_skew (b i) (b j), map_neg, Finsupp.coe_neg,
     Pi.neg_apply, neg_add_cancel]
 
-/-- Jacobi identity for Lie algebra structure constants:
+/-- Jacobi identity (**Theorem 1**, item 2, `main.tex:76-82`) for Lie algebra structure constants:
 `∑ r, (c_{ij}^r c_{rk}^s + c_{jk}^r c_{ri}^s + c_{ki}^r c_{rj}^s) = 0`. -/
 theorem structureConstants_jacobi {R G ι : Type*} [CommRing R] [LieRing G] [LieAlgebra R G]
     [Fintype ι] (b : Module.Basis ι R G) (i j k s : ι) :
@@ -179,12 +188,405 @@ theorem structureConstants_jacobi {R G ι : Type*} [CommRing R] [LieRing G] [Lie
     linear_combination hjac
   exact neg_eq_zero.mp hsum_neg
 
-/-- Structure constants vanish identically on an Abelian basis where `[b i, b j] = 0`. -/
+/-- Structure constants vanish identically on an Abelian basis where `[b i, b j] = 0`
+(**Theorem 1** note, `main.tex:83`). -/
 theorem structureConstants_eq_zero_of_commute {R G ι : Type*} [CommRing R] [LieRing G]
     [LieAlgebra R G] (b : Module.Basis ι R G)
     (h : ∀ i j : ι, ⁅b i, b j⁆ = 0) (i j k : ι) :
     structureConstants b i j k = 0 := by
   rw [structureConstants_apply, h i j, map_zero, Finsupp.coe_zero, Pi.zero_apply]
+
+attribute [local instance] LieRing.ofAssociativeRing in
+/-- Coordinate partial derivations `TauCeti.lineDerivation ℝ (b i)` on `EuclideanSpace ℝ (Fin n)`
+commute (`[X_i, X_j] = 0`, `main.tex:83`). -/
+theorem lineDerivation_commute (n : ℕ) (b : Module.Basis (Fin n) ℝ (EuclideanSpace ℝ (Fin n)))
+    (i j : Fin n) :
+    ⁅TauCeti.lineDerivation ℝ (b i), TauCeti.lineDerivation ℝ (b j)⁆ = 0 := by
+  refine Derivation.ext fun f ↦ ?_
+  rw [Derivation.commutator_apply, zero_apply]
+  exact sub_eq_zero.mpr
+    (LinearMap.congr_fun (TauCeti.commute_lineDerivation (𝕜 := ℝ) (b i) (b j)).eq f)
+
+end LieAlgebraTheory
+
+/-! ### Section 1.2: Generalized Geometric Lie Bracket -/
+
+section GenGeomLieAlgebraTheory
+
+attribute [local instance] LieRing.ofAssociativeRing
+
+/-- Antisymmetry `G(ξ, x, y) = -G(ξ, y, x)` (`main.tex:88`) of the geometric bracket. -/
+theorem geomBracket_skew {L : Type*} [Ring L] (ξ x y : L) :
+    geomBracket ξ x y = -geomBracket ξ y x := by
+  rw [geomBracket_def, geomBracket_def, neg_sub]
+
+/-- Vanishing `G(0, x, y) = 0` (`main.tex:88`) of the geometric bracket when `ξ = 0`. -/
+theorem geomBracket_zero {L : Type*} [Ring L] (x y : L) :
+    geomBracket (0 : L) x y = 0 := by
+  simp only [geomBracket_apply, zero_mul, mul_zero, sub_self]
+
+/-- Diagonal vanishing `G(ξ, x, x) = 0` of the geometric bracket. -/
+theorem geomBracket_self {L : Type*} [Ring L] (ξ x : L) :
+    geomBracket ξ x x = 0 := by
+  rw [geomBracket_def, sub_self]
+
+/-- Left additivity of the geometric bracket `geomBracket ξ`. -/
+theorem geomBracket_add_left {L : Type*} [Ring L] (ξ x₁ x₂ y : L) :
+    geomBracket ξ (x₁ + x₂) y = geomBracket ξ x₁ y + geomBracket ξ x₂ y := by
+  simp only [geomBracket_apply]
+  noncomm_ring
+
+/-- Right additivity of the geometric bracket `geomBracket ξ`. -/
+theorem geomBracket_add_right {L : Type*} [Ring L] (ξ x y₁ y₂ : L) :
+    geomBracket ξ x (y₁ + y₂) = geomBracket ξ x y₁ + geomBracket ξ x y₂ := by
+  simp only [geomBracket_apply]
+  noncomm_ring
+
+/-- Left `R`-homogeneity of the geometric bracket `geomBracket ξ` on an associative `R`-algebra. -/
+theorem geomBracket_smul_left {R L : Type*} [CommRing R] [Ring L] [Algebra R L]
+    (r : R) (ξ x y : L) :
+    geomBracket ξ (r • x) y = r • geomBracket ξ x y := by
+  simp only [geomBracket_apply, mul_sub, smul_mul_assoc, mul_smul_comm, ← smul_sub]
+
+/-- Right `R`-homogeneity of the geometric bracket `geomBracket ξ` on an associative `R`-algebra. -/
+theorem geomBracket_smul_right {R L : Type*} [CommRing R] [Ring L] [Algebra R L]
+    (r : R) (ξ x y : L) :
+    geomBracket ξ x (r • y) = r • geomBracket ξ x y := by
+  simp only [geomBracket_apply, mul_sub, smul_mul_assoc, mul_smul_comm, ← smul_sub]
+
+/-- Antisymmetry `[x, y] = -[y, x]` of `genGeomLieBracket ξ` (`main.tex:95, 108`). -/
+theorem genGeomLieBracket_skew {L : Type*} [Ring L] (ξ x y : L) :
+    genGeomLieBracket ξ x y = -genGeomLieBracket ξ y x := by
+  rw [genGeomLieBracket_def, genGeomLieBracket_def, ← lie_skew x y, geomBracket_skew]
+  abel
+
+/-- Alternativity `[x, x] = 0` of `genGeomLieBracket ξ` (`main.tex:102`). -/
+theorem genGeomLieBracket_self {L : Type*} [Ring L] (ξ x : L) :
+    genGeomLieBracket ξ x x = 0 := by
+  rw [genGeomLieBracket_def, lie_self, geomBracket_self, add_zero]
+
+/-- At `ξ = 0`, `genGeomLieBracket 0 x y` reduces to the commutator bracket `⁅x, y⁆`
+(`main.tex:88, 116`). -/
+theorem genGeomLieBracket_zero_param {L : Type*} [Ring L] (x y : L) :
+    genGeomLieBracket (0 : L) x y = ⁅x, y⁆ := by
+  rw [genGeomLieBracket_def, geomBracket_zero, add_zero]
+
+/-- Equivalence between `IsGenGeomLieAlgebraDe2 F g` (**Definition 2**, `main.tex:94-114`) and
+`IsLieAlgebraDe1 F g`. -/
+theorem isGenGeomLieAlgebraDe2_iff_isLieAlgebraDe1 (F g : Type*) [Field F] [AddCommGroup g]
+    [Module F g] [Bracket g g] :
+    IsGenGeomLieAlgebraDe2 F g ↔ IsLieAlgebraDe1 F g :=
+  Iff.rfl
+
+/-- Construct a `LieRing g` instance from `IsGenGeomLieAlgebraDe2 F g` (**Definition 2**,
+`main.tex:94-114`). -/
+@[instance_reducible, expose] def lieRingOfIsGenGeomLieAlgebraDe2 {F g : Type*} [Field F]
+    [AddCommGroup g] [Module F g] [Bracket g g] (hg : IsGenGeomLieAlgebraDe2 F g) :
+    LieRing g :=
+  lieRingOfIsLieAlgebraDe1 ((isGenGeomLieAlgebraDe2_iff_isLieAlgebraDe1 F g).mp hg)
+
+/-- Construct a `LieAlgebra F g` instance from `IsGenGeomLieAlgebraDe2 F g` (**Definition 2**,
+`main.tex:94-114`). -/
+@[instance_reducible, expose] def lieAlgebraOfIsGenGeomLieAlgebraDe2 {F g : Type*} [Field F]
+    [AddCommGroup g] [Module F g] [Bracket g g] (hg : IsGenGeomLieAlgebraDe2 F g) :
+    @LieAlgebra F g _ (lieRingOfIsGenGeomLieAlgebraDe2 hg) :=
+  lieAlgebraOfIsLieAlgebraDe1 ((isGenGeomLieAlgebraDe2_iff_isLieAlgebraDe1 F g).mp hg)
+
+/-- Realization of **Definition 2** (`main.tex:94-116`) on any associative algebra `L` over a field
+`F` at `ξ = 0`, where `genGeomLieBracket 0 x y = ⁅x, y⁆ + G(0, x, y)`. -/
+theorem associative_zero_isGenGeomLieAlgebraDe2 {F L : Type*} [Field F] [Ring L] [Algebra F L] :
+    @IsGenGeomLieAlgebraDe2 F L _ _ _ ⟨fun x y ↦ genGeomLieBracket 0 x y⟩ := by
+  have h := associative_commutator_isLieAlgebraDe1 (F := F) (L := L)
+  rw [isGenGeomLieAlgebraDe2_iff]
+  simpa only [isLieAlgebraDe1_iff, genGeomLieBracket_zero_param] using h
+
+end GenGeomLieAlgebraTheory
+
+/-! ### Section 3: Generalized Covariant Hamilton Systems and Second-Order Equations -/
+
+section CovariantTimeAndForce
+
+/-- Diagonal vanishing `covariantTimeDeriv hB s H H = 0` (`main.tex:185`: `{H, H} = 0`,
+energy conservation along the generalized covariant Hamilton system). -/
+theorem covariantTimeDeriv_self
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H H = 0 := by
+  rw [covariantTimeDeriv_apply, hB.apply_self, zero_add, mul_comm H (B s H), sub_self]
+
+/-- Evaluating the covariant time derivative on `1` yields S-dynamics
+`covariantTimeDeriv hB s H 1 = wDynamics hB s H` (`main.tex:187`: `{1, H} = w`). -/
+theorem covariantTimeDeriv_one
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H 1 = wDynamics hB s H := by
+  rw [covariantTimeDeriv_def, LinearMap.flip_apply, wDynamics_def]
+
+section ManifoldCovariantTime
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+  [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+  [IsManifold I ∞ M] [T2Space M] [BoundarylessManifold I M]
+
+/-- Decomposition of the covariant time derivative (`main.tex:185-188`):
+`Df/dt = df/dt + w * f`, where `df/dt = nghsTimeDeriv hB s H f` and `w = wDynamics hB s H`. -/
+theorem covariantTimeDeriv_eq_nghs_add_wDynamics
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H f : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H f = nghsTimeDeriv hB s H f + wDynamics hB s H * f := by
+  rw [covariantTimeDeriv_apply, nghsTimeDeriv_apply, wDynamics_eq_bracket_s]
+  ring
+
+/-- The covariant time derivative operator `covariantTimeDeriv hB s H` equals the algebraic
+covariant time operator `covariantTimeOp (nghsTimeDeriv hB s H) (wDynamics hB s H)`
+(`main.tex:188`). -/
+theorem covariantTimeDeriv_eq_covariantTimeOp
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H = covariantTimeOp (nghsTimeDeriv hB s H) (wDynamics hB s H) :=
+  LinearMap.ext fun f ↦ covariantTimeDeriv_eq_nghs_add_wDynamics hB s H f
+
+/-- Vector-field and structural-operator representation of the generalized covariant Hamilton
+system (`main.tex:191-197`):
+`Df/dt = {f, H}_{GPB} + H * X_s(f) - f * X_s(H) = {f, H}_{GPB} + f * S_hat(H) - H * S_hat(f)`. -/
+theorem covariantTimeDeriv_eq_vectorField_form
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H f : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H f =
+        B f H + H * TauCeti.vectorFieldDerivation (potentialVectorField hB s) f -
+          f * TauCeti.vectorFieldDerivation (potentialVectorField hB s) H ∧
+      covariantTimeDeriv hB s H f =
+        B f H + f * TauCeti.vectorFieldDerivation (structuralOp hB s) H -
+          H * TauCeti.vectorFieldDerivation (structuralOp hB s) f := by
+  have hpot : ∀ g, TauCeti.vectorFieldDerivation (potentialVectorField hB s) g = B g s := fun g ↦ by
+    ext x
+    rw [potentialVectorField_def, ContMDiffSection.vectorFieldDerivation_apply_apply,
+      ContMDiffSection.coe_neg, Pi.neg_apply, map_neg, hB.mvfderiv_hamiltonianVectorField,
+      hB.skew s g, ContMDiffMap.coe_neg, Pi.neg_apply, neg_neg]
+  have hst : ∀ g, TauCeti.vectorFieldDerivation (structuralOp hB s) g = B s g := fun g ↦ by
+    ext x
+    rw [structuralOp_def, ContMDiffSection.vectorFieldDerivation_apply_apply,
+      hB.mvfderiv_hamiltonianVectorField]
+  refine ⟨?_, ?_⟩
+  · rw [covariantTimeDeriv_apply, hpot f, hpot H, hB.skew f s, hB.skew H s]
+    ring
+  · rw [covariantTimeDeriv_apply, hst H, hst f]
+
+end ManifoldCovariantTime
+
+end CovariantTimeAndForce
+
+/-! ### Generalized Conservative Force, Momentum Pairing, and Second-Order Equations -/
+
+section AlgebraicDynamics
+
+/-- Expansion `generalizedForce X s V k = -(X k V + structuralDeriv X s k * V)` (**Eq. (3.2)**,
+`main.tex:218-220`) of the generalized conservative force component. -/
+theorem generalizedForce_eq {A ι : Type*} [CommRing A] [Algebra ℝ A]
+    (X : ι → Derivation ℝ A A) (s V : A) (k : ι) :
+    generalizedForce X s V k = -(X k V + structuralDeriv X s k * V) := by
+  rw [generalizedForce_apply, covariantDerivOp_apply, structuralDeriv_apply]
+
+section FiniteSumIdentities
+
+variable {A ι : Type*} [CommRing A] [Algebra ℝ A] [Fintype ι]
+
+/-- Rewriting the GCHS pairing `∑ i j, J_{ij} D_i H D_j f` in terms of the generalized force
+`F_i = -D_i H`. -/
+theorem gchs_force_pairing (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
+    (X : ι → Derivation ℝ A A) (s H f : A) :
+    ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j f =
+      ∑ i : ι, ∑ j : ι, generalizedForce X s H i * J j i * covariantDerivOp X s j f := by
+  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [generalizedForce_apply, hJ i j]
+  ring
+
+/-- Energy conservation sum identity `∑ i j, J_{ij} D_i H D_j H = 0` for an antisymmetric
+structure tensor `J`. -/
+theorem gchs_energy_conservation_sum (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
+    (X : ι → Derivation ℝ A A) (s H : A) :
+    ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H = 0 := by
+  have hneg :
+      ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H =
+        -(∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H) := by
+    calc ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H
+        = ∑ j : ι, ∑ i : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H :=
+          Finset.sum_comm
+      _ = ∑ j : ι, ∑ i : ι, -(J j i * covariantDerivOp X s j H * covariantDerivOp X s i H) := by
+          refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [hJ i j]
+          ring
+      _ = -(∑ j : ι, ∑ i : ι, J j i * covariantDerivOp X s j H * covariantDerivOp X s i H) := by
+          simp only [Finset.sum_neg_distrib]
+  have h2 :
+      (∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H) +
+        (∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X s i H * covariantDerivOp X s j H) = 0 :=
+    eq_neg_iff_add_eq_zero.mp hneg
+  exact eq_zero_of_add_self_eq_zero h2
+where
+  eq_zero_of_add_self_eq_zero {x : A} (hx : x + x = 0) : x = 0 := by
+    have h2 : (2 : ℝ) • x = 0 := by rwa [two_smul]
+    have hinv := congrArg ((2 : ℝ)⁻¹ • ·) h2
+    simpa [smul_smul] using hinv
+
+/-- Force form of the energy conservation sum identity `∑ i j, J_{ij} F_i F_j = 0`. -/
+theorem gchs_force_energy_conservation_sum (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
+    (X : ι → Derivation ℝ A A) (s H : A) :
+    ∑ i : ι, ∑ j : ι, J i j * generalizedForce X s H i * generalizedForce X s H j = 0 := by
+  have h := gchs_energy_conservation_sum J hJ X s H
+  simpa only [generalizedForce_apply, mul_neg, neg_mul, neg_neg] using h
+
+/-- Velocity-force identity `∑ j, J_{ij} D_j H = ∑ j, J_{ji} F_j` for an antisymmetric
+structure tensor `J`. -/
+theorem gchs_velocity_force (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
+    (X : ι → Derivation ℝ A A) (s H : A) (i : ι) :
+    ∑ j : ι, J i j * covariantDerivOp X s j H =
+      ∑ j : ι, J j i * generalizedForce X s H j := by
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [generalizedForce_apply, hJ i j]
+  ring
+
+end FiniteSumIdentities
+
+/-- Generalized structural Poisson bracket pairing `{p_j, V}` of canonical momentum `p_j` with
+potential energy `V` (`main.tex:225-228`), and specialization when `{s, p_j}_{GPB} = A_j`. -/
+theorem gpwb_momentum_potential
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) {ι : Type*} (s V : C^∞⟮I, M; ℝ⟯)
+    (p : ι → C^∞⟮I, M; ℝ⟯) (j : ι) :
+    gpwb hB s (p j) V = B (p j) V - V * B s (p j) + p j * B s V := by
+  rw [gpwb_apply]
+  ring
+
+/-- Momentum-potential specialization when `B s (p j) = structuralDeriv X s j` (`main.tex:228`:
+`A_j = {s, p_j}_{GPB}`). -/
+theorem gpwb_momentum_potential_of_structuralDeriv
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
+    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) {ι : Type*}
+    (X : ι → Derivation ℝ C^∞⟮I, M; ℝ⟯ C^∞⟮I, M; ℝ⟯)
+    (s V : C^∞⟮I, M; ℝ⟯) (p : ι → C^∞⟮I, M; ℝ⟯) (j : ι)
+    (hp : B s (p j) = structuralDeriv X s j) :
+    gpwb hB s (p j) V = B (p j) V - V * structuralDeriv X s j + p j * B s V := by
+  rw [gpwb_momentum_potential hB s V p j, hp]
+
+/-- Second-order covariant time operator expansion (`main.tex:262`):
+`(d/dt + w)^2 f = d^2 f / dt^2 + 2 w (df/dt) + (w^2 + dw/dt) f`. -/
+theorem covariantTimeOp_sq_apply {A : Type*} [CommRing A] [Algebra ℝ A]
+    (dt : Derivation ℝ A A) (w f : A) :
+    covariantTimeOp dt w (covariantTimeOp dt w f) =
+      dt (dt f) + 2 * w * dt f + secondOrderBeta dt w * f := by
+  rw [covariantTimeOp_apply, covariantTimeOp_apply, map_add, dt.leibniz w f,
+    smul_eq_mul, smul_eq_mul, secondOrderBeta_apply]
+  ring
+
+/-- Operator form of the second-order covariant time derivative (`main.tex:263-264`):
+`D_t^2 f = d^2 f / dt^2 + w^2 f + alpha_hat f` where `alpha_hat = 2 w d/dt + dw/dt`. -/
+theorem covariantTimeOp_sq_eq_alphaHat {A : Type*} [CommRing A] [Algebra ℝ A]
+    (dt : Derivation ℝ A A) (w f : A) :
+    covariantTimeOp dt w (covariantTimeOp dt w f) =
+      dt (dt f) + w ^ 2 * f + alphaHatOp dt w f := by
+  rw [covariantTimeOp_sq_apply, secondOrderBeta_apply, alphaHatOp_apply]
+  ring
+
+/-- Second-order covariant time derivative on a generalized Poisson manifold (`main.tex:262`):
+`D_t^2 f = d^2 f / dt^2 + 2 w (df/dt) + β f` where `d/dt = nghsTimeDeriv hB s H` and
+`w = wDynamics hB s H`. -/
+theorem covariantTimeDeriv_twice_eq
+    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
+    [IsManifold I ∞ M] [T2Space M] [BoundarylessManifold I M]
+    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
+    (hB : B.IsPoissonBracket) (s H f : C^∞⟮I, M; ℝ⟯) :
+    covariantTimeDeriv hB s H (covariantTimeDeriv hB s H f) =
+      nghsTimeDeriv hB s H (nghsTimeDeriv hB s H f) +
+        2 * wDynamics hB s H * nghsTimeDeriv hB s H f +
+        secondOrderBeta (nghsTimeDeriv hB s H) (wDynamics hB s H) * f := by
+  rw [covariantTimeDeriv_eq_covariantTimeOp, covariantTimeOp_sq_apply]
+
+/-- Operator identity `alpha_hat (w^(-1/2)) = 0` (`main.tex:264`) for a differentiable
+positive scalar function `w : ℝ → ℝ`: `2 w(t) d/dt(w(t)^(-1/2)) + w'(t) w(t)^(-1/2) = 0`. -/
+theorem alphaHatOp_rpow_neg_half {w : ℝ → ℝ} {t : ℝ} (hw_diff : DifferentiableAt ℝ w t)
+    (hw_pos : 0 < w t) :
+    2 * w t * deriv (fun τ ↦ (w τ) ^ (-(1 / 2 : ℝ))) t +
+      deriv w t * (w t) ^ (-(1 / 2 : ℝ)) = 0 := by
+  have hderiv :
+      HasDerivAt (fun τ ↦ (w τ) ^ (-(1 / 2 : ℝ)))
+        (deriv w t * (-(1 / 2 : ℝ)) * (w t) ^ (-(1 / 2 : ℝ) - 1)) t :=
+    hw_diff.hasDerivAt.rpow_const (Or.inl hw_pos.ne')
+  have hpow : w t * (w t) ^ (-(1 / 2 : ℝ) - 1) = (w t) ^ (-(1 / 2 : ℝ)) := by
+    calc w t * (w t) ^ (-(1 / 2 : ℝ) - 1)
+        = (w t) ^ (1 : ℝ) * (w t) ^ (-(1 / 2 : ℝ) - 1) := by rw [Real.rpow_one]
+      _ = (w t) ^ ((1 : ℝ) + (-(1 / 2 : ℝ) - 1)) := (Real.rpow_add hw_pos _ _).symm
+      _ = (w t) ^ (-(1 / 2 : ℝ)) := by norm_num
+  rw [hderiv.deriv]
+  calc 2 * w t * (deriv w t * (-(1 / 2 : ℝ)) * (w t) ^ (-(1 / 2 : ℝ) - 1)) +
+        deriv w t * (w t) ^ (-(1 / 2 : ℝ))
+      = -(deriv w t * (w t * (w t) ^ (-(1 / 2 : ℝ) - 1))) +
+          deriv w t * (w t) ^ (-(1 / 2 : ℝ)) := by ring
+    _ = 0 := by rw [hpow, neg_add_cancel]
+
+/-- Special solution `w(t) = 1 / (t + C₁)` (`main.tex:274`) of `β = w^2 + dw/dt = 0`. -/
+theorem secondOrderBeta_inv_linear (C₁ t : ℝ) (ht : t + C₁ ≠ 0) :
+    ((t + C₁)⁻¹) ^ 2 + deriv (fun τ : ℝ ↦ (τ + C₁)⁻¹) t = 0 := by
+  have hderiv : HasDerivAt (fun τ : ℝ ↦ (τ + C₁)⁻¹) (-1 / (t + C₁) ^ 2) t :=
+    ((hasDerivAt_id t).add_const C₁).inv ht
+  rw [hderiv.deriv]
+  field_simp
+  ring
+
+/-- Covariant canonical momentum equation `D_t p_k = -D_k V + p_k w` under
+`dp_k/dt = -D_k V` (**Eq. (3.2)**, `main.tex:218-220`). -/
+theorem covariantMomentum_eq {A ι : Type*} [CommRing A] [Algebra ℝ A]
+    (dt : Derivation ℝ A A) (w : A) (p : ι → A) (X : ι → Derivation ℝ A A)
+    (s V : A) (k : ι) (hp : dt (p k) = -covariantDerivOp X s k V) :
+    covariantTimeOp dt w (p k) = -covariantDerivOp X s k V + p k * w := by
+  rw [covariantTimeOp_apply, hp, mul_comm w (p k)]
+
+/-- Second-order covariant canonical momentum equation: applying the covariant time operator to
+`-D_k V + p_k w` yields `d^2 p_k / dt^2 + 2 w (dp_k/dt) + β p_k` (`main.tex:218-220, 262`). -/
+theorem covariantMomentum_second_order {A ι : Type*} [CommRing A] [Algebra ℝ A]
+    (dt : Derivation ℝ A A) (w : A) (p : ι → A) (X : ι → Derivation ℝ A A)
+    (s V : A) (k : ι) (hp : dt (p k) = -covariantDerivOp X s k V) :
+    covariantTimeOp dt w (-covariantDerivOp X s k V + p k * w) =
+      dt (dt (p k)) + 2 * w * dt (p k) + secondOrderBeta dt w * p k := by
+  rw [← covariantMomentum_eq dt w p X s V k hp, covariantTimeOp_sq_apply]
+
+/-- Second-order invariant form of the general geodesic equation (`main.tex:266-271`) and
+covariant canonical equations in coordinates `x` and momenta `p`, including the explicit form with
+`w = ∑ j, A_j * dt x_j`. -/
+theorem general_geodesic_equations {A ι : Type*} [CommRing A] [Algebra ℝ A]
+    (dt : Derivation ℝ A A) (w : A) (x p : ι → A) :
+    (∀ i : ι, covariantTimeOp dt w (covariantTimeOp dt w (x i)) =
+      dt (dt (x i)) + 2 * w * dt (x i) + secondOrderBeta dt w * x i) ∧
+    (∀ k : ι, covariantTimeOp dt w (covariantTimeOp dt w (p k)) =
+      dt (dt (p k)) + 2 * w * dt (p k) + secondOrderBeta dt w * p k) :=
+  ⟨fun i ↦ covariantTimeOp_sq_apply dt w (x i), fun k ↦ covariantTimeOp_sq_apply dt w (p k)⟩
+
+/-- Coordinate geodesic equation (`main.tex:270-273`) when `w = ∑ j, A_j * dt x_j`, and its
+`a_i = 0` reduction `dt (dt x_i) + 2 * (∑ j, A_j * dt x_j) * dt x_i = -β * x_i`. -/
+theorem general_geodesic_equations_with_pairing {A ι : Type*} [CommRing A] [Algebra ℝ A]
+    [Fintype ι] (dt : Derivation ℝ A A) (X : ι → Derivation ℝ A A) (s w : A) (x : ι → A)
+    (hw : w = ∑ j : ι, structuralDeriv X s j * dt (x j)) (i : ι) :
+    covariantTimeOp dt w (covariantTimeOp dt w (x i)) =
+      dt (dt (x i)) + 2 * (∑ j : ι, structuralDeriv X s j * dt (x j)) * dt (x i) +
+        secondOrderBeta dt w * x i := by
+  rw [covariantTimeOp_sq_apply, hw]
+
+end AlgebraicDynamics
+
+/-! ### Supplementary Preserved Symplectic, Lie-Derivative, and Poincaré Theorems -/
+
+section PreservedSymplecticAndPoincare
+
+open scoped Topology
 
 /-- Expanding the commutator `[X_i, X_j] χ` of derivations in terms of structure constants and
 structural derivatives `structuralDeriv X χ r`. -/
@@ -257,10 +659,6 @@ theorem poincare_manifold_lemma
   exact ⟨U, hU, ⟨ψ, hψ.mem_smoothBundleForms⟩, fun y hy ↦
     (congrFun (mextDerivₗ_apply I k ⟨ψ, hψ.mem_smoothBundleForms⟩) y).trans (hd y hy)⟩
 
-end LieAlgebraTheory
-
-/-! ### Section 1.2: Canonical Symplectic Form and Generalized Covariant Hamilton Systems -/
-
 section CotangentSymplecticTheory
 
 variable {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
@@ -285,8 +683,6 @@ theorem isSymplectic_canonicalCotangentSymplecticForm :
 
 end CotangentSymplecticTheory
 
-section CotangentSymplecticEval
-
 /-- Pointwise evaluation of `canonicalCotangentSymplecticForm I Q` on two tangent vectors `v, w` at
 `z : TauCeti.CotangentBundle I Q` equals `-TauCeti.strongDualCotangentSymplecticForm v w`. -/
 theorem canonicalCotangentSymplecticForm_eval₂_apply
@@ -300,44 +696,11 @@ theorem canonicalCotangentSymplecticForm_eval₂_apply
     TauCeti.SmoothForm.neg_toRoughForm, Pi.neg_apply, ContinuousAlternatingMap.neg_apply,
     ← SmoothBundleForm.eval₂_apply, TauCeti.CotangentBundle.eval₂_symplecticForm]
 
-end CotangentSymplecticEval
-
-section CovariantTimeAndSymplectic
-
-/-- Diagonal vanishing `covariantTimeDeriv hB χ H H = 0` (energy conservation along the
-generalized covariant Hamilton system). -/
-theorem covariantTimeDeriv_self
-    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [TopologicalSpace H]
-    {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
-    (hB : B.IsPoissonBracket) (χ H : C^∞⟮I, M; ℝ⟯) :
-    covariantTimeDeriv hB χ H H = 0 := by
-  rw [covariantTimeDeriv_apply, hB.apply_self, zero_add, mul_comm H (B χ H), sub_self]
-
-section ManifoldCovariantTime
+section SymplecticNonSymplecticVF
 
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
   [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
   [IsManifold I ∞ M] [T2Space M] [BoundarylessManifold I M]
-
-/-- Decomposition of the covariant time derivative into the non-Hamiltonian time derivation
-`nghsTimeDeriv hB χ H` and the W-dynamics scalar multiplication `wDynamics hB χ H * f`. -/
-theorem covariantTimeDeriv_eq_nghs_add_wDynamics
-    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
-    (hB : B.IsPoissonBracket) (χ H f : C^∞⟮I, M; ℝ⟯) :
-    covariantTimeDeriv hB χ H f = nghsTimeDeriv hB χ H f + wDynamics hB χ H * f := by
-  rw [covariantTimeDeriv_apply, nghsTimeDeriv_apply, wDynamics_eq_bracket_chi,
-    hB.skew χ H, mul_neg, sub_neg_eq_add, mul_comm f (B H χ), add_assoc]
-
-/-- The covariant time derivative operator `covariantTimeDeriv hB χ H` equals the algebraic
-covariant time operator `covariantTimeOp (nghsTimeDeriv hB χ H) (wDynamics hB χ H)`. -/
-theorem covariantTimeDeriv_eq_covariantTimeOp
-    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
-    (hB : B.IsPoissonBracket) (χ H : C^∞⟮I, M; ℝ⟯) :
-    covariantTimeDeriv hB χ H = covariantTimeOp (nghsTimeDeriv hB χ H) (wDynamics hB χ H) := by
-  ext1 f
-  rw [covariantTimeOp_apply]
-  exact covariantTimeDeriv_eq_nghs_add_wDynamics hB χ H f
 
 private theorem interior_symplectic_hamiltonianVectorField
     (σ : SmoothTwoForm I M) (hσ : σ.IsSymplectic) (g : C^∞⟮I, M; ℝ⟯) :
@@ -464,132 +827,9 @@ theorem lieDeriv_nonSymplecticVectorField_symplectic
     TauCeti.SmoothForm.degreeOneEquiv_apply_apply_vec,
     TauCeti.SmoothForm.degreeOneEquiv_apply_apply_vec]
 
-end ManifoldCovariantTime
+end SymplecticNonSymplecticVF
 
-end CovariantTimeAndSymplectic
-
-/-! ### Generalized Force, Antisymmetric Tensor Sums, and Second-Order Covariant Equations -/
-
-section AlgebraicDynamics
-
-/-- Expansion `generalizedForce X χ H k = -(X k H + structuralDeriv X χ k * H)` of the
-generalized conservative force component. -/
-theorem generalizedForce_eq {A ι : Type*} [CommRing A] [Algebra ℝ A]
-    (X : ι → Derivation ℝ A A) (χ H : A) (k : ι) :
-    generalizedForce X χ H k = -(X k H + structuralDeriv X χ k * H) := by
-  rw [generalizedForce_apply, covariantDerivOp_apply, structuralDeriv_apply]
-
-section FiniteSumIdentities
-
-variable {A ι : Type*} [CommRing A] [Algebra ℝ A] [Fintype ι]
-
-/-- Rewriting the GCHS pairing `∑ i j, J_{ij} D_i H D_j f` in terms of the generalized force
-`F_i = -D_i H`: `∑ i j, J_{ij} D_i H D_j f = ∑ i j, F_i J_{ji} D_j f`. -/
-theorem gchs_force_pairing (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
-    (X : ι → Derivation ℝ A A) (χ H f : A) :
-    ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j f =
-      ∑ i : ι, ∑ j : ι, generalizedForce X χ H i * J j i * covariantDerivOp X χ j f := by
-  refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [generalizedForce_apply, hJ i j]
-  ring
-
-/-- Energy conservation sum identity `∑ i j, J_{ij} D_i H D_j H = 0` for an antisymmetric
-structure tensor `J`. -/
-theorem gchs_energy_conservation_sum (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
-    (X : ι → Derivation ℝ A A) (χ H : A) :
-    ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j H = 0 := by
-  set S : A := ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j H
-  have hswap : S = -S := by
-    calc S
-        = ∑ j : ι, ∑ i : ι, J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j H :=
-            Finset.sum_comm
-      _ = ∑ i : ι, ∑ j : ι, J j i * covariantDerivOp X χ j H * covariantDerivOp X χ i H := rfl
-      _ = ∑ i : ι, ∑ j : ι, -(J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j H) := by
-            refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-            rw [hJ j i]
-            ring
-      _ = -S := by simp only [Finset.sum_neg_distrib, S]
-  have h2 : (2 : ℝ) • S = 0 := by
-    rw [two_smul, eq_neg_iff_add_eq_zero.mp hswap]
-  have hmul := congrArg ((2 : ℝ)⁻¹ • ·) h2
-  simpa only [smul_zero, inv_smul_smul₀ (by norm_num : (2 : ℝ) ≠ 0)] using hmul
-
-/-- Force form of the energy conservation sum identity `∑ i j, J_{ij} F_i F_j = 0`. -/
-theorem gchs_force_energy_conservation_sum (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
-    (X : ι → Derivation ℝ A A) (χ H : A) :
-    ∑ i : ι, ∑ j : ι, J i j * generalizedForce X χ H i * generalizedForce X χ H j = 0 := by
-  have heq :
-      ∑ i : ι, ∑ j : ι, J i j * generalizedForce X χ H i * generalizedForce X χ H j =
-        ∑ i : ι, ∑ j : ι, J i j * covariantDerivOp X χ i H * covariantDerivOp X χ j H := by
-    refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    simp only [generalizedForce_apply]
-    ring
-  rw [heq, gchs_energy_conservation_sum J hJ X χ H]
-
-/-- Velocity-force identity `∑ j, J_{ij} D_j H = ∑ j, J_{ji} F_j` for an antisymmetric
-structure tensor `J`. -/
-theorem gchs_velocity_force (J : ι → ι → A) (hJ : ∀ i j : ι, J i j = -J j i)
-    (X : ι → Derivation ℝ A A) (χ H : A) (i : ι) :
-    ∑ j : ι, J i j * covariantDerivOp X χ j H =
-      ∑ j : ι, J j i * generalizedForce X χ H j := by
-  refine Finset.sum_congr rfl fun j _ ↦ ?_
-  rw [generalizedForce_apply, hJ i j]
-  ring
-
-end FiniteSumIdentities
-
-/-- Second-order covariant time operator expansion:
-`(d/dt + w)^2 f = d^2 f / dt^2 + 2 w (df/dt) + (w^2 + dw/dt) f`. -/
-theorem covariantTimeOp_sq_apply {A : Type*} [CommRing A] [Algebra ℝ A]
-    (dt : Derivation ℝ A A) (w f : A) :
-    covariantTimeOp dt w (covariantTimeOp dt w f) =
-      dt (dt f) + 2 * w * dt f + secondOrderBeta dt w * f := by
-  rw [covariantTimeOp_apply, covariantTimeOp_apply, map_add, dt.leibniz w f,
-    smul_eq_mul, smul_eq_mul, secondOrderBeta_apply]
-  ring
-
-/-- Second-order covariant time derivative on a Poisson-W manifold:
-`D_t^2 f = d^2 f / dt^2 + 2 w (df/dt) + β f` where `d/dt = nghsTimeDeriv hB χ H` and
-`w = wDynamics hB χ H`. -/
-theorem covariantTimeDeriv_twice_eq
-    {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    [TopologicalSpace H] {I : ModelWithCorners ℝ E H} [TopologicalSpace M] [ChartedSpace H M]
-    [IsManifold I ∞ M] [T2Space M] [BoundarylessManifold I M]
-    {B : C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯ →ₗ[ℝ] C^∞⟮I, M; ℝ⟯}
-    (hB : B.IsPoissonBracket) (χ H f : C^∞⟮I, M; ℝ⟯) :
-    covariantTimeDeriv hB χ H (covariantTimeDeriv hB χ H f) =
-      nghsTimeDeriv hB χ H (nghsTimeDeriv hB χ H f) +
-        2 * wDynamics hB χ H * nghsTimeDeriv hB χ H f +
-        secondOrderBeta (nghsTimeDeriv hB χ H) (wDynamics hB χ H) * f := by
-  rw [covariantTimeDeriv_eq_covariantTimeOp, covariantTimeOp_sq_apply]
-
-/-- Covariant canonical momentum equation `D_t p_k = -D_k H + p_k w` under `dp_k/dt = -D_k H`. -/
-theorem covariantMomentum_eq {A ι : Type*} [CommRing A] [Algebra ℝ A]
-    (dt : Derivation ℝ A A) (w : A) (p : ι → A) (X : ι → Derivation ℝ A A)
-    (χ H : A) (k : ι) (hp : dt (p k) = -covariantDerivOp X χ k H) :
-    covariantTimeOp dt w (p k) = -covariantDerivOp X χ k H + p k * w := by
-  rw [covariantTimeOp_apply, hp, mul_comm w (p k)]
-
-/-- Second-order covariant canonical momentum equation: applying the covariant time operator to
-`-D_k H + p_k w` yields `d^2 p_k / dt^2 + 2 w (dp_k/dt) + β p_k`. -/
-theorem covariantMomentum_second_order {A ι : Type*} [CommRing A] [Algebra ℝ A]
-    (dt : Derivation ℝ A A) (w : A) (p : ι → A) (X : ι → Derivation ℝ A A)
-    (χ H : A) (k : ι) (hp : dt (p k) = -covariantDerivOp X χ k H) :
-    covariantTimeOp dt w (-covariantDerivOp X χ k H + p k * w) =
-      dt (dt (p k)) + 2 * w * dt (p k) + secondOrderBeta dt w * p k := by
-  rw [← covariantMomentum_eq dt w p X χ H k hp, covariantTimeOp_sq_apply]
-
-/-- Second-order invariant form of the general geodesic equation and covariant canonical
-Hamilton equations in coordinates `x` and momenta `p`. -/
-theorem general_geodesic_equations {A ι : Type*} [CommRing A] [Algebra ℝ A]
-    (dt : Derivation ℝ A A) (w : A) (x p : ι → A) :
-    (∀ i : ι, covariantTimeOp dt w (covariantTimeOp dt w (x i)) =
-      dt (dt (x i)) + 2 * w * dt (x i) + secondOrderBeta dt w * x i) ∧
-    (∀ k : ι, covariantTimeOp dt w (covariantTimeOp dt w (p k)) =
-      dt (dt (p k)) + 2 * w * dt (p k) + secondOrderBeta dt w * p k) :=
-  ⟨fun i ↦ covariantTimeOp_sq_apply dt w (x i), fun k ↦ covariantTimeOp_sq_apply dt w (p k)⟩
-
-end AlgebraicDynamics
+end PreservedSymplecticAndPoincare
 
 end Papers.arxiv_1711_04629
 

@@ -694,7 +694,7 @@ theorem integrable_lctConvFun (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) {f g :
   exact integrable_chirp_mul _
     ((integrable_chirp_mul _ hf).integrable_convolution (mul ℂ ℂ) (integrable_chirp_mul _ hg))
 
-/-- Theorem 1.1 (New Convolution Theorem, Eq. (1.3), lines 72–77):
+/-- Theorem 1.1 (`\label{thm1.1}`, New Convolution Theorem, Eq. (1.3), lines 72–77):
 for $f, g \in L^1(\mathbb{R})$ and $b \neq 0$,
 $$\mathcal{L}_A[f *^A g](u) = \sqrt{2\pi i b}\,e^{-\frac{i d u^2}{2 b}}
   \mathcal{L}_A[f](u)\,\mathcal{L}_A[g](u)
@@ -789,8 +789,8 @@ theorem eLpNorm_lctConvFun_le (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) {f g :
         exact ENNReal.ofReal_le_one.mpr le_rfl
     _ = eLpNorm f 1 volume * eLpNorm g p volume := by rw [one_mul]
 
-/-- Lemma 2.1 (lines 80–82): if $f \in L^1(\mathbb{R})$ and $g \in L^2(\mathbb{R})$, then
-$f *^A g \in L^2(\mathbb{R})$. -/
+/-- Lemma 2.1 (`\label{lemma2.1}`, lines 80–82): if $f \in L^1(\mathbb{R})$ and
+$g \in L^2(\mathbb{R})$, then $f *^A g \in L^2(\mathbb{R})$. -/
 theorem memLp_lctConvFun_two (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) {f g : ℝ → ℂ}
     (hf : Integrable f volume) (hg : MemLp g 2 volume) :
     MemLp (lctConvFun A f g) 2 volume := by

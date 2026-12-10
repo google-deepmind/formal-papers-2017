@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.CastMeasure
 # Half-Line Tempered Sobolev Spaces, Bilinear Form, and Weak Formulation (`arXiv:1703.04942`, §4.2)
 
 Formalizes the half-line tempered Sobolev spaces, GLF approximation subspace, and bilinear form
-from Section 4.2 (`L3306–L3364`, `\label{weakformhalf}`, `\label{Apq}`) of Chen–Shen–Wang
+from Section 4.2 (`L3306–L3364`, Eqs. `(4.2)–(4.3)`) of Chen–Shen–Wang
 (`arXiv:1703.04942v1`):
 
 * Half-line spaces $H^{\mu, \lambda}(\mathbb{R}^+)$ (`MemHalfLineTemperedH`,
@@ -50,7 +50,7 @@ from Section 4.2 (`L3306–L3364`, `\label{weakformhalf}`, `\label{Apq}`) of Che
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* §4.2 (`L3306–L3364`, `\label{weakformhalf}`, `\label{Apq}`): `MemHalfLineTemperedH`,
+* §4.2 (`L3306–L3364`, Eqs. `(4.2)–(4.3)`): `MemHalfLineTemperedH`,
   `halfLineTemperedHSeminorm`, `halfLineTemperedHNorm`, `halfLineTemperedHSubmodule`,
   `halfLineTemperedHZeroSubmodule`, `halfLineBilinearForm`, `halfLineBilinearForm_accretive`,
   `halfLineBasisSubspace`, `HalfLineWeakSol`.
@@ -190,14 +190,14 @@ def halfLineTemperedHSubmodule (μ lam : ℝ) : Submodule ℝ (Lp ℝ 2 (laguerr
   carrier := {u | MemHalfLineTemperedH μ lam u}
   zero_mem' := fun s _ _ ↦ by
     change MemTemperedSobolev s lam (halfLineZeroExtLp 0)
-    rw [map_zero]; exact (temperedSobolevSubmodule s lam).zero_mem
+    rw [map_zero]; exact zero_mem_temperedSobolev s lam
   add_mem' := fun hu hv s hs hsm ↦ by
     change MemTemperedSobolev s lam (halfLineZeroExtLp (_ + _))
-    rw [map_add]; exact (temperedSobolevSubmodule s lam).add_mem (hu s hs hsm) (hv s hs hsm)
+    rw [map_add]; exact (hu s hs hsm).add (hv s hs hsm)
   smul_mem' := fun c u hu s hs hsm ↦ by
     change MemTemperedSobolev s lam (halfLineZeroExtLp (c • u))
     rw [halfLineZeroExtLp_smul_real_eq]
-    exact (temperedSobolevSubmodule s lam).smul_mem (c : ℂ) (hu s hs hsm)
+    exact (hu s hs hsm).smul (c : ℂ)
 
 /-- Membership characterization for `halfLineTemperedHSubmodule`. -/
 @[simp]

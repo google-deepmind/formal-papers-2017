@@ -36,9 +36,9 @@ and Pravinkumar V. Dole, *"Linear Canonical Transform On Boehmian Space"* (`arXi
 - `Papers.arxiv_1710_04864.literalExampleFun`,
   `Papers.arxiv_1710_04864.literalExampleFun_discontinuous`,
   `Papers.arxiv_1710_04864.literalExampleFun_chirped_integral_eq`,
-  `Papers.arxiv_1710_04864.literalExampleFun_chirped_integral_zero`,
   `Papers.arxiv_1710_04864.literalExampleFun_chirped_integral_ne_one`: counterexamples to lines
-  96–103.
+  96–103 (with `literalExampleFun_chirped_integral_zero` recording vanishing on $(-\infty, 0]$
+  for $b \neq 0$ and $n \ge 1$).
 - `Papers.arxiv_1710_04864.lctNormConst_ne_one`,
   `Papers.arxiv_1710_04864.lctFun_deltaSeq_zero`: normalization helper disproofs.
 
@@ -286,37 +286,40 @@ theorem literal_example_not_real_valued {A : Matrix.SpecialLinearGroup (Fin 2) �
 
 /-! ### 3. Literal Example formula (lines 96–103) -/
 
-/-- Literal piecewise sequence $\delta_n(t)$ from lines 99–101 of `main.tex`. -/
-def literalExampleFun (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (n : ℕ) (t : ℝ) : ℂ :=
+/-- Literal piecewise sequence $\delta_n(t)$ from lines 99–101 of `main.tex`, defined for
+$b \neq 0$ and $n \ge 1$. -/
+def literalExampleFun (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (_hb : paramB A ≠ 0)
+    (n : ℕ) (_hn : 1 ≤ n) (t : ℝ) : ℂ :=
   if 1 / (n : ℝ) ≤ t ∧ t ≤ 2 / (n : ℝ) then
     lctChirp (-(paramA A / paramB A)) t * (((n : ℝ) ^ 2 * (2 / (n : ℝ) - t) : ℝ) : ℂ)
   else if 0 ≤ t ∧ t ≤ 1 / (n : ℝ) then
     lctChirp (-(paramA A / paramB A)) t * (t : ℂ)
   else 0
 
-/-- For $n \ge 2$, `literalExampleFun A n` is discontinuous at $t = 1/n$. -/
+/-- For $b \neq 0$ and $n \ge 2$, `literalExampleFun A hb n` is discontinuous at $t = 1/n$. -/
 theorem literalExampleFun_discontinuous {A : Matrix.SpecialLinearGroup (Fin 2) ℝ}
-    {n : ℕ} (hn : 2 ≤ n) : ¬ Continuous (literalExampleFun A n) := by
+    (hb : paramB A ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
+    ¬ Continuous (literalExampleFun A hb n (by omega)) := by
   intro hcont; have hn_pos : (0 : ℝ) < n := by positivity
   let x : ℕ → ℝ := fun k ↦ 1 / (n : ℝ) - 1 / ((k : ℝ) + 2 * n)
   have hx_tend : Tendsto x atTop (𝓝 (1 / (n : ℝ))) := by
     simpa only [sub_zero] using tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop
       ((tendsto_natCast_atTop_atTop (R := ℝ)).atTop_add tendsto_const_nhds))
-  have hx_norm : ∀ k : ℕ, ‖literalExampleFun A n (x k)‖ = x k := fun k ↦ by
+  have hx_norm : ∀ k : ℕ, ‖literalExampleFun A hb n (by omega) (x k)‖ = x k := fun k ↦ by
     have hx_lt : x k < 1 / (n : ℝ) := sub_lt_self _ (one_div_pos.mpr (by positivity))
     have hx_nn : 0 ≤ x k := sub_nonneg.mpr
       (one_div_le_one_div_of_le hn_pos (by linarith [show (0 : ℝ) ≤ k by positivity]))
     simp only [literalExampleFun, not_le_of_gt hx_lt, false_and, ↓reduceIte, hx_nn, hx_lt.le,
       and_self, norm_mul, norm_lctChirp, one_mul, Complex.norm_real, Real.norm_eq_abs,
       abs_of_nonneg hx_nn]
-  have hval_norm : ‖literalExampleFun A n (1 / (n : ℝ))‖ = (n : ℝ) := by
+  have hval_norm : ‖literalExampleFun A hb n (by omega) (1 / (n : ℝ))‖ = (n : ℝ) := by
     have h12 : 1 / (n : ℝ) ≤ 2 / (n : ℝ) := by gcongr; norm_num
     simp only [literalExampleFun, le_rfl, h12, and_self, ↓reduceIte, norm_mul, norm_lctChirp,
       one_mul]
     rw [show (n : ℝ) ^ 2 * (2 / (n : ℝ) - 1 / (n : ℝ)) = n by field_simp [hn_pos.ne']; ring,
       Complex.norm_real, Real.norm_eq_abs, abs_of_pos hn_pos]
-  have h1 : Tendsto (fun k ↦ ‖literalExampleFun A n (x k)‖) atTop
-      (𝓝 ‖literalExampleFun A n (1 / (n : ℝ))‖) :=
+  have h1 : Tendsto (fun k ↦ ‖literalExampleFun A hb n (by omega) (x k)‖) atTop
+      (𝓝 ‖literalExampleFun A hb n (by omega) (1 / (n : ℝ))‖) :=
     ((continuous_norm.comp hcont).continuousAt.tendsto).comp hx_tend
   simp_rw [hx_norm, hval_norm] at h1
   have heq : 1 / (n : ℝ) = n := tendsto_nhds_unique hx_tend h1
@@ -324,16 +327,16 @@ theorem literalExampleFun_discontinuous {A : Matrix.SpecialLinearGroup (Fin 2) �
   have hsq : (n : ℝ) ^ 2 = 1 := by field_simp [hn_pos.ne'] at heq; linarith
   nlinarith
 
-/-- For $n \ge 1$, the chirped integral of `literalExampleFun A n` equals
+/-- For $b \neq 0$ and $n \ge 1$, the chirped integral of `literalExampleFun A hb n hn` equals
 $1/(2n^2) + 1/2$. -/
 theorem literalExampleFun_chirped_integral_eq {A : Matrix.SpecialLinearGroup (Fin 2) ℝ}
-    {n : ℕ} (hn : 1 ≤ n) :
-    ∫ t : ℝ, lctChirp (paramA A / paramB A) t * literalExampleFun A n t =
+    (hb : paramB A ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
+    ∫ t : ℝ, lctChirp (paramA A / paramB A) t * literalExampleFun A hb n hn t =
       ((1 / (2 * (n : ℝ) ^ 2) + 1 / 2 : ℝ) : ℂ) := by
   have hn_pos : (0 : ℝ) < n := by positivity
   have h12 : 1 / (n : ℝ) ≤ 2 / (n : ℝ) := by gcongr; norm_num
   have hzero : ∀ t ∉ Ioc (0 : ℝ) (2 / (n : ℝ)),
-      lctChirp (paramA A / paramB A) t * literalExampleFun A n t = 0 := fun t ht ↦ by
+      lctChirp (paramA A / paramB A) t * literalExampleFun A hb n hn t = 0 := fun t ht ↦ by
     rw [mem_Ioc, not_and_or, not_lt, not_le] at ht; dsimp only [literalExampleFun]
     split_ifs with h1 h2
     · exfalso; rcases ht with ht0 | ht2 <;> linarith [one_div_pos.mpr hn_pos]
@@ -341,7 +344,7 @@ theorem literalExampleFun_chirped_integral_eq {A : Matrix.SpecialLinearGroup (Fi
       · rw [le_antisymm ht0 h2.1, Complex.ofReal_zero, mul_zero, mul_zero]
       · exfalso; linarith
     · rw [mul_zero]
-  let g : ℝ → ℂ := fun t ↦ lctChirp (paramA A / paramB A) t * literalExampleFun A n t
+  let g : ℝ → ℂ := fun t ↦ lctChirp (paramA A / paramB A) t * literalExampleFun A hb n hn t
   have hae1 : ∀ᵐ t ∂volume, t ∈ Ι (0 : ℝ) (1 / (n : ℝ)) → g t = (t : ℂ) := by
     filter_upwards [(ae_iff.mpr (by simp) : ∀ᵐ t : ℝ ∂volume, t ≠ 1 / (n : ℝ))] with t hne ht
     rw [uIoc_of_le (one_div_pos.mpr hn_pos).le] at ht
@@ -378,31 +381,31 @@ theorem literalExampleFun_chirped_integral_eq {A : Matrix.SpecialLinearGroup (Fi
     intervalIntegral.integral_const_mul, hsub, ← Complex.ofReal_add]
   congr 1; field_simp [hn_pos.ne']; ring
 
-/-- For $n = 0$, the chirped integral of `literalExampleFun A 0` vanishes. -/
-theorem literalExampleFun_chirped_integral_zero (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) :
-    ∫ t : ℝ, lctChirp (paramA A / paramB A) t * literalExampleFun A 0 t = 0 := by
-  have heq : (fun t : ℝ ↦ lctChirp (paramA A / paramB A) t * literalExampleFun A 0 t) =
-      fun _ ↦ 0 := by
-    ext t; dsimp only [literalExampleFun]; split_ifs with h1 h2
-    · simp only [Nat.cast_zero, div_zero, zero_pow two_ne_zero, zero_mul, Complex.ofReal_zero,
-        mul_zero]
-    · have ht0 : t = 0 := by simp only [Nat.cast_zero, div_zero] at h2; linarith
-      simp [ht0]
-    · simp
-  rw [heq, integral_zero]
+/-- For $b \neq 0$ and $n \ge 1$, the chirped integral of `literalExampleFun A hb n hn` over
+$(-\infty, 0]$ vanishes. -/
+theorem literalExampleFun_chirped_integral_zero {A : Matrix.SpecialLinearGroup (Fin 2) ℝ}
+    (hb : paramB A ≠ 0) {n : ℕ} (hn : 1 ≤ n) :
+    ∫ t in Iic (0 : ℝ), lctChirp (paramA A / paramB A) t * literalExampleFun A hb n hn t = 0 := by
+  have hn_pos : (0 : ℝ) < n := by positivity
+  refine setIntegral_eq_zero_of_forall_eq_zero fun t ht ↦ ?_
+  rw [mem_Iic] at ht
+  dsimp only [literalExampleFun]
+  split_ifs with h1 h2
+  · exfalso; linarith [one_div_pos.mpr hn_pos]
+  · have ht0 : t = 0 := le_antisymm ht h2.1
+    simp [ht0]
+  · simp
 
-/-- For every $n \neq 1$, the literal sequence fails the unit chirped integral condition. -/
+/-- For $b \neq 0$ and every $n \ge 2$, the literal sequence fails the unit chirped integral
+condition. -/
 theorem literalExampleFun_chirped_integral_ne_one {A : Matrix.SpecialLinearGroup (Fin 2) ℝ}
-    {n : ℕ} (hn : n ≠ 1) :
-    ∫ t : ℝ, lctChirp (paramA A / paramB A) t * literalExampleFun A n t ≠ 1 := by
-  rcases eq_or_ne n 0 with rfl | hn0
-  · rw [literalExampleFun_chirped_integral_zero]; exact zero_ne_one
-  · have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn0
-    have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast show 2 ≤ n by omega
-    rw [literalExampleFun_chirped_integral_eq hn1]
-    intro h; have hr := Complex.ofReal_injective h
-    have hle : 1 / (2 * (n : ℝ) ^ 2) + 1 / 2 ≤ 1 / 8 + 1 / 2 := by gcongr; nlinarith
-    linarith
+    (hb : paramB A ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
+    ∫ t : ℝ, lctChirp (paramA A / paramB A) t * literalExampleFun A hb n (by omega) t ≠ 1 := by
+  rw [literalExampleFun_chirped_integral_eq hb (by omega)]
+  intro h; have hr := Complex.ofReal_injective h
+  have hn2 : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hle : 1 / (2 * (n : ℝ) ^ 2) + 1 / 2 ≤ 1 / 8 + 1 / 2 := by gcongr; nlinarith
+  linarith
 
 /-! ### 4. Normalization helper disproofs -/
 

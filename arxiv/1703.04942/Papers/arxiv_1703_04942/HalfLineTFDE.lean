@@ -22,7 +22,7 @@ Re-exports the three formalization modules covering Section 4 (`L3243–L3437`) 
 (`arXiv:1703.04942v1`):
 
 * `ZeroExtension`: unweighted half-line measure `laguerreWeight_zero_eq_restrict_Ioi`, isometric
-  zero-extension `halfLineZeroExtLp`, Remark 4.1 (`\label{temperFDEhalf}`), half-line basis
+  zero-extension `halfLineZeroExtLp`, Remark 4.1 (for Eq. `(4.1)`), half-line basis
   `halfLineBasis` / `halfLineBasisLp`, $W_\lambda^{\mu, 2}(\mathbb{R})$ membership and Fourier
   coincidence for `genLaguerreFunHalfZeroExtLp` when $\max(0, \mu - 1/2) < \nu$.
 * `SpacesAndForm`: half-line Sobolev spaces $H^{\mu, \lambda}(\mathbb{R}^+)$
@@ -30,11 +30,11 @@ Re-exports the three formalization modules covering Section 4 (`L3243–L3437`) 
   (`halfLineTemperedHZeroSubmodule`), bump witness `halfLineBumpTest`, finite-dimensional GLF
   subspace `halfLineBasisSubspace`, boundary vanishing at $0^+$ and $\infty$, Plancherel-accretive
   bilinear form `halfLineBilinearForm`, and weak formulation `HalfLineWeakSol`
-  (`\label{weakformhalf}`, `\label{Apq}`).
+  (Eqs. `(4.2)–(4.3)`).
 * `GalerkinAndBenchmark`: semi-discrete spectral-Galerkin scheme `HalfLineGalerkinSol`
-  (`\label{Galerkinscheme_half}`), SPD mass matrix `halfLineMassMatrix`, positive-symmetric-part
-  stiffness matrix `halfLineStiffMatrix`, Galerkin–ODE equivalence (`\label{MatrixSystem}`), unique
+  (Eq. `(4.4)`), SPD mass matrix `halfLineMassMatrix`, positive-symmetric-part
+  stiffness matrix `halfLineStiffMatrix`, Galerkin–ODE equivalence (Eqs. `(4.5)–(4.8)`), unique
   global Duhamel solution, $L^2$ energy dissipation, and benchmark §4.3(i) verification.
 -/
 
-@[expose] public section
+public section

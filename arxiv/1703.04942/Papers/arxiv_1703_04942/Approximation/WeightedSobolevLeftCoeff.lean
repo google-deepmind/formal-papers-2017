@@ -25,7 +25,7 @@ combinations (`temperedDerivLeft_sum_genLaguerreFun`), unconditional local regul
 `glfSubspace` (`locallyTemperedSmoothLeft_of_glfSubspace`), and the direct derivation of the
 spectral differentiation coefficient identity `glfCoeff_temperedDerivLeft_eq` for
 $u \in A_{\nu, \lambda}^m(\mathbb{R}^+)$ satisfying `LocallyTemperedSmoothLeft` and origin
-vanishing of `temperedPrimitiveLeft` (`\label{ThmAppI}`, Section 3.2.1 `L1322–L1460`).
+vanishing of `temperedPrimitiveLeft` (Theorem 3.3, Section 3.2.1 `L1322–L1460`).
 
 ## Main declarations
 

@@ -22,15 +22,15 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Two-Domain Generalized Laguerre Basis and Tempered Sobolev Regularity
 
 Formalizes the two-domain generalized Laguerre basis functions $\phi^\ast$, $\phi_{n_1}^-$,
-$\phi_{n_2}^+$, the approximation space $V_{\mathbf{N}}^\lambda(\mathbb{R})$ (`\label{appsps}`,
-`\label{basis}`, `\label{spansps}`), its span characterization, linear independence and dimension
+$\phi_{n_2}^+$, the approximation space $V_{\mathbf{N}}^\lambda(\mathbb{R})$ (Eqs. `(5.4)–(5.6)`),
+its span characterization, linear independence and dimension
 $1 + N_1 + N_2$, exact Fourier transforms, and tempered Sobolev regularity
 $V_{\mathbf{N}}^\lambda(\mathbb{R}) \subset W_\lambda^{s, 2}(\mathbb{R})$ for $s < 3 / 2$
 from Section 5.2 (`L3541–L3630`) of Chen–Shen–Wang (`arXiv:1703.04942v1`).
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 5.2 (`L3541–L3630`, `\label{appsps}`, `\label{basis}`, `\label{spansps}`):
+* Section 5.2 (`L3541–L3630`, Eqs. `(5.4)–(5.6)`):
   `phiStar`, `phiNeg`, `phiPos`, `twoDomainBasis`, `MemTwoDomainSpace`,
   `memTwoDomainSpace_iff_mem_span`, `phiStarLp`, `phiNegLp`, `phiPosLp`, `twoDomainBasisLp`,
   `twoDomainSubspace`, `linearIndependent_twoDomainBasisLp`, `finrank_twoDomainSubspace`,
@@ -688,7 +688,7 @@ theorem twoDomainSubspace_def {lam : ℝ} (hlam : 0 < lam) (N₁ N₂ : ℕ) :
 theorem mem_twoDomainSubspace_iff {lam : ℝ} (hlam : 0 < lam) (N₁ N₂ : ℕ)
     {v : Lp ℂ 2 (volume : Measure ℝ)} :
     v ∈ twoDomainSubspace hlam N₁ N₂ ↔
-      v ∈ Submodule.span ℂ (Set.range (twoDomainBasisLp hlam N₁ N₂)) := Iff.rfl
+      v ∈ Submodule.span ℂ (Set.range (twoDomainBasisLp hlam N₁ N₂)) := by rfl
 
 private lemma integral_phiPos_mul_phiPos {lam : ℝ} (hlam : 0 < lam) (n m : ℕ) :
     ∫ x in Ioi (0 : ℝ), phiPos lam n x * phiPos lam m x * x⁻¹ =
@@ -1126,9 +1126,12 @@ $s < 3 / 2$ (in particular $s = 1$ and $s = \mu \in (0, 1)$). -/
 theorem memTemperedSobolev_of_mem_twoDomainSubspace {s lam : ℝ} (hs : s < 3 / 2) (hlam : 0 < lam)
     {N₁ N₂ : ℕ} {v : Lp ℂ 2 (volume : Measure ℝ)} (hv : v ∈ twoDomainSubspace hlam N₁ N₂) :
     MemTemperedSobolev s lam v := by
-  change v ∈ temperedSobolevSubmodule s lam
+  rw [← mem_temperedSobolevSubmodule_iff]
   exact Submodule.span_le.mpr
-    (by rintro _ ⟨i, rfl⟩; exact memTemperedSobolev_twoDomainBasisLp hs hlam N₁ N₂ i) hv
+    (by
+      rintro _ ⟨i, rfl⟩
+      rw [SetLike.mem_coe, mem_temperedSobolevSubmodule_iff]
+      exact memTemperedSobolev_twoDomainBasisLp hs hlam N₁ N₂ i) hv
 
 
 end Papers.arxiv_1703_04942

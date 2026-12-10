@@ -900,6 +900,8 @@ theorem lctBoehmian_action {A : Matrix.SpecialLinearGroup (Fin 2) ℝ} {hb : par
   exact Boehmian.map_action (lctDomainAddHom A hb) (lctC0L2Mul A hb)
     (lctDomainAddHom_compat hb) (lctDomainAddHom_delta hb) s F
 
+/-- Theorem 3.2 (injectivity part, lines 163–165):
+`lctBoehmian A hb : BoehmianL12 A hb →ₗ[ℂ] BoehmianRange A hb` is injective. -/
 theorem lctBoehmian_injective (A : Matrix.SpecialLinearGroup (Fin 2) ℝ) (hb : paramB A ≠ 0) :
     Function.Injective (lctBoehmian A hb) := by
   intro x y hxy

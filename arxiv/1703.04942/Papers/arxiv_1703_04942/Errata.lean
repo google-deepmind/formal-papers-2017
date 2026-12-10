@@ -105,11 +105,10 @@ private lemma benchmarkSchwartz_support_subset :
   intro t ht
   rw [Function.mem_support] at ht
   have hmem : t ∈ Function.support (benchmarkBump : ℝ → ℝ) := fun h0 ↦ ht <| by
-    change Complex.ofRealCLM ((benchmarkBump : ℝ → ℝ) t) = 0; rw [h0, map_zero]
+    rw [benchmarkSchwartz_apply, h0, map_zero]
   have hball := subset_closure hmem
   rw [ContDiffBump.support_eq benchmarkBump,
-    closure_ball (0 : ℝ) benchmarkBump.rOut_pos.ne'] at hball
-  change t ∈ Metric.closedBall (0 : ℝ) 2 at hball
+    closure_ball (0 : ℝ) benchmarkBump.rOut_pos.ne', benchmarkBump_rOut] at hball
   rw [Metric.mem_closedBall, Real.dist_eq, sub_zero, abs_le] at hball
   exact hball
 
@@ -283,11 +282,13 @@ theorem erratum_prop_2_1_right_shifted :
     rw [hd_Jtemp.deriv, hkm, hd_I.deriv]
     dsimp only [lam]; push_cast; ring
   have hg_re_nn : ∀ t : ℝ, 0 ≤ (g t).re := fun t ↦ by
-    change 0 ≤ (benchmarkBump : ℝ → ℝ) t; exact benchmarkBump.nonneg
+    dsimp only [g]; rw [benchmarkSchwartz_apply, Complex.ofRealCLM_apply, Complex.ofReal_re]
+    exact benchmarkBump.nonneg
   have hg_pos_nhd : ∀ t ∈ Icc (-1 : ℝ) (1 : ℝ), (g t).re = 1 := fun t ht ↦ by
     have ht_ball : t ∈ Metric.closedBall (0 : ℝ) 1 := by
       rw [Metric.mem_closedBall, Real.dist_eq, sub_zero, abs_le]; exact ht
-    change (benchmarkBump : ℝ → ℝ) t = 1
+    rw [← benchmarkBump_rIn] at ht_ball
+    dsimp only [g]; rw [benchmarkSchwartz_apply, Complex.ofRealCLM_apply, Complex.ofReal_re]
     exact ContDiffBump.one_of_mem_closedBall benchmarkBump ht_ball
   have hG_pos : 0 < Real.Gamma (1 / 2) := Real.Gamma_pos_of_pos (by norm_num)
   have hpos_int : 0 < ∫ t in Icc (-2 : ℝ) 2,

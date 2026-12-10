@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 /-!
 # Half-Line Zero Extension, Basis Functions, and Remark 4.1 (`arXiv:1703.04942`, §4.1)
 
-Formalizes the zero-extension isometry and Remark 4.1 equivalence (`\label{temperFDEhalf}`,
+Formalizes the zero-extension isometry and Remark 4.1 equivalence (Eq. `(4.1)`,
 Section 4.1 `L3271–L3302`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
 
 * Unweighted half-line Lebesgue measure equivalence `laguerreWeight_zero_eq_restrict_Ioi` and
@@ -47,7 +47,7 @@ Section 4.1 `L3271–L3302`) of Chen–Shen–Wang (`arXiv:1703.04942v1`):
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* §4.1 (`L3271–L3302`, `\label{temperFDEhalf}`, Remark 4.1): `halfLineZeroExt`, `halfLineZeroExtLp`,
+* §4.1 (`L3271–L3302`, Eq. `(4.1)`, Remark 4.1): `halfLineZeroExt`, `halfLineZeroExtLp`,
   `temperedIntegralLeftInf_halfLineZeroExt_of_pos`,
   `temperedDerivLeft_eq_riemannLiouvilleDerivLeftInf_halfLineZeroExt`,
   `memTemperedSobolev_genLaguerreFunHalfZeroExtLp`,
@@ -219,7 +219,7 @@ theorem halfLineZeroExtLp_smul_real_eq (c : ℝ) (u : Lp ℝ 2 (laguerreWeight 0
 theorem temperedDerivLeftInfLp_zero_fun (μ lam : ℝ) : temperedDerivLeftInfLp μ lam 0 = 0 := by
   apply angularFourierLp.injective; apply Lp.ext
   filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp
-      (temperedSobolevSubmodule μ lam).zero_mem,
+      (zero_mem_temperedSobolev μ lam),
     Lp.coeFn_zero (E := ℂ) (p := 2) (μ := volume)] with ξ h1 h2
   rw [map_zero] at h1 ⊢
   rw [h1, show (⇑(0 : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ = 0 from h2, mul_zero]
@@ -230,8 +230,7 @@ theorem temperedDerivLeftInfLp_add {μ lam : ℝ} {u v : Lp ℂ 2 (volume : Meas
     temperedDerivLeftInfLp μ lam (u + v) =
       temperedDerivLeftInfLp μ lam u + temperedDerivLeftInfLp μ lam v := by
   apply angularFourierLp.injective; apply Lp.ext; rw [map_add]
-  filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp
-      ((temperedSobolevSubmodule μ lam).add_mem hu hv),
+  filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp (hu.add hv),
     Lp.coeFn_add (angularFourierLp (temperedDerivLeftInfLp μ lam u))
       (angularFourierLp (temperedDerivLeftInfLp μ lam v)),
     coeFn_angularFourierLp_temperedDerivLeftInfLp hu,
@@ -248,8 +247,7 @@ theorem temperedDerivLeftInfLp_smul {μ lam : ℝ} (c : ℂ)
     {u : Lp ℂ 2 (volume : Measure ℝ)} (hu : MemTemperedSobolev μ lam u) :
     temperedDerivLeftInfLp μ lam (c • u) = c • temperedDerivLeftInfLp μ lam u := by
   apply angularFourierLp.injective; apply Lp.ext; rw [map_smul]
-  filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp
-      ((temperedSobolevSubmodule μ lam).smul_mem c hu),
+  filter_upwards [coeFn_angularFourierLp_temperedDerivLeftInfLp (hu.smul c),
     Lp.coeFn_smul c (angularFourierLp (temperedDerivLeftInfLp μ lam u)),
     coeFn_angularFourierLp_temperedDerivLeftInfLp hu,
     Lp.coeFn_smul c (angularFourierLp u)] with ξ h1 h2 h3 h4

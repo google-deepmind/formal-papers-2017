@@ -24,14 +24,14 @@ import TauCeti.MeasureTheory.Integral.RpowLaplace
 # Tempered Fractional Derivatives of the Two-Domain Basis Functions
 
 Formalizes the first-order and fractional ($0 < s < 1$) left- and right-sided tempered
-fractional derivative identities (`\label{TDphi}` and Appendix B `\label{AppenixC}`,
+fractional derivative identities (Eq. `(5.10)` and Appendix B Eqs. `(B.1)–(B.2)`,
 `L3600–L3621`, `L4043–L4077`) of Chen–Shen–Wang (`arXiv:1703.04942v1`) for the two-domain
 generalized Laguerre basis functions $\phi^\ast$, $\phi_{n_1}^-$, and $\phi_{n_2}^+$ on
 $\mathbb{R}$.
 
 ## Source correspondence (`final_submitted.tex`, `arXiv:1703.04942v1`)
 
-* Section 5.2 (`L3600–L3621`, `\label{TDphi}`) and Appendix B (`L4043–L4077`, `\label{AppenixC}`):
+* Section 5.2 (`L3600–L3621`, Eq. `(5.10)`) and Appendix B (`L4043–L4077`, Eqs. `(B.1)–(B.2)`):
   `shiftedDerivRight_phiStar`, `shiftedDerivRight_phiNeg`, `shiftedDerivRight_phiPos`,
   `temperedDerivRightInfLp_phiStarLp`, `temperedDerivRightInfLp_phiPosLp`,
   `temperedDerivRightInfLp_phiNegLp`, `temperedDerivLeftInfLp_one_phiStarLp`,
@@ -142,7 +142,7 @@ theorem shiftedDerivRight_phiPos {lam : ℝ} (hlam : 0 < lam) (n₂ : ℕ) {x : 
     rw [hG] at hglf
     simp only [smul_eq_mul]; linear_combination hglf
 
-/-! #### 3b. $L^2(\mathbb{R})$ Derivative Identities `\label{TDphi}` for $\phi^\ast$,
+/-! #### 3b. $L^2(\mathbb{R})$ Derivative Identities (Eq. `(5.10)`) for $\phi^\ast$,
 $\phi_{n_1}^-$, $\phi_{n_2}^+$ -/
 
 private lemma angularFourier_piecewise_deriv {lam : ℝ} (_ : 0 < lam) {u u' : ℝ → ℝ}

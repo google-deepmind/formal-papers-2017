@@ -36,4 +36,4 @@ Re-exports the four formalization modules covering Section 2 and Appendix A of C
   Gautschi Gamma ratio asymptotics, and concrete non-vacuity witnesses.
 -/
 
-@[expose] public section
+public section
