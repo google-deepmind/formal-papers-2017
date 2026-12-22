@@ -1,0 +1,88 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-1709.05023"
+  description: "Lean 4 formalization of \"Lifting shadings on symmetrically self-dual subfactor planar algebras\" (arxiv:1709.05023)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Lifting shadings on symmetrically self-dual subfactor planar algebras"
+    authors:
+      - "Zhengwei Liu"
+      - "Kim Morrison"
+      - "David Penneys"
+    id: "arxiv:1709.05023"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2017
+    url: "https://arxiv.org/abs/1709.05023"
+    source_category: "arxiv"
+    arxiv: "1709.05023"
+    arxiv_version: "v1"
+    submitted_date: "2017-09-15"
+    updated_date: "2017-09-15"
+
+classification:
+  arxiv:
+    - "math.OA"
+    - "math.CT"
+    - "math.QA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  scope: "Formalizes Section 1 (Definitions 1.3, 1.4, 1.6 and 1.7, Theorem A, Example 1.8 and Remark 1.9) over PlanarTangleSystem, an interface for the operads of unshaded and shaded planar tangles, which is shown to be satisfiable by the cabling model cableTangleSystem; the classification of non-degenerate symmetric bicharacters on Z/2 x Z/2 and Z/4 stated in Example 2.4 (the Tambara-Yamagami categories themselves are out of scope); and Section 3: Theorems 3.1 and 3.2 are proved unconditionally on 2-boxes, and for the whole planar algebra for every ExchangeRelationGroupSubfactor, a structure recording the consequences of Liu's theorem on exchange relation planar algebras [Liu16, Thm. 2.26] that the paper uses, which is shown to be satisfiable by the model twoBoxGroupSubfactor supported in degrees 0 and 2. Omits Corollary B and Examples 2.1, 2.2, 2.3 and 2.5, which depend on graph planar algebra and unitary fusion category constructions ([MP15], [BHP12], [HP17])."
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.arxiv_1709_05023.theorem_A"
+      file: "Papers/arxiv_1709_05023/LiftShading.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.example_1_8"
+      file: "Papers/arxiv_1709_05023/LiftShading.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.liftReShadeIso"
+      file: "Papers/arxiv_1709_05023/LiftShading.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.example_2_4_zmod2Prod"
+      file: "Papers/arxiv_1709_05023/Bicharacter.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.example_2_4_zmod4"
+      file: "Papers/arxiv_1709_05023/Bicharacter.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.twoBoxBicharacterEquiv"
+      file: "Papers/arxiv_1709_05023/TwoBoxIso.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.theorem_3_2_twoBox"
+      file: "Papers/arxiv_1709_05023/TwoBoxIso.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.ExchangeRelationGroupSubfactor.theorem_3_1"
+      file: "Papers/arxiv_1709_05023/GroupSubfactor.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_1709_05023.ExchangeRelationGroupSubfactor.theorem_3_2"
+      file: "Papers/arxiv_1709_05023/GroupSubfactor.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
