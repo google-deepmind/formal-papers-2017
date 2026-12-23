@@ -35,7 +35,7 @@ $A_I(R) \neq \mathbb{AG}(R)$ and $\mathrm{gr}(A_I(R)) = 4$, proved under standar
 - `Papers.arxiv_1707_04697.not_annihilatorIdealGraph_adj_iff`,
   `Papers.arxiv_1707_04697.annihilatorIdealGraph_adj_of_annihilatingIdealGraph_adj`,
   `Papers.arxiv_1707_04697.annihilatingIdealGraph_le_annihilatorIdealGraph`,
-  `Papers.arxiv_1707_04697.annihilatingIdealGraph_walk_to_annihilatorIdealGraph`,
+  `Papers.arxiv_1707_04697.annihilatingIdealGraphWalkToAnnihilatorIdealGraph`,
   `Papers.arxiv_1707_04697.annihilatingIdealGraph_walk_isPath_to_annihilatorIdealGraph`,
   `Papers.arxiv_1707_04697.annihilator_le_or_le_of_not_adj`,
   `Papers.arxiv_1707_04697.annihilatorIdealGraph_adj_of_not_le`,
@@ -316,16 +316,16 @@ theorem annihilatingIdealGraph_le_annihilatorIdealGraph :
   fun _ _ hadj ↦ annihilatorIdealGraph_adj_of_annihilatingIdealGraph_adj hadj
 
 /-- Every walk in `𝔸𝔾(R)` maps to a walk in `A_I(R)` on the same endpoints. -/
-def annihilatingIdealGraph_walk_to_annihilatorIdealGraph {I J : AnnihilatingIdealVertex R}
+def annihilatingIdealGraphWalkToAnnihilatorIdealGraph {I J : AnnihilatingIdealVertex R}
     (w : (annihilatingIdealGraph R).Walk I J) : (annihilatorIdealGraph R).Walk I J :=
   w.mapLe annihilatingIdealGraph_le_annihilatorIdealGraph
 
 /-- Every path in `𝔸𝔾(R)` maps to a path in `A_I(R)` under
-`annihilatingIdealGraph_walk_to_annihilatorIdealGraph`. -/
+`annihilatingIdealGraphWalkToAnnihilatorIdealGraph`. -/
 theorem annihilatingIdealGraph_walk_isPath_to_annihilatorIdealGraph
     {I J : AnnihilatingIdealVertex R} {w : (annihilatingIdealGraph R).Walk I J}
     (hw : w.IsPath) :
-    (annihilatingIdealGraph_walk_to_annihilatorIdealGraph w).IsPath :=
+    (annihilatingIdealGraphWalkToAnnihilatorIdealGraph w).IsPath :=
   hw.mapLe annihilatingIdealGraph_le_annihilatorIdealGraph
 
 /-- If distinct vertices `I` and `J` are non-adjacent in `A_I(R)`, then `Ann_R(I)` and
